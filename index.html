@@ -445,18 +445,18 @@
 
 
 /* ===== book shelf ===== */
-#books .bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:8px}
-#books .bk-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column}
-#books .bk-card.feat{grid-column:1/-1;border-color:rgba(201,162,39,.45);background:linear-gradient(120deg,var(--panel),transparent)}
-#books .bk-tag{font-family:var(--ut);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);margin-bottom:6px}
-#books .bk-card h3{font-size:19px;font-weight:400;margin:0 0 3px;line-height:1.18}
-#books .bk-card.feat h3{font-size:25px}
-#books .bk-by{font-size:13px;color:var(--dim);margin:0 0 13px}
-#books .bk-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-#books .bk-btn{font-family:var(--ut);font-size:12px;letter-spacing:.06em;text-decoration:none;color:var(--brass);
+#books .bk-grid,#watch .bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:8px}
+#books .bk-card,#watch .bk-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column}
+#books .bk-card.feat,#watch .bk-card.feat{grid-column:1/-1;border-color:rgba(201,162,39,.45);background:linear-gradient(120deg,var(--panel),transparent)}
+#books .bk-tag,#watch .bk-tag{font-family:var(--ut);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);margin-bottom:6px}
+#books .bk-card h3,#watch .bk-card h3{font-size:19px;font-weight:400;margin:0 0 3px;line-height:1.18}
+#books .bk-card.feat h3,#watch .bk-card.feat h3{font-size:25px}
+#books .bk-by,#watch .bk-by{font-size:13px;color:var(--dim);margin:0 0 13px}
+#books .bk-btns,#watch .bk-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.xhead{margin:40px 0 4px;font-size:22px;scroll-margin-top:80px}
+#books .bk-btn,#watch .bk-btn{font-family:var(--ut);font-size:12px;letter-spacing:.06em;text-decoration:none;color:var(--brass);
   border:1px solid var(--line);border-radius:22px;padding:8px 14px;transition:.2s}
-#books .bk-btn:hover{border-color:var(--brass)}
-#books .bk-btn.solid{background:var(--brass);color:var(--ink);border-color:var(--brass)}
+#books .bk-btn:hover,#watch .bk-btn:hover{border-color:var(--brass)}
+#books .bk-btn.solid,#watch .bk-btn.solid{background:var(--brass);color:var(--ink);border-color:var(--brass)}
 
 </style>
 
@@ -514,6 +514,7 @@
     <a class="drop-link" href="https://soundquest.dev"><span>For kids</span><b>Sound Wave Quest</b><p>Learn sound and frequency by playing — see the wave, hear the pitch.</p></a>
     <a class="drop-link" href="https://chameleonstudios.app"><span>Wear it</span><b>Chameleon Studios</b><p>Shirts from real travel photos, each marked with a harmonic symbol.</p></a>
     <a class="drop-link" href="#watch"><span>Watch</span><b>The hum, in motion</b><p>Short films in the frequency — caption-first, the hum as the score.</p></a>
+    <a class="drop-link" href="#onx"><span>Follow</span><b>Latest on X</b><p>The newest posts, one tap each.</p></a>
     <a class="drop-link" href="#books"><span>The shelf</span><b>The books</b><p>Kindle, paperback, and read the hum book here.</p></a>
   </div>
 </div>
@@ -871,6 +872,15 @@
       <source src="one-hum.mp4" type="video/mp4">
       Your browser can't play this video — <a href="one-hum.mp4">download it here</a>.
     </video>
+    <h3 class="xhead" id="onx">Latest on X</h3>
+    <p class="lead">The newest posts. Each one opens on X in a new tab.</p>
+    <div class="bk-grid">
+      <div class="bk-card"><span class="bk-tag">On X</span><h3>Riemann and the primes</h3><div class="bk-btns"><a class="bk-btn" href="https://x.com/CliftonWayne78/status/2125580314286125386" target="_blank" rel="noopener">Read the post</a><a class="bk-btn" href="https://x.com/CliftonWayne78/status/2125581078685528427" target="_blank" rel="noopener">The reply</a></div></div>
+      <div class="bk-card"><span class="bk-tag">On X</span><h3>The Room Hums Back</h3><div class="bk-btns"><a class="bk-btn" href="https://x.com/CliftonWayne78/status/2125964485214994861" target="_blank" rel="noopener">Read the post</a></div></div>
+      <div class="bk-card"><span class="bk-tag">On X</span><h3>Math Beats Studio</h3><div class="bk-btns"><a class="bk-btn" href="https://x.com/CliftonWayne78/status/2126302141618782479" target="_blank" rel="noopener">Read the post</a></div></div>
+      <div class="bk-card"><span class="bk-tag">On X</span><h3>Quantum-gravity check</h3><div class="bk-btns"><a class="bk-btn" href="https://x.com/CliftonWayne78/status/2126302172279156756" target="_blank" rel="noopener">Read the post</a></div></div>
+      <div class="bk-card"><span class="bk-tag">On X</span><h3>The First Temple</h3><div class="bk-btns"><a class="bk-btn" href="https://x.com/CliftonWayne78/status/2126304101893910564" target="_blank" rel="noopener">Read the post</a></div></div>
+    </div>
   </div>
 </section>
 
