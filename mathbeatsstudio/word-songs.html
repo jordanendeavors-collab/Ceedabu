@@ -1,0 +1,992 @@
+<title>Word Passport</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one-column passport. Sticky top bar, language chips, mode tabs, one big play area. */
+:root{
+  --bg:#EEF5FF; --paper:#FFFFFF; --ink:#18223B; --muted:#5A6684; --line:#D5E0F2;
+  --sun:#FFC23D; --tomato:#F2553F; --mint:#16A889; --sky:#2F7BEA; --sunInk:#3A2A00;
+  --good:#0E8A5F; --bad:#C8372A; --shadow:0 3px 0 rgba(24,34,59,.14);
+  --display: ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito","Varela Round",system-ui,sans-serif;
+  --body: system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1626; --paper:#1A2440; --ink:#EEF3FF; --muted:#A5B2D2; --line:#2C3A5E;
+  --sun:#FFC23D; --tomato:#FF7A66; --mint:#36D3AF; --sky:#6FA6FF; --sunInk:#3A2A00;
+  --good:#45D69B; --bad:#FF8577; --shadow:0 3px 0 rgba(0,0,0,.45); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1626; --paper:#1A2440; --ink:#EEF3FF; --muted:#A5B2D2; --line:#2C3A5E;
+  --sun:#FFC23D; --tomato:#FF7A66; --mint:#36D3AF; --sky:#6FA6FF; --sunInk:#3A2A00;
+  --good:#45D69B; --bad:#FF8577; --shadow:0 3px 0 rgba(0,0,0,.45); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:16px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:2px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+.logo{width:40px;height:40px;flex:none}
+.top h1{font-size:1.35rem;flex:1;min-width:0;letter-spacing:.01em}
+.stars{display:flex;align-items:center;gap:4px;font-family:var(--display);font-weight:800;background:var(--sun);color:var(--sunInk);padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;flex:none}
+.iconbtn svg{width:22px;height:22px}
+
+.langs{display:flex;gap:8px;overflow-x:auto;padding-block:12px 4px;scrollbar-width:none}
+.langs::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;border:2px solid var(--line);background:var(--paper);font-weight:700;min-height:48px}
+.chip .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:800;color:#fff;letter-spacing:.04em}
+.chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:var(--shadow)}
+.chip .stamp{font-size:.8rem;color:var(--good)}
+
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;padding-block:10px}
+.tab{border:2px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 4px;font-family:var(--display);font-weight:800;font-size:.92rem;min-height:52px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+main{padding-block:6px 40px}
+.panel{display:grid;gap:14px}
+.sub{color:var(--muted);font-size:.95rem;margin:0}
+
+/* Flashcard */
+.cardwrap{perspective:1200px}
+.card{display:grid;width:100%;border:0;padding:0;background:none;text-align:center;transition:transform .5s;transform-style:preserve-3d}
+.card.flipped{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);border:3px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink);padding:26px 18px;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.back{transform:rotateY(180deg)}
+.pic{font-size:5.2rem;line-height:1}
+.en{font-family:var(--display);font-size:2.4rem;font-weight:800}
+.hint{font-size:.9rem;color:var(--muted)}
+.native{font-family:var(--display);font-size:clamp(2rem,9vw,3.3rem);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.roman{font-size:1.2rem;color:var(--muted);font-style:italic}
+.say{display:inline-block;background:var(--sun);color:var(--sunInk);border-radius:12px;padding:6px 12px;font-weight:800;font-size:1.1rem;letter-spacing:.02em}
+.note{font-size:.9rem;color:var(--muted);max-width:32ch}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.big{min-height:56px;padding:12px 20px;border-radius:16px;border:3px solid var(--ink);background:var(--paper);font-family:var(--display);font-weight:800;font-size:1.05rem;box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:8px}
+.big.primary{background:var(--sky);color:#fff;border-color:var(--sky)}
+.big.warm{background:var(--tomato);color:#fff;border-color:var(--tomato)}
+.big:active{transform:translateY(2px);box-shadow:none}
+.big svg{width:22px;height:22px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ink)}
+
+/* Quiz + listen */
+.qcard{background:var(--paper);border:3px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink);padding:22px 16px;text-align:center;display:grid;gap:10px;justify-items:center}
+.progress{height:14px;background:var(--line);border-radius:999px;overflow:hidden}
+.progress b{display:block;height:100%;background:var(--mint);border-radius:999px;transition:width .3s}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{min-height:84px;border-radius:18px;border:3px solid var(--line);background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:var(--display);font-weight:800;font-size:1.15rem}
+.choice span{font-size:2rem;line-height:1}
+.choice.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--paper))}
+.choice.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--paper))}
+.feedback{min-height:1.6em;font-family:var(--display);font-weight:800;font-size:1.15rem;text-align:center}
+.feedback.ok{color:var(--good)} .feedback.no{color:var(--bad)}
+.playbig{width:132px;height:132px;border-radius:50%;border:4px solid var(--ink);background:var(--sun);color:var(--sunInk);display:grid;place-items:center;box-shadow:0 6px 0 var(--ink)}
+.playbig svg{width:60px;height:60px}
+.playbig:active{transform:translateY(3px);box-shadow:0 3px 0 var(--ink)}
+.voicewarn{font-size:.9rem;color:var(--muted);text-align:center;max-width:38ch}
+.done{display:grid;gap:12px;justify-items:center;text-align:center}
+.bigstars{font-size:2.6rem;letter-spacing:.1em;color:var(--sun);-webkit-text-stroke:1px var(--ink)}
+
+/* Roots */
+.roots{display:grid;gap:10px}
+details{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:4px 14px}
+details[open]{border-color:var(--ink)}
+summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 0;font-family:var(--display);font-weight:800;font-size:1.15rem;cursor:pointer;min-height:52px}
+summary::-webkit-details-marker{display:none}
+summary .pic{font-size:1.8rem}
+summary .w{color:var(--muted);font-weight:700;font-size:.95rem;margin-left:auto;text-align:right}
+details ul{margin:0 0 12px;padding-left:20px;display:grid;gap:8px}
+details li.mine{font-weight:700}
+.unsure{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--line);color:var(--ink);border-radius:6px;padding:1px 6px;margin-left:4px}
+
+/* Passport */
+.passport{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.pstamp{background:var(--paper);border:2px dashed var(--line);border-radius:18px;padding:14px 10px;text-align:center;display:grid;gap:6px;justify-items:center;min-width:0}
+.pstamp.got{border-style:solid;border-color:var(--c)}
+.ring{width:72px;height:72px;border-radius:50%;border:4px double var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.2rem;color:var(--muted);transform:rotate(-12deg)}
+.pstamp.got .ring{border-color:var(--c);color:var(--c)}
+.pstamp b{font-family:var(--display)}
+.pstamp small{color:var(--muted);font-variant-numeric:tabular-nums}
+.reset{justify-self:center;background:none;border:0;color:var(--muted);text-decoration:underline;padding:10px;min-height:44px}
+.confirm{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+
+/* Sheet */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(10,15,30,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{background:var(--paper);color:var(--ink);width:100%;max-width:720px;max-height:82vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:grid;gap:12px}
+.sheet ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.legend{font-size:.85rem;color:var(--muted);text-align:center}
+
+/* Quest, Beats, Math */
+.ask{font-size:1.25rem;text-align:center}
+.beats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.beat{min-width:64px;padding:10px 10px 6px;border-radius:14px;border:3px solid var(--line);background:var(--bg);display:grid;gap:2px;justify-items:center;transition:transform .12s,background .12s}
+.beat b{font-family:var(--display);font-size:1.05rem}
+.beat small{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.beat.loud{border-color:var(--sun)}
+.beat.on{background:var(--sun);color:var(--sunInk);transform:scale(1.12)}
+.beat.on small{color:var(--sunInk)}
+.choices.small5{grid-template-columns:repeat(5,1fr)}
+.choices.small5 .choice{min-height:72px}
+.choice .nw{font-size:1.35rem;line-height:1.2}
+.choice:disabled{opacity:.75}
+.numstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.num{border:2px solid var(--line);background:var(--paper);border-radius:14px;padding:8px 2px;display:grid;gap:1px;justify-items:center;min-height:72px;min-width:0}
+.num b{font-family:var(--display);font-size:1.3rem;color:var(--sky)}
+.num span{font-weight:700;font-size:.9rem;overflow-wrap:anywhere;text-align:center}
+.num small{font-size:.72rem;color:var(--muted)}
+.eq{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,11vw,3.4rem);font-variant-numeric:tabular-nums}
+.fact{background:var(--paper);border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin:0;font-size:.95rem}
+.towers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tower{border:3px solid var(--line);background:var(--paper);border-radius:20px 20px 10px 10px;padding:16px 6px 12px;display:grid;gap:4px;justify-items:center;min-height:132px;font-family:var(--display);min-width:0}
+.tower .pic{font-size:2.4rem;filter:grayscale(1);opacity:.55}
+.tower small{color:var(--muted);font-family:var(--body);font-size:.78rem}
+.tower.lit{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 22%,var(--paper));box-shadow:0 0 0 4px color-mix(in srgb,var(--sun) 35%,transparent)}
+.tower.lit .pic{filter:none;opacity:1}
+.beltbar{display:flex;align-items:center;gap:12px;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.beltbar div{display:grid}
+.beltbar small{color:var(--muted)}
+.belt{width:52px;height:18px;border-radius:5px;background:var(--b);border:2px solid var(--ink);position:relative;flex:none}
+.belt::after{content:"";position:absolute;left:50%;top:-5px;width:12px;height:24px;margin-left:-6px;background:var(--b);border:2px solid var(--ink);border-radius:3px}
+.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.steps span{padding:6px 12px;border-radius:999px;border:2px solid var(--line);font-weight:700;font-size:.9rem;color:var(--muted)}
+.steps span.on{border-color:var(--ink);color:var(--ink)}
+.steps span.done{background:var(--mint);border-color:var(--mint);color:#fff}
+/* Song maker and sentences */
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.pw{border:2px solid var(--line);border-bottom:5px solid var(--pc,var(--line));background:var(--paper);border-radius:14px;padding:8px 6px;display:grid;gap:2px;justify-items:center;min-height:64px;min-width:0}
+.pw span{font-size:1.4rem;line-height:1.1;font-family:var(--display);font-weight:800;color:var(--sky)}
+.pw b{font-size:.92rem;overflow-wrap:anywhere;text-align:center}
+.track{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;padding:10px;border:3px dashed var(--line);border-radius:18px;background:var(--paper)}
+.track .empty{width:100%;text-align:center;align-self:center}
+.slot{display:flex;align-items:stretch;border:3px solid var(--pc,var(--ink));border-radius:14px;background:var(--bg);overflow:hidden;transition:transform .12s}
+.slot.on,.wchip.on{background:var(--sun);color:var(--sunInk);transform:scale(1.08)}
+.slotmain{border:0;background:none;color:inherit;padding:8px 10px;display:grid;justify-items:start;gap:1px;text-align:start;min-height:52px}
+.slotmain small{font-size:.72rem;opacity:.85;font-variant-numeric:tabular-nums}
+.slotx{border:0;border-inline-start:2px solid var(--line);background:none;color:inherit;width:40px;font-size:1.3rem;font-weight:800}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.seg button{border:0;background:var(--paper);color:var(--ink);padding:10px 14px;font-weight:800;min-height:48px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tog{display:inline-flex;align-items:center;gap:8px;font-weight:700;min-height:48px}
+.tog input{width:22px;height:22px}
+.poskey{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pk{border-inline-start:6px solid var(--pc);background:var(--paper);border-radius:8px;padding:4px 8px;font-size:.8rem}
+.wline{display:flex;flex-wrap:wrap;gap:6px}
+.wchip{display:grid;justify-items:center;border:2px solid var(--pc);border-top-width:6px;border-radius:12px;padding:6px 10px;background:var(--bg);min-width:52px;transition:transform .12s}
+.wchip b{font-size:1.05rem}
+.wchip small{font-size:.74rem;opacity:.85}
+.wchip i{font-style:normal;font-size:.64rem;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.sentin{flex:1 1 200px;min-width:0;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:0 12px;font:inherit;background:var(--paper);color:var(--ink)}
+.sentpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sentpick .chip{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 12px;font-weight:700;min-height:44px}
+.sentpick .chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.sentrows{display:grid;gap:10px}
+.srow{border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--paper)}
+.srow.mine{border-color:var(--sky);border-width:3px}
+.srow h3{margin:0 0 8px;font-size:1rem}
+.shape{margin:8px 0 0;font-size:.8rem;color:var(--muted)}
+.mini{border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:12px;padding:8px 12px;font-weight:800;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.mini svg{width:18px;height:18px}
+.mini.primary{background:var(--ink);color:var(--bg)}
+.feel{border:2px solid var(--line);border-radius:14px;padding:4px 12px;background:var(--paper)}
+.feel p{margin:8px 0}
+@media (max-width:420px){.tab{font-size:.8rem}.top h1{font-size:1.15rem}.numstrip{grid-template-columns:repeat(5,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="10" fill="var(--tomato)"/><circle cx="20" cy="20" r="9.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M10.5 20h19M20 10.5c3.2 3 3.2 16 0 19M20 10.5c-3.2 3-3.2 16 0 19" fill="none" stroke="#fff" stroke-width="2"/></svg>
+    <h1>Word Passport</h1>
+    <div class="stars" aria-label="Total stars"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><span id="totalStars">0</span></div>
+    <button class="iconbtn" id="themeBtn" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 13.4 3.1C13 3 12.5 3 12 3z"/></svg></button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="langs" id="langs" aria-label="Pick a language"></nav>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <main id="main"></main>
+</div>
+
+<div class="sheet" id="sheet" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheetBox"></div></div>
+
+<script>
+/* ===== Word data ===== */
+const PHRASES = [
+  {id:'hi',     en:'Hi',        pic:'👋'},
+  {id:'bye',    en:'Bye',       pic:'🚶'},
+  {id:'yes',    en:'Yes',       pic:'👍'},
+  {id:'no',     en:'No',        pic:'👎'},
+  {id:'please', en:'Please',    pic:'🙏'},
+  {id:'thanks', en:'Thank you', pic:'💛'}
+];
+
+// w = word, r = romanized (non-Latin scripts only), s = say-it guide (BIG letters = say louder), n = note
+const LANGS = [
+  {id:'es', name:'Spanish', native:'Español', voice:['es-ES','es-MX','es'], color:'#E0453A', words:{
+    hi:{w:'hola',s:'OH-lah'}, bye:{w:'adiós',s:'ah-DYOHS'}, yes:{w:'sí',s:'SEE'}, no:{w:'no',s:'NOH'},
+    please:{w:'por favor',s:'por fah-VOR'}, thanks:{w:'gracias',s:'GRAH-see-ahs'}}},
+  {id:'fr', name:'French', native:'Français', voice:['fr-FR','fr-CA','fr'], color:'#2F5FD0', words:{
+    hi:{w:'bonjour',s:'bohn-ZHOOR'}, bye:{w:'au revoir',s:'oh ruh-VWAHR'}, yes:{w:'oui',s:'WEE'},
+    no:{w:'non',s:'NOHN',n:'Say the n softly through your nose.'}, please:{w:"s'il vous plaît",s:'seel voo PLEH'}, thanks:{w:'merci',s:'mehr-SEE'}}},
+  {id:'de', name:'German', native:'Deutsch', voice:['de-DE','de'], color:'#2E3440', words:{
+    hi:{w:'hallo',s:'HAH-loh'}, bye:{w:'tschüss',s:'CHOOSS',n:'Make an ee sound with round lips for ü. Polite goodbye: auf Wiedersehen.'},
+    yes:{w:'ja',s:'YAH'}, no:{w:'nein',s:'NINE'}, please:{w:'bitte',s:'BIT-uh'}, thanks:{w:'danke',s:'DAHN-kuh'}}},
+  {id:'it', name:'Italian', native:'Italiano', voice:['it-IT','it'], color:'#16935F', words:{
+    hi:{w:'ciao',s:'CHOW',n:'Ciao works for hi and bye with friends.'}, bye:{w:'arrivederci',s:'ah-ree-veh-DEHR-chee'},
+    yes:{w:'sì',s:'SEE'}, no:{w:'no',s:'NOH'}, please:{w:'per favore',s:'pehr fah-VOH-reh'}, thanks:{w:'grazie',s:'GRAHT-see-eh'}}},
+  {id:'pt', name:'Portuguese', native:'Português', voice:['pt-BR','pt-PT','pt'], color:'#0F8C7E', words:{
+    hi:{w:'olá',s:'oh-LAH'}, bye:{w:'tchau',s:'CHOW'}, yes:{w:'sim',s:'SEENG',n:'Hum the end through your nose.'},
+    no:{w:'não',s:'NOWNG',n:'Hum the end through your nose.'}, please:{w:'por favor',s:'por fah-VOR'},
+    thanks:{w:'obrigado',s:'oh-bree-GAH-doo',n:'Boys say obrigado. Girls say obrigada (oh-bree-GAH-dah).'}}},
+  {id:'zh', name:'Chinese', native:'中文', voice:['zh-CN','zh-TW','zh'], color:'#D3302F', words:{
+    hi:{w:'你好',r:'nǐ hǎo',s:'NEE how'}, bye:{w:'再见',r:'zàijiàn',s:'DZAI jyen'},
+    yes:{w:'是',r:'shì',s:'SHIR',n:'Chinese often says yes by repeating the verb. 对 (duì) means "right!"'},
+    no:{w:'不是',r:'bú shì',s:'BOO shir'}, please:{w:'请',r:'qǐng',s:'CHING'}, thanks:{w:'谢谢',r:'xièxie',s:'SHYEH-shyeh'}}},
+  {id:'ja', name:'Japanese', native:'日本語', voice:['ja-JP','ja'], color:'#C2185B', words:{
+    hi:{w:'こんにちは',r:'konnichiwa',s:'kohn-NEE-chee-wah'}, bye:{w:'さようなら',r:'sayōnara',s:'sah-YOH-nah-rah',n:'Friends often say じゃあね (jaa ne), "see ya".'},
+    yes:{w:'はい',r:'hai',s:'HI'}, no:{w:'いいえ',r:'iie',s:'EE-eh'},
+    please:{w:'おねがいします',r:'onegaishimasu',s:'oh-neh-GAI-shee-mahs',n:'When asking for a thing, add ください (kudasai).'},
+    thanks:{w:'ありがとう',r:'arigatō',s:'ah-ree-GAH-toh'}}},
+  {id:'ar', name:'Arabic', native:'العربية', voice:['ar-SA','ar-EG','ar'], color:'#0B7A43', rtl:true, words:{
+    hi:{w:'مرحبا',r:'marḥaban',s:'MAR-ha-ban'}, bye:{w:'مع السلامة',r:'maʿa as-salāma',s:'MAH-ah sah-LAH-mah'},
+    yes:{w:'نعم',r:'naʿam',s:'NAH-am'}, no:{w:'لا',r:'lā',s:'LAH'},
+    please:{w:'من فضلك',r:'min faḍlak',s:'min FAD-lak',n:'To a boy: min faḍlak. To a girl: min faḍlik.'},
+    thanks:{w:'شكرا',r:'shukran',s:'SHOOK-ran'}}},
+  {id:'hi', name:'Hindi', native:'हिन्दी', voice:['hi-IN','hi'], color:'#E07A10', words:{
+    hi:{w:'नमस्ते',r:'namaste',s:'nuh-muh-STAY',n:'Press your palms together. Works for hi and bye.'},
+    bye:{w:'फिर मिलेंगे',r:'phir milenge',s:'fir mi-LEN-gay',n:'Means "we will meet again."'},
+    yes:{w:'हाँ',r:'hā̃',s:'HAAN'}, no:{w:'नहीं',r:'nahī̃',s:'nuh-HEEN'},
+    please:{w:'कृपया',r:'kr̥payā',s:'KRIP-yah'}, thanks:{w:'धन्यवाद',r:'dhanyavād',s:'DHUN-yuh-vaad',n:'Friends also say शुक्रिया (shukriyā).'}}},
+  {id:'ru', name:'Russian', native:'Русский', voice:['ru-RU','ru'], color:'#3949AB', words:{
+    hi:{w:'привет',r:'privet',s:'pree-VYET'}, bye:{w:'пока',r:'poka',s:'pah-KAH'},
+    yes:{w:'да',r:'da',s:'DAH'}, no:{w:'нет',r:'net',s:'NYET'},
+    please:{w:'пожалуйста',r:'pozhaluysta',s:'pah-ZHAH-loo-stah'}, thanks:{w:'спасибо',r:'spasibo',s:'spah-SEE-bah'}}},
+  {id:'la', name:'Latin', native:'Latina', voice:['la','it-IT','it'], color:'#8A6A12', words:{
+    hi:{w:'salvē',s:'SAHL-weh',n:'To a group: salvēte (sahl-WAY-teh).'},
+    bye:{w:'valē',s:'WAH-leh',n:'To a group: valēte (wah-LAY-teh).'},
+    yes:{w:'ita',s:'EE-tah',n:'Latin had no one word for yes. Romans said ita or sīc, "so it is."'},
+    no:{w:'minimē',s:'MIN-ih-meh',n:'Means "not at all."'},
+    please:{w:'quaesō',s:'KWY-soh',n:'Friendly Romans also said amābō tē, "I will love you" (if you do it)!'},
+    thanks:{w:'grātiās tibi',s:'GRAH-tee-ahs TIH-bee',n:'Full form: grātiās tibi agō, "I give you thanks."'}}}
+];
+
+// Where the words came from. lang = which chip to highlight. u = experts aren't sure.
+const ROOTS = {
+  hi:[
+    {lang:'la', t:'Latin salvē means "be healthy!" from salvus, "safe and well." Same family as English salute and safe.'},
+    {lang:'es', t:'Spanish hola: word experts are still not sure where it came from.', u:true},
+    {lang:'fr', t:'French bonjour is bon "good" + jour "day." Jour comes from Latin diurnum, "of the day."'},
+    {lang:'it', t:'Italian ciao comes from old Venetian s-ciào, "I am your servant." Portuguese borrowed it as tchau, meaning bye!'},
+    {lang:'de', t:'German hallo and English hello come from old shouts people used to get someone\'s attention.'},
+    {lang:'zh', t:'Chinese 你好 is two words: 你 "you" + 好 "good."'},
+    {lang:'ja', t:'Japanese こんにちは starts an old sentence: "As for today…" and the rest got dropped.'},
+    {lang:'ar', t:'Arabic marḥaban comes from a root meaning "wide, roomy": there is plenty of room for you here.'},
+    {lang:'hi', t:'Hindi namaste comes from Sanskrit: namaḥ "a bow" + te "to you." I bow to you.'},
+    {lang:'ru', t:'Russian привет means "greeting."'},
+    {lang:null, t:'English hi was a shout for attention back in the 1400s. Hello caught on in the 1800s, and the telephone helped it spread.'}
+  ],
+  bye:[
+    {lang:'la', t:'Latin valē means "be strong!" from valēre. Same family as English value, valid and valiant.'},
+    {lang:'es', t:'Spanish adiós is a Dios, "to God," from Latin ad Deum. French adieu means the same.'},
+    {lang:'de', t:'German tschüss traveled through northern Germany from the same "to God" goodbye as adiós and adieu.'},
+    {lang:'fr', t:'French au revoir means "until seeing again." Voir comes from Latin vidēre, "to see," like English video.'},
+    {lang:'it', t:'Italian arrivederci means "until we see each other again," from the same Latin vidēre.'},
+    {lang:'pt', t:'Portuguese tchau was borrowed from Italian ciao.'},
+    {lang:'zh', t:'Chinese 再见 is 再 "again" + 见 "see."'},
+    {lang:'ja', t:'Japanese さようなら comes from sayō nara, "if that is how it is (then…)."'},
+    {lang:'ar', t:'Arabic maʿa as-salāma means "with safety." Salāma shares its root with salaam, "peace."'},
+    {lang:'hi', t:'Hindi phir milenge means "we will meet again."'},
+    {lang:'ru', t:'Russian пока means "for now."'},
+    {lang:null, t:'English goodbye was once "God be with ye," squished together over hundreds of years. Good day and good night helped turn God into good.'}
+  ],
+  yes:[
+    {lang:'la', t:'Latin had no single word for yes! Romans said ita or sīc, "so, thus." Sīc grew into Spanish and Italian sí and Portuguese sim.'},
+    {lang:'es', t:'Spanish sí comes from Latin sīc, "so."'},
+    {lang:'it', t:'Italian sì comes from Latin sīc, "so."'},
+    {lang:'pt', t:'Portuguese sim comes from Latin sīc, "so."'},
+    {lang:'fr', t:'French oui comes from Old French oïl, from Latin hoc ille, "this (is) it."'},
+    {lang:'de', t:'German ja is a cousin of the old English word yea.'},
+    {lang:'zh', t:'Chinese 是 means "is" or "that\'s right." People often say yes by repeating the verb from the question.'},
+    {lang:null, t:'English yes comes from Old English gēse, probably gēa "so" + sī "may it be."'}
+  ],
+  no:[
+    {lang:'la', t:'Latin minimē means "least of all," from minimus, "smallest." Same family as English minimum and mini.'},
+    {lang:'fr', t:'French non comes from Latin nōn, "not."'},
+    {lang:'es', t:'Spanish no comes from Latin nōn, "not."'},
+    {lang:'it', t:'Italian no comes from Latin nōn, "not."'},
+    {lang:'pt', t:'Portuguese não comes from Latin nōn, "not."'},
+    {lang:'de', t:'German nein comes from old words meaning "not one."'},
+    {lang:'ru', t:'Russian нет comes from an old phrase meaning "there is not."'},
+    {lang:'zh', t:'Chinese 不 means "not," so 不是 is "not is."'},
+    {lang:null, t:'English no comes from Old English nā: ne "not" + ā "ever."'}
+  ],
+  please:[
+    {lang:'la', t:'Latin quaesō means "I ask," from quaerere, "to seek." Same family as English question, quest and query.'},
+    {lang:'fr', t:'French s\'il vous plaît means "if it pleases you," from Latin placēre, "to please." English please comes from the same word.'},
+    {lang:'es', t:'Spanish por favor means "as a favor," from Latin favor, "kindness."'},
+    {lang:'it', t:'Italian per favore means "as a favor," from Latin favor.'},
+    {lang:'pt', t:'Portuguese por favor means "as a favor," from Latin favor.'},
+    {lang:'de', t:'German bitte comes from bitten, "to ask."'},
+    {lang:'ru', t:'Russian пожалуйста starts with пожалуй, "be kind enough." Experts still debate where the -ста ending came from.', u:true},
+    {lang:'zh', t:'Chinese 请 also means "to invite."'},
+    {lang:'ja', t:'Japanese おねがいします means "I make a request." Negai means "a wish."'},
+    {lang:'ar', t:'Arabic min faḍlak means "from your kindness."'},
+    {lang:'hi', t:'Hindi कृपया means "with kindness," from Sanskrit kṛpā, "kindness."'}
+  ],
+  thanks:[
+    {lang:'la', t:'Latin grātia means "favor, thanks." It grew into Spanish gracias, Italian grazie and English grace and grateful.'},
+    {lang:'es', t:'Spanish gracias comes from Latin grātiās, "thanks."'},
+    {lang:'it', t:'Italian grazie comes from Latin grātiae, "thanks."'},
+    {lang:'pt', t:'Portuguese obrigado means "obliged," like saying "I owe you one." From Latin obligātus.'},
+    {lang:'fr', t:'French merci comes from Latin mercēs, "pay, reward." Later it also meant mercy.'},
+    {lang:'de', t:'German danke and English thank are cousins, and both are related to think: you keep someone in your thoughts.'},
+    {lang:'ru', t:'Russian спасибо comes from спаси Бог, "God save (you)."'},
+    {lang:'ja', t:'Japanese ありがとう comes from arigatai, "rare, hard to find." Such kindness is rare!'},
+    {lang:'ar', t:'Arabic shukran comes from the root sh-k-r, "gratitude."'},
+    {lang:'hi', t:'Hindi धन्यवाद is Sanskrit dhanya "blessed" + vāda "saying."'},
+    {lang:'zh', t:'Chinese 谢谢 is just "thank" said twice.'}
+  ]
+};
+
+/* ===== Numbers 1 to 10 (for the Math tab and the Quest) ===== */
+const NUMBERS = {
+  es:['uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'],
+  fr:['un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix'],
+  de:['eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn'],
+  it:['uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci'],
+  pt:['um','dois','três','quatro','cinco','seis','sete','oito','nove','dez'],
+  zh:[['一','yī'],['二','èr'],['三','sān'],['四','sì'],['五','wǔ'],['六','liù'],['七','qī'],['八','bā'],['九','jiǔ'],['十','shí']],
+  ja:[['いち','ichi'],['に','ni'],['さん','san'],['よん','yon'],['ご','go'],['ろく','roku'],['なな','nana'],['はち','hachi'],['きゅう','kyū'],['じゅう','jū']],
+  ar:[['واحد','wāḥid'],['اثنان','ithnān'],['ثلاثة','thalātha'],['أربعة','arbaʿa'],['خمسة','khamsa'],['ستة','sitta'],['سبعة','sabʿa'],['ثمانية','thamāniya'],['تسعة','tisʿa'],['عشرة','ʿashara']],
+  hi:[['एक','ek'],['दो','do'],['तीन','tīn'],['चार','chār'],['पाँच','pā̃ch'],['छह','chah'],['सात','sāt'],['आठ','āṭh'],['नौ','nau'],['दस','das']],
+  ru:[['один','odin'],['два','dva'],['три','tri'],['четыре','chetyre'],['пять','pyat'],['шесть','shest'],['семь','sem'],['восемь','vosem'],['девять','devyat'],['десять','desyat']],
+  la:['ūnus','duo','trēs','quattuor','quīnque','sex','septem','octō','novem','decem']
+};
+const NUM_FACTS = {
+  la:'Latin septem, octō, novem and decem gave us September, October, November and December. They were months 7 to 10 on the first Roman calendar!',
+  ar:'The digits we write (1, 2, 3) are called Arabic numerals. They started in India and came to Europe through Arabic books.',
+  hi:'Our 1 to 9 and the idea of zero started in India. Look how Hindi digits like ३ and २ still look a little like ours.',
+  zh:'Chinese 一, 二, 三 are one, two and three lines. Count the strokes!',
+  es:'Spanish seis, Italian sei, French six and English six all come from the same old word as Latin sex.',
+  it:'Italian dieci, Spanish diez and French dix all come from Latin decem, ten. So does decimal.',
+  fr:'French counts in twenties later on: 80 is quatre-vingts, "four twenties."',
+  pt:'Portuguese dois and Spanish dos both come from Latin duo, two. So does English duet.',
+  de:'German acht and English eight are cousins, and so are Latin octō and octopus (eight arms).',
+  ru:'Russian три and English three are distant cousins from a language spoken about 6,000 years ago.',
+  ja:'Japanese has two ways to count. You are learning the one borrowed from Chinese: いち, に, さん.'
+};
+// Quazart's Quest belt colors, earned with stars in each language
+const BELTS = [['White','#f4f4f4'],['Yellow','#f5d000'],['Orange','#f28a1a'],['Green','#2e9e4f'],['Blue','#2563c9'],['Purple','#7b3fc4'],['Red','#d22f2f'],['Brown','#7a4a24'],['Black','#161616']];
+const STARS_PER_BELT = 6;
+
+/* ===== Saved progress (per device only) ===== */
+const KEY = 'wordPassport.v1';
+let saved = {lang:'es', mode:'cards', stars:{}, stamps:{}, towers:{}, songs:{}, theme:null};
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) saved = Object.assign(saved, s); } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e) {} }
+
+/* ===== Theme ===== */
+function applyTheme(){ if (saved.theme) document.documentElement.setAttribute('data-theme', saved.theme); }
+applyTheme();
+document.getElementById('themeBtn').onclick = () => {
+  const isDark = saved.theme ? saved.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  saved.theme = isDark ? 'light' : 'dark'; applyTheme(); save();
+};
+
+/* ===== Speech ===== */
+let voices = [];
+function loadVoices(){ try { voices = speechSynthesis.getVoices() || []; } catch(e) { voices = []; } }
+if ('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function findVoice(lang){
+  for (const code of lang.voice){
+    const c = code.toLowerCase();
+    const v = voices.find(v => v.lang && v.lang.toLowerCase().replace('_','-') === c)
+           || voices.find(v => v.lang && v.lang.toLowerCase().replace('_','-').split('-')[0] === c.split('-')[0]);
+    if (v) return {v, code};
+  }
+  return null;
+}
+function voiceNote(lang){
+  if (!('speechSynthesis' in window)) return 'This browser has no talking voice. Use the yellow sound-it-out guide.';
+  const f = findVoice(lang);
+  if (!f) return 'No ' + lang.name + ' voice on this device yet. Use the yellow sound-it-out guide.';
+  if (lang.id === 'la') return 'Phones have no Latin voice, so an Italian voice reads it. Real Roman Latin says v like w: use the yellow guide.';
+  return '';
+}
+function speak(lang, text){
+  if (!('speechSynthesis' in window)) return false;
+  const f = findVoice(lang); if (!f) return false;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(lang.id === 'la' ? text.normalize('NFD').replace(/[̀-ͯ]/g,'') : text);
+    u.voice = f.v; u.lang = f.v.lang; u.rate = 0.8;
+    speechSynthesis.speak(u); return true;
+  } catch(e) { return false; }
+}
+
+/* ===== Helpers ===== */
+const $ = s => document.querySelector(s);
+const el = (tag, attrs={}, ...kids) => { const e = document.createElement(tag);
+  for (const k in attrs){ if (k === 'class') e.className = attrs[k]; else if (k.startsWith('on')) e[k] = attrs[k]; else if (k === 'html') e.innerHTML = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  for (const k of kids) if (k != null) e.append(k); return e; };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const curLang = () => LANGS.find(l => l.id === saved.lang) || LANGS[0];
+const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+function nativeEl(lang, word, cls){ const n = el('div', {class: cls || 'native', lang: lang.id}, word.w); if (lang.rtl) n.dir = 'rtl'; return n; }
+function addStars(n){ saved.stars[saved.lang] = (saved.stars[saved.lang] || 0) + n; save(); updateStars(); }
+function updateStars(){ $('#totalStars').textContent = Object.values(saved.stars).reduce((a,b) => a + b, 0); }
+
+/* ===== Modes =====
+   Each mode: {id, label, render(root, lang)}.
+   A new game plugs in by adding one entry here. */
+const MODES = [
+  {id:'cards',    label:'Cards',    render: renderCards},
+  {id:'listen',   label:'Listen',   render: renderListen},
+  {id:'quiz',     label:'Quiz',     render: renderQuiz},
+  {id:'quest',    label:'Quest',    render: (r, l) => renderQuest(r, l)},
+  {id:'beats',    label:'Beats',    render: (r, l) => renderBeats(r, l)},
+  {id:'math',     label:'Math',     render: (r, l) => renderMath(r, l)},
+  {id:'sentences',label:'Sentences',render: (r, l) => renderSentences(r, l)},
+  {id:'song',     label:'Song',     render: (r, l) => renderSong(r, l)},
+  {id:'roots',    label:'Roots',    render: renderRoots},
+  {id:'passport', label:'Passport', render: renderPassport}
+];
+
+/* Cards: picture + English on front, the word on the back */
+let cardIdx = 0;
+function renderCards(root, lang){
+  const p = PHRASES[cardIdx], w = lang.words[p.id];
+  const card = el('button', {class:'card', 'aria-label':'Flip card'});
+  const front = el('div', {class:'face'}, el('div', {class:'pic'}, p.pic), el('div', {class:'en'}, p.en),
+    el('div', {class:'hint'}, 'Tap to see it in ' + lang.name));
+  const back = el('div', {class:'face back'},
+    nativeEl(lang, w), w.r ? el('div', {class:'roman'}, w.r) : null,
+    el('div', {class:'say'}, w.s), w.n ? el('div', {class:'note'}, w.n) : null);
+  card.append(front, back);
+  card.onclick = () => { card.classList.toggle('flipped'); if (card.classList.contains('flipped')) speak(lang, w.w); };
+  const listenBtn = el('button', {class:'big primary', html: SPEAKER + ' Hear it', onclick: () => speak(lang, w.w)});
+  const rootBtn = el('button', {class:'big', onclick: () => openRoots(p.id)}, 'Where is it from?');
+  const dots = el('div', {class:'dots', 'aria-hidden':'true'}, ...PHRASES.map((_, i) => el('i', {class: i === cardIdx ? 'on' : ''})));
+  const prev = el('button', {class:'big', 'aria-label':'Previous card', onclick: () => { cardIdx = (cardIdx + PHRASES.length - 1) % PHRASES.length; render(); }}, '◀ Back');
+  const next = el('button', {class:'big warm', 'aria-label':'Next card', onclick: () => { cardIdx = (cardIdx + 1) % PHRASES.length; render(); }}, 'Next ▶');
+  const note = voiceNote(lang);
+  root.append(el('div', {class:'cardwrap'}, card), el('div', {class:'row'}, listenBtn, rootBtn),
+    note ? el('p', {class:'voicewarn'}, note) : null,
+    el('div', {class:'nav'}, prev, dots, next),
+    el('p', {class:'legend'}, 'BIG letters in the yellow guide mean say that part louder.'));
+}
+
+/* Shared round engine for Listen and Quiz */
+let round = null;
+function newRound(kind){ round = {kind, order: shuffle(PHRASES), i: 0, right: 0, answered: false}; }
+function renderRound(root, lang, kind){
+  if (!round || round.kind !== kind || round.lang !== lang.id){ newRound(kind); round.lang = lang.id; }
+  if (round.i >= round.order.length){
+    const perfect = round.right === round.order.length;
+    if (perfect && !round.stamped){ saved.stamps[lang.id] = true; save(); round.stamped = true; renderLangs(); }
+    root.append(el('div', {class:'qcard done'},
+      el('h2', {}, perfect ? 'Perfect! Passport stamped!' : 'Round done!'),
+      el('div', {class:'bigstars', 'aria-label': round.right + ' stars'}, '★'.repeat(round.right) || '☆'),
+      el('p', {class:'sub'}, 'You got ' + round.right + ' of ' + round.order.length + ' in ' + lang.name + '.'),
+      el('button', {class:'big primary', onclick: () => { newRound(kind); round.lang = lang.id; render(); if (kind === 'listen') speak(lang, lang.words[round.order[0].id].w); }}, 'Play again')));
+    return;
+  }
+  const p = round.order[round.i], w = lang.words[p.id];
+  const pct = Math.round(round.i / round.order.length * 100);
+  root.append(el('div', {class:'progress', role:'progressbar', 'aria-valuenow': pct, 'aria-valuemin':0, 'aria-valuemax':100}, el('b', {style:'width:' + pct + '%'})));
+  const note = voiceNote(lang);
+  const canSpeak = !note || lang.id === 'la';
+  let prompt;
+  if (kind === 'listen' && canSpeak){
+    prompt = el('div', {class:'qcard'}, el('h2', {}, 'What did you hear?'),
+      el('button', {class:'playbig', 'aria-label':'Play the word', html: SPEAKER, onclick: () => speak(lang, w.w)}),
+      el('p', {class:'sub'}, 'Tap the yellow button to hear it again.'));
+  } else {
+    prompt = el('div', {class:'qcard'}, el('h2', {}, 'What does this mean?'), nativeEl(lang, w),
+      w.r ? el('div', {class:'roman'}, w.r) : null,
+      el('button', {class:'big', html: SPEAKER + ' Hear it', onclick: () => speak(lang, w.w)}));
+  }
+  const n = kind === 'listen' ? 3 : 4;
+  const opts = shuffle([p, ...shuffle(PHRASES.filter(x => x.id !== p.id)).slice(0, n - 1)]);
+  const fb = el('div', {class:'feedback', 'aria-live':'polite'});
+  const choices = el('div', {class:'choices'});
+  const nextBtn = el('button', {class:'big warm', hidden:'', onclick: () => {
+    round.i++; round.answered = false; render();
+    if (kind === 'listen' && canSpeak && round.i < round.order.length) speak(lang, lang.words[round.order[round.i].id].w);
+  }}, 'Next ▶');
+  opts.forEach(o => {
+    const b = el('button', {class:'choice'}, el('span', {}, o.pic), o.en);
+    b.onclick = () => {
+      if (round.answered) return; round.answered = true;
+      if (o.id === p.id){ b.classList.add('right'); round.right++; addStars(1); fb.className = 'feedback ok'; fb.textContent = 'Yes! ' + w.w + ' = ' + p.en; }
+      else { b.classList.add('wrong'); [...choices.children][opts.indexOf(p)].classList.add('right'); fb.className = 'feedback no'; fb.textContent = 'Almost! ' + w.w + ' = ' + p.en; }
+      speak(lang, w.w); nextBtn.hidden = false; nextBtn.focus();
+    };
+    choices.append(b);
+  });
+  root.append(prompt, choices, fb, el('div', {class:'row'}, nextBtn), note ? el('p', {class:'voicewarn'}, kind === 'listen' && !canSpeak ? note + ' Reading mode is on.' : note) : null);
+}
+function renderListen(root, lang){ renderRound(root, lang, 'listen'); }
+function renderQuiz(root, lang){ renderRound(root, lang, 'quiz'); }
+
+/* Roots: where every word came from */
+function rootsList(pid, lang){
+  const ul = el('ul');
+  const items = ROOTS[pid].slice().sort((a, b) => (b.lang === lang.id) - (a.lang === lang.id));
+  items.forEach(r => { const li = el('li', {class: r.lang === lang.id ? 'mine' : ''}, r.t); if (r.u) li.append(el('span', {class:'unsure'}, 'Not sure')); ul.append(li); });
+  return ul;
+}
+function renderRoots(root, lang){
+  root.append(el('p', {class:'sub'}, 'Many of these words grew out of Latin, the language of ancient Rome. Tap a word to dig up its roots.'));
+  const box = el('div', {class:'roots'});
+  PHRASES.forEach(p => {
+    const w = lang.words[p.id];
+    const sum = el('summary', {}, el('span', {class:'pic'}, p.pic), p.en, el('span', {class:'w', lang: lang.id}, w.w));
+    box.append(el('details', {}, sum, rootsList(p.id, lang)));
+  });
+  root.append(box);
+}
+function openRoots(pid){
+  const lang = curLang(), p = PHRASES.find(x => x.id === pid);
+  const box = $('#sheetBox'); box.innerHTML = '';
+  box.append(el('h2', {id:'sheetTitle'}, p.pic + ' Where "' + p.en + '" came from'), rootsList(pid, lang),
+    el('button', {class:'big primary', onclick: closeSheet}, 'Got it'));
+  $('#sheet').hidden = false; box.querySelector('button').focus();
+}
+function closeSheet(){ $('#sheet').hidden = true; }
+$('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* Passport: stamps and stars per language */
+let confirmReset = false;
+function renderPassport(root){
+  const got = LANGS.filter(l => saved.stamps[l.id]).length;
+  root.append(el('p', {class:'sub'}, 'Get every answer right in a Listen or Quiz round to stamp that language. Every 6 stars earns a new belt. ' + got + ' of ' + LANGS.length + ' stamped.'));
+  const grid = el('div', {class:'passport'});
+  LANGS.forEach(l => {
+    const has = !!saved.stamps[l.id];
+    const s = el('div', {class:'pstamp' + (has ? ' got' : ''), style:'--c:' + l.color},
+      el('div', {class:'ring'}, has ? l.id.toUpperCase() : '?'), el('b', {}, l.name),
+      el('small', {}, '★ ' + (saved.stars[l.id] || 0) + ' · ' + beltFor(l.id).name + ' belt'),
+      el('small', {}, PHRASES.filter(p => (saved.towers[l.id] || {})[p.id]).length + ' of 6 towers'));
+    grid.append(s);
+  });
+  root.append(grid);
+  if (!confirmReset) root.append(el('button', {class:'reset', onclick: () => { confirmReset = true; render(); }}, 'Start my passport over'));
+  else root.append(el('div', {class:'confirm'}, el('span', {}, 'Erase all stars and stamps?'),
+    el('button', {class:'big warm', onclick: () => { saved.stars = {}; saved.stamps = {}; saved.towers = {}; quest = null; save(); confirmReset = false; updateStars(); renderLangs(); render(); }}, 'Yes, erase'),
+    el('button', {class:'big', onclick: () => { confirmReset = false; render(); }}, 'Keep them')));
+}
+
+/* ===== Shared bits for Quest, Beats and Math ===== */
+function numWord(lang, n){ const x = NUMBERS[lang.id][n - 1]; return Array.isArray(x) ? {w:x[0], r:x[1]} : {w:x}; }
+function numeral(lang, n){
+  if (lang.id === 'la') return ['I','II','III','IV','V','VI','VII','VIII','IX','X'][n - 1];
+  if (lang.id === 'ar') return String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  if (lang.id === 'hi') return String(n).replace(/\d/g, d => '०१२३४५६७८९'[d]);
+  return String(n);
+}
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function makeProblem(){
+  const a = rnd(1, 10), op = ['+','−','×','÷'][rnd(0, 3)];
+  if (op === '+'){ const x = rnd(0, a - 1); return {text: x + ' + ' + (a - x), a}; }
+  if (op === '−'){ const y = rnd(1, 9); return {text: (a + y) + ' − ' + y, a}; }
+  if (op === '×'){ const f = []; for (let i = 1; i <= a; i++) if (a % i === 0) f.push(i); const x = f[rnd(0, f.length - 1)]; return {text: x + ' × ' + (a / x), a}; }
+  const d = rnd(2, 5); return {text: (a * d) + ' ÷ ' + d, a};
+}
+function numberOptions(a){ const pool = shuffle([1,2,3,4,5,6,7,8,9,10].filter(n => n !== a)).sort((x, y) => Math.abs(x - a) - Math.abs(y - a)).slice(0, 5); return shuffle([a, ...shuffle(pool).slice(0, 3)]); }
+function syllables(guide){ return guide.split(/[\s-]+/).filter(Boolean).map(s => ({s, loud: /[A-Z]/.test(s) && s === s.toUpperCase()})); }
+function beltFor(id){ const s = saved.stars[id] || 0; const i = Math.min(BELTS.length - 1, Math.floor(s / STARS_PER_BELT)); return {name: BELTS[i][0], color: BELTS[i][1], next: i < BELTS.length - 1 ? STARS_PER_BELT * (i + 1) - s : 0}; }
+// Choice grid: items [{big, small, ok}], retry until right; star only on first try
+function choiceGrid(items, opts){
+  const box = el('div', {class:'choices'}); let first = true, done = false;
+  items.forEach(it => {
+    const b = el('button', {class:'choice'}, el('span', {class: it.cls || ''}, it.big), it.small || '');
+    if (it.lang) b.querySelector('span').setAttribute('lang', it.lang);
+    b.onclick = () => {
+      if (done) return;
+      if (it.ok){ done = true; b.classList.add('right'); if (first) addStars(1); opts.onRight(first); }
+      else { first = false; b.classList.add('wrong'); b.disabled = true; opts.onWrong && opts.onWrong(it); }
+    };
+    box.append(b);
+  });
+  return box;
+}
+
+/* ===== Beats (inspired by Math Beats Studio: pitch is a frequency in Hz) ===== */
+let audioCtx = null;
+function beep(t, hz, loud){
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'triangle'; o.frequency.value = hz;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(loud ? 0.5 : 0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+  o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.35);
+}
+function playBeats(segs, blocks, after){
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume && audioCtx.resume(); } catch(e) { audioCtx = null; }
+  const t0 = audioCtx ? audioCtx.currentTime + 0.05 : 0;
+  segs.forEach((sg, i) => {
+    if (audioCtx) beep(t0 + i * 0.5, sg.loud ? 440 : 220, sg.loud);
+    setTimeout(() => { blocks.forEach(b => b.classList.remove('on')); if (blocks[i]) blocks[i].classList.add('on'); }, i * 500);
+  });
+  setTimeout(() => { blocks.forEach(b => b.classList.remove('on')); after && after(); }, segs.length * 500 + 150);
+}
+let beatIdx = 0;
+function renderBeats(root, lang){
+  const p = PHRASES[beatIdx], w = lang.words[p.id], segs = syllables(w.s);
+  root.append(el('p', {class:'sub'}, 'Every word has a beat. Loud beats ring at 440 Hz, soft beats at 220 Hz. 440 is 220 × 2, which is one octave up.'));
+  const blocks = segs.map(sg => el('div', {class:'beat' + (sg.loud ? ' loud' : '')}, el('b', {}, sg.s), el('small', {}, (sg.loud ? 440 : 220) + ' Hz')));
+  const fb = el('div', {class:'feedback', 'aria-live':'polite'});
+  const max = Math.max(5, segs.length);
+  const opts = []; for (let n = 1; n <= max; n++) opts.push({big: String(n), small: n === 1 ? 'beat' : 'beats', ok: n === segs.length});
+  const card = el('div', {class:'qcard'}, el('div', {class:'pic'}, p.pic), nativeEl(lang, w), w.r ? el('div', {class:'roman'}, w.r) : null,
+    el('div', {class:'beats'}, ...blocks),
+    el('button', {class:'big primary', html: SPEAKER + ' Play the beat', onclick: () => playBeats(segs, blocks, () => speak(lang, w.w))}));
+  const grid = choiceGrid(opts, {
+    onRight: first => { fb.className = 'feedback ok'; fb.textContent = (first ? 'Yes! ' : 'Got it! ') + segs.length + ' × ½ second = ' + (segs.length / 2) + (segs.length === 2 ? ' second' : ' seconds'); nextBtn.hidden = false; },
+    onWrong: () => { fb.className = 'feedback no'; fb.textContent = 'Clap along and try again!'; }
+  });
+  grid.classList.add('small5');
+  const nextBtn = el('button', {class:'big warm', hidden:'', onclick: () => { beatIdx = (beatIdx + 1) % PHRASES.length; render(); }}, 'Next word ▶');
+  root.append(card, el('h2', {class:'ask'}, 'How many beats?'), grid, fb, el('div', {class:'row'}, nextBtn),
+    el('p', {class:'legend'}, 'One beat = one part of the yellow sound guide. Each beat lasts ½ second.'));
+}
+
+/* ===== Math (number words 1 to 10 and equations answered in the language) ===== */
+let mathProb = null, mathLang = null;
+function renderMath(root, lang){
+  if (!mathProb || mathLang !== lang.id){ mathProb = makeProblem(); mathLang = lang.id; }
+  const strip = el('div', {class:'numstrip'});
+  for (let n = 1; n <= 10; n++){ const nw = numWord(lang, n);
+    strip.append(el('button', {class:'num', 'aria-label': n + ': ' + nw.w, onclick: () => speak(lang, nw.w)}, el('b', {}, numeral(lang, n)), el('span', {lang: lang.id}, nw.w), nw.r ? el('small', {}, nw.r) : null)); }
+  const fb = el('div', {class:'feedback', 'aria-live':'polite'});
+  const items = numberOptions(mathProb.a).map(n => { const nw = numWord(lang, n); return {big: nw.w, small: nw.r || '', ok: n === mathProb.a, lang: lang.id, cls:'nw'}; });
+  const nextBtn = el('button', {class:'big warm', hidden:'', onclick: () => { mathProb = makeProblem(); render(); }}, 'Next problem ▶');
+  const grid = choiceGrid(items, {
+    onRight: first => { const nw = numWord(lang, mathProb.a); fb.className = 'feedback ok'; fb.textContent = (first ? 'Yes! ' : 'Got it! ') + mathProb.text + ' = ' + mathProb.a + ' = ' + nw.w; speak(lang, nw.w); nextBtn.hidden = false; },
+    onWrong: () => { fb.className = 'feedback no'; fb.textContent = 'Not that one. Check the number row above!'; }
+  });
+  root.append(el('h2', {class:'ask'}, 'Count to ten in ' + lang.name), strip,
+    el('div', {class:'qcard'}, el('p', {class:'sub'}, 'Solve it, then tap the answer in ' + lang.name), el('div', {class:'eq'}, mathProb.text + ' = ?')),
+    grid, fb, el('div', {class:'row'}, nextBtn), el('p', {class:'fact'}, NUM_FACTS[lang.id]));
+}
+
+/* ===== Six Signal Quest: the six phrases are six signal towers ===== */
+let quest = null;
+function towersFor(id){ saved.towers = saved.towers || {}; return saved.towers[id] = saved.towers[id] || {}; }
+function renderQuest(root, lang){
+  const lit = towersFor(lang.id);
+  if (!quest || quest.lang !== lang.id){
+    const belt = beltFor(lang.id), count = PHRASES.filter(p => lit[p.id]).length;
+    root.append(el('div', {class:'beltbar'}, el('span', {class:'belt', style:'--b:' + belt.color}), el('div', {}, el('b', {}, belt.name + ' Belt in ' + lang.name),
+      el('small', {}, belt.next ? belt.next + ' more ★ to the next belt' : 'Top belt. Amazing!'))));
+    root.append(el('p', {class:'sub'}, 'Light all six signal towers. Each tower has 3 challenges: the word, a math problem in ' + lang.name + ', and the beat. ' + count + ' of 6 lit.'));
+    const grid = el('div', {class:'towers'});
+    PHRASES.forEach(p => grid.append(el('button', {class:'tower' + (lit[p.id] ? ' lit' : ''), onclick: () => { quest = {lang: lang.id, pid: p.id, step: 0, prob: makeProblem()}; render(); }},
+      el('span', {class:'pic'}, p.pic), el('b', {}, p.en), el('small', {}, lit[p.id] ? 'Lit' : 'Tap to start'))));
+    root.append(grid);
+    if (count === 6) root.append(el('div', {class:'qcard done'}, el('h2', {}, 'All six signals lit in ' + lang.name + '!'), el('p', {class:'sub'}, 'Pick another language and light its towers too.')));
+    return;
+  }
+  const p = PHRASES.find(x => x.id === quest.pid), w = lang.words[p.id];
+  const steps = ['Word','Math','Beat'];
+  root.append(el('div', {class:'steps'}, ...steps.map((s, i) => el('span', {class: i < quest.step ? 'done' : i === quest.step ? 'on' : ''}, (i + 1) + '. ' + s))));
+  const fb = el('div', {class:'feedback', 'aria-live':'polite'});
+  const go = el('button', {class:'big warm', hidden:''}, quest.step < 2 ? 'Next challenge ▶' : 'Light the tower ▶');
+  go.onclick = () => { if (quest.step < 2){ quest.step++; render(); } else { lit[p.id] = true; save(); quest = null; render(); } };
+  const wrong = () => { fb.className = 'feedback no'; fb.textContent = 'Try again, you can do it!'; };
+  const right = msg => first => { fb.className = 'feedback ok'; fb.textContent = (first ? '★ ' : '') + msg; go.hidden = false; };
+  let card, grid;
+  if (quest.step === 0){
+    card = el('div', {class:'qcard'}, el('h2', {}, 'What does this signal mean?'), nativeEl(lang, w), w.r ? el('div', {class:'roman'}, w.r) : null,
+      el('button', {class:'big', html: SPEAKER + ' Hear it', onclick: () => speak(lang, w.w)}));
+    grid = choiceGrid(shuffle([p, ...shuffle(PHRASES.filter(x => x.id !== p.id)).slice(0, 3)]).map(o => ({big: o.pic, small: o.en, ok: o.id === p.id})),
+      {onRight: right(w.w + ' = ' + p.en), onWrong: wrong});
+  } else if (quest.step === 1){
+    const a = quest.prob.a;
+    card = el('div', {class:'qcard'}, el('h2', {}, 'Power up the tower'), el('div', {class:'eq'}, quest.prob.text + ' = ?'), el('p', {class:'sub'}, 'Answer in ' + lang.name + '. The Math tab has the number row.'));
+    grid = choiceGrid(numberOptions(a).map(n => { const nw = numWord(lang, n); return {big: nw.w, small: nw.r || '', ok: n === a, lang: lang.id, cls:'nw'}; }),
+      {onRight: right(quest.prob.text + ' = ' + numWord(lang, a).w), onWrong: wrong});
+  } else {
+    const segs = syllables(w.s);
+    const blocks = segs.map(sg => el('div', {class:'beat' + (sg.loud ? ' loud' : '')}, el('b', {}, sg.s), el('small', {}, (sg.loud ? 440 : 220) + ' Hz')));
+    card = el('div', {class:'qcard'}, el('h2', {}, 'Send the signal: how many beats?'), nativeEl(lang, w), el('div', {class:'beats'}, ...blocks),
+      el('button', {class:'big primary', html: SPEAKER + ' Play the beat', onclick: () => playBeats(segs, blocks, () => speak(lang, w.w))}));
+    const max = Math.max(5, segs.length), opts = [];
+    for (let n = 1; n <= max; n++) opts.push({big: String(n), small: n === 1 ? 'beat' : 'beats', ok: n === segs.length});
+    grid = choiceGrid(opts, {onRight: right(segs.length + (segs.length === 1 ? ' beat. Signal sent!' : ' beats. Signal sent!')), onWrong: wrong});
+    grid.classList.add('small5');
+  }
+  root.append(card, grid, fb, el('div', {class:'row'}, el('button', {class:'big', onclick: () => { quest = null; render(); }}, '◀ Towers'), go));
+}
+
+/* ===== Word chords: every kind of word brings its own chord (all from the key of C) =====
+   This is a game design choice, so kids hear the shape of a sentence. */
+const POS = {
+  n:  {name:'Noun',        chord:'C major', num:'I',   hz:[262,330,392], c:'#2F7BEA'},
+  v:  {name:'Verb',        chord:'G major', num:'V',   hz:[196,247,294], c:'#F2553F'},
+  a:  {name:'Adjective',   chord:'A minor', num:'vi',  hz:[220,262,330], c:'#9B51E0'},
+  p:  {name:'Pronoun',     chord:'F major', num:'IV',  hz:[175,220,262], c:'#16A889'},
+  g:  {name:'Greeting',    chord:'E minor', num:'iii', hz:[165,196,247], c:'#E0A100'},
+  num:{name:'Number',      chord:'D minor', num:'ii',  hz:[147,175,220], c:'#0E8FA8'},
+  x:  {name:'Little word', chord:'one note',num:'·',   hz:[330],         c:'#7A869F'}
+};
+
+/* Ten sentences, each written out in all 11 languages. Each word: [word, kind, sound-it-out letters for scripts kids may not read].
+   Kinds: n noun, v verb, a adjective, p pronoun, g greeting, x little word (the, a, to, particles). */
+const SENTENCES = [
+ {id:'friend', pic:'🤝', en:[['Hello','g'],['my','p'],['friend','n']], t:{
+  es:[['Hola','g'],['mi','p'],['amigo','n']], fr:[['Bonjour','g'],['mon','p'],['ami','n']], de:[['Hallo','g'],['mein','p'],['Freund','n']],
+  it:[['Ciao','g'],['amico','n'],['mio','p']], pt:[['Olá','g'],['meu','p'],['amigo','n']],
+  zh:[['你好','g','nǐ hǎo'],['我的','p','wǒ de'],['朋友','n','péngyou']], ja:[['こんにちは','g','konnichiwa'],['ともだち','n','tomodachi']],
+  ar:[['مرحبًا','g','marḥaban'],['يا','x','yā'],['صديقي','n','ṣadīqī']], hi:[['नमस्ते','g','namaste'],['मेरे','p','mere'],['दोस्त','n','dost']],
+  ru:[['Привет','g','privet'],['мой','p','moy'],['друг','n','drug']], la:[['Salvē','g'],['amīce','n'],['mī','p']]},
+  n:{it:'Italian puts "my" after the word: friend mine.', la:'Latin puts "my" after the word too.', ar:'صديقي is one word that means "my friend".', ja:'In Japanese you usually say a friend\'s name instead of "my friend".'}},
+ {id:'music', pic:'🎵', en:[['I','p'],['like','v'],['music','n']], t:{
+  es:[['Me','p'],['gusta','v'],['la','x'],['música','n']], fr:[["J'",'p'],['aime','v'],['la','x'],['musique','n']], de:[['Ich','p'],['mag','v'],['Musik','n']],
+  it:[['Mi','p'],['piace','v'],['la','x'],['musica','n']], pt:[['Eu','p'],['gosto','v'],['de','x'],['música','n']],
+  zh:[['我','p','wǒ'],['喜欢','v','xǐhuan'],['音乐','n','yīnyuè']], ja:[['わたし','p','watashi'],['は','x','wa'],['おんがく','n','ongaku'],['が','x','ga'],['すき','a','suki'],['です','v','desu']],
+  ar:[['أحبُّ','v','uḥibbu'],['الموسيقى','n','al-mūsīqā']], hi:[['मुझे','p','mujhe'],['संगीत','n','sangīt'],['पसंद','a','pasand'],['है','v','hai']],
+  ru:[['Я','p','ya'],['люблю','v','lyublyu'],['музыку','n','muzyku']], la:[['Mūsicam','n'],['amō','v']]},
+  n:{es:'Spanish says "music pleases me".', it:'Italian also says "music pleases me".', ja:'In Japanese, "like" (すき) is an adjective, and the verb comes last.', la:'In Latin, amō already means "I love", so no "I" is needed, and the verb goes last.', ar:'أحبُّ means "I love" all in one word.'}},
+ {id:'cat', pic:'🐱', en:[['The','x'],['cat','n'],['is','v'],['happy','a']], t:{
+  es:[['El','x'],['gato','n'],['está','v'],['feliz','a']], fr:[['Le','x'],['chat','n'],['est','v'],['content','a']], de:[['Die','x'],['Katze','n'],['ist','v'],['glücklich','a']],
+  it:[['Il','x'],['gatto','n'],['è','v'],['felice','a']], pt:[['O','x'],['gato','n'],['está','v'],['feliz','a']],
+  zh:[['猫','n','māo'],['很','x','hěn'],['开心','a','kāixīn']], ja:[['ねこ','n','neko'],['は','x','wa'],['うれしそう','a','ureshisō'],['です','v','desu']],
+  ar:[['القطة','n','al-qiṭṭa'],['سعيدة','a','saʿīda']], hi:[['बिल्ली','n','billī'],['ख़ुश','a','khush'],['है','v','hai']],
+  ru:[['Кошка','n','koshka'],['довольна','a','dovolna']], la:[['Fēlēs','n'],['laeta','a'],['est','v']]},
+  n:{zh:'Chinese, Arabic and Russian skip the word "is" here.', ar:'Arabic skips "is" in a sentence like this.', ru:'Russian skips "is" in the present.', ja:'うれしそう means "looks happy".'}},
+ {id:'ball', pic:'⚽', en:[['We','p'],['play','v'],['ball','n']], t:{
+  es:[['Jugamos','v'],['a','x'],['la','x'],['pelota','n']], fr:[['Nous','p'],['jouons','v'],['au','x'],['ballon','n']], de:[['Wir','p'],['spielen','v'],['Ball','n']],
+  it:[['Giochiamo','v'],['a','x'],['palla','n']], pt:[['Nós','p'],['jogamos','v'],['bola','n']],
+  zh:[['我们','p','wǒmen'],['玩','v','wán'],['球','n','qiú']], ja:[['わたしたち','p','watashitachi'],['は','x','wa'],['ボール','n','bōru'],['で','x','de'],['あそびます','v','asobimasu']],
+  ar:[['نلعب','v','nalʿab'],['بالكرة','n','bil-kura']], hi:[['हम','p','ham'],['गेंद','n','gend'],['खेलते','v','khelte'],['हैं','v','hain']],
+  ru:[['Мы','p','my'],['играем','v','igraem'],['в','x','v'],['мяч','n','myach']], la:[['Pilā','n'],['lūdimus','v']]},
+  n:{es:'Jugamos means "we play", so no separate "we".', it:'Giochiamo means "we play" all in one word.', ar:'نلعب means "we play" all in one word.'}},
+ {id:'dog', pic:'🐶', en:[['I','p'],['see','v'],['a','x'],['big','a'],['dog','n']], t:{
+  es:[['Veo','v'],['un','x'],['perro','n'],['grande','a']], fr:[['Je','p'],['vois','v'],['un','x'],['grand','a'],['chien','n']], de:[['Ich','p'],['sehe','v'],['einen','x'],['großen','a'],['Hund','n']],
+  it:[['Vedo','v'],['un','x'],['cane','n'],['grande','a']], pt:[['Eu','p'],['vejo','v'],['um','x'],['cachorro','n'],['grande','a']],
+  zh:[['我','p','wǒ'],['看见','v','kànjiàn'],['一只','x','yì zhī'],['大','a','dà'],['狗','n','gǒu']], ja:[['おおきい','a','ōkii'],['いぬ','n','inu'],['が','x','ga'],['みえます','v','miemasu']],
+  ar:[['أرى','v','arā'],['كلبًا','n','kalban'],['كبيرًا','a','kabīran']], hi:[['मुझे','p','mujhe'],['एक','x','ek'],['बड़ा','a','baṛā'],['कुत्ता','n','kuttā'],['दिख','v','dikh'],['रहा','x','rahā'],['है','v','hai']],
+  ru:[['Я','p','ya'],['вижу','v','vizhu'],['большую','a','bolshuyu'],['собаку','n','sobaku']], la:[['Magnum','a'],['canem','n'],['videō','v']]},
+  n:{es:'Spanish puts "big" after "dog".', it:'Italian puts "big" after "dog".', pt:'Portuguese puts "big" after "dog".', ar:'Arabic puts "big" after "dog".'}},
+ {id:'mom', pic:'💐', en:[['Thank you','g'],['Mom','n']], t:{
+  es:[['Gracias','g'],['mamá','n']], fr:[['Merci','g'],['maman','n']], de:[['Danke','g'],['Mama','n']],
+  it:[['Grazie','g'],['mamma','n']], pt:[['Obrigado','g'],['mãe','n']],
+  zh:[['谢谢','g','xièxie'],['妈妈','n','māma']], ja:[['ありがとう','g','arigatō'],['おかあさん','n','okāsan']],
+  ar:[['شكرًا','g','shukran'],['يا','x','yā'],['ماما','n','māmā']], hi:[['धन्यवाद','g','dhanyavād'],['माँ','n','mā̃']],
+  ru:[['Спасибо','g','spasibo'],['мама','n','mama']], la:[['Grātiās','n'],['tibi','p'],['agō','v'],['māter','n']]},
+  n:{pt:'Girls say obrigada.', la:'Latin says "I give you thanks", so here thanks is a noun.'}},
+ {id:'you', pic:'💛', en:[['You','p'],['are','v'],['my','p'],['friend','n']], t:{
+  es:[['Eres','v'],['mi','p'],['amigo','n']], fr:[['Tu','p'],['es','v'],['mon','p'],['ami','n']], de:[['Du','p'],['bist','v'],['mein','p'],['Freund','n']],
+  it:[['Sei','v'],['il','x'],['mio','p'],['amico','n']], pt:[['Você','p'],['é','v'],['meu','p'],['amigo','n']],
+  zh:[['你','p','nǐ'],['是','v','shì'],['我的','p','wǒ de'],['朋友','n','péngyou']], ja:[['あなた','p','anata'],['は','x','wa'],['わたし','p','watashi'],['の','x','no'],['ともだち','n','tomodachi'],['です','v','desu']],
+  ar:[['أنت','p','anta'],['صديقي','n','ṣadīqī']], hi:[['तुम','p','tum'],['मेरे','p','mere'],['दोस्त','n','dost'],['हो','v','ho']],
+  ru:[['Ты','p','ty'],['мой','p','moy'],['друг','n','drug']], la:[['Amīcus','n'],['meus','p'],['es','v']]},
+  n:{es:'Eres means "you are" in one word.', ar:'Arabic and Russian skip "are" here.'}},
+ {id:'sky', pic:'🌤️', en:[['The','x'],['sky','n'],['is','v'],['blue','a']], t:{
+  es:[['El','x'],['cielo','n'],['es','v'],['azul','a']], fr:[['Le','x'],['ciel','n'],['est','v'],['bleu','a']], de:[['Der','x'],['Himmel','n'],['ist','v'],['blau','a']],
+  it:[['Il','x'],['cielo','n'],['è','v'],['blu','a']], pt:[['O','x'],['céu','n'],['é','v'],['azul','a']],
+  zh:[['天空','n','tiānkōng'],['很','x','hěn'],['蓝','a','lán']], ja:[['そら','n','sora'],['は','x','wa'],['あおい','a','aoi'],['です','v','desu']],
+  ar:[['السماء','n','as-samāʾ'],['زرقاء','a','zarqāʾ']], hi:[['आसमान','n','āsmān'],['नीला','a','nīlā'],['है','v','hai']],
+  ru:[['Небо','n','nebo'],['голубое','a','goluboe']], la:[['Caelum','n'],['caeruleum','a'],['est','v']]},
+  n:{la:'Caeruleum (sky-blue) comes from caelum (sky).', ru:'Russian has two words for blue: голубой is light blue.'}},
+ {id:'apple', pic:'🍎', en:[['We','p'],['eat','v'],['red','a'],['apples','n']], t:{
+  es:[['Comemos','v'],['manzanas','n'],['rojas','a']], fr:[['Nous','p'],['mangeons','v'],['des','x'],['pommes','n'],['rouges','a']], de:[['Wir','p'],['essen','v'],['rote','a'],['Äpfel','n']],
+  it:[['Mangiamo','v'],['mele','n'],['rosse','a']], pt:[['Nós','p'],['comemos','v'],['maçãs','n'],['vermelhas','a']],
+  zh:[['我们','p','wǒmen'],['吃','v','chī'],['红','a','hóng'],['苹果','n','píngguǒ']], ja:[['あかい','a','akai'],['りんご','n','ringo'],['を','x','o'],['たべます','v','tabemasu']],
+  ar:[['نأكل','v','naʾkul'],['تفاحًا','n','tuffāḥan'],['أحمر','a','aḥmar']], hi:[['हम','p','ham'],['लाल','a','lāl'],['सेब','n','seb'],['खाते','v','khāte'],['हैं','v','hain']],
+  ru:[['Мы','p','my'],['едим','v','edim'],['красные','a','krasnye'],['яблоки','n','yabloki']], la:[['Māla','n'],['rubra','a'],['edimus','v']]},
+  n:{ja:'Japanese and Hindi put the verb at the end.', hi:'Hindi puts the verb at the end.'}},
+ {id:'song', pic:'🎤', en:[['We','p'],['sing','v'],['a','x'],['happy','a'],['song','n']], t:{
+  es:[['Cantamos','v'],['una','x'],['canción','n'],['alegre','a']], fr:[['Nous','p'],['chantons','v'],['une','x'],['chanson','n'],['joyeuse','a']], de:[['Wir','p'],['singen','v'],['ein','x'],['fröhliches','a'],['Lied','n']],
+  it:[['Cantiamo','v'],['una','x'],['canzone','n'],['allegra','a']], pt:[['Nós','p'],['cantamos','v'],['uma','x'],['canção','n'],['alegre','a']],
+  zh:[['我们','p','wǒmen'],['唱','v','chàng'],['一首','x','yì shǒu'],['快乐的','a','kuàilè de'],['歌','n','gē']], ja:[['たのしい','a','tanoshii'],['うた','n','uta'],['を','x','o'],['うたいます','v','utaimasu']],
+  ar:[['نغني','v','nughannī'],['أغنية','n','ughniya'],['سعيدة','a','saʿīda']], hi:[['हम','p','ham'],['ख़ुशी','n','khushī'],['का','x','kā'],['गाना','n','gānā'],['गाते','v','gāte'],['हैं','v','hain']],
+  ru:[['Мы','p','my'],['поём','v','poyom'],['весёлую','a','vesyoluyu'],['песню','n','pesnyu']], la:[['Carmen','n'],['laetum','a'],['canimus','v']]},
+  n:{hi:'Hindi says "a song of happiness".', la:'Carmen (song) gave English the word charm.'}}
+];
+const NOSPACE = {zh:1, ja:1};
+function joinWords(lang, ws){ return ws.map(x => x[0]).join(NOSPACE[lang.id] ? '' : ' ').replace(/' /g, "'"); }
+
+/* How many beats a word gets: its syllables (Chinese: one per character, Japanese: one per kana). */
+function beatsOf(lang, w, r){
+  let c;
+  if (lang.id === 'zh') c = (w.match(/[一-鿿]/g) || []).length;
+  else if (lang.id === 'ja') c = (w.match(/[぀-ヿ]/g) || []).filter(k => !'ゃゅょぁぃぅぇぉャュョァィゥェォ'.includes(k)).length;
+  else c = ((r || w).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').match(/[aeiouyаеёиоуыэюя]+/g) || []).length;
+  return Math.max(1, Math.min(4, c || 1));
+}
+
+/* ===== Song maker ===== */
+const TEMPOS = [['Slow',0.5],['Medium',0.38],['Fast',0.28]];
+let songTimers = [], songOscs = [], songVoice = true, songTempo = 1;
+function songFor(id){ saved.songs = saved.songs || {}; let s = saved.songs[id]; if (!Array.isArray(s)) s = []; return saved.songs[id] = s; }
+function songItem(lang, it){
+  if (it.t === 'p'){ const w = lang.words[it.id]; return {w: w.w, r: w.r, pos:'g', beats: syllables(w.s).length}; }
+  if (it.t === 'n'){ const nw = numWord(lang, it.n); return {w: nw.w, r: nw.r, pos:'num', beats: beatsOf(lang, nw.w, nw.r)}; }
+  return {w: it.w, r: it.r, pos: POS[it.pos] ? it.pos : 'x', beats: beatsOf(lang, it.w, it.r)};
+}
+function stopSong(){ songTimers.forEach(clearTimeout); songTimers = []; songOscs.forEach(o => { try { o.stop(); } catch(e) {} }); songOscs = [];
+  try { speechSynthesis.cancel(); } catch(e) {} document.querySelectorAll('.slot.on, .wchip.on').forEach(x => x.classList.remove('on')); }
+function tone(hz, at, len, vol){
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'triangle'; o.frequency.value = hz;
+  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+  o.connect(g).connect(audioCtx.destination); o.start(at); o.stop(at + len + 0.05); songOscs.push(o);
+}
+/* Plays each word as its chord: the full chord on the first beat, the top note on the beats after. */
+function playSong(lang, infos, marks, onEnd){
+  stopSong();
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume && audioCtx.resume(); } catch(e) { audioCtx = null; }
+  const beat = TEMPOS[songTempo][1]; let t = 0;
+  const t0 = audioCtx ? audioCtx.currentTime + 0.1 : 0;
+  infos.forEach((info, i) => {
+    const P = POS[info.pos], start = t;
+    for (let k = 0; k < info.beats; k++){
+      if (!audioCtx) break;
+      const at = t0 + start + k * beat;
+      if (k === 0) P.hz.forEach(h => tone(h, at, beat * 0.9, 0.18));
+      else tone(P.hz[P.hz.length - 1] * 2, at, beat * 0.7, 0.12);
+    }
+    songTimers.push(setTimeout(() => { marks.forEach(s => s.classList.remove('on')); if (marks[i]) marks[i].classList.add('on'); if (songVoice) speak(lang, info.w); }, start * 1000 + 100));
+    t += info.beats * beat + beat; // one rest beat between words
+  });
+  songTimers.push(setTimeout(() => { marks.forEach(s => s.classList.remove('on')); onEnd && onEnd(); }, t * 1000 + 200));
+}
+/* How the song sounds, in music words a kid can act on. */
+function songFeel(infos){
+  if (!infos.length) return '';
+  const ps = infos.map(i => i.pos), last = ps[ps.length - 1], prev = ps[ps.length - 2];
+  let run = 1, stuck = false;
+  for (let i = 1; i < ps.length; i++){ run = ps[i] === ps[i-1] ? run + 1 : 1; if (run >= 3 && ps[i] !== 'x') stuck = true; }
+  const out = [];
+  if (last === 'n' && prev === 'v') out.push('⭐ Verb then noun at the end: G to C, the strongest way to finish a song.');
+  else if (last === 'n') out.push('✅ Ends on a noun (C major), so it sounds finished.');
+  else if (last === 'v') out.push('🤔 Ends on a verb (G major), so it sounds like it is waiting. Add a noun after it to finish.');
+  else out.push('🎈 Ends on ' + POS[last].name.toLowerCase() + ' (' + POS[last].chord + '), so it sounds open. End on a noun to finish it.');
+  if (stuck) out.push('🔁 Three of the same chord in a row sounds stuck. Mix in another kind of word.');
+  const kinds = new Set(ps.filter(p => p !== 'x')).size;
+  if (kinds >= 4) out.push('🌈 ' + kinds + ' kinds of words, so ' + kinds + ' different chords.');
+  return out;
+}
+function posKey(){
+  return el('div', {class:'poskey'}, ...['n','v','a','p','g','num','x'].map(k => el('span', {class:'pk', style:'--pc:' + POS[k].c}, el('b', {}, POS[k].name), ' ' + POS[k].chord)));
+}
+function wordChip(lang, w, r, pos, extra){
+  const c = el('span', Object.assign({class:'wchip', style:'--pc:' + POS[pos].c}, extra || {}), el('b', {lang: lang.id}, w), r ? el('small', {}, r) : null, el('i', {}, POS[pos].name));
+  if (lang.rtl) c.dir = 'rtl';
+  return c;
+}
+function renderSong(root, lang){
+  const song = songFor(lang.id);
+  root.append(el('p', {class:'sub'}, 'Every kind of word brings its own chord. Tap words to build a song, then move them around until it sounds good.'), posKey());
+  const add = it => { if (song.length < 16){ song.push(it); save(); render(); } };
+  const pal = el('div', {class:'palette'});
+  PHRASES.forEach(p => pal.append(el('button', {class:'pw', style:'--pc:' + POS.g.c, onclick: () => add({t:'p', id:p.id})},
+    el('span', {}, p.pic), el('b', {lang: lang.id}, lang.words[p.id].w))));
+  for (let n = 1; n <= 10; n++){ const nw = numWord(lang, n);
+    pal.append(el('button', {class:'pw', style:'--pc:' + POS.num.c, onclick: () => add({t:'n', n})},
+      el('span', {}, numeral(lang, n)), el('b', {lang: lang.id}, nw.w))); }
+  const track = el('div', {class:'track'}); if (lang.rtl) track.dir = 'rtl';
+  const infos = song.map(it => songItem(lang, it));
+  const slots = song.map((it, i) => {
+    const info = infos[i], P = POS[info.pos];
+    const s = el('div', {class:'slot', style:'--pc:' + P.c},
+      el('button', {class:'slotmain', 'aria-label':'Move ' + info.w + ' earlier', onclick: () => { if (i > 0){ [song[i-1], song[i]] = [song[i], song[i-1]]; save(); render(); } }},
+        el('b', {lang: lang.id}, info.w), el('small', {}, P.name + ' · ' + P.chord + ' · ' + info.beats + (info.beats === 1 ? ' beat' : ' beats'))),
+      el('button', {class:'slotx', 'aria-label':'Remove ' + info.w, onclick: () => { song.splice(i, 1); save(); render(); }}, '×'));
+    track.append(s); return s;
+  });
+  if (!song.length) track.append(el('p', {class:'sub empty'}, 'Your song is empty. Tap a word above, or make one from a sentence in the Sentences tab.'));
+  const beats = infos.reduce((a, x) => a + x.beats + 1, 0), bt = TEMPOS[songTempo][1];
+  const tempo = el('div', {class:'seg'}, ...TEMPOS.map((tp, i) => el('button', {'aria-pressed': String(i === songTempo), onclick: () => { songTempo = i; render(); }}, tp[0])));
+  const voice = el('input', {type:'checkbox'}); voice.checked = songVoice; voice.onchange = () => { songVoice = voice.checked; };
+  root.append(el('h2', {class:'ask'}, 'Word bank'), pal, el('h2', {class:'ask'}, 'My ' + lang.name + ' song'),
+    song.length ? el('p', {class:'sub'}, 'Tap a word to move it one spot earlier.') : null, track,
+    el('div', {class:'row'}, el('button', {class:'big primary', html: SPEAKER + ' Play my song', onclick: () => { if (song.length) playSong(lang, infos, slots); }}), el('button', {class:'big', onclick: stopSong}, 'Stop')),
+    el('div', {class:'row'}, tempo, el('label', {class:'tog'}, voice, ' Sing the words')));
+  if (song.length){
+    root.append(el('div', {class:'feel'}, ...songFeel(infos).map(x => el('p', {}, x))),
+      el('p', {class:'fact'}, 'Song math: ' + beats + ' beats × ' + bt + ' s = ' + (Math.round(beats * bt * 10) / 10) + ' seconds long.'));
+  }
+  root.append(el('div', {class:'row'}, el('button', {class:'big', onclick: () => { stopSong(); song.length = 0; save(); render(); }}, 'Clear')));
+}
+
+/* ===== Sentences: one sentence, every language, every word colored by kind ===== */
+let sentId = 'music', sentMsg = '';
+function findSentence(text){
+  const ws = text.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+  if (!ws.length) return null;
+  let best = null, bestScore = 0;
+  SENTENCES.forEach(s => { const sw = s.en.map(x => x[0].toLowerCase()).join(' ').split(' ');
+    const hit = ws.filter(w => sw.includes(w)).length, score = hit / Math.max(ws.length, sw.length);
+    if (score > bestScore){ bestScore = score; best = s; } });
+  return bestScore >= 0.5 ? best : null;
+}
+function renderSentences(root, lang){
+  const S = SENTENCES.find(s => s.id === sentId) || SENTENCES[0];
+  root.append(el('p', {class:'sub'}, 'Pick a sentence, or type one in English. See it in every language, hear it as chords, then turn it into your song.'));
+  const inp = el('input', {type:'text', class:'sentin', placeholder:'Type a sentence, like: I like music', 'aria-label':'Type a sentence in English'});
+  const go = () => { const f = findSentence(inp.value); if (f){ sentId = f.id; sentMsg = ''; } else sentMsg = 'I don\'t know that sentence yet. Try one of the sentences below.'; render(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+  root.append(el('div', {class:'row'}, inp, el('button', {class:'big primary', onclick: go}, 'Find it')));
+  if (sentMsg) root.append(el('p', {class:'fact'}, sentMsg));
+  root.append(el('div', {class:'sentpick'}, ...SENTENCES.map(s => el('button', {class:'chip', 'aria-pressed': String(s.id === S.id), onclick: () => { sentId = s.id; sentMsg = ''; render(); }},
+    s.pic + ' ' + s.en.map(x => x[0]).join(' ')))));
+  root.append(posKey());
+  const en = {id:'en', name:'English', rtl:false, voice:['en-US','en-GB','en']};
+  const order = [lang].concat(LANGS.filter(l => l !== lang));
+  const rows = el('div', {class:'sentrows'});
+  const addRow = (L, words, note, canSong) => {
+    const chips = words.map(x => wordChip(L, x[0], x[2], x[1]));
+    const infos = words.map(x => ({w: x[0], r: x[2], pos: x[1], beats: beatsOf(L, x[0], x[2])}));
+    const line = el('div', {class:'wline'}, ...chips); if (L.rtl) line.dir = 'rtl';
+    const shape = words.filter(x => x[1] !== 'x').map(x => POS[x[1]].name.toLowerCase()).join(' · ');
+    const btns = el('div', {class:'row'},
+      el('button', {class:'mini', html: SPEAKER + ' Hear', onclick: () => { if (L.id === 'en'){ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(joinWords(L, words)); u.lang = 'en-US'; u.rate = .85; speechSynthesis.speak(u); } catch(e) {} } else speak(L, joinWords(L, words)); }}),
+      el('button', {class:'mini', onclick: () => { const prev = songVoice; songVoice = false; playSong(L, infos, chips, () => { songVoice = prev; }); }}, '🎹 Chords'),
+      canSong ? el('button', {class:'mini primary', onclick: () => { stopSong(); saved.songs = saved.songs || {}; saved.songs[L.id] = words.map(x => ({t:'w', w:x[0], r:x[2], pos:x[1]})); saved.lang = L.id; saved.mode = 'song'; save(); renderLangs(); renderTabs(); render(); scrollTo(0, 0); }}, 'Make it my song') : null);
+    rows.append(el('div', {class:'srow' + (L === lang ? ' mine' : '')}, el('h3', {}, L.name + (L.native && L.native !== L.name ? ' · ' + L.native : '')), line,
+      el('p', {class:'shape'}, 'Word order: ' + shape), note ? el('p', {class:'fact'}, note) : null, btns));
+  };
+  addRow(en, S.en, null, false);
+  order.forEach(L => addRow(L, S.t[L.id], S.n && S.n[L.id], true));
+  root.append(rows);
+}
+
+/* ===== Shell ===== */
+function renderLangs(){
+  const nav = $('#langs'); nav.innerHTML = '';
+  LANGS.forEach(l => {
+    const b = el('button', {class:'chip', 'aria-pressed': String(l.id === saved.lang)},
+      el('span', {class:'dot', style:'background:' + l.color}, l.id.toUpperCase()), l.name,
+      saved.stamps[l.id] ? el('span', {class:'stamp', 'aria-label':'stamped'}, '✔') : null);
+    b.onclick = () => { saved.lang = l.id; save(); cardIdx = 0; round = null; quest = null; mathProb = null; renderLangs(); render(); };
+    nav.append(b);
+  });
+  const on = nav.querySelector('[aria-pressed="true"]'); if (on) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2;
+}
+function renderTabs(){
+  const t = $('#tabs'); t.innerHTML = '';
+  MODES.forEach(m => {
+    const b = el('button', {class:'tab', role:'tab', 'aria-selected': String(m.id === saved.mode)}, m.label);
+    b.onclick = () => { saved.mode = m.id; save(); renderTabs(); render(); };
+    t.append(b);
+  });
+}
+function render(){
+  if (typeof stopSong === 'function' && saved.mode !== 'song') stopSong();
+  const root = $('#main'); root.innerHTML = '';
+  const panel = el('div', {class:'panel'});
+  const mode = MODES.find(m => m.id === saved.mode) || MODES[0];
+  mode.render(panel, curLang());
+  root.append(panel);
+}
+(function(){ const h = (location.hash || '').slice(1); if (MODES.some(m => m.id === h)) saved.mode = h; })();
+renderLangs(); renderTabs(); updateStars(); render();
+</script>
