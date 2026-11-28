@@ -530,7 +530,7 @@ function renderRound(root, lang, kind){
     };
     choices.append(b);
   });
-  root.append(prompt, choices, fb, el('div', {class:'row'}, nextBtn), note ? el('p', {class:'voicewarn'}, kind === 'listen' && !canSpeak ? note + ' Reading mode is on.' : note) : null);
+  root.append(prompt, choices, fb, el('div', {class:'row'}, nextBtn), note ? el('p', {class:'voicewarn'}, kind === 'listen' && !canSpeak ? note + ' Reading mode is on.' : note) : '');
 }
 function renderListen(root, lang){ renderRound(root, lang, 'listen'); }
 function renderQuiz(root, lang){ renderRound(root, lang, 'quiz'); }
@@ -908,7 +908,7 @@ function renderSong(root, lang){
   const tempo = el('div', {class:'seg'}, ...TEMPOS.map((tp, i) => el('button', {'aria-pressed': String(i === songTempo), onclick: () => { songTempo = i; render(); }}, tp[0])));
   const voice = el('input', {type:'checkbox'}); voice.checked = songVoice; voice.onchange = () => { songVoice = voice.checked; };
   root.append(el('h2', {class:'ask'}, 'Word bank'), pal, el('h2', {class:'ask'}, 'My ' + lang.name + ' song'),
-    song.length ? el('p', {class:'sub'}, 'Tap a word to move it one spot earlier.') : null, track,
+    song.length ? el('p', {class:'sub'}, 'Tap a word to move it one spot earlier.') : '', track,
     el('div', {class:'row'}, el('button', {class:'big primary', html: SPEAKER + ' Play my song', onclick: () => { if (song.length) playSong(lang, infos, slots); }}), el('button', {class:'big', onclick: stopSong}, 'Stop')),
     el('div', {class:'row'}, tempo, el('label', {class:'tog'}, voice, ' Sing the words')));
   if (song.length){
