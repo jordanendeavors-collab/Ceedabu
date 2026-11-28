@@ -131,7 +131,8 @@ html.rec .lead.on{display:grid}
   </div>
   <div class="ctl" style="margin-top:6px">
     <select id="len" aria-label="Run length">
-      <option value="170" selected>2:50 run (matches the narration)</option>
+      <option value="take" selected>2:59 · your Miles take (Nov 28)</option>
+      <option value="170">2:50 run (even pacing)</option>
       <option value="150">2:30 run</option>
       <option value="200">3:20 run</option>
       <option value="44">Quick check (4 s a board)</option>
@@ -221,7 +222,7 @@ html.rec .lead.on{display:grid}
   <h2>How record mode works</h2>
   <div class="how">
     <div><h3>Start your screen recorder</h3><p>Then press Record mode. The board fills the screen with no buttons showing, after a two-second black lead-in you can trim.</p></div>
-    <div><h3>It runs at narration pace</h3><p>Each board holds for its share of the narration, by word count, over the run length you picked. Arrow keys still step if you want to drive it by hand.</p></div>
+    <div><h3>It runs at narration pace</h3><p>The default follows the Miles take: each board appears when its paragraph starts. In your editor, start the audio at 0:02, where the black lead-in ends. The other run lengths split the time by word count. Arrow keys still step if you want to drive it by hand.</p></div>
     <div><h3>Pause or stop any time</h3><p>Tap the screen or press Space to pause. Press Esc, or tap and choose Exit, to come back here. It exits by itself after the last board. On a phone, turn it sideways first.</p></div>
   </div>
 </div>
@@ -323,7 +324,10 @@ const B=[
  k:'<b>Measured:</b> the wobble rate, where the four stars sat in 3000 BC, how fast each star rings. <b>Tradition:</b> pairing Ezekiel\'s faces with these stars, and calling them watchers. Drag the 5,000 years yourself in the <a href="stars.html#watchers" style="color:inherit">Sound Lab</a>.'}
 ];
 const N=B.length,WORDS=B.map(b=>b.n.split(/\s+/).length),TW=WORDS.reduce((a,b)=>a+b,0);
-const dur=i=>{const L=+$('#len').value;return L<60?4:Math.max(5,WORDS[i]/TW*L)};
+/* board starts in seconds, measured from the pauses in the Nov 28 Miles take (178.9 s) */
+const TAKE=[0,13.53,31.73,52.88,71.54,84.31,102.13,114.9,131.06,146.94,162.5],TAKE_END=178.9;
+const takeLen=i=>(i+1<N?TAKE[i+1]:TAKE_END)-TAKE[i];
+const dur=i=>{const v=$('#len').value;if(v==='take')return takeLen(i);const L=+v;return L<60?4:Math.max(5,WORDS[i]/TW*L)};
 
 /* ---------- audio: the Sound Lab's scaling-relation engine ---------- */
 let actx=null,master=null,nodes=[],chordT=0;
@@ -354,7 +358,7 @@ function show(k){
   cur=Math.max(0,Math.min(N-1,k));const b=B[cur];
   $('#plate').innerHTML=`<svg viewBox="0 0 1600 900" role="img" aria-label="Board ${cur+1} of ${N}: ${b.t}">${bg}${b.art()}${frame}</svg>`;
   $('#count').textContent=`${cur+1} / ${N}`;
-  $('#nK').textContent=`Board ${cur+1} of ${N} · about ${Math.round(WORDS[cur]/TW*170)} seconds of narration`;
+  $('#nK').textContent=`Board ${cur+1} of ${N} · about ${Math.round(takeLen(cur))} seconds of narration`;
   $('#nT').textContent=b.t;$('#nSay').textContent=b.n;$('#nMore').innerHTML=b.k;
   [...$('#chips').children].forEach((c,j)=>c.classList.toggle('on',j===cur));
   if(cur!==8)hush();
