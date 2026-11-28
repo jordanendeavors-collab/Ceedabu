@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Four Watchers — Hum Through Time, Episode 3</title>
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://4in7hld8hum.com/watchers.html">
+<meta name="description" content="Hum Through Time, episode 3: four bright stars, one slow wobble, five thousand years. Eleven boards with a record mode.">
+<style>
+/* VOICE: a quiet narrator over a night sky; every number traceable to the Sound Lab
+   IDEA: eleven widescreen boards, one idea each, built to be screen-recorded
+   COLOUR and TYPE: page plain white/ink (or night), boards always deep sky, one red-orange signal accent, gold for the constellations; system fonts, offline */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#59616c,#9aa3ae);--line:light-dark(#e2e5e9,#272b32);--card:light-dark(#f4f5f7,#171a20);--acc:#e0501f;--gold:#e8d48a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px);max-width:1320px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font:700 clamp(30px,4.4vw,48px)/1.05 Georgia,"Times New Roman",serif;margin:0;text-wrap:balance}
+.sub{color:var(--mute);margin:6px 0 0;max-width:64ch}
+h2{font:700 22px/1.2 Georgia,serif;margin:0 0 10px}
+button,select{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.count{font-variant-numeric:tabular-nums;color:var(--mute);min-width:5ch;text-align:center}
+.opt{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px;min-height:44px}
+.opt input{width:20px;height:20px;accent-color:var(--acc)}
+.status{min-height:24px;margin-top:6px;color:var(--mute);font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:thin}
+.chips button{flex:none;font-size:14px;padding:0 12px}
+.chips b{color:var(--acc);margin-right:6px;font-variant-numeric:tabular-nums}
+.how{display:grid;gap:18px}
+@media(min-width:800px){.how{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.how p{margin:0;color:var(--mute)}.how h4{margin:0 0 4px;font-size:17px}
+footer{color:var(--mute);font-size:14px}
+footer a{color:inherit}
+
+/* ---------- the stage ---------- */
+.wrap{container-type:inline-size;width:100%}
+.stage{--u:1cqw;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;color:#eef2fb;
+  background:radial-gradient(120% 95% at 50% 15%,#14203a 0%,#070b14 72%);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 27% 72%,#cfdcff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 44% 31%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 61% 84%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 73% 12%,#ffd09a 50%,transparent 51%),radial-gradient(1.4px 1.4px at 86% 58%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 93% 27%,#cfdcff 50%,transparent 51%),radial-gradient(1px 1px at 6% 52%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 35% 9%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 55% 56%,#cfdcff 50%,transparent 51%),radial-gradient(1px 1px at 19% 91%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 80% 93%,#ffd09a 50%,transparent 51%)}
+.board{position:absolute;inset:0;display:none;padding:calc(var(--u)*4.2) calc(var(--u)*5);font-size:calc(var(--u)*2.15);line-height:1.45}
+.board.on{display:grid;animation:fade .7s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.board h2{font:700 calc(var(--u)*4.4)/1.08 Georgia,"Times New Roman",serif;margin:0 0 calc(var(--u)*1.6);color:#fff;text-wrap:balance}
+.board p{margin:0 0 calc(var(--u)*1.2);max-width:44ch;color:rgba(232,238,250,.9)}
+.kick{font-size:calc(var(--u)*1.55);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 calc(var(--u)*1.2)}
+.bn{position:absolute;right:calc(var(--u)*2);bottom:calc(var(--u)*1.6);font-size:calc(var(--u)*1.3);color:rgba(205,215,240,.55);font-variant-numeric:tabular-nums}
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(var(--u)*4);align-items:center}
+.svgbox{height:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+.svgbox svg{display:block;height:100%;max-height:calc(var(--u)*47);width:auto;max-width:100%}
+.hl{color:#fff;font-weight:600}
+.acc{color:#ff8a5c}
+.gold{color:var(--gold)}
+.small{font-size:calc(var(--u)*1.55);color:rgba(205,215,240,.75)!important}
+/* board 1 */
+.title{align-content:center;justify-items:start}
+.title h2{font-size:calc(var(--u)*8.2);margin-bottom:calc(var(--u)*1.4)}
+.title p{font-size:calc(var(--u)*2.6)}
+.cross4{position:absolute;right:6%;top:50%;width:34%;aspect-ratio:1;transform:translateY(-50%)}
+.title>h2,.title>p:not(.kick){max-width:54%}
+.rows.tight{gap:calc(var(--u)*.7)}.rows.tight li{padding:calc(var(--u)*.7) calc(var(--u)*1.4)}.rows.tight small{display:none}
+/* board 2 */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--u)*1.6);margin-top:calc(var(--u)*1.2)}
+.sc{background:rgba(255,255,255,.05);border:1px solid rgba(160,185,230,.18);border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*1.8)}
+.sc .g{width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:50%;margin-bottom:calc(var(--u)*1.2)}
+.sc h3{font:700 calc(var(--u)*2.7)/1.1 Georgia,serif;margin:0;color:#fff}
+.sc .c{color:var(--gold);margin:calc(var(--u)*.4) 0 calc(var(--u)*1)}
+.sc dl{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*.3) calc(var(--u)*1);margin:0;font-size:calc(var(--u)*1.7)}
+.sc dt{color:rgba(205,215,240,.7)}.sc dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+/* lists on boards */
+.rows{list-style:none;padding:0;margin:0;display:grid;gap:calc(var(--u)*1)}
+.rows li{display:flex;justify-content:space-between;gap:calc(var(--u)*1.5);background:rgba(255,255,255,.05);border-radius:calc(var(--u)*1);padding:calc(var(--u)*1) calc(var(--u)*1.4)}
+.rows small{display:block;color:rgba(205,215,240,.7);font-size:calc(var(--u)*1.5)}
+.rows .v{font-variant-numeric:tabular-nums;white-space:nowrap;align-self:center;color:#fff}
+blockquote{margin:0 0 calc(var(--u)*1.8);font:italic calc(var(--u)*2.7)/1.4 Georgia,serif;color:#fff;border-left:calc(var(--u)*.4) solid var(--acc);padding-left:calc(var(--u)*2);max-width:40ch}
+cite{display:block;font:normal calc(var(--u)*1.6)/1.4 system-ui,sans-serif;color:var(--gold);margin-top:calc(var(--u)*.8)}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--u)*1.4)}
+.faces div{text-align:center;background:rgba(255,255,255,.05);border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*1.4) calc(var(--u)*.8)}
+.faces b{display:block;font:700 calc(var(--u)*2.8)/1.1 Georgia,serif;color:#fff}
+.faces span{display:block;font-size:calc(var(--u)*1.7)}
+.faces small{display:block;font-size:calc(var(--u)*1.45);color:rgba(205,215,240,.7)}
+.yr{font:700 calc(var(--u)*6)/1 Georgia,serif;font-variant-numeric:tabular-nums;color:#fff;margin:0 0 calc(var(--u)*1)}
+.bars{display:grid;gap:calc(var(--u)*1.3)}
+.bar{display:grid;grid-template-columns:calc(var(--u)*13) 1fr calc(var(--u)*10);gap:calc(var(--u)*1.4);align-items:center}
+.bar i{display:block;height:calc(var(--u)*1.7);border-radius:99px;background:linear-gradient(90deg,var(--acc),#ffb38f)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.tones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--u)*1.6);margin:calc(var(--u)*1) 0 calc(var(--u)*2)}
+.tone{text-align:center;padding:calc(var(--u)*2) calc(var(--u)*1);border-radius:calc(var(--u)*1.4);background:rgba(255,255,255,.05);border:1px solid rgba(160,185,230,.18);transition:box-shadow .3s,border-color .3s}
+.tone.ring{border-color:var(--acc);box-shadow:0 0 calc(var(--u)*3) rgba(224,80,31,.55)}
+.tone b{display:block;font:700 calc(var(--u)*4)/1 Georgia,serif;color:#fff;font-variant-numeric:tabular-nums}
+.tone span{display:block;margin-top:calc(var(--u)*.6)}
+.tone small{display:block;color:rgba(205,215,240,.7);font-size:calc(var(--u)*1.45)}
+.inb{min-height:0;height:auto;padding:calc(var(--u)*.9) calc(var(--u)*2.2);font-size:calc(var(--u)*1.8);border-radius:calc(var(--u)*1);background:var(--acc);border-color:var(--acc);color:#fff}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4);margin-top:calc(var(--u)*1)}
+.split div{background:rgba(255,255,255,.05);border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*1.8)}
+.split h3{font:700 calc(var(--u)*2.4)/1.1 Georgia,serif;margin:0 0 calc(var(--u)*.8)}
+.split ul{margin:0;padding-left:1.1em}
+.url{font:600 calc(var(--u)*2.4)/1.3 system-ui,sans-serif;color:#fff;margin-top:calc(var(--u)*2)}
+.sun{transform-origin:300px 300px;animation:orbit 24s linear infinite}
+@keyframes orbit{to{transform:rotate(-360deg)}}
+
+/* narrow screens: let the boards grow tall and stack */
+@container (max-width:639px){
+  .stage{--u:5.4px;aspect-ratio:auto;min-height:440px}
+  .board{position:relative;padding:22px 18px 34px}
+  .board.on{display:block}
+  .board p{max-width:none}
+  .two{grid-template-columns:none}.board.on.two{display:block}
+  .title>h2,.title>p{max-width:none}
+  .svgbox{height:auto;margin-top:12px}
+  .svgbox svg{width:100%;height:auto;max-height:none;max-width:380px}
+  .cards,.faces,.tones{grid-template-columns:1fr 1fr}
+  .split{grid-template-columns:1fr}
+  .bar{grid-template-columns:76px 1fr 78px}
+  .title h2{font-size:44px}
+  .cross4{position:relative;right:auto;top:auto;transform:none;width:70%;margin:18px auto 0;display:block}
+}
+
+/* record mode: only the stage, as large as it fits */
+html.rec,html.rec body{background:#000;overflow:hidden}
+html.rec .band:not(.stageband),html.rec .stageband>:not(.wrap){display:none!important}
+html.rec .stageband{padding:0;max-width:none;position:fixed;inset:0;display:grid;place-items:center;background:#000}
+html.rec .wrap{width:min(100vw,calc(100vh * 16 / 9))}
+html.rec .stage{--u:1cqw;border-radius:0;aspect-ratio:16/9;min-height:0;cursor:none}
+html.rec .board{position:absolute;padding:calc(var(--u)*4.2) calc(var(--u)*5)}
+html.rec .board.on,html.rec .board.on.two{display:grid}
+html.rec .svgbox{height:100%;margin:0}html.rec .svgbox svg{height:100%;width:auto;max-height:calc(var(--u)*47)}
+html.rec .cards,html.rec .faces,html.rec .tones{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.rec .split{grid-template-columns:1fr 1fr}
+html.rec .title>h2,html.rec .title>p:not(.kick){max-width:54%}
+html.rec .title h2{font-size:calc(var(--u)*8.2)}
+html.rec .cross4{position:absolute;right:7%;top:50%;width:36%;transform:translateY(-50%);margin:0}
+html.rec .bar{grid-template-columns:calc(var(--u)*13) 1fr calc(var(--u)*10)}
+html.rec .inb{display:none}
+.lead{position:absolute;inset:0;display:none;place-items:center;background:#000;color:#666;font-size:calc(var(--u)*1.6);z-index:5}
+html.rec .lead.on{display:grid}
+.pause{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.7);z-index:6;cursor:auto}
+.pause.on{display:grid}
+.pause div{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.pause button{font-size:18px;min-height:52px;padding:0 24px}
+@media(prefers-reduced-motion:reduce){.board.on{animation:none}.sun{animation:none}}
+</style>
+</head>
+<body>
+<div class="band">
+  <header>
+    <div>
+      <h1>The Four Watchers</h1>
+      <p class="sub">Hum Through Time, episode 3. Eleven boards, one idea each. Step through them here, or press Record mode for a clean full-screen run you can screen-record.</p>
+    </div>
+    <button id="theme" type="button" aria-label="Toggle light or dark theme">Dark</button>
+  </header>
+</div>
+
+<div class="band stageband" style="padding-top:0">
+  <div class="wrap">
+    <div class="stage" id="stage" aria-roledescription="slideshow" aria-label="The Four Watchers boards">
+
+      <section class="board title" aria-label="Board 1 of 11">
+        <p class="kick">Hum Through Time · Episode 3</p>
+        <h2>The Four<br>Watchers</h2>
+        <p>Four bright stars, one slow wobble, five thousand years.</p>
+        <svg class="cross4" viewBox="0 0 200 200" aria-hidden="true">
+          <line x1="100" y1="22" x2="100" y2="178" stroke="rgba(224,80,31,.75)" stroke-width="1.6"/>
+          <line x1="22" y1="100" x2="178" y2="100" stroke="rgba(224,80,31,.75)" stroke-width="1.6"/>
+          <circle cx="100" cy="100" r="78" fill="none" stroke="rgba(201,162,39,.35)" stroke-dasharray="2 4"/>
+          <g><circle cx="178" cy="100" r="11" fill="#ffad66" opacity=".3"/><circle cx="178" cy="100" r="4" fill="#fff"/></g>
+          <g><circle cx="100" cy="22" r="11" fill="#9fb6ff" opacity=".3"/><circle cx="100" cy="22" r="4" fill="#fff"/></g>
+          <g><circle cx="22" cy="100" r="11" fill="#ffad66" opacity=".3"/><circle cx="22" cy="100" r="4" fill="#fff"/></g>
+          <g><circle cx="100" cy="178" r="11" fill="#cfdcff" opacity=".3"/><circle cx="100" cy="178" r="4" fill="#fff"/></g>
+        </svg>
+        <span class="bn">1 / 11</span>
+      </section>
+
+      <section class="board" aria-label="Board 2 of 11">
+        <div>
+          <p class="kick">Meet the four</p>
+          <h2>Four bright stars, spread around the sky</h2>
+          <div class="cards" id="cards"></div>
+          <p class="small" style="margin-top:calc(var(--u)*1.6)">Distances are rounded published values. The light you see from Antares left around the year 1476.</p>
+        </div>
+        <span class="bn">2 / 11</span>
+      </section>
+
+      <section class="board two" aria-label="Board 3 of 11">
+        <div>
+          <p class="kick">The year has four corners</p>
+          <h2>Two equinoxes, two solstices</h2>
+          <p>Over a year the Sun walks one loop around the sky. Four points on that loop mark the seasons: the spring and autumn equinoxes, and the summer and winter solstices.</p>
+          <p>Ancient skywatchers watched which bright stars stood near those four points.</p>
+        </div>
+        <div class="svgbox" id="ecl"></div>
+        <span class="bn">3 / 11</span>
+      </section>
+
+      <section class="board two" aria-label="Board 4 of 11">
+        <div>
+          <p class="kick">Around 3000 BC</p>
+          <h2>A star on every corner</h2>
+          <ul class="rows" id="then"></ul>
+          <p class="small" style="margin-top:calc(var(--u)*1.4)">Degrees are how far each star sat from its season marker along the Sun's path.</p>
+        </div>
+        <div class="svgbox" data-wheel="-2999"></div>
+        <span class="bn">4 / 11</span>
+      </section>
+
+      <section class="board" aria-label="Board 5 of 11">
+        <div>
+          <p class="kick">Four faces</p>
+          <blockquote>"As for the likeness of their faces, they four had the face of a man, and the face of a lion, on the right side: and they four had the face of an ox on the left side; they four also had the face of an eagle."<cite>Ezekiel 1:10 (KJV)</cite></blockquote>
+          <div class="faces">
+            <div><b>Ox</b><span>Aldebaran</span><small>Taurus</small></div>
+            <div><b>Lion</b><span>Regulus</span><small>Leo</small></div>
+            <div><b>Eagle</b><span>Antares</span><small>Scorpius</small></div>
+            <div><b>Man</b><span>Fomalhaut</span><small>below Aquarius</small></div>
+          </div>
+          <p class="small" style="margin-top:calc(var(--u)*1.6);max-width:none">Pairing the faces with these stars is a later tradition. Ezekiel names the faces, not the stars.</p>
+        </div>
+        <span class="bn">5 / 11</span>
+      </section>
+
+      <section class="board two" aria-label="Board 6 of 11">
+        <div>
+          <p class="kick">The slow turn</p>
+          <div class="yr" id="turnYr">3000 BC</div>
+          <p>Earth's axis wobbles like a slowing top. The season markers slide along the stars by <span class="hl">50.29 arcseconds a year</span>.</p>
+          <p>That's one degree every 72 years, and one full circle in about <span class="hl">25,770 years</span>.</p>
+        </div>
+        <div class="svgbox" id="turn"></div>
+        <span class="bn">6 / 11</span>
+      </section>
+
+      <section class="board two" aria-label="Board 7 of 11">
+        <div>
+          <p class="kick">Today</p>
+          <h2>The cross has drifted off the stars</h2>
+          <p>Since 3000 BC the sky has turned about <span class="hl">70°</span>. Each watcher has slid 60° to 70° away from the season it once marked.</p>
+          <ul class="rows tight" id="now"></ul>
+        </div>
+        <div class="svgbox" data-wheel="2026"></div>
+        <span class="bn">7 / 11</span>
+      </section>
+
+      <section class="board two" aria-label="Board 8 of 11">
+        <div>
+          <p class="kick">Signs vs stars</p>
+          <h2>Two zodiacs that don't line up</h2>
+          <p><span class="gold">Outer ring: the constellations.</span> They're tied to the stars, so they turn.</p>
+          <p><span style="color:#cdd7f0">Inner ring: the signs.</span> They're tied to the equinox, so they stay put.</p>
+          <p>At the spring equinox today, the Sun is in the <span class="hl">sign</span> of Aries but in front of the <span class="hl">stars</span> of Pisces.</p>
+        </div>
+        <div class="svgbox" data-wheel="2026" data-mark="1"></div>
+        <span class="bn">8 / 11</span>
+      </section>
+
+      <section class="board" aria-label="Board 9 of 11">
+        <div>
+          <p class="kick">Every star rings</p>
+          <h2>Sound waves inside each star make its light flicker</h2>
+          <p style="max-width:62ch">Pressure waves bounce around inside a star, and its surface brightens and dims in rhythm. Bigger, looser stars ring slower. Here's one ring of each watcher, in real time:</p>
+          <div class="bars" id="bars"></div>
+          <p class="small" style="margin-top:calc(var(--u)*1.6);max-width:none">Ring periods come from the scaling relations calibrated on the Sun (3,090 μHz and 135 μHz). Bar lengths use a log scale.</p>
+        </div>
+        <span class="bn">9 / 11</span>
+      </section>
+
+      <section class="board" aria-label="Board 10 of 11">
+        <div>
+          <p class="kick">The Four Watchers chord</p>
+          <h2>Speed them up and you can hear them</h2>
+          <div class="tones" id="tones"></div>
+          <p style="max-width:62ch">Each star is sped up roughly a million to a billion times, so its ring lands in earshot. The giants hum low; the small, dense stars ring high.</p>
+          <p class="small" style="max-width:none"><b class="acc">Real:</b> star oscillation physics. <b class="acc">Sonification:</b> sped up so you can hear it. &nbsp;<button type="button" class="inb" id="chordIn">Play the chord</button></p>
+        </div>
+        <span class="bn">10 / 11</span>
+      </section>
+
+      <section class="board" aria-label="Board 11 of 11">
+        <div>
+          <p class="kick">What's real, what's tradition</p>
+          <h2>Five thousand years, one slow wobble</h2>
+          <div class="split">
+            <div><h3 class="gold">Measured</h3><ul><li>Precession: 50.29″ a year</li><li>Where the four stars sat in 3000 BC</li><li>How fast each star rings</li></ul></div>
+            <div><h3 style="color:#ff8a5c">Tradition</h3><ul><li>Matching the four faces of Ezekiel 1:10 to these four stars</li><li>Calling them watchers or guardians</li></ul></div>
+          </div>
+          <p class="url">Drag the 5,000 years yourself: 4in7hld8hum.com/stars.html#watchers</p>
+        </div>
+        <span class="bn">11 / 11</span>
+      </section>
+
+      <div class="lead" id="lead">Recording starts in a moment · tap to pause</div>
+      <div class="pause" id="pause"><div><button type="button" class="go" id="resume">Resume</button><button type="button" id="exitRec">Exit record mode</button></div></div>
+    </div>
+  </div>
+
+  <div class="ctl">
+    <button type="button" id="prev" aria-label="Previous board">Previous</button>
+    <span class="count" id="count" aria-live="polite">1 / 11</span>
+    <button type="button" id="next" aria-label="Next board">Next</button>
+    <button type="button" id="rec" class="go">Record mode</button>
+    <select id="len" aria-label="Run length in record mode">
+      <option value="170" selected>2:50 run (matches the narration)</option>
+      <option value="120">2:00 run</option>
+      <option value="240">4:00 run</option>
+      <option value="44">Quick check (4 s a board)</option>
+    </select>
+    <label class="opt"><input type="checkbox" id="chordRec" checked> Play the chord on board 10</label>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="chips" id="chips" aria-label="Jump to a board"></div>
+</div>
+
+<div class="band">
+  <h2>How record mode works</h2>
+  <div class="how">
+    <div><h4>Start your screen recorder</h4><p>Then press Record mode. The boards fill the screen with no buttons showing, after a two-second black lead-in you can trim.</p></div>
+    <div><h4>It runs on its own</h4><p>Each board holds for its share of the run, and board 6 turns the sky from 3000 BC to today. Arrow keys still step if you want to drive it by hand.</p></div>
+    <div><h4>Pause or stop any time</h4><p>Tap the screen or press Space to pause. Press Esc, or tap and choose Exit, to come back here. It exits by itself after the last board.</p></div>
+  </div>
+</div>
+
+<div class="band"><footer>Star positions are J2000 ecliptic longitudes, turned back with a steady 50.29″ a year. Good to about a degree over 5,000 years. Works offline.<br><a href="stars.html#watchers">The Four Watchers, live in the Sound Lab</a> · <a href="stars.html">Constellation Sound Lab</a> · <a href="/">Back to The Humming of God</a></footer></div>
+
+<script>
+{
+const $=q=>document.querySelector(q);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const W4=[{n:'Aldebaran',cr:'Ox',c:'Taurus',l:69.79,d:65,t:3900,r:45,m:1.16,kind:'Orange giant'},{n:'Regulus',cr:'Lion',c:'Leo',l:149.83,d:79,t:12460,r:4.35,m:3.8,kind:'Blue-white star'},{n:'Antares',cr:'Eagle',c:'Scorpius',l:249.76,d:550,t:3660,r:680,m:12,kind:'Red supergiant'},{n:'Fomalhaut',cr:'Man',c:'Piscis Austrinus',l:333.87,d:25,t:8590,r:1.84,m:1.92,kind:'White star'}];
+const CON=[['Pisces',352,29],['Aries',29,53.5],['Taurus',53.5,90.1],['Gemini',90.1,118],['Cancer',118,138],['Leo',138,174],['Virgo',174,218],['Libra',218,241],['Sco',241,248],['Oph',248,266],['Sagittarius',266,300],['Capricornus',300,328],['Aquarius',328,352]];
+const SIG=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const CARD=[[0,'Spring equinox'],[90,'Summer solstice'],[180,'Autumn equinox'],[270,'Winter solstice']];
+const SEASON=['spring equinox','summer solstice','autumn equinox','winter solstice'];
+const numax=s=>3090*(s.m/(s.r*s.r))/Math.sqrt(s.t/5777);
+const dnu=s=>135*Math.sqrt(s.m/(s.r**3));
+const pitch=nu=>{const x=Math.min(1,Math.max(0,(Math.log10(nu)+1.5)/5.1));return 55*Math.pow(2,x*5)};
+const per=sec=>sec<5400?Math.round(sec/60)+' min':sec<172800?(sec/3600).toFixed(1)+' hours':Math.round(sec/86400).toLocaleString()+' days';
+const tcol=t=>t<3900?'#ffad66':t<5300?'#ffd09a':t<6200?'#fff0d6':t<7600?'#f7f6ff':t<10500?'#cfdcff':'#9fb6ff';
+const shift=Y=>(Y-2000)*50.29/3600,n360=x=>((x%360)+360)%360;
+const P=(lam,r)=>{const a=(-90-lam)*Math.PI/180;return [300+r*Math.cos(a),300+r*Math.sin(a)]};
+const rot=lam=>{let r=((-lam)%360+540)%360-180;if(r>90)r-=180;if(r<-90)r+=180;return r.toFixed(1)};
+const ytxt=Y=>Y<=0?(1-Y)+' BC':'AD '+Y;
+const deg=v=>Math.abs(v)<.5?'on it':Math.round(Math.abs(v))+'° off';
+
+/* theme (shared with the Sound Lab) */
+const root=document.documentElement,tb=$('#theme');
+const isDark=()=>root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+try{const t=localStorage.getItem('csl-theme');if(t)root.dataset.theme=t}catch(e){}
+const syncTheme=()=>tb.textContent=isDark()?'Light':'Dark';
+tb.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('csl-theme',root.dataset.theme)}catch(e){}syncTheme()};
+syncTheme();
+
+/* wheel */
+function wedge(a,b,r1,r2,fill){const pts=[];const span=n360(b-a);for(let k=0;k<=span;k+=1)pts.push(P(a+k,r1));for(let k=span;k>=0;k-=1)pts.push(P(a+k,r2));return `<polygon points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${fill}"/>`}
+function wheel(Y,mark,hot){
+  const p=shift(Y),R1=284,R2=250,R3=216,RS=192;let o='';
+  const ring=(r1,r2,f)=>`<path d="M300 ${300-r1}A${r1} ${r1} 0 1 1 299.9 ${300-r1}ZM300 ${300-r2}A${r2} ${r2} 0 1 0 300.1 ${300-r2}Z" fill="${f}" fill-rule="evenodd"/>`;
+  o+=ring(R1,R2,'rgba(201,162,39,.10)')+ring(R2,R3,'rgba(160,185,230,.08)');
+  if(mark){const L=n360(-p),c=CON.find(([,a,b])=>a<b?L>=a&&L<b:L>=a||L<b)||CON[0];o+=wedge(c[1]+p,c[2]+p,R1,R2,'rgba(201,162,39,.35)')+wedge(0,30,R2,R3,'rgba(160,185,230,.32)')}
+  CON.forEach(([nm,a,b])=>{const s=a+p,[x1,y1]=P(s,R1),[x2,y2]=P(s,R2);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(201,162,39,.55)"/>`;
+    const mid=a+n360(b-a)/2+p,[tx,ty]=P(mid,(R1+R2)/2);o+=`<text x="${tx}" y="${ty}" dy=".35em" transform="rotate(${rot(mid)} ${tx} ${ty})" text-anchor="middle" font-size="13" fill="#e8d48a">${nm}</text>`});
+  SIG.forEach((nm,i)=>{const [x1,y1]=P(i*30,R2),[x2,y2]=P(i*30,R3);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(160,185,230,.4)"/>`;const [tx,ty]=P(i*30+15,(R2+R3)/2);o+=`<text x="${tx}" y="${ty}" dy=".35em" transform="rotate(${rot(i*30+15)} ${tx} ${ty})" text-anchor="middle" font-size="12" fill="rgba(205,215,240,.85)">${nm}</text>`});
+  o+=`<circle cx="300" cy="300" r="${RS}" fill="none" stroke="rgba(160,185,230,.18)" stroke-dasharray="2 5"/>`;
+  CARD.forEach(([l,nm])=>{const [x,y]=P(l,R3);o+=`<line x1="300" y1="300" x2="${x}" y2="${y}" stroke="rgba(205,215,240,.35)" stroke-dasharray="6 6"/>`;const [tx,ty]=P(l,70),v=l%180===0;o+=`<text x="${v?tx+8:tx}" y="${v?ty+4:ty+20}" text-anchor="${v?'start':'middle'}" font-size="13" fill="rgba(205,215,240,.8)">${nm}</text>`});
+  const S=W4.map(w=>P(w.l+p,RS));
+  [[0,2],[1,3]].forEach(([a,b])=>o+=`<line x1="${S[a][0]}" y1="${S[a][1]}" x2="${S[b][0]}" y2="${S[b][1]}" stroke="#e0501f" stroke-width="2.5" opacity=".9"/>`);
+  W4.forEach((w,i)=>{const [x,y]=S[i];o+=`<circle cx="${x}" cy="${y}" r="16" fill="${tcol(w.t)}" opacity=".28"/><circle cx="${x}" cy="${y}" r="6" fill="#fff"/>`;
+    if(hot)o+=`<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="#e0501f" stroke-width="2"/>`;
+    const [tx,ty]=P(w.l+p+9,RS-34);o+=`<text x="${tx}" y="${ty}" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">${w.cr}</text><text x="${tx}" y="${ty+16}" text-anchor="middle" font-size="12" fill="rgba(220,228,245,.85)">${w.n}</text>`});
+  o+=`<circle cx="300" cy="300" r="4" fill="#e0501f"/>`;
+  return `<svg viewBox="0 0 600 600" role="img" aria-label="Ecliptic wheel in ${ytxt(Y)}: the four stars against the equinox and solstice cross">${o}</svg>`;
+}
+document.querySelectorAll('[data-wheel]').forEach(el=>el.innerHTML=wheel(+el.dataset.wheel,!!el.dataset.mark));
+$('#turn').innerHTML=wheel(-2999);
+
+/* board 3: the Sun's yearly loop */
+{let o='<circle cx="300" cy="300" r="230" fill="none" stroke="rgba(201,162,39,.5)" stroke-width="2"/>';
+ CARD.forEach(([l,nm])=>{const [x,y]=P(l,230);o+=`<line x1="300" y1="300" x2="${x}" y2="${y}" stroke="rgba(224,80,31,.8)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="9" fill="#e0501f"/>`;
+   const side=l%180!==0,[tx,ty]=P(l,side?248:272);o+=`<text x="${tx}" y="${ty+6}" text-anchor="${side?(l===90?'end':'start'):'middle'}" font-size="23" fill="#eef2fb">${nm}</text>`});
+ o+='<g class="sun"><circle cx="300" cy="70" r="20" fill="#ffd36b" opacity=".35"/><circle cx="300" cy="70" r="11" fill="#ffe7a3"/></g>';
+ $('#ecl').innerHTML=`<svg viewBox="-140 -10 880 620" role="img" aria-label="The Sun's yearly loop with the two equinoxes and two solstices">${o}</svg>`}
+
+/* data boards */
+$('#cards').innerHTML=W4.map(w=>`<div class="sc"><div class="g" style="background:radial-gradient(circle,#fff 0 18%,${tcol(w.t)} 32%,transparent 70%)"></div><h3>${w.n}</h3><div class="c">${w.c}</div><dl><dt>Distance</dt><dd>~${w.d} ly</dd><dt>Type</dt><dd>${w.kind}</dd><dt>Size</dt><dd>${w.r} × Sun</dd><dt>Surface</dt><dd>${w.t.toLocaleString()} K</dd></dl></div>`).join('');
+const own=(w,i,Y)=>((n360(w.l+shift(Y))-i*90)%360+540)%360-180;
+const rowsAt=(Y,lab,f)=>W4.map((w,i)=>`<li><span><b>${w.n}</b> · ${w.cr}<small>${lab} ${SEASON[i]}</small></span><span class="v">${f(own(w,i,Y))}</span></li>`).join('');
+$('#then').innerHTML=rowsAt(-2999,'Marked the',deg);$('#now').innerHTML=rowsAt(2026,'Once marked the',v=>Math.round(Math.abs(v))+'° away');
+const RING=[...W4].sort((a,b)=>numax(a)-numax(b));
+const lmin=Math.log10(1/(numax(RING[3])*1e-6)),lmax=Math.log10(1/(numax(RING[0])*1e-6));
+$('#bars').innerHTML=RING.map(w=>{const sec=1/(numax(w)*1e-6),k=(Math.log10(sec)-lmin)/(lmax-lmin);return `<div class="bar"><span><b>${w.n}</b></span><i style="width:${(12+k*88).toFixed(1)}%"></i><span class="v">${per(sec)}</span></div>`}).join('');
+$('#tones').innerHTML=RING.map(w=>`<div class="tone" data-n="${w.n}"><b>${Math.round(pitch(numax(w))).toLocaleString()}</b><small>Hz heard</small><span>${w.n}</span><small>${w.cr}</small></div>`).join('');
+
+/* audio */
+let actx=null,master=null,nodes=[],chordT=0;
+function ac(){
+  if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(!A){status('This browser has no Web Audio.');return null}
+    actx=new A();const comp=actx.createDynamicsCompressor();master=actx.createGain();master.gain.value=.55;master.connect(comp);comp.connect(actx.destination)}
+  if(actx.state==='suspended')actx.resume().catch(()=>{});return actx;
+}
+function voice(s,t0,dur,lvl){
+  const nu=numax(s),ratio=Math.min(.3,dnu(s)/nu),f0=pitch(nu);
+  for(let k=-3;k<=3;k++){
+    const f=f0*(1+k*ratio);if(f<28)continue;
+    const amp=Math.exp(-(k*k)/5)*lvl,o=actx.createOscillator(),g=actx.createGain();
+    o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(amp*.7,t0+.25);
+    for(let t=t0+.4;t<t0+dur;t+=.22)g.gain.linearRampToValueAtTime(amp*(.35+Math.random()*.65),t);
+    g.gain.linearRampToValueAtTime(0,t0+dur+.4);
+    o.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+.5);nodes.push(o);
+  }
+}
+function hush(){nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[];clearTimeout(chordT);document.querySelectorAll('.tone').forEach(t=>t.classList.remove('ring'))}
+function chord(){
+  hush();if(!ac())return;const t0=actx.currentTime+.05;
+  RING.forEach((w,i)=>voice(w,t0+i*.9,7-i*.9,.1));
+  RING.forEach((w,i)=>setTimeout(()=>document.querySelector(`.tone[data-n="${w.n}"]`)?.classList.add('ring'),i*900));
+  chordT=setTimeout(hush,7600);
+}
+$('#chordIn').onclick=e=>{e.stopPropagation();chord()};
+
+/* boards */
+const B=[...document.querySelectorAll('.board')],N=B.length;
+const BASE=[12,16,16,18,18,16,15,16,16,14,13];
+const TITLES=['Title','Meet the four','Four corners','3000 BC','Four faces','The slow turn','Today','Signs vs stars','Every star rings','The chord','Real vs tradition'];
+let cur=0,turnA=0,rec=false,paused=false,recT=0,recLeft=0,recStart=0;
+const status=h=>$('#status').textContent=h;
+$('#chips').innerHTML=TITLES.map((t,i)=>`<button type="button" data-i="${i}"><b>${i+1}</b>${t}</button>`).join('');
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+function playTurn(ms){
+  cancelAnimationFrame(turnA);
+  const set=Y=>{$('#turn').innerHTML=wheel(Y);$('#turnYr').textContent=ytxt(Y)};
+  if(RM){set(2026);return}
+  set(-2999);const t0=performance.now()+600;
+  const tick=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;set(Math.round(-2999+e*5025));if(k<1)turnA=requestAnimationFrame(tick)};
+  turnA=requestAnimationFrame(tick);
+}
+function show(i){
+  cur=Math.max(0,Math.min(N-1,i));
+  B.forEach((b,j)=>{b.classList.toggle('on',j===cur);b.setAttribute('aria-hidden',j!==cur)});
+  $('#count').textContent=`${cur+1} / ${N}`;
+  [...$('#chips').children].forEach((b,j)=>b.classList.toggle('on',j===cur));
+  if(cur!==9)hush();
+  if(cur===5)playTurn(rec?Math.max(3000,dur(5)*1000-2000):12000);else cancelAnimationFrame(turnA);
+  if(rec&&cur===9&&$('#chordRec').checked)chord();
+  if(!rec)try{history.replaceState(null,'','#b'+(cur+1))}catch(e){}
+}
+$('#prev').onclick=()=>show(cur-1);
+$('#next').onclick=()=>show(cur+1);
+
+/* swipe */
+let sx=null;
+const stage=$('#stage');
+stage.addEventListener('pointerdown',e=>{sx=e.clientX});
+stage.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;
+  if(rec){if(Math.abs(dx)>50){show(cur+(dx<0?1:-1));schedule(dur(cur))}else if(!e.target.closest('.pause'))pauseRec();return}
+  if(Math.abs(dx)>50)show(cur+(dx<0?1:-1))});
+
+/* record mode */
+const dur=i=>BASE[i]*(+$('#len').value)/170;
+function schedule(sec){clearTimeout(recT);recLeft=sec*1000;recStart=performance.now();recT=setTimeout(advance,recLeft)}
+function advance(){if(cur<N-1){show(cur+1);schedule(dur(cur))}else recT=setTimeout(stopRec,3000)}
+function startRec(){
+  rec=true;paused=false;root.classList.add('rec');ac();
+  const fs=document.documentElement;try{const r=fs.requestFullscreen&&fs.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}
+  show(0);$('#lead').classList.add('on');
+  clearTimeout(recT);recT=setTimeout(()=>{$('#lead').classList.remove('on');schedule(dur(0));show(0)},2000);
+}
+function stopRec(){
+  rec=false;paused=false;clearTimeout(recT);hush();cancelAnimationFrame(turnA);
+  root.classList.remove('rec');$('#lead').classList.remove('on');$('#pause').classList.remove('on');
+  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  show(cur);status('Record mode finished.');
+}
+function pauseRec(){if(!rec||paused)return;paused=true;clearTimeout(recT);recLeft-=performance.now()-recStart;hush();$('#pause').classList.add('on')}
+function resumeRec(){if(!paused)return;paused=false;$('#pause').classList.remove('on');recStart=performance.now();recT=setTimeout(advance,Math.max(500,recLeft))}
+$('#rec').onclick=startRec;
+$('#resume').onclick=e=>{e.stopPropagation();resumeRec()};
+$('#exitRec').onclick=e=>{e.stopPropagation();stopRec()};
+document.addEventListener('fullscreenchange',()=>{if(rec&&!document.fullscreenElement)stopRec()});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('select,input'))return;
+  if(e.key==='ArrowRight'){show(cur+1);if(rec&&!paused)schedule(dur(cur))}
+  else if(e.key==='ArrowLeft'){show(cur-1);if(rec&&!paused)schedule(dur(cur))}
+  else if(rec&&e.key==='Escape')stopRec();
+  else if(rec&&e.key===' '){e.preventDefault();paused?resumeRec():pauseRec()}
+});
+
+const h=/^#b(\d+)$/.exec(location.hash);show(h?(+h[1]-1):0);
+}
+</script>
+</body>
+</html>
