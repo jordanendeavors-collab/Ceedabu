@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Wave Family</title>
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://4in7hld8hum.com/wave-family.html">
+<style>
+/* VOICE: a field engineer explaining to a sharp friend: what it is, what it's doing, how it ties in
+   IDEA: a family tree of equations, one parent operator and its children, each shown running live
+   PICTURE: the relationship map up top, then one live lab per clip: same bump through four equations, a Chladni plate, zeta-zero gaps, a polarization sphere
+   COLOUR and TYPE: plain white or night page, dark instrument panels, teal for "real part", orange accent for "imaginary/time"; Georgia titles, system body, offline
+   LAYOUT: map first; each section = live panel left, three short readouts right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#59616c,#9aa3ae);--line:light-dark(#e2e5e9,#272b32);--card:light-dark(#f4f5f7,#171a20);--acc:#e0501f;--teal:#5fd3c0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px);max-width:1280px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 Georgia,serif;margin:0;text-wrap:balance}
+h2{font:700 clamp(24px,3vw,32px)/1.1 Georgia,serif;margin:0 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 2px}
+.sub{color:var(--mute);margin:6px 0 0;max-width:66ch}
+.panel{position:relative;background:radial-gradient(120% 100% at 50% 0%,#151d30,#080b12 75%);border-radius:16px;overflow:hidden}
+.panel canvas,.panel svg{display:block;width:100%}
+.map svg{height:auto}
+.grid{display:grid;gap:20px;margin-top:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.read{display:grid;gap:12px}
+.read div{background:var(--card);border-radius:12px;padding:12px 14px}
+.read p{margin:0;color:var(--ink)}
+.read h3{color:var(--mute);font-size:13px;font-weight:600;letter-spacing:.01em}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+label{font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center;flex:1 1 220px}
+input[type=range]{flex:1;height:44px;accent-color:var(--acc)}
+.big{font:700 clamp(26px,4vw,38px)/1 Georgia,serif;font-variant-numeric:tabular-nums}
+.k{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}
+.k i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px 0 0}
+.scroll a{flex:none;color:var(--ink);background:var(--card);border-radius:999px;padding:8px 14px;text-decoration:none;font-size:15px}
+.truth{display:grid;gap:10px}
+@media(min-width:760px){.truth{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.truth div{border-left:3px solid var(--line);padding:4px 0 4px 12px}
+.truth .y{border-color:var(--teal)}.truth .s{border-color:#e8b52c}
+footer{color:var(--mute);font-size:14px}
+html{scroll-padding-top:16px}
+@media(max-width:700px){.panel.map{overflow-x:auto}.map svg{min-width:760px}}
+</style>
+</head>
+<body>
+<div class="band">
+  <header>
+    <div>
+      <h1>The Wave Family</h1>
+      <p class="sub">Five clips, one family. A wave packet, three surfaces, sand on a plate, the Riemann zeros and a sphere of light. They aren't five separate ideas. They're one operator, ∇², and what happens when you add time, add an <i>i</i>, or ask what notes a shape can ring.</p>
+    </div>
+    <button id="theme" type="button" aria-label="Toggle light or dark theme">Dark</button>
+  </header>
+  <nav class="scroll" aria-label="Sections"><a href="#map">The map</a><a href="#three">Laplace, heat, wave</a><a href="#packet">The wave packet</a><a href="#modes">Sand and pillars</a><a href="#zeros">Riemann and random matrices</a><a href="#sphere">The Poincaré sphere</a><a href="#real">What's real in the clips</a></nav>
+</div>
+
+<div class="band" id="map" style="padding-top:0">
+  <div class="panel map"><svg id="mapsvg" viewBox="0 0 1000 600" role="img" aria-label="Relationship map of the five clips around the Laplacian"></svg></div>
+  <p class="sub">Read it from the middle out. ∇² asks one question everywhere: <b>how different is this point from the average of its neighbours?</b> Each equation decides what to do with that answer.</p>
+</div>
+
+<div class="band" id="three">
+  <h2>Laplace, heat, wave: same question, three answers</h2>
+  <p class="sub">The same bump goes into three equations. Watch what each one does with it. The fourth, Schrödinger, gets its own section below.</p>
+  <div class="grid">
+    <div>
+      <div class="panel"><canvas id="sim" height="520" aria-label="Four live simulations of the same starting bump"></canvas></div>
+      <div class="ctl"><button id="simgo" class="go" type="button">Run</button><button id="simreset" type="button">Reset</button><button id="simhear" type="button">Hear the wave row</button></div>
+    </div>
+    <div class="read">
+      <div><h3>Laplace · ∇²u = 0</h3><p>No time at all. Every point equals the average of its neighbours, so the bump relaxes to the calmest shape that fits its edges. In 1D that's a straight line. In 2D it's a soap film or the voltage between two plates. That's the saddle in the clip.</p></div>
+      <div><h3>Heat · ∂u/∂t = ∇²u</h3><p>One time derivative. Each point moves toward its neighbours' average, so peaks melt and valleys fill. It never overshoots and never rings. It just spreads and fades. That's the dome in the clip, sinking.</p></div>
+      <div><h3>Wave · ∂²u/∂t² = ∇²u</h3><p>Two time derivatives. Now the difference from the neighbours is an acceleration, so points overshoot, swing back and keep going. The bump splits into two pulses that run, bounce off the ends and ring. That's the ripple in the clip, and it's every sound you've ever heard.</p></div>
+      <div><h3>The relationship</h3><p>One spatial question, three time rules: none (balance), first order (decay), second order (oscillation). It's the same split as an RC circuit versus an LC tank. Resistance smooths, inductance rings.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="band" id="packet">
+  <h2>The wave packet is the heat equation with an <i>i</i></h2>
+  <div class="grid">
+    <div>
+      <div class="panel"><canvas id="pk" height="360" aria-label="Live Gaussian wave packet under the Schrödinger equation, drawn as a helix"></canvas></div>
+      <div class="k"><span><i style="background:var(--teal)"></i>Real part</span><span><i style="background:#ff8a4c"></i>Imaginary part</span><span><i style="background:#fff;outline:1px solid var(--mute)"></i>Envelope |Ψ|</span></div>
+      <div class="ctl"><button id="pkgo" class="go" type="button">Run</button><button id="pkreset" type="button">Reset</button><label for="pkk">Momentum<input type="range" id="pkk" min="8" max="40" value="20"></label></div>
+    </div>
+    <div class="read">
+      <div><h3>What you saw</h3><p>A spiral sliding along a line, with Ψ = A·e^(−(x−vt)²/4a²)·e^(i(kx−ωt)). The spiral is the wave; the glow is where the particle probably is.</p></div>
+      <div><h3>What it's doing</h3><p>Schrödinger's equation, iħ ∂Ψ/∂t = −(ħ²/2m)∇²Ψ, has the heat equation's shape. The <i>i</i> changes "smooth it out" into "rotate it". So instead of melting, each point spins through real and imaginary, which is the helix. The Gaussian is the envelope, and the e^(i(kx−ωt)) part is the carrier.</p></div>
+      <div><h3>RF translation</h3><p>That's a pulse-modulated carrier: Gaussian envelope on a phasor, I and Q as the two coloured lines. It also spreads as it goes, because different k travel at different speeds (dispersion). That's the leftover of the heat equation inside it.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="band" id="modes">
+  <h2>Sand, pillars and stars: the notes a shape allows</h2>
+  <div class="grid">
+    <div>
+      <div class="panel"><canvas id="ch" height="440" aria-label="Chladni plate pattern"></canvas></div>
+      <div class="ctl"><label for="chn">n<input type="range" id="chn" min="1" max="9" value="3"></label><label for="chm">m<input type="range" id="chm" min="1" max="9" value="5"></label><button id="chhear" class="go" type="button">Hear this mode</button></div>
+    </div>
+    <div class="read">
+      <div><h3>What you saw</h3><p>Sand jumping into patterns on a vibrating plate, a "singing" stone pillar, and a cathedral rose window.</p></div>
+      <div><h3>What it's doing</h3><p>Drive the wave equation on a fixed shape and only certain patterns stand still: the shape's <b>eigenmodes</b>, each with its own frequency. Sand gets thrown off the moving parts and piles up on the nodal lines that never move. Change the tone and the pattern jumps to the next mode.</p></div>
+      <div><h3>How it ties in</h3><p>A pillar, a bell and a star are all the same problem. The shape sets the allowed notes. Your Sound Lab runs it backwards: asteroseismology listens to a star's modes to work out its insides. Mark Kac asked in 1966, "Can you hear the shape of a drum?" The answer is mostly yes, with rare exceptions.</p></div>
+      <div><h3>Plate model</h3><p class="mute" style="color:var(--mute)">Pattern uses the classic square-plate approximation cos(nπx)cos(mπy) − cos(mπx)cos(nπy). Pitch rises with n² + m². Real plates differ in detail.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="band" id="zeros">
+  <h2>Riemann's zeros space out like a quantum system's energy levels</h2>
+  <div class="grid">
+    <div>
+      <div class="panel"><svg id="hist" viewBox="0 0 640 380" role="img" aria-label="Histogram of gaps between the first 500 Riemann zeros against random-matrix and random-number curves"></svg></div>
+      <div class="k"><span><i style="background:var(--teal)"></i>Gaps between the first 500 zeros (computed)</span><span><i style="background:#ff8a4c"></i>Random Hermitian matrices (GUE)</span><span><i style="background:#9aa3ae"></i>Purely random points</span></div>
+      <div class="ctl"><button id="zhear" class="go" type="button">Hear the first 40 zeros as clicks</button></div>
+    </div>
+    <div class="read">
+      <div><h3>What you saw</h3><p>In 1972, Hugh Montgomery showed Freeman Dyson his formula for how Riemann zeros pair up. Dyson recognised it at once: it's the eigenvalue statistics of random Hermitian matrices, the math of heavy-atom energy levels.</p></div>
+      <div><h3>What it's doing</h3><p>The zeros repel. Random points often bunch up, but the zeros almost never sit close together. In the first 500, after normalising the average gap to 1, <b id="minGap"></b> No gap is under 0.2. Purely random points would put about 18% of gaps there.</p></div>
+      <div><h3>How it ties in</h3><p>The Hilbert–Pólya idea: maybe the zeros <i>are</i> the eigenvalues of some unknown Hermitian operator, a drum whose notes are the zeros. If that drum is ever found, the Riemann Hypothesis follows. It's the eigenmode question from the plate, aimed at the primes. Montgomery's result is still a conjecture, backed by huge computations (Odlyzko), not a proof.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="band" id="sphere">
+  <h2>The Poincaré sphere: every polarization is one point</h2>
+  <div class="grid">
+    <div>
+      <div class="panel"><canvas id="ps" height="420" aria-label="Poincaré sphere with the current polarization state and its ellipse"></canvas></div>
+      <div class="ctl"><label for="psi">Tilt ψ<input type="range" id="psi" min="-90" max="90" value="20"></label><label for="chi">Ellipticity χ<input type="range" id="chi" min="-45" max="45" value="15"></label></div>
+      <div class="ctl" id="ants" aria-label="Receive antenna"></div>
+    </div>
+    <div class="read">
+      <div><h3>What you saw</h3><p>A glowing sphere with a dot moving on it, and below it a little ellipse changing shape.</p></div>
+      <div><h3>What it's doing</h3><p>Light, or any EM wave, has two perpendicular field components. Their amplitude ratio and phase trace an ellipse. Tilt ψ and roundness χ pin that ellipse to one point: longitude 2ψ, latitude 2χ. Linear H, V and ±45° sit on the equator, and circular sits at the poles.</p></div>
+      <div><h3>RF translation</h3><p>This is your antenna polarization chart. Match loss is the angle between two points on the sphere: PLF = cos²(Δ/2). Opposite points (H vs V, RHCP vs LHCP) are the cross-pol null.</p><p class="big" id="plf" style="margin-top:8px"></p></div>
+      <div><h3>How it ties in</h3><p>The same sphere is the Bloch sphere for a quantum spin or qubit: two complex amplitudes, one point. So the wave packet's two-part phasor and the polarization's two components are the same math.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="band" id="real">
+  <h2>What's real in the clips</h2>
+  <div class="truth">
+    <div class="y"><h3>Real physics</h3><p>The Laplace, heat, wave and Schrödinger equations, the Gaussian packet and its spreading, Chladni sand patterns, the Poincaré sphere, and the Montgomery–Dyson match (a conjecture with strong numerical support).</p></div>
+    <div class="y"><h3>Real, but check the specific claim</h3><p>Musical stone pillars are documented, most famously at the Vittala temple in Hampi. Whether a given pillar in a clip sounds as shown can't be told from the video.</p></div>
+    <div class="s"><h3>Sonification, a chosen mapping</h3><p>"What a rose window sounds like" and star-to-Hz ladders turn an image or a list into tones by a rule someone picked. It can be beautiful, but it isn't a measurement. One clip labels its sand as a "simulation of the measured tones", which is the honest way to do it.</p></div>
+    <div class="s"><h3>Your own pages</h3><p>The Sound Lab's star tones are physics-based (real oscillation scaling), then shifted into hearing. That's the line to keep: say which part is measured and which part is the mapping.</p></div>
+  </div>
+</div>
+<div class="band"><footer>Built for <a href="/" style="color:inherit">The Humming of God</a> · See also the <a href="stars.html" style="color:inherit">Constellation Sound Lab</a>, <a href="millennium.html" style="color:inherit">Millennium Problems</a> and <a href="https://mathbeatsstudio.com" style="color:inherit">Math Beats Studio</a>. Works offline.</footer></div>
+
+<script>
+{
+const $=q=>document.querySelector(q);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Z=[14.1347,21.0220,25.0109,30.4249,32.9351,37.5862,40.9187,43.3271,48.0052,49.7738,52.9703,56.4462,59.3470,60.8318,65.1125,67.0798,69.5464,72.0672,75.7047,77.1448,79.3374,82.9104,84.7355,87.4253,88.8091,92.4919,94.6513,95.8706,98.8312,101.3179,103.7255,105.4466,107.1686,111.0295,111.8747,114.3202,116.2267,118.7908,121.3701,122.9468,124.2568,127.5167,129.5787,131.0877,133.4977,134.7565,138.1160,139.7362,141.1237,143.1118,146.0010,147.4228,150.0535,150.9253,153.0247,156.1129,157.5976,158.8500,161.1890,163.0307,165.5371,167.1844,169.0945,169.9120,173.4115,174.7542,176.4414,178.3774,179.9165,182.2071,184.8745,185.5988,187.2289,189.4162,192.0267,193.0797,195.2654,196.8765,198.0153,201.2648,202.4936,204.1897,205.3947,207.9063,209.5765,211.6909,213.3479,214.5470,216.1695,219.0676,220.7149,221.4307,224.0070,224.9833,227.4214,229.3374,231.2502,231.9872,233.6934,236.5242,237.7698,239.5555,241.0492,242.8233,244.0709,247.1370,248.1020,249.5737,251.0149,253.0700,255.3063,256.3807,258.6104,259.8744,260.8051,263.5739,265.5579,266.6150,267.9219,269.9704,271.4941,273.4596,275.5875,276.4520,278.2507,279.2293,282.4651,283.2112,284.8360,286.6674,287.9119,289.5799,291.8463,293.5584,294.9654,295.5733,297.9793,299.8403,301.6493,302.6967,304.8644,305.7289,307.2195,310.1095,311.1651,312.4278,313.9853,315.4756,317.7348,318.8531,321.1601,322.1446,323.4670,324.8629,327.4439,329.0331,329.9532,331.4745,333.6454,334.2114,336.8419,338.3400,339.8582,341.0423,342.0549,344.6617,346.3479,347.2727,349.3163,350.4084,351.8786,353.4889,356.0176,357.1513,357.9527,359.7438,361.2894,363.3313,364.7360,366.2127,367.9936,368.9684,370.0509,373.0619,373.8649,375.8259,376.3241,378.4367,379.8730,381.4845,383.4435,384.9561,385.8613,387.2229,388.8461,391.4561,392.2451,393.4277,395.5829,396.3819,397.9187,399.9851,401.8392,402.8619,404.2364,405.1344,407.5815,408.9472,410.5139,411.9723,413.2627,415.0188,415.4552,418.3877,419.8614,420.6438,422.0767,423.7166,425.0699,427.2088,428.1279,430.3287,431.3013,432.1386,433.8892,436.1610,437.5817,438.6217,439.9184,441.6832,442.9045,444.3193,446.8606,447.4417,449.1485,450.1269,451.4033,453.9867,454.9747,456.3284,457.9039,459.5134,460.0879,462.0654,464.0573,465.6715,466.5703,467.4390,469.5360,470.7737,472.7992,473.8352,475.6003,476.7690,478.0753,478.9422,481.8303,482.8348,483.8514,485.5391,486.5287,488.3806,489.6618,491.3988,493.3144,493.9580,495.3588,496.4297,498.5808,500.3091,501.6044,502.2763,504.4998,505.4152,506.4642,508.8007,510.2642,511.5623,512.6231,513.6690,515.4351,517.5897,518.2342,520.1063,521.5252,522.4567,523.9605,525.0774,527.9036,528.4062,529.8062,530.8669,532.6882,533.7796,535.6643,537.0698,538.4285,540.2132,540.6314,541.8474,544.3239,545.6368,547.0109,547.9316,549.4976,550.9700,552.0496,553.7650,555.7920,556.8995,557.5647,559.3162,560.2408,562.5592,564.1609,564.5061,566.6988,567.7318,568.9240,570.0511,572.4200,573.6146,575.0939,575.8072,577.0390,579.0988,580.1370,581.9466,583.2361,584.5617,585.9846,586.7428,588.1397,590.6604,591.7259,592.5714,593.9747,595.7282,596.3628,598.4931,599.5456,601.6021,602.5792,603.6256,604.6162,606.3835,608.4132,609.3896,610.8392,611.7742,613.5998,614.6462,615.5386,618.1128,619.1845,620.2729,621.7093,622.3750,624.2699,626.0193,627.2684,628.3259,630.4739,630.8058,632.2251,633.5469,635.5238,637.3972,637.9255,638.9279,640.6948,641.9455,643.2789,644.9906,646.3482,647.7618,648.7864,650.1975,650.6687,653.6496,654.3019,655.7095,656.9641,658.1756,659.6638,660.7167,662.2966,664.2446,665.3428,666.5151,667.1485,668.9758,670.3236,672.4582,673.0436,674.3559,676.1397,677.2302,677.8004,679.7422,681.8950,682.6027,684.0135,684.9726,686.1632,687.9615,689.3689,690.4747,692.4517,693.1770,694.5339,695.7263,696.6261,699.1321,700.2967,701.3017,702.2273,704.0338,705.1258,706.1847,708.2691,709.2296,711.1303,711.9003,712.7494,714.0828,716.1124,717.4826,718.7428,719.6971,721.3512,722.2775,723.8458,724.5626,727.0564,728.4055,728.7587,730.4165,731.4174,732.8181,734.7896,735.7655,737.0529,738.5804,739.9095,740.5738,741.7573,743.8950,745.3450,746.4993,747.6746,748.2428,750.6560,750.9664,752.8876,754.3224,755.8393,756.7682,758.1017,758.9002,760.2824,762.7000,763.5931,764.3075,766.0875,767.2185,768.2815,769.6934,771.0708,772.9616,774.1177,775.0478,775.9997,777.2997,779.1571,780.3489,782.1377,782.5979,784.2888,785.7391,786.4611,787.4685,790.0591,790.8316,792.4277,792.8887,794.4838,795.6066,797.2635,798.7076,799.6543,801.6042,802.5420,803.2431,804.7622,805.8616,808.1518,809.1978,810.0818,811.1844];
+
+/* theme */
+const root=document.documentElement,tb=$('#theme');
+const dark=()=>root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+try{const t=localStorage.getItem('wf-theme');if(t)root.dataset.theme=t}catch(e){}
+const sync=()=>tb.textContent=dark()?'Light':'Dark';
+tb.onclick=()=>{root.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('wf-theme',root.dataset.theme)}catch(e){}sync()};sync();
+
+/* audio */
+let actx=null,master=null;
+function ac(){try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;actx=new A();master=actx.createGain();master.gain.value=.5;const c=actx.createDynamicsCompressor();master.connect(c);c.connect(actx.destination)}if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
+function tone(f,t0,d,g=.2,type='sine'){const o=actx.createOscillator(),v=actx.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+.02);v.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(v);v.connect(master);o.start(t0);o.stop(t0+d+.05)}
+
+/* map */
+{
+const N={lap:[500,300,'∇²','compare to neighbours'],L:[170,110,'Laplace','balance'],H:[170,250,'Heat','decay'],W:[170,390,'Wave','oscillate'],S:[170,530,'Schrödinger','rotate (add i)'],
+M:[500,100,'Eigenmodes','the notes a shape allows'],C:[830,70,'Sand on plates','pillars, bells'],St:[830,190,'Stars ringing','your Sound Lab'],R:[830,320,'Riemann zeros','Millennium page'],G:[500,450,'Random matrices','quantum energy levels'],P:[830,450,'Poincaré sphere','polarization, RF'],B:[830,560,'Bloch sphere','qubit, spin']};
+const E=[['lap','L','no time'],['lap','H','one ∂t'],['lap','W','two ∂t'],['H','S','× i'],['lap','M','fix the shape'],['W','M',''],['M','C',''],['M','St','listen backwards'],['S','G','energy levels'],['G','R','same gaps (1972)'],['M','R','Hilbert–Pólya?'],['W','P',''],['P','B','same sphere'],['S','B','']];
+let o='';
+E.forEach(([a,b,l])=>{const [x1,y1]=N[a],[x2,y2]=N[b];o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(160,185,230,.35)" stroke-width="1.6"/>`;if(l){const mx=(x1+x2)/2,my=(y1+y2)/2;o+=`<rect x="${mx-l.length*3.7-6}" y="${my-12}" width="${l.length*7.4+12}" height="22" rx="11" fill="#0d1220"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="13" fill="#ffb08a">${l}</text>`}});
+Object.entries(N).forEach(([k,[x,y,t,s]])=>{const c=k==='lap',w=c?150:Math.max(130,t.length*11+30);o+=`<rect x="${x-w/2}" y="${y-30}" width="${w}" height="60" rx="14" fill="${c?'#e0501f':'#141c2e'}" stroke="${c?'#e0501f':'rgba(95,211,192,.55)'}"/><text x="${x}" y="${y-4}" text-anchor="middle" font-size="${c?24:17}" font-weight="700" fill="#fff" font-family="Georgia,serif">${t}</text><text x="${x}" y="${y+17}" text-anchor="middle" font-size="13" fill="${c?'#fff':'#b9c4dc'}">${s}</text>`});
+$('#mapsvg').innerHTML=o;
+}
+
+/* canvas helper */
+function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),h=+cv.getAttribute('height');cv.width=r.width*d;cv.height=h*d;cv.style.height=h+'px';const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,h]}
+
+/* sim: laplace heat wave schrodinger */
+{
+const n=160,cv=$('#sim');let L,Hh,W0,W1,run=false,raf=0,t=0;
+const bump=i=>Math.exp(-((i/n-.5)**2)/(2*.05**2));
+function reset(){L=Float64Array.from({length:n},(_, i)=>i===0?.15:i===n-1?.55:bump(i)*.9+.15);Hh=Float64Array.from({length:n},(_, i)=>i==0||i==n-1?0:bump(i));W0=Float64Array.from(Hh);W1=Float64Array.from(Hh);t=0;draw()}
+function step(){
+  for(let k=0;k<30;k++){const nl=L.slice();for(let i=1;i<n-1;i++)nl[i]=.5*(L[i-1]+L[i+1]);L=nl}
+  for(let k=0;k<8;k++){const nh=Hh.slice();for(let i=1;i<n-1;i++)nh[i]=Hh[i]+.4*(Hh[i-1]-2*Hh[i]+Hh[i+1]);Hh=nh}
+  for(let k=0;k<2;k++){const c2=.81,nw=new Float64Array(n);for(let i=1;i<n-1;i++)nw[i]=2*W1[i]-W0[i]+c2*(W1[i-1]-2*W1[i]+W1[i+1]);W0=W1;W1=nw}
+  t++;
+}
+function draw(){
+  const [x,w,h]=fit(cv);x.clearRect(0,0,w,h);const rows=[['Laplace · settles to balance',L,'#5fd3c0'],['Heat · melts and spreads',Hh,'#ffd09a'],['Wave · splits, runs, bounces',W1,'#ff8a4c']],rh=h/3,pad=16;
+  rows.forEach(([lab,a,col],r)=>{const y0=r*rh;x.fillStyle='rgba(200,210,235,.85)';x.font='14px system-ui,sans-serif';x.fillText(lab,pad,y0+22);
+    x.strokeStyle='rgba(160,185,230,.18)';x.beginPath();x.moveTo(pad,y0+rh-24);x.lineTo(w-pad,y0+rh-24);x.stroke();
+    x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();for(let i=0;i<n;i++){const X=pad+i/(n-1)*(w-2*pad),Y=y0+rh-24-a[i]*(rh-58);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();x.lineWidth=1});
+}
+function loop(){step();draw();if(run)raf=requestAnimationFrame(loop)}
+$('#simgo').onclick=()=>{run=!run;$('#simgo').textContent=run?'Pause':'Run';if(run){if(RM){for(let k=0;k<120;k++)step();draw();run=false;$('#simgo').textContent='Run'}else loop()}};
+$('#simreset').onclick=()=>{run=false;cancelAnimationFrame(raf);$('#simgo').textContent='Run';reset()};
+$('#simhear').onclick=()=>{if(!ac())return;const t0=actx.currentTime+.05;[1,2,3,4,5].forEach(k=>tone(196*k,t0,2.2,.18/k));};
+new ResizeObserver(draw).observe(cv);reset();
+}
+
+/* wave packet: split-step fft */
+{
+const N=256,cv=$('#pk');let re,im,run=false,raf=0;
+function fft(r,i,inv){const n=r.length;for(let a=1,j=0;a<n;a++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(a<j){[r[a],r[j]]=[r[j],r[a]];[i[a],i[j]]=[i[j],i[a]]}}
+  for(let len=2;len<=n;len<<=1){const ang=2*Math.PI/len*(inv?1:-1),wr=Math.cos(ang),wi=Math.sin(ang);for(let s=0;s<n;s+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const a=s+k,b=a+len/2,tr=r[b]*cr-i[b]*ci,ti=r[b]*ci+i[b]*cr;r[b]=r[a]-tr;i[b]=i[a]-ti;r[a]+=tr;i[a]+=ti;const nc=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nc}}}
+  if(inv)for(let k=0;k<n;k++){r[k]/=n;i[k]/=n}}
+const kk=Float64Array.from({length:N},(_, j)=>2*Math.PI*(j<N/2?j:j-N));
+function reset(){const k0=2*Math.PI*+$('#pkk').value,s=.035;re=new Float64Array(N);im=new Float64Array(N);for(let j=0;j<N;j++){const x=j/N,g=Math.exp(-((x-.22)**2)/(4*s*s));re[j]=g*Math.cos(k0*x);im[j]=g*Math.sin(k0*x)}draw()}
+function step(){const dt=.000035;fft(re,im,false);for(let j=0;j<N;j++){const ph=-kk[j]*kk[j]*dt/2,c=Math.cos(ph),s=Math.sin(ph),r=re[j]*c-im[j]*s;im[j]=re[j]*s+im[j]*c;re[j]=r}fft(re,im,true)}
+function draw(){const [x,w,h]=fit(cv);x.clearRect(0,0,w,h);const pad=18,mid=h*.55,A=h*.3,dx=w-2*pad;
+  x.strokeStyle='rgba(160,185,230,.25)';x.beginPath();x.moveTo(pad,mid);x.lineTo(w-pad,mid);x.stroke();
+  const path=(f,col,lw)=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();for(let j=0;j<N;j++){const [X,Y]=f(j);j?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()};
+  path(j=>[pad+j/N*dx,mid-im[j]*A*.55],'rgba(255,138,76,.9)',1.6);
+  path(j=>[pad+j/N*dx,mid-re[j]*A*.55],'rgba(95,211,192,.95)',1.6);
+  path(j=>[pad+j/N*dx+im[j]*A*.35,mid-re[j]*A*.5-im[j]*A*.28-A*.55],'rgba(220,235,255,.9)',2);
+  path(j=>[pad+j/N*dx,mid-Math.hypot(re[j],im[j])*A*.55],'#fff',2.4);
+  let best=0,bj=0;for(let j=0;j<N;j++){const m=re[j]**2+im[j]**2;if(m>best){best=m;bj=j}}
+  const gx=pad+bj/N*dx,gy=mid-Math.sqrt(best)*A*.55;const g=x.createRadialGradient(gx,gy,0,gx,gy,22);g.addColorStop(0,'rgba(255,214,120,.95)');g.addColorStop(1,'rgba(255,214,120,0)');x.fillStyle=g;x.beginPath();x.arc(gx,gy,22,0,7);x.fill();
+  x.fillStyle='rgba(200,210,235,.85)';x.font='14px system-ui,sans-serif';x.fillText('Helix view (top), I and Q with envelope (bottom)',pad,22);x.lineWidth=1}
+function loop(){for(let k=0;k<2;k++)step();draw();if(run)raf=requestAnimationFrame(loop)}
+$('#pkgo').onclick=()=>{run=!run;$('#pkgo').textContent=run?'Pause':'Run';if(run){if(RM){for(let k=0;k<200;k++)step();draw();run=false;$('#pkgo').textContent='Run'}else loop()}};
+$('#pkreset').onclick=()=>{run=false;cancelAnimationFrame(raf);$('#pkgo').textContent='Run';reset()};
+$('#pkk').oninput=()=>{run=false;cancelAnimationFrame(raf);$('#pkgo').textContent='Run';reset()};
+new ResizeObserver(draw).observe(cv);reset();
+}
+
+/* chladni */
+{
+const cv=$('#ch');
+function draw(){const [x,w,h]=fit(cv),n=+$('#chn').value,m=+$('#chm').value,S=Math.min(w,h)-40,ox=(w-S)/2,oy=(h-S)/2;
+  x.clearRect(0,0,w,h);x.fillStyle='#1b1f2a';x.fillRect(ox,oy,S,S);x.strokeStyle='rgba(201,162,39,.6)';x.strokeRect(ox,oy,S,S);
+  let sd=5;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;x.fillStyle='#f1e6c8';
+  for(let k=0;k<26000;k++){const u=r(),v=r(),f=Math.cos(n*Math.PI*u)*Math.cos(m*Math.PI*v)-Math.cos(m*Math.PI*u)*Math.cos(n*Math.PI*v);if(Math.abs(f)<.07)x.fillRect(ox+u*S,oy+v*S,1.3,1.3)}
+  x.fillStyle='rgba(200,210,235,.85)';x.font='14px system-ui,sans-serif';x.fillText(n===m?'n = m: this mode cancels, pick different values':`Mode (${n}, ${m}) · relative pitch ${n*n+m*m}`,ox,oy-8)}
+['#chn','#chm'].forEach(s=>$(s).oninput=draw);
+$('#chhear').onclick=()=>{if(!ac())return;const n=+$('#chn').value,m=+$('#chm').value;tone(Math.min(1800,60+9*(n*n+m*m)),actx.currentTime+.05,2.4,.22,'triangle')};
+new ResizeObserver(draw).observe(cv);draw();
+}
+
+/* zeros histogram */
+{
+const Nf=t=>t/(2*Math.PI)*Math.log(t/(2*Math.PI*Math.E))+7/8;
+const s=Z.slice(1).map((z,i)=>Nf(z)-Nf(Z[i])),bw=.15,nb=20,cnt=new Array(nb).fill(0);
+s.forEach(v=>{const b=Math.floor(v/bw);if(b<nb)cnt[b]++});
+const mn=Math.min(...s);$('#minGap').textContent=`the smallest gap is ${mn.toFixed(2)}.`;
+const W=640,H=380,l=44,r=16,tp=20,bt=44,X=v=>l+v/3*(W-l-r),Y=d=>H-bt-d/1.35*(H-tp-bt);let o='';
+for(let d=0;d<=1.25;d+=.25)o+=`<line x1="${l}" y1="${Y(d)}" x2="${W-r}" y2="${Y(d)}" stroke="rgba(160,185,230,.15)"/><text x="${l-8}" y="${Y(d)+4}" text-anchor="end" font-size="13" fill="#9aa3ae">${d}</text>`;
+cnt.forEach((c,i)=>{const d=c/s.length/bw;o+=`<rect x="${X(i*bw)+1}" y="${Y(d)}" width="${X(bw)-X(0)-2}" height="${Y(0)-Y(d)}" fill="rgba(95,211,192,.75)"/>`});
+const curve=(f,col,dash)=>{let p='';for(let v=0;v<=3;v+=.02)p+=(p?'L':'M')+X(v).toFixed(1)+' '+Y(f(v)).toFixed(1);return `<path d="${p}" fill="none" stroke="${col}" stroke-width="2.5" ${dash?'stroke-dasharray="6 5"':''}/>`};
+o+=curve(v=>Math.exp(-v),'#9aa3ae',1)+curve(v=>32/Math.PI**2*v*v*Math.exp(-4*v*v/Math.PI),'#ff8a4c',0);
+[0,1,2,3].forEach(v=>o+=`<text x="${X(v)}" y="${H-bt+20}" text-anchor="middle" font-size="13" fill="#9aa3ae">${v}</text>`);
+o+=`<text x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle" font-size="13" fill="#b9c4dc">Gap size (average gap = 1)</text>`;
+$('#hist').innerHTML=o;
+$('#zhear').onclick=()=>{if(!ac())return;const t0=actx.currentTime+.05;Z.slice(0,40).forEach(z=>tone(880,t0+(z-14)*.09,.12,.25,'square'))};
+}
+
+/* poincare sphere */
+{
+const cv=$('#ps'),A=[['H',0,0],['V',90,0],['+45°',45,0],['Circular',0,45],['Circular, other hand',0,-45]];let ant=1;
+$('#ants').innerHTML='<span style="font-size:14px;color:var(--mute)">Receive antenna:</span>'+A.map((a,i)=>`<button type="button" data-i="${i}">${a[0]}</button>`).join('');
+$('#ants').onclick=e=>{const b=e.target.closest('button');if(b){ant=+b.dataset.i;draw()}};
+const stokes=(psi,chi)=>{const p=2*psi*Math.PI/180,c=2*chi*Math.PI/180;return [Math.cos(c)*Math.cos(p),Math.cos(c)*Math.sin(p),Math.sin(c)]};
+function draw(){const [x,w,h]=fit(cv),psi=+$('#psi').value,chi=+$('#chi').value,s=stokes(psi,chi),R=Math.min(w*.32,h*.4),cx=w*.42,cy=h*.5;
+  [...$('#ants').querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('on',i===ant));
+  const yaw=-.6,pit=.38,pr=([a,b,c])=>{const X=a*Math.cos(yaw)-b*Math.sin(yaw),Yy=a*Math.sin(yaw)+b*Math.cos(yaw),Zz=c;const Y2=Yy*Math.sin(pit)+Zz*Math.cos(pit),D=Yy*Math.cos(pit)-Zz*Math.sin(pit);return [cx+X*R,cy-Y2*R,D]};
+  x.clearRect(0,0,w,h);const g=x.createRadialGradient(cx-R*.3,cy-R*.3,R*.1,cx,cy,R);g.addColorStop(0,'rgba(60,110,200,.35)');g.addColorStop(1,'rgba(20,40,90,.15)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.strokeStyle='rgba(120,170,255,.5)';x.stroke();
+  const circ=(f,col)=>{x.strokeStyle=col;x.beginPath();for(let k=0;k<=72;k++){const [X,Y]=pr(f(k/72*2*Math.PI));k?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()};
+  circ(a=>[Math.cos(a),Math.sin(a),0],'rgba(95,211,192,.8)');circ(a=>[Math.cos(a),0,Math.sin(a)],'rgba(120,170,255,.35)');circ(a=>[0,Math.cos(a),Math.sin(a)],'rgba(120,170,255,.35)');
+  x.font='13px system-ui,sans-serif';x.fillStyle='#cfe0ff';
+  [[[1,0,0],'H'],[[-1,0,0],'V'],[[0,1,0],'+45°'],[[0,-1,0],'−45°'],[[0,0,1],'Circular'],[[0,0,-1],'Circular, other hand']].forEach(([p,l])=>{const [X,Y]=pr(p.map(v=>v*1.13));x.fillText(l,X-x.measureText(l).width/2,Y+4)});
+  const a=A[ant],sa=stokes(a[1],a[2]),[ax,ay]=pr(sa);x.strokeStyle='#ffd09a';x.lineWidth=2;x.beginPath();x.arc(ax,ay,9,0,7);x.stroke();
+  const [px,py]=pr(s),[ox,oy]=pr([0,0,0]);x.strokeStyle='rgba(255,255,255,.6)';x.beginPath();x.moveTo(ox,oy);x.lineTo(px,py);x.stroke();
+  const gg=x.createRadialGradient(px,py,0,px,py,16);gg.addColorStop(0,'#fff');gg.addColorStop(.4,'#e0501f');gg.addColorStop(1,'rgba(224,80,31,0)');x.fillStyle=gg;x.beginPath();x.arc(px,py,16,0,7);x.fill();
+  const ex=w*.84,ey=h*.5,er=Math.min(w*.12,h*.22),ps=psi*Math.PI/180,t=Math.tan(chi*Math.PI/180),aa=er/Math.sqrt(1+t*t),bb=aa*t;
+  x.strokeStyle='rgba(160,185,230,.3)';x.lineWidth=1;x.strokeRect(ex-er-6,ey-er-6,2*er+12,2*er+12);
+  x.strokeStyle='#ffd09a';x.lineWidth=2.5;x.beginPath();for(let k=0;k<=64;k++){const u=k/64*2*Math.PI,X=aa*Math.cos(u),Y=bb*Math.sin(u);const xx=ex+X*Math.cos(ps)-Y*Math.sin(ps),yy=ey-(X*Math.sin(ps)+Y*Math.cos(ps));k?x.lineTo(xx,yy):x.moveTo(xx,yy)}x.stroke();x.lineWidth=1;
+  x.fillStyle='rgba(200,210,235,.85)';x.fillText('Field ellipse',ex-er,ey+er+24);
+  const dot=s[0]*sa[0]+s[1]*sa[1]+s[2]*sa[2],plf=(1+dot)/2,db=plf<1e-4?null:-10*Math.log10(plf);
+  $('#plf').textContent=db===null?`Match ${'0%'} · cross-pol null`:`Match ${(plf*100).toFixed(0)}% · loss ${db.toFixed(1)} dB`;
+}
+['#psi','#chi'].forEach(q=>$(q).oninput=draw);new ResizeObserver(draw).observe(cv);draw();
+}
+}
+</script>
+</body>
+</html>
