@@ -731,7 +731,7 @@ function renderCards(root, lang){
   const next = el('button', {class:'big warm', 'aria-label':'Next card', onclick: () => { cardIdx = (cardIdx + 1) % PHRASES.length; render(); }}, 'Next ▶');
   const note = voiceNote(lang);
   root.append(el('div', {class:'cardwrap'}, card), el('div', {class:'row'}, listenBtn, rootBtn),
-    note ? el('p', {class:'voicewarn'}, note) : null,
+    note ? el('p', {class:'voicewarn'}, note) : '',
     el('div', {class:'nav'}, prev, dots, next),
     el('section', {class:'panel'}, el('h2', {class:'ask'}, 'Break it down'), partsEl(lang, p.id),
       el('h2', {class:'ask'}, 'Feel the beat'), beatStrip(lang, w),
@@ -880,7 +880,7 @@ function renderReturn(root, lang){
       el('div', {class:'en'}, p.en), rLadder(r.step), el('p', {class:'sub'}, dueHere.length + ' back in ' + lang.name));
     if (!retShow) card.append(el('button', {class:'big primary', onclick: () => { retShow = true; retMsg = ''; render(); }}, 'I said it out loud. Show me'));
     else {
-      card.append(nativeEl(lang, w), w.r ? el('div', {class:'roman'}, w.r) : null, el('div', {class:'say'}, w.s),
+      card.append(nativeEl(lang, w), w.r ? el('div', {class:'roman'}, w.r) : '', el('div', {class:'say'}, w.s),
         el('div', {class:'row'}, el('button', {class:'big', html: SPEAKER + ' Hear it', onclick: () => speak(lang, w.w)}),
           el('button', {class:'big', onclick: () => playWordTune(lang, p)}, '♪ Sing it')),
         el('div', {class:'row'},
