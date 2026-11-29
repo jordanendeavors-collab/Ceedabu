@@ -148,6 +148,24 @@ details li.mine{font-weight:700}
 .rtools{display:grid;gap:8px;margin-top:16px}.rtools textarea{width:100%;min-height:72px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:13px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:8px}
 .rchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .pstamp.visa{border-style:dashed;border-color:var(--c)} .pstamp.renew{border-style:solid;border-color:var(--line);opacity:.85}
+.panel{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:16px 12px;display:grid;gap:12px;justify-items:center}
+.breakdown{display:grid;gap:6px;justify-items:center}
+.parts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.part{display:grid;justify-items:center;gap:2px;padding:8px 12px;border-radius:14px;background:var(--bg);border:2px solid var(--line);min-width:64px}
+.part b{font-family:var(--display);font-size:1.3rem}
+.part i{font-size:.85rem;color:var(--muted)}
+.part small{font-size:.8rem;font-weight:700}
+.parts.small .part{padding:4px 8px;min-width:0}
+.parts.small .part b{font-size:1rem}
+.plus{font-family:var(--display);font-weight:800;color:var(--muted);font-size:1.2rem}
+.how{margin:0;font-size:.92rem;color:var(--muted);text-align:center;max-width:36ch}
+.beatstrip,.drumwrap{display:grid;gap:10px;justify-items:center}
+.drum{width:120px;height:120px;border-radius:50%;border:4px solid var(--ink);background:var(--sun);font-size:3rem;box-shadow:0 6px 0 var(--ink);touch-action:manipulation}
+.drum:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.tapdots{display:flex;gap:6px;min-height:16px}
+.tapdots i{width:14px;height:14px;border-radius:50%;background:var(--sky)}
+.tapdots i.loud{background:var(--sun);outline:2px solid var(--ink)}
+.tapdots i.extra{background:var(--bad)}
 .fact{background:var(--paper);border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin:0;font-size:.95rem}
 .towers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tower{border:3px solid var(--line);background:var(--paper);border-radius:20px 20px 10px 10px;padding:16px 6px 12px;display:grid;gap:4px;justify-items:center;min-height:132px;font-family:var(--display);min-width:0}
@@ -715,7 +733,9 @@ function renderCards(root, lang){
   root.append(el('div', {class:'cardwrap'}, card), el('div', {class:'row'}, listenBtn, rootBtn),
     note ? el('p', {class:'voicewarn'}, note) : null,
     el('div', {class:'nav'}, prev, dots, next),
-    el('p', {class:'legend'}, 'BIG letters in the yellow guide mean say that part louder.'));
+    el('section', {class:'panel'}, el('h2', {class:'ask'}, 'Break it down'), partsEl(lang, p.id),
+      el('h2', {class:'ask'}, 'Feel the beat'), beatStrip(lang, w),
+      el('p', {class:'legend'}, 'One block per beat. BIG letters mean say that part louder.')));
 }
 
 /* Shared round engine for Listen and Quiz */
@@ -751,7 +771,7 @@ function renderRound(root, lang, kind){
   }
   const n = kind === 'listen' ? 3 : 4;
   const opts = shuffle([p, ...shuffle(PHRASES.filter(x => x.id !== p.id)).slice(0, n - 1)]);
-  const fb = el('div', {class:'feedback', 'aria-live':'polite'});
+  const fb = el('div', {class:'feedback', 'aria-live':'polite'}), extra = el('div');
   const choices = el('div', {class:'choices'});
   const nextBtn = el('button', {class:'big warm', hidden:'', onclick: () => {
     round.i++; round.answered = false; render();
@@ -764,11 +784,11 @@ function renderRound(root, lang, kind){
       RE.introduce(wpItem(lang, p), o.id === p.id);
       if (o.id === p.id){ b.classList.add('right'); round.right++; addStars(1); fb.className = 'feedback ok'; fb.textContent = 'Yes! ' + w.w + ' = ' + p.en; }
       else { b.classList.add('wrong'); [...choices.children][opts.indexOf(p)].classList.add('right'); fb.className = 'feedback no'; fb.textContent = 'Almost! ' + w.w + ' = ' + p.en; }
-      speak(lang, w.w); nextBtn.hidden = false; nextBtn.focus();
+      speak(lang, w.w); extra.append(partsEl(lang, p.id, true)); nextBtn.hidden = false; nextBtn.focus();
     };
     choices.append(b);
   });
-  root.append(prompt, choices, fb, el('div', {class:'row'}, nextBtn), note ? el('p', {class:'voicewarn'}, kind === 'listen' && !canSpeak ? note + ' Reading mode is on.' : note) : '');
+  root.append(prompt, choices, fb, extra, el('div', {class:'row'}, nextBtn), note ? el('p', {class:'voicewarn'}, kind === 'listen' && !canSpeak ? note + ' Reading mode is on.' : note) : '');
 }
 function renderListen(root, lang){ renderRound(root, lang, 'listen'); }
 function renderQuiz(root, lang){ renderRound(root, lang, 'quiz'); }
@@ -937,6 +957,115 @@ function choiceGrid(items, opts){
   return box;
 }
 
+/* ===== Break it down: the pieces inside each word. [piece, meaning, romanized?] ===== */
+const PARTS = {
+  es:{hi:{p:[['hola','hi']], h:'One piece. Word experts are not sure where it came from.'},
+      bye:{p:[['a','to'],['Dios','God']], h:'Written together as adiós: "to God."'},
+      yes:{p:[['sí','yes']], h:'From Latin sīc, "so, like that."'},
+      no:{p:[['no','no']], h:'From Latin nōn, "not."'},
+      please:{p:[['por','for'],['favor','a kindness']], h:'"As a kindness."'},
+      thanks:{p:[['gracia','grace, a gift'],['s','many']], h:'Many thanks! From Latin grātia.'}},
+  fr:{hi:{p:[['bon','good'],['jour','day']], h:'"Good day."'},
+      bye:{p:[['au','until the'],['re','again'],['voir','seeing']], h:'"Until seeing again."'},
+      yes:{p:[['oui','yes']], h:'From old French oïl, from Latin hoc ille, "this, he (did)."'},
+      no:{p:[['non','no']], h:'From Latin nōn, "not."'},
+      please:{p:[["s'il",'if it'],['vous','you'],['plaît','pleases']], h:'"If it pleases you."'},
+      thanks:{p:[['merci','thanks']], h:'From Latin mercēs, "a reward." Same family as English mercy.'}},
+  de:{hi:{p:[['hallo','hello']], h:'An old shout to get someone\'s attention, like English hello.'},
+      bye:{p:[['tschüss','bye']], h:'Grew out of adieu, "to God," passed along into north German.'},
+      yes:{p:[['ja','yes']], h:'The same old word as English yeah and yes.'},
+      no:{p:[['n','not'],['ein','one']], h:'From old German ni ein, "not one."'},
+      please:{p:[['bitte','I ask']], h:'From bitten, "to ask." Short for "I ask you."'},
+      thanks:{p:[['danke','thanks']], h:'Same family as denken, "to think," and English thank and think.'}},
+  it:{hi:{p:[['ciao','hi, bye']], h:'From old Venetian s-ciào, "your servant."'},
+      bye:{p:[['a','until'],['ri','again'],['veder','seeing'],['ci','each other']], h:'"Until we see each other again."'},
+      yes:{p:[['sì','yes']], h:'From Latin sīc, "so."'},
+      no:{p:[['no','no']], h:'From Latin nōn, "not."'},
+      please:{p:[['per','for'],['favore','a kindness']], h:'"As a kindness."'},
+      thanks:{p:[['grazie','thanks']], h:'From grazia, "grace," from Latin grātia.'}},
+  pt:{hi:{p:[['olá','hello']], h:'One piece. Word experts are not sure where it came from.'},
+      bye:{p:[['tchau','bye']], h:'Borrowed from Italian ciao.'},
+      yes:{p:[['sim','yes']], h:'From Latin sīc, "so."'},
+      no:{p:[['não','no']], h:'From Latin nōn, "not."'},
+      please:{p:[['por','for'],['favor','a kindness']], h:'"As a kindness."'},
+      thanks:{p:[['obrigado','obliged']], h:'"I am obliged": I owe you one.'}},
+  zh:{hi:{p:[['你','you','nǐ'],['好','good','hǎo']], h:'"You good!"'},
+      bye:{p:[['再','again','zài'],['见','see','jiàn']], h:'"See you again."'},
+      yes:{p:[['是','is, right','shì']], h:'One character.'},
+      no:{p:[['不','not','bú'],['是','is','shì']], h:'"Not so." 不 is bù, but it turns into bú before a falling tone.'},
+      please:{p:[['请','please, invite','qǐng']], h:'One character.'},
+      thanks:{p:[['谢','thank','xiè'],['谢','thank','xie']], h:'Said twice. The second one is quick and light.'}},
+  ja:{hi:{p:[['こんにち','today','konnichi'],['は','as for','wa']], h:'"As for today…" Here は is read wa.'},
+      bye:{p:[['さようなら','if that is so','sayōnara']], h:'"If that is how it is (then we part)."'},
+      yes:{p:[['はい','yes','hai']], h:'One word.'},
+      no:{p:[['いいえ','no','iie']], h:'One word.'},
+      please:{p:[['お','(polite)','o'],['ねがい','a wish','negai'],['します','I do','shimasu']], h:'"I politely make a wish."'},
+      thanks:{p:[['ありがとう','thank you','arigatō']], h:'From arigatai, "hard to have": what you did is rare and special.'}},
+  ar:{hi:{p:[['مرحبا','welcome','marḥaban']], h:'From a root meaning "wide, roomy."'},
+      bye:{p:[['مع','with','maʿa'],['السلامة','safety','as-salāma']], h:'"Go with safety."'},
+      yes:{p:[['نعم','yes','naʿam']], h:'One word.'},
+      no:{p:[['لا','no','lā']], h:'One word.'},
+      please:{p:[['من','from','min'],['فضلك','your kindness','faḍlak']], h:'"From your kindness."'},
+      thanks:{p:[['شكرا','thanks','shukran']], h:'From the root sh-k-r, "to thank."'}},
+  hi:{hi:{p:[['नमस्','a bow','namas'],['ते','to you','te']], h:'"I bow to you." From Sanskrit.'},
+      bye:{p:[['फिर','again','phir'],['मिलेंगे','we will meet','milenge']], h:'"We will meet again."'},
+      yes:{p:[['हाँ','yes','hā̃']], h:'One word.'},
+      no:{p:[['नहीं','no, not','nahī̃']], h:'One word.'},
+      please:{p:[['कृपया','with kindness','kr̥payā']], h:'From कृपा (kr̥pā), "kindness."'},
+      thanks:{p:[['धन्य','thankful','dhanya'],['वाद','saying','vād']], h:'"A thankful saying." From Sanskrit.'}},
+  ru:{hi:{p:[['привет','greeting','privet']], h:'One word.'},
+      bye:{p:[['пока','for now','poka']], h:'"For now": until next time.'},
+      yes:{p:[['да','yes','da']], h:'One word.'},
+      no:{p:[['нет','no','net']], h:'One word.'},
+      please:{p:[['пожалуй','please do','pozhaluy'],['ста','(old polite ending)','sta']], h:'An old polite way to say "please do."'},
+      thanks:{p:[['спаси','save','spasi'],['бо','God','bo']], h:'From "God save you." The g sound fell off over time.'}},
+  la:{hi:{p:[['salvē','be well']], h:'From salvus, "safe and well."'},
+      bye:{p:[['valē','be strong']], h:'From valēre, "to be strong."'},
+      yes:{p:[['ita','so']], h:'"It is so."'},
+      no:{p:[['minimē','least of all']], h:'"Not at all."'},
+      please:{p:[['quaesō','I ask']], h:'"I ask you."'},
+      thanks:{p:[['grātiās','thanks'],['tibi','to you']], h:'"Thanks to you."'}}
+};
+function partsEl(lang, pid, small){
+  const d = (PARTS[lang.id] || {})[pid]; if (!d) return '';
+  const row = el('div', {class:'parts' + (small ? ' small' : '')});
+  if (lang.rtl) row.dir = 'rtl';
+  d.p.forEach((x, i) => {
+    if (i) row.append(el('span', {class:'plus', 'aria-hidden':'true'}, '+'));
+    row.append(el('div', {class:'part'}, el('b', {lang: lang.id}, x[0]), x[2] ? el('i', {}, x[2]) : '', el('small', {dir:'ltr'}, x[1])));
+  });
+  return el('div', {class:'breakdown'}, row, el('p', {class:'how'}, d.h));
+}
+// A word's beat: one block per part of the sound guide, loud parts ring higher
+function beatStrip(lang, w){
+  const segs = syllables(w.s);
+  const blocks = segs.map(sg => el('div', {class:'beat' + (sg.loud ? ' loud' : '')}, el('b', {}, sg.s)));
+  const btn = el('button', {class:'big', onclick: () => playBeats(segs, blocks, () => speak(lang, w.w))}, '🥁 Play the beat');
+  return el('div', {class:'beatstrip'}, el('div', {class:'beats'}, ...blocks), btn);
+}
+// Your turn: tap the drum. Each tap plays the next beat of the word.
+function drumPad(lang, w, pid, onWin){
+  const segs = syllables(w.s); let taps = 0, timer = null, won = false;
+  const dots = el('div', {class:'tapdots', 'aria-hidden':'true'});
+  const fb = el('div', {class:'feedback', 'aria-live':'polite'});
+  const judge = () => {
+    if (taps === segs.length){
+      fb.className = 'feedback ok'; fb.textContent = 'You played ' + w.w + '! ' + taps + (taps === 1 ? ' beat.' : ' beats.');
+      speak(lang, w.w); if (!won){ won = true; onWin && onWin(); }
+    } else { fb.className = 'feedback no'; fb.textContent = 'You tapped ' + taps + '. ' + w.w + ' has ' + segs.length + '. Listen and try again!'; }
+    taps = 0; setTimeout(() => { dots.innerHTML = ''; }, 900);
+  };
+  const drum = el('button', {class:'drum', 'aria-label':'Drum: tap once for each beat'}, '🥁');
+  drum.onclick = () => {
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume && audioCtx.resume(); } catch(e) { audioCtx = null; }
+    const sg = segs[Math.min(taps, segs.length - 1)];
+    if (audioCtx) beep(audioCtx.currentTime + 0.01, sg.loud ? 440 : 220, sg.loud);
+    taps++; dots.append(el('i', {class: taps > segs.length ? 'extra' : (segs[taps - 1].loud ? 'loud' : '')}));
+    clearTimeout(timer); timer = setTimeout(judge, 1100);
+  };
+  return el('div', {class:'drumwrap'}, drum, dots, fb);
+}
+
 /* ===== Beats (inspired by Math Beats Studio: pitch is a frequency in Hz) ===== */
 let audioCtx = null;
 function beep(t, hz, loud){
@@ -972,6 +1101,9 @@ function renderBeats(root, lang){
   grid.classList.add('small5');
   const nextBtn = el('button', {class:'big warm', hidden:'', onclick: () => { beatIdx = (beatIdx + 1) % PHRASES.length; render(); }}, 'Next word ▶');
   root.append(card, el('h2', {class:'ask'}, 'How many beats?'), grid, fb, el('div', {class:'row'}, nextBtn),
+    el('section', {class:'panel'}, el('h2', {class:'ask'}, 'Your turn: play the word'),
+      el('p', {class:'sub'}, 'Tap the drum once for each beat, then stop. Hear it, say it, tap it: using all three helps a word stick.'),
+      drumPad(lang, w, p.id, () => addStars(1))),
     el('p', {class:'legend'}, 'One beat = one part of the yellow sound guide. Each beat lasts ½ second.'));
 }
 
