@@ -140,6 +140,14 @@ details li.mine{font-weight:700}
 .num span{font-weight:700;font-size:.9rem;overflow-wrap:anywhere;text-align:center}
 .num small{font-size:.72rem;color:var(--muted)}
 .eq{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,11vw,3.4rem);font-variant-numeric:tabular-nums}
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--sun);color:var(--sunInk);border-radius:16px;padding:10px 14px;margin:0 0 12px;font-family:var(--display);font-weight:800}
+.banner .big{min-height:44px;padding:8px 14px;border-color:var(--sunInk);background:#fff;color:var(--sunInk)}
+.rladder{display:flex;gap:4px;width:100%;max-width:240px}.rladder i{flex:1;height:8px;border-radius:4px;background:var(--line)}.rladder i.on{background:var(--good)}
+.rlist{display:grid;gap:8px;margin-top:14px}.rrow{display:grid;grid-template-columns:2.2em 1fr auto;gap:10px;align-items:center;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:8px 12px}
+.rrow .pic{font-size:1.5rem}.rrow small{color:var(--muted);font-variant-numeric:tabular-nums}
+.rtools{display:grid;gap:8px;margin-top:16px}.rtools textarea{width:100%;min-height:72px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:13px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:8px}
+.rchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.pstamp.visa{border-style:dashed;border-color:var(--c)} .pstamp.renew{border-style:solid;border-color:var(--line);opacity:.85}
 .fact{background:var(--paper);border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin:0;font-size:.95rem}
 .towers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tower{border:3px solid var(--line);background:var(--paper);border-radius:20px 20px 10px 10px;padding:16px 6px 12px;display:grid;gap:4px;justify-items:center;min-height:132px;font-family:var(--display);min-width:0}
@@ -215,6 +223,230 @@ details li.mine{font-weight:700}
 
 <div class="sheet" id="sheet" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheetBox"></div></div>
 
+<!-- RE-CORE:START -->
+<script>
+/* ===== RE Return core v1 =====
+   One small, offline spaced-review engine shared by every learning site.
+   - Saves on this device only (localStorage, wrapped in try/catch, memory fallback).
+   - Schedule: same day (10 min), then day 1, 3, 7, 14, 30. A miss drops one step and comes back in 10 minutes.
+   - Days count by the calendar, so "due tomorrow" means any time tomorrow.
+   - Progress moves between sites only as a code the learner copies, or in a link's #fragment,
+     which browsers never send to a server.
+   Same file is pasted into each site between the RE-CORE markers. Edit the master copy, then rebuild. */
+(function(){
+  "use strict";
+  if (window.RE && window.RE.version) return;
+  var KEY = 're.return.v1';
+  var MIN = 60000, DAY = 86400000;
+  var STEPS = [{label:'Same day', min:10}, {label:'Day 1', days:1}, {label:'Day 3', days:3}, {label:'Day 7', days:7}, {label:'Day 14', days:14}, {label:'Day 30', days:30}];
+  var HUB = 'https://www.danddee.coach/#return';
+  var mem = null;
+
+  /* Re-reads storage each time so two open tabs on one site do not overwrite each other. */
+  function load(){
+    if (mem && mem.fresh) return mem;
+    var d = null, ok = true;
+    try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) { ok = false; d = mem; }
+    if (!d || typeof d !== 'object' || !d.items) d = {v:1, items:{}};
+    mem = d; mem.fresh = true; if (ok) setTimeout(function(){ if (mem) mem.fresh = false; }, 0);
+    return d;
+  }
+  function save(){ var d = load(); try { var c = {v:1, items:d.items}; localStorage.setItem(KEY, JSON.stringify(c)); } catch(e) {} }
+  function dayStart(t){ var d = new Date(t); d.setHours(0,0,0,0); return d.getTime(); }
+  function dayKey(t){ var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function addDays(t, n){ var d = new Date(dayStart(t)); d.setDate(d.getDate() + n); return d.getTime(); }
+  function dueFor(step, now){ var s = STEPS[Math.max(0, Math.min(step, STEPS.length - 1))]; return s.min ? now + s.min * MIN : addDays(now, s.days); }
+  function clean(s, n){ return String(s == null ? '' : s).slice(0, n || 240); }
+
+  function get(id){ return load().items[id] || null; }
+  function make(meta, now){
+    return {id: clean(meta.id, 80), site: clean(meta.site, 40), q: clean(meta.q), a: clean(meta.a), tag: clean(meta.tag, 40),
+            step: -1, due: now, right: 0, wrong: 0, days: [], first: now, last: 0};
+  }
+  function touchMeta(r, meta){ ['site','q','a','tag'].forEach(function(k){ if (meta[k] != null) r[k] = clean(meta[k], k === 'site' || k === 'tag' ? 40 : 240); }); }
+  function markDay(r, now){ var k = dayKey(now); if (r.days.indexOf(k) < 0){ r.days.push(k); if (r.days.length > 40) r.days.shift(); } }
+
+  /* First meeting (a quiz or game answer). Puts the item on the Return list. Never advances a step on its own. */
+  function introduce(meta, ok, now){
+    now = now || Date.now();
+    var d = load(), r = d.items[meta.id];
+    if (!r){ r = d.items[meta.id] = make(meta, now); r.step = 0; r.due = ok ? dueFor(0, now) : now; if (ok){ r.right++; markDay(r, now); } else r.wrong++; }
+    else { touchMeta(r, meta); if (!ok){ r.wrong++; r.step = Math.max(0, r.step - 1); r.due = dueFor(0, now); } }
+    save(); return r;
+  }
+  /* Put a card on the list without scoring it (a "learn these" button). Due now. Leaves existing cards alone. */
+  function add(meta, now){
+    now = now || Date.now();
+    var d = load(), r = d.items[meta.id];
+    if (!r){ r = d.items[meta.id] = make(meta, now); r.step = 0; r.due = now; save(); return r; }
+    touchMeta(r, meta); save(); return r;
+  }
+  /* A Return recall. Right when due: up one step. Right early: counts the day, no jump. Miss: down one step, back in 10 minutes. */
+  function review(id, ok, now){
+    now = now || Date.now();
+    var r = get(id); if (!r) return null;
+    r.last = now;
+    if (ok){
+      r.right++; markDay(r, now);
+      if (r.step < 0) r.step = 0;
+      if (now >= r.due){ r.step = Math.min(r.step + 1, STEPS.length - 1); r.due = dueFor(r.step, now); }
+    } else {
+      r.wrong++; r.step = Math.max(0, r.step - 1); r.due = dueFor(0, now);
+    }
+    save(); return r;
+  }
+  function all(filter){
+    var out = [], items = load().items;
+    for (var k in items) if (Object.prototype.hasOwnProperty.call(items, k)){ var r = items[k]; if (!filter || filter(r)) out.push(r); }
+    return out;
+  }
+  function due(filter, now){ now = now || Date.now(); return all(function(r){ return r.due <= now && (!filter || filter(r)); }).sort(function(a, b){ return a.due - b.due; }); }
+  function next(filter, now){ now = now || Date.now(); var f = all(function(r){ return r.due > now && (!filter || filter(r)); }).sort(function(a, b){ return a.due - b.due; }); return f[0] || null; }
+  function when(t, now){
+    now = now || Date.now();
+    if (t <= now) return 'now';
+    var mins = Math.round((t - now) / MIN);
+    if (t < addDays(now, 1)) return mins < 60 ? 'in ' + Math.max(1, mins) + ' min' : 'later today';
+    var days = Math.round((dayStart(t) - dayStart(now)) / DAY);
+    return days === 1 ? 'tomorrow' : 'in ' + days + ' days';
+  }
+  function forget(prefix){ var d = load(); for (var k in d.items) if (k.indexOf(prefix) === 0) delete d.items[k]; save(); }
+
+  /* ----- progress code: RE1.<base64url JSON>.<check> ----- */
+  function b64e(s){ var bin = unescape(encodeURIComponent(s)); return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+  function b64d(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
+  function fnv(s){ var h = 0x811c9dc5; for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; } return h.toString(36); }
+  function exportCode(filter){
+    var rows = all(filter).map(function(r){ return [r.id, r.site, r.q, r.a, r.tag, r.step, r.due, r.right, r.wrong, r.days.join(' '), r.first, r.last]; });
+    var body = b64e(JSON.stringify({v:1, t:Date.now(), i:rows}));
+    return 'RE1.' + body + '.' + fnv(body);
+  }
+  function importCode(code){
+    code = String(code || '').trim().replace(/\s+/g, '');
+    var m = /^RE1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/.exec(code);
+    if (!m) return {ok:false, msg:'That does not look like a progress code. It starts with RE1.'};
+    if (fnv(m[1]) !== m[2]) return {ok:false, msg:'Part of the code is missing. Copy the whole code and try again.'};
+    var data; try { data = JSON.parse(b64d(m[1])); } catch(e) { return {ok:false, msg:'The code could not be read.'}; }
+    if (!data || data.v !== 1 || !Array.isArray(data.i)) return {ok:false, msg:'This code is from a newer version.'};
+    var d = load(), added = 0, updated = 0;
+    data.i.forEach(function(x){
+      if (!Array.isArray(x) || typeof x[0] !== 'string') return;
+      var r = {id: clean(x[0], 80), site: clean(x[1], 40), q: clean(x[2]), a: clean(x[3]), tag: clean(x[4], 40),
+               step: Math.max(-1, Math.min(STEPS.length - 1, +x[5] || 0)), due: +x[6] || Date.now(), right: +x[7] || 0, wrong: +x[8] || 0,
+               days: String(x[9] || '').split(' ').filter(function(k){ return /^\d{4}-\d\d-\d\d$/.test(k); }), first: +x[10] || Date.now(), last: +x[11] || 0};
+      var old = d.items[r.id];
+      if (!old){ d.items[r.id] = r; added++; return; }
+      var days = old.days.concat(r.days.filter(function(k){ return old.days.indexOf(k) < 0; })).sort().slice(-40);
+      if (r.last > old.last){ r.days = days; d.items[r.id] = r; updated++; }
+      else if (days.length !== old.days.length){ old.days = days; updated++; }
+    });
+    save();
+    return {ok:true, added:added, updated:updated, msg: added + ' new and ' + updated + ' updated.'};
+  }
+  function hubLink(filter){ return HUB + ':' + exportCode(filter); }
+  /* Reads a code from a link like ...#return:RE1.xxx and clears it from the address bar. */
+  function takeFromHash(){
+    var h = location.hash || '', i = h.indexOf(':RE1.');
+    if (i < 0) return null;
+    var res = importCode(h.slice(i + 1));
+    try { history.replaceState(null, '', location.pathname + location.search + h.slice(0, i)); } catch(e) {}
+    return res;
+  }
+
+  /* ----- drop-in panel: a "Return" button any page can mount ----- */
+  var CSS = '.re-fab{position:fixed;right:14px;bottom:14px;z-index:9998;font:700 15px/1 system-ui,-apple-system,Segoe UI,Arial,sans-serif;border:0;border-radius:999px;padding:12px 16px;background:#1f2a3a;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;display:flex;gap:8px;align-items:center}' +
+    '.re-fab b{background:#f5c400;color:#1f2a3a;border-radius:999px;padding:3px 8px;font-size:13px}' +
+    '.re-wrap{position:fixed;inset:0;z-index:9999;background:rgba(10,14,22,.45);display:flex;align-items:flex-end;justify-content:center}' +
+    '.re-wrap[hidden]{display:none}' +
+    '.re-box{--re-bg:#ffffff;--re-ink:#1b2330;--re-mut:#5b6678;--re-line:#d9dee6;--re-soft:#f3f5f8;--re-ok:#1f8a4c;--re-no:#b3412f;--re-acc:#2563c9;background:var(--re-bg);color:var(--re-ink);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px 26px;font:16px/1.45 system-ui,-apple-system,Segoe UI,Arial,sans-serif;box-sizing:border-box}' +
+    '@media (prefers-color-scheme:dark){.re-box{--re-bg:#151b24;--re-ink:#eef2f7;--re-mut:#a3adbd;--re-line:#2c3646;--re-soft:#1d2532;--re-ok:#4cc27e;--re-no:#ff8a73;--re-acc:#7fb0ff}}' +
+    '[data-theme="light"] .re-box{--re-bg:#ffffff;--re-ink:#1b2330;--re-mut:#5b6678;--re-line:#d9dee6;--re-soft:#f3f5f8;--re-ok:#1f8a4c;--re-no:#b3412f;--re-acc:#2563c9}' +
+    '[data-theme="dark"] .re-box{--re-bg:#151b24;--re-ink:#eef2f7;--re-mut:#a3adbd;--re-line:#2c3646;--re-soft:#1d2532;--re-ok:#4cc27e;--re-no:#ff8a73;--re-acc:#7fb0ff}' +
+    '.re-box h2{margin:0 0 4px;font-size:20px}.re-box p{margin:6px 0}.re-mut{color:var(--re-mut);font-size:14px}' +
+    '.re-card{background:var(--re-soft);border:1px solid var(--re-line);border-radius:14px;padding:14px;margin:12px 0}' +
+    '.re-card .re-q{font-weight:700;font-size:17px}.re-card .re-a{margin-top:8px;padding-top:8px;border-top:1px dashed var(--re-line)}' +
+    '.re-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}' +
+    '.re-btn{font:700 15px/1.2 inherit;font-family:inherit;border:2px solid var(--re-line);background:var(--re-bg);color:var(--re-ink);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}' +
+    '.re-btn.re-go{background:var(--re-acc);border-color:var(--re-acc);color:#fff}.re-btn.re-ok{border-color:var(--re-ok);color:var(--re-ok)}.re-btn.re-no{border-color:var(--re-no);color:var(--re-no)}' +
+    '.re-ta{width:100%;box-sizing:border-box;min-height:70px;border-radius:10px;border:1px solid var(--re-line);background:var(--re-bg);color:var(--re-ink);font:13px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:8px}' +
+    '.re-ladder{display:flex;gap:4px;margin-top:6px}.re-ladder i{flex:1;height:6px;border-radius:3px;background:var(--re-line)}.re-ladder i.on{background:var(--re-ok)}' +
+    '.re-x{float:right;font-size:22px;line-height:1;border:0;background:none;color:var(--re-mut);cursor:pointer;padding:4px 8px}' +
+    '.re-msg{font-weight:700;color:var(--re-ok)}.re-err{font-weight:700;color:var(--re-no)}';
+
+  function h(tag, attrs, kids){
+    var e = document.createElement(tag); attrs = attrs || {};
+    for (var k in attrs){ if (k === 'text') e.textContent = attrs[k]; else if (k.slice(0,2) === 'on') e[k] = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    (kids || []).forEach(function(c){ if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function ladder(step){ var l = h('div', {'class':'re-ladder', 'aria-label':'Step ' + (step + 1) + ' of ' + STEPS.length}); for (var i = 0; i < STEPS.length; i++) l.appendChild(h('i', {'class': i <= step ? 'on' : ''})); return l; }
+
+  /* opts: {label:'Return', filter:fn, hub:true, always:false, side:'right'|'left', bottom:'14px', onChange:fn} */
+  function mount(opts){
+    opts = opts || {};
+    if (!document.getElementById('re-css')){ var st = document.createElement('style'); st.id = 're-css'; st.textContent = CSS; document.head.appendChild(st); }
+    var filter = opts.filter || null;
+    var fab = h('button', {'class':'re-fab', type:'button', 'aria-label':'Return: words and facts to review'});
+    var wrap = h('div', {'class':'re-wrap', hidden:''});
+    var box = h('div', {'class':'re-box', role:'dialog', 'aria-modal':'true', 'aria-label':'Return review'});
+    if (opts.side === 'left'){ fab.style.left = '14px'; fab.style.right = 'auto'; }
+    if (opts.bottom){ fab.style.bottom = opts.bottom; }
+    wrap.appendChild(box); document.body.appendChild(fab); document.body.appendChild(wrap);
+    var showA = false, flash = '', flashBad = false, pasting = false;
+    function count(){ var n = due(filter).length; fab.innerHTML = ''; fab.appendChild(document.createTextNode(opts.label || 'Return')); if (n) fab.appendChild(h('b', {text: String(n)})); fab.hidden = !all(filter).length && !opts.always; }
+    function close(){ wrap.hidden = true; fab.focus(); }
+    function draw(){
+      box.innerHTML = '';
+      box.appendChild(h('button', {'class':'re-x', type:'button', 'aria-label':'Close', onclick: close, text:'×'}));
+      var list = due(filter), every = all(filter);
+      box.appendChild(h('h2', {text: list.length ? list.length + (list.length === 1 ? ' thing is' : ' things are') + ' back' : 'Nothing to review yet'}));
+      if (list.length){
+        var r = list[0];
+        box.appendChild(h('p', {'class':'re-mut', text:'Say the answer out loud first. Then check.'}));
+        var card = h('div', {'class':'re-card'}, [h('div', {'class':'re-mut', text: r.site}), h('div', {'class':'re-q', text: r.q}), ladder(r.step)]);
+        if (showA){
+          card.appendChild(h('div', {'class':'re-a', text: r.a}));
+          card.appendChild(h('div', {'class':'re-row'}, [
+            h('button', {'class':'re-btn re-ok', type:'button', text:'I had it', onclick: function(){ review(r.id, true); showA = false; flash = 'Nice. It comes back ' + when(get(r.id).due) + '.'; flashBad = false; after(); }}),
+            h('button', {'class':'re-btn re-no', type:'button', text:'Not yet', onclick: function(){ review(r.id, false); showA = false; flash = 'It comes back in 10 minutes.'; flashBad = false; after(); }})]));
+        } else card.appendChild(h('div', {'class':'re-row'}, [h('button', {'class':'re-btn re-go', type:'button', text:'Show the answer', onclick: function(){ showA = true; draw(); }})]));
+        box.appendChild(card);
+      } else {
+        var nx = next(filter);
+        box.appendChild(h('p', {'class':'re-mut', text: every.length ? 'You have ' + every.length + ' on your list. The next one comes back ' + when(nx.due) + '.' : 'Answer questions on this site and they come back here on a growing gap: same day, then day 1, 3, 7, 14 and 30.'}));
+      }
+      if (flash) box.appendChild(h('p', {'class': flashBad ? 're-err' : 're-msg', text: flash}));
+      var tools = h('div', {'class':'re-row'});
+      if (opts.hub !== false) tools.appendChild(h('a', {'class':'re-btn', href: hubLink(), text:'Open in Word Passport'}));
+      tools.appendChild(h('button', {'class':'re-btn', type:'button', text:'Copy my progress code', onclick: function(){ copy(exportCode()); }}));
+      tools.appendChild(h('button', {'class':'re-btn', type:'button', text:'Paste a code', onclick: function(){ pasting = !pasting; draw(); }}));
+      box.appendChild(tools);
+      if (pasting){
+        var ta = h('textarea', {'class':'re-ta', 'aria-label':'Paste a progress code', placeholder:'RE1....'});
+        box.appendChild(ta);
+        box.appendChild(h('div', {'class':'re-row'}, [h('button', {'class':'re-btn re-go', type:'button', text:'Load it', onclick: function(){ var res = importCode(ta.value); flash = res.msg; flashBad = !res.ok; if (res.ok) pasting = false; after(); }})]));
+      }
+      box.appendChild(h('p', {'class':'re-mut', text:'Saved on this device only. A code moves your list to another site or device. Nothing is sent anywhere.'}));
+    }
+    function copy(code){
+      var done = function(){ flash = 'Code copied. Paste it on your other site or device.'; flashBad = false; draw(); };
+      try { navigator.clipboard.writeText(code).then(done, function(){ show(code); }); } catch(e) { show(code); }
+    }
+    function show(code){ pasting = false; draw(); var ta = h('textarea', {'class':'re-ta', readonly:''}); ta.value = code; box.appendChild(h('p', {'class':'re-mut', text:'Copy this code:'})); box.appendChild(ta); ta.focus(); ta.select(); }
+    function after(){ count(); draw(); if (opts.onChange) opts.onChange(); }
+    fab.onclick = function(){ flash = ''; showA = false; wrap.hidden = false; draw(); var b = box.querySelector('.re-go,.re-btn'); if (b) b.focus(); };
+    wrap.onclick = function(e){ if (e.target === wrap) close(); };
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !wrap.hidden) close(); });
+    var got = takeFromHash(); if (got){ flash = got.ok ? 'Progress loaded: ' + got.msg : got.msg; flashBad = !got.ok; }
+    count(); setInterval(count, 60000);
+    return {refresh: count, open: function(){ fab.onclick(); }};
+  }
+
+  window.RE = {version: 1, STEPS: STEPS, HUB: HUB, introduce: introduce, add: add, review: review, get: get, all: all, due: due, next: next, when: when, forget: forget,
+               hash: fnv, exportCode: exportCode, importCode: importCode, hubLink: hubLink, takeFromHash: takeFromHash, mount: mount, dayKey: dayKey};
+})();
+</script>
+<!-- RE-CORE:END -->
 <script>
 /* ===== Word data ===== */
 const PHRASES = [
@@ -387,9 +619,12 @@ const STARS_PER_BELT = 6;
 
 /* ===== Saved progress (per device only) ===== */
 const KEY = 'wordPassport.v1';
-let saved = {lang:'es', mode:'cards', stars:{}, stamps:{}, towers:{}, songs:{}, theme:null};
+let saved = {lang:'es', mode:'cards', stars:{}, stamps:{}, visa:{}, stampedOn:{}, towers:{}, songs:{}, theme:null};
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) saved = Object.assign(saved, s); } catch(e) {}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e) {} }
+saved.visa = saved.visa || {}; saved.stampedOn = saved.stampedOn || {};
+/* Old stamps came from one perfect round. They become visas: the stamp now needs the words remembered on two different days. */
+if (saved.stamps && Object.keys(saved.stamps).length){ Object.keys(saved.stamps).forEach(k => { if (saved.stamps[k]) saved.visa[k] = true; }); saved.stamps = {}; save(); }
 
 /* ===== Theme ===== */
 function applyTheme(){ if (saved.theme) document.documentElement.setAttribute('data-theme', saved.theme); }
@@ -449,6 +684,7 @@ const MODES = [
   {id:'cards',    label:'Cards',    render: renderCards},
   {id:'listen',   label:'Listen',   render: renderListen},
   {id:'quiz',     label:'Quiz',     render: renderQuiz},
+  {id:'return',   label:'Return',   render: (r, l) => renderReturn(r, l)},
   {id:'quest',    label:'Quest',    render: (r, l) => renderQuest(r, l)},
   {id:'beats',    label:'Beats',    render: (r, l) => renderBeats(r, l)},
   {id:'math',     label:'Math',     render: (r, l) => renderMath(r, l)},
@@ -489,11 +725,12 @@ function renderRound(root, lang, kind){
   if (!round || round.kind !== kind || round.lang !== lang.id){ newRound(kind); round.lang = lang.id; }
   if (round.i >= round.order.length){
     const perfect = round.right === round.order.length;
-    if (perfect && !round.stamped){ saved.stamps[lang.id] = true; save(); round.stamped = true; renderLangs(); }
+    if (perfect && !round.stamped){ saved.visa[lang.id] = true; save(); round.stamped = true; renderLangs(); }
     root.append(el('div', {class:'qcard done'},
-      el('h2', {}, perfect ? 'Perfect! Passport stamped!' : 'Round done!'),
+      el('h2', {}, perfect ? (stampState(lang.id).state === 'stamped' ? 'Perfect! Stamp kept!' : 'Perfect! Visa ready!') : 'Round done!'),
       el('div', {class:'bigstars', 'aria-label': round.right + ' stars'}, '★'.repeat(round.right) || '☆'),
       el('p', {class:'sub'}, 'You got ' + round.right + ' of ' + round.order.length + ' in ' + lang.name + '.'),
+      el('p', {class:'sub'}, 'These words come back in Return. Remember each one on two different days to earn the stamp.'),
       el('button', {class:'big primary', onclick: () => { newRound(kind); round.lang = lang.id; render(); if (kind === 'listen') speak(lang, lang.words[round.order[0].id].w); }}, 'Play again')));
     return;
   }
@@ -524,6 +761,7 @@ function renderRound(root, lang, kind){
     const b = el('button', {class:'choice'}, el('span', {}, o.pic), o.en);
     b.onclick = () => {
       if (round.answered) return; round.answered = true;
+      RE.introduce(wpItem(lang, p), o.id === p.id);
       if (o.id === p.id){ b.classList.add('right'); round.right++; addStars(1); fb.className = 'feedback ok'; fb.textContent = 'Yes! ' + w.w + ' = ' + p.en; }
       else { b.classList.add('wrong'); [...choices.children][opts.indexOf(p)].classList.add('right'); fb.className = 'feedback no'; fb.textContent = 'Almost! ' + w.w + ' = ' + p.en; }
       speak(lang, w.w); nextBtn.hidden = false; nextBtn.focus();
@@ -566,22 +804,102 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet()
 /* Passport: stamps and stars per language */
 let confirmReset = false;
 function renderPassport(root){
-  const got = LANGS.filter(l => saved.stamps[l.id]).length;
-  root.append(el('p', {class:'sub'}, 'Get every answer right in a Listen or Quiz round to stamp that language. Every 6 stars earns a new belt. ' + got + ' of ' + LANGS.length + ' stamped.'));
+  const got = LANGS.filter(l => stampState(l.id).state === 'stamped').length;
+  root.append(el('p', {class:'sub'}, 'A stamp means you remember all 6 words on two different days. Get them right in Listen or Quiz, then bring them back in Return. Every 6 stars earns a new belt. ' + got + ' of ' + LANGS.length + ' stamped.'));
   const grid = el('div', {class:'passport'});
   LANGS.forEach(l => {
-    const has = !!saved.stamps[l.id];
-    const s = el('div', {class:'pstamp' + (has ? ' got' : ''), style:'--c:' + l.color},
-      el('div', {class:'ring'}, has ? l.id.toUpperCase() : '?'), el('b', {}, l.name),
+    const st = stampState(l.id), has = st.state === 'stamped';
+    const label = {stamped:'Stamped', renew:'Renew in Return', visa:'Visa: come back tomorrow', none:'Not started'}[st.state];
+    const s = el('div', {class:'pstamp' + (has ? ' got' : st.state === 'visa' ? ' visa' : st.state === 'renew' ? ' renew' : ''), style:'--c:' + l.color},
+      el('div', {class:'ring'}, has ? l.id.toUpperCase() : st.state === 'renew' ? '↻' : '?'), el('b', {}, l.name),
+      el('small', {}, label),
+      el('small', {}, st.ready + ' of 6 words remembered'),
       el('small', {}, '★ ' + (saved.stars[l.id] || 0) + ' · ' + beltFor(l.id).name + ' belt'),
       el('small', {}, PHRASES.filter(p => (saved.towers[l.id] || {})[p.id]).length + ' of 6 towers'));
     grid.append(s);
   });
   root.append(grid);
   if (!confirmReset) root.append(el('button', {class:'reset', onclick: () => { confirmReset = true; render(); }}, 'Start my passport over'));
-  else root.append(el('div', {class:'confirm'}, el('span', {}, 'Erase all stars and stamps?'),
-    el('button', {class:'big warm', onclick: () => { saved.stars = {}; saved.stamps = {}; saved.towers = {}; quest = null; save(); confirmReset = false; updateStars(); renderLangs(); render(); }}, 'Yes, erase'),
+  else root.append(el('div', {class:'confirm'}, el('span', {}, 'Erase all stars, stamps and Return words?'),
+    el('button', {class:'big warm', onclick: () => { saved.stars = {}; saved.stamps = {}; saved.visa = {}; saved.stampedOn = {}; saved.towers = {}; RE.forget('wp.'); quest = null; save(); confirmReset = false; updateStars(); renderLangs(); render(); }}, 'Yes, erase'),
     el('button', {class:'big', onclick: () => { confirmReset = false; render(); }}, 'Keep them')));
+}
+
+/* ===== Return: words come back on a growing gap (RE step 4) =====
+   Stamp rule lives here. Tune it with real results. */
+const STAMP_STEP = 2;   // every word must reach this Return step: remembered on two different days
+const RENEW_DAYS = 7;   // a stamp asks for renewal when a word has waited this many days past its return day
+const TUNE_TEMPO = 1;   // the Passport tune always plays at Medium, so the melody never changes
+function wpId(langId, pid){ return 'wp.' + langId + '.' + pid; }
+function wpItem(lang, p){ const w = lang.words[p.id]; return {id: wpId(lang.id, p.id), site:'Word Passport', tag: lang.id, q: p.pic + ' ' + p.en + ' in ' + lang.name, a: w.w + (w.r ? ' (' + w.r + ')' : '') + ' · say it: ' + w.s}; }
+function stampState(langId){
+  const now = Date.now(), recs = PHRASES.map(p => RE.get(wpId(langId, p.id)));
+  const ready = recs.filter(r => r && r.step >= STAMP_STEP).length;
+  if (ready === PHRASES.length){
+    if (!saved.stampedOn[langId]){ saved.stampedOn[langId] = RE.dayKey(now); save(); }
+    const waiting = recs.some(r => now - r.due > RENEW_DAYS * 86400000);
+    return {state: waiting ? 'renew' : 'stamped', ready};
+  }
+  if (saved.stampedOn[langId]) return {state:'renew', ready};
+  return {state: saved.visa[langId] || ready ? 'visa' : 'none', ready};
+}
+function rLadder(step){ return el('div', {class:'rladder', role:'img', 'aria-label':'Return step ' + (step + 1) + ' of ' + RE.STEPS.length}, ...RE.STEPS.map((_, i) => el('i', {class: i <= step ? 'on' : ''}))); }
+function playPassportTune(lang){ playSong(lang, PHRASES.map(p => songItem(lang, {t:'p', id:p.id})), [], null, TUNE_TEMPO); }
+function playWordTune(lang, p){ playSong(lang, [songItem(lang, {t:'p', id:p.id})], [], null, TUNE_TEMPO); }
+let retShow = false, retMsg = '', retErr = false, retPaste = false, retCode = '', otherShow = false;
+function renderReturn(root, lang){
+  const mine = r => r.id.indexOf('wp.' + lang.id + '.') === 0;
+  const dueHere = RE.due(mine);
+  const dueLangs = LANGS.filter(l => l.id !== lang.id && RE.due(r => r.id.indexOf('wp.' + l.id + '.') === 0).length);
+  const dueSites = RE.due(r => r.id.indexOf('wp.') !== 0);
+  root.append(el('p', {class:'sub'}, 'Words come back on a growing gap: same day, then day 1, 3, 7, 14 and 30. Say each word out loud before you check.'));
+  if (retMsg) root.append(el('p', {class:'feedback ' + (retErr ? 'no' : 'ok')}, retMsg));
+  if (dueHere.length){
+    const r = dueHere[0], p = PHRASES.find(x => wpId(lang.id, x.id) === r.id), w = lang.words[p.id];
+    const card = el('div', {class:'qcard'}, el('h2', {}, 'Say it in ' + lang.name), el('div', {class:'pic', style:'font-size:3.2rem'}, p.pic),
+      el('div', {class:'en'}, p.en), rLadder(r.step), el('p', {class:'sub'}, dueHere.length + ' back in ' + lang.name));
+    if (!retShow) card.append(el('button', {class:'big primary', onclick: () => { retShow = true; retMsg = ''; render(); }}, 'I said it out loud. Show me'));
+    else {
+      card.append(nativeEl(lang, w), w.r ? el('div', {class:'roman'}, w.r) : null, el('div', {class:'say'}, w.s),
+        el('div', {class:'row'}, el('button', {class:'big', html: SPEAKER + ' Hear it', onclick: () => speak(lang, w.w)}),
+          el('button', {class:'big', onclick: () => playWordTune(lang, p)}, '♪ Sing it')),
+        el('div', {class:'row'},
+          el('button', {class:'big primary', onclick: () => { const before = stampState(lang.id).state; const x = RE.review(r.id, true); addStars(1); retShow = false; retErr = false;
+            retMsg = 'Yes! ' + w.w + ' comes back ' + RE.when(x.due) + '.'; if (before !== 'stamped' && stampState(lang.id).state === 'stamped') retMsg = 'All 6 remembered on two days. ' + lang.name + ' is stamped!'; renderLangs(); render(); }}, 'I had it'),
+          el('button', {class:'big warm', onclick: () => { RE.review(r.id, false); retShow = false; retErr = false; retMsg = w.w + ' comes back in 10 minutes. Sing it once more.'; renderLangs(); render(); }}, 'Not yet')));
+    }
+    root.append(card);
+  } else {
+    const nx = RE.next(mine), any = RE.all(mine).length;
+    root.append(el('div', {class:'qcard'}, el('h2', {}, any ? 'All caught up in ' + lang.name : 'Nothing to bring back yet'),
+      el('p', {class:'sub'}, any ? 'Next word comes back ' + RE.when(nx.due) + '.' : 'Play Listen or Quiz first. Every word you answer shows up here later.'),
+      any ? null : el('button', {class:'big primary', onclick: () => { saved.mode = 'quiz'; save(); renderTabs(); render(); }}, 'Go to Quiz')));
+  }
+  root.append(el('div', {class:'row', style:'margin-top:12px'}, el('button', {class:'big', onclick: () => playPassportTune(lang)}, '♪ Passport tune: all 6, same tune every time')));
+  if (dueLangs.length) root.append(el('div', {class:'rchips'}, ...dueLangs.map(l => el('button', {class:'chip', onclick: () => { saved.lang = l.id; save(); retShow = false; retMsg = ''; renderLangs(); render(); }},
+    el('span', {class:'dot', style:'background:' + l.color}, l.id.toUpperCase()), RE.due(r => r.id.indexOf('wp.' + l.id + '.') === 0).length + ' back in ' + l.name))));
+  if (dueSites.length){
+    const r = dueSites[0];
+    const box = el('div', {class:'fact', style:'margin-top:14px'}, el('b', {}, 'From ' + r.site + ' (' + dueSites.length + ' back)'), el('p', {}, r.q));
+    if (!otherShow) box.append(el('button', {class:'big', onclick: () => { otherShow = true; render(); }}, 'Show the answer'));
+    else box.append(el('p', {}, r.a), el('div', {class:'row'},
+      el('button', {class:'big primary', onclick: () => { RE.review(r.id, true); otherShow = false; retMsg = 'Nice. That comes back ' + RE.when(RE.get(r.id).due) + '.'; retErr = false; render(); }}, 'I had it'),
+      el('button', {class:'big warm', onclick: () => { RE.review(r.id, false); otherShow = false; retMsg = 'It comes back in 10 minutes.'; retErr = false; render(); }}, 'Not yet')));
+    root.append(box);
+  }
+  const list = el('div', {class:'rlist'});
+  PHRASES.forEach(p => { const r = RE.get(wpId(lang.id, p.id));
+    list.append(el('div', {class:'rrow'}, el('span', {class:'pic'}, p.pic), el('div', {}, el('b', {lang: lang.id}, lang.words[p.id].w), rLadder(r ? r.step : -1)),
+      el('small', {}, !r ? 'not yet' : r.due <= Date.now() ? 'back now' : RE.when(r.due)))); });
+  root.append(el('h2', {class:'ask'}, 'My ' + lang.name + ' Return ladder'), list);
+  const tools = el('div', {class:'rtools'}, el('p', {class:'sub'}, 'Your list stays on this device. A progress code carries it to another device or to Sound Quest and Math Beats.'),
+    el('div', {class:'row'},
+      el('button', {class:'big', onclick: () => { retCode = RE.exportCode(); retPaste = false; try { navigator.clipboard.writeText(retCode).then(() => { retMsg = 'Code copied.'; retErr = false; render(); }, () => render()); } catch(e) {} render(); }}, 'Copy my progress code'),
+      el('button', {class:'big', onclick: () => { retPaste = !retPaste; retCode = ''; render(); }}, 'Paste a code')));
+  if (retCode){ const ta = el('textarea', {readonly:'', 'aria-label':'Your progress code'}); ta.value = retCode; tools.append(ta); }
+  if (retPaste){ const ta = el('textarea', {'aria-label':'Paste a progress code', placeholder:'RE1....'});
+    tools.append(ta, el('div', {class:'row'}, el('button', {class:'big primary', onclick: () => { const res = RE.importCode(ta.value); retMsg = res.ok ? 'Progress loaded: ' + res.msg : res.msg; retErr = !res.ok; if (res.ok) retPaste = false; renderLangs(); render(); }}, 'Load it'))); }
+  root.append(tools);
 }
 
 /* ===== Shared bits for Quest, Beats and Math ===== */
@@ -841,10 +1159,10 @@ function tone(hz, at, len, vol){
   o.connect(g).connect(audioCtx.destination); o.start(at); o.stop(at + len + 0.05); songOscs.push(o);
 }
 /* Plays each word as its chord: the full chord on the first beat, the top note on the beats after. */
-function playSong(lang, infos, marks, onEnd){
+function playSong(lang, infos, marks, onEnd, tempoIdx){
   stopSong();
   try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume && audioCtx.resume(); } catch(e) { audioCtx = null; }
-  const beat = TEMPOS[songTempo][1]; let t = 0;
+  const beat = TEMPOS[tempoIdx == null ? songTempo : tempoIdx][1]; let t = 0;
   const t0 = audioCtx ? audioCtx.currentTime + 0.1 : 0;
   infos.forEach((info, i) => {
     const P = POS[info.pos], start = t;
@@ -885,7 +1203,9 @@ function wordChip(lang, w, r, pos, extra){
 }
 function renderSong(root, lang){
   const song = songFor(lang.id);
-  root.append(el('p', {class:'sub'}, 'Every kind of word brings its own chord. Tap words to build a song, then move them around until it sounds good.'), posKey());
+  root.append(el('p', {class:'sub'}, 'Every kind of word brings its own chord. Tap words to build a song, then move them around until it sounds good.'), posKey(),
+    el('div', {class:'fact'}, el('b', {}, 'Passport tune. '), 'Hi, bye, yes, no, please and thank you, always in the same order and the same tune. Play it each time the words come back, so the tune helps them stick.',
+      el('div', {class:'row', style:'margin-top:8px'}, el('button', {class:'big', onclick: () => playPassportTune(lang)}, '♪ Play the Passport tune'))));
   const add = it => { if (song.length < 16){ song.push(it); save(); render(); } };
   const pal = el('div', {class:'palette'});
   PHRASES.forEach(p => pal.append(el('button', {class:'pw', style:'--pc:' + POS.g.c, onclick: () => add({t:'p', id:p.id})},
@@ -966,8 +1286,8 @@ function renderLangs(){
   LANGS.forEach(l => {
     const b = el('button', {class:'chip', 'aria-pressed': String(l.id === saved.lang)},
       el('span', {class:'dot', style:'background:' + l.color}, l.id.toUpperCase()), l.name,
-      saved.stamps[l.id] ? el('span', {class:'stamp', 'aria-label':'stamped'}, '✔') : null);
-    b.onclick = () => { saved.lang = l.id; save(); cardIdx = 0; round = null; quest = null; mathProb = null; renderLangs(); render(); };
+      (st => st === 'stamped' ? el('span', {class:'stamp', 'aria-label':'stamped'}, '✔') : st === 'renew' ? el('span', {class:'stamp', 'aria-label':'renew in Return'}, '↻') : null)(stampState(l.id).state));
+    b.onclick = () => { saved.lang = l.id; save(); cardIdx = 0; round = null; quest = null; mathProb = null; retShow = false; retMsg = ''; renderLangs(); render(); };
     nav.append(b);
   });
   const on = nav.querySelector('[aria-pressed="true"]'); if (on) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2;
@@ -985,9 +1305,13 @@ function render(){
   const root = $('#main'); root.innerHTML = '';
   const panel = el('div', {class:'panel'});
   const mode = MODES.find(m => m.id === saved.mode) || MODES[0];
+  const back = RE.due(r => r.id.indexOf('wp.' + saved.lang + '.') === 0).length;
+  if (back && mode.id !== 'return') root.append(el('div', {class:'banner'}, el('span', {}, back + (back === 1 ? ' word is' : ' words are') + ' back. Start with Return.'),
+    el('button', {class:'big', onclick: () => { saved.mode = 'return'; save(); renderTabs(); render(); }}, 'Go')));
   mode.render(panel, curLang());
   root.append(panel);
 }
-(function(){ const h = (location.hash || '').slice(1); if (MODES.some(m => m.id === h)) saved.mode = h; })();
+(function(){ const got = RE.takeFromHash(); if (got){ saved.mode = 'return'; retMsg = got.ok ? 'Progress loaded: ' + got.msg : got.msg; retErr = !got.ok; }
+  const h = (location.hash || '').slice(1); if (MODES.some(m => m.id === h)) saved.mode = h; })();
 renderLangs(); renderTabs(); updateStars(); render();
 </script>
