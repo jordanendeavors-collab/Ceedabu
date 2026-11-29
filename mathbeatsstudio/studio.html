@@ -64,6 +64,9 @@ details.song summary{cursor:pointer;font-weight:700;color:var(--gold)}
 .songrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .songrow div{display:flex;gap:4px}
 @media(max-width:980px){.track{grid-template-columns:1fr}.steps{grid-template-columns:repeat(8,1fr)}canvas.mini{width:100%;height:auto;aspect-ratio:5/2}.songrow{grid-template-columns:repeat(2,1fr)}}
+#conCv{width:100%;border:1px solid var(--line);border-radius:10px;background:#02050e;margin-top:6px;touch-action:manipulation}
+.how ol{margin:6px 0 0 18px;padding:0}.how li{margin:5px 0;font-size:15px;line-height:1.4}.how li.on{color:var(--gold);font-weight:700}
+.how .lyr{font-size:14px;color:var(--mute);margin-top:6px}
 .demo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .demo b{display:block}.demo .d{color:var(--mute);font-size:14px}.demo .dtxt{flex:1 1 240px}
 #demoBox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
@@ -80,6 +83,8 @@ details.song summary{cursor:pointer;font-weight:700;color:var(--gold)}
 
 <div class="demo" id="demoCard"><div class="dtxt"><b>New here? Watch the 50-second demo.</b><span class="d">It plays four scenes by itself and explains each one. Sound on. Tap Stop any time, then it is yours. New to waves? <a href="waves.html">Learn waves from the start</a>, from crest and trough to the octave.</span></div><button class="pri" id="demoBtn">▶ Watch the demo</button></div>
 
+<div class="demo" id="songCard"><div class="dtxt"><b>Hear a finished song: "Starlight Equation"</b><span class="d">About 46 seconds. Constellations play the melody, equations play the band, and the words are on screen. Sound on. Your current setup is saved first, and "Restore my setup" brings it back.</span></div><button class="pri" id="songGo">&#9654; Play the song</button><button id="songBack">Restore my setup</button></div>
+<details class="song how" id="howBox"><summary>How "Starlight Equation" was made</summary><div id="howBody" class="msg">Press Play the song and this fills in, step by step.</div></details>
 <div class="stagebox" id="stagebox">
   <canvas id="stage" width="960" height="540"></canvas>
   <div class="stagebar">
@@ -128,6 +133,17 @@ details.song summary{cursor:pointer;font-weight:700;color:var(--gold)}
   <button id="clearAll">Clear scene clips</button>
 </div>
 <details class="song"><summary>Song order (sections)</summary><div class="songrow" id="songrow"></div></details>
+<details class="song" id="conBox"><summary>Constellation lab: stars as notes (for the Constellation stars voice)</summary>
+<div class="msg">Each star in a constellation is one note. Height in the sky sets the pitch (it follows your tuning and chords). Brightness sets the loudness. Star colour sets the tone: blue stars ring sharp, red stars ring soft. A quiet twinkle rides on top. Star positions are simplified drawings. This is a sonification, not astronomy.</div>
+<div class="bar" style="margin:6px 0">
+ <label class="k">Constellation<select id="conSel"></select></label>
+ <label class="k">Play order<select id="conOrd"><option value="line">along the lines</option><option value="bright">brightest first</option><option value="sweep">left to right</option><option value="random">random star each beat</option></select></label>
+ <button class="pri" id="conHear">&#9654; Hear it once</button><button id="conAdd">+ Add as a track</button><button id="conClr">Clear my stars</button>
+</div>
+<canvas id="conCv" width="720" height="360"></canvas>
+<div id="conInfo" class="msg"></div>
+<div class="msg">Choose "Draw my own", then tap the sky to place stars. The order you tap is the melody. Tap a star again to remove it. Your stars stay on this device.</div>
+</details>
 <details class="song" id="dnaBox"><summary>DNA lab (for the DNA bells voice)</summary>
 <div class="msg">Paste A, C, G, T letters (U is read as T; anything else is dropped). The starting sequences are invented examples, not real genes.</div>
 <textarea id="dnaSeq" rows="3" style="width:100%;font:14px monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)"></textarea>
@@ -425,8 +441,8 @@ var EQ={
  kdv:{n:"Soliton bass",s:"Soliton",e:"∂u/∂t + 6u ∂u/∂x + ∂³u/∂x³ = 0",i:"two solitary waves cross, bass swells"}
 };
 var EQK=["heat","wave","burg","flow","schr","gs","kdv"];
-var VOICES={eq:"Equation voice",guitar:"Guitar",trom:"Trombone",bass:"Bass",hum:"Hum voice",dna:"DNA bells",chain:"Circle chain (powers of 3)",chladni:"Chladni plate sweep",zeta:"Riemann zeros (14.13, 21.02, ...)"};
-var VDESC={guitar:"plucked string (Karplus-Strong), brightness follows the equation",trom:"brass swell, filter opens with the equation",bass:"round saturated bass, filter follows the equation",hum:"nasal hum with vibrato, formant follows the equation",dna:"bells that play a DNA sequence base by base; the pair strand adds harmony",zeta:"one bell per zero of the Riemann zeta function (first 10); pitch = zero height divided by the first zero, folded into one octave",chladni:"sand on a vibrating square plate: each step moves to the next vibration mode and the grains settle on the still lines",chain:"one bell per circle in a chain 1, 3, 9 and nine 27s that adds to 256; pitch = power of 3 folded into one octave"};
+var VOICES={eq:"Equation voice",guitar:"Guitar",trom:"Trombone",bass:"Bass",hum:"Hum voice",dna:"DNA bells",chain:"Circle chain (powers of 3)",chladni:"Chladni plate sweep",zeta:"Riemann zeros (14.13, 21.02, ...)",stars:"Constellation stars"};
+var VDESC={stars:"each star in a constellation is a note: height in the sky = pitch, brightness = loudness, star colour = tone (blue sharp, red soft); a quiet twinkle rides on top",guitar:"plucked string (Karplus-Strong), brightness follows the equation",trom:"brass swell, filter opens with the equation",bass:"round saturated bass, filter follows the equation",hum:"nasal hum with vibrato, formant follows the equation",dna:"bells that play a DNA sequence base by base; the pair strand adds harmony",zeta:"one bell per zero of the Riemann zeta function (first 10); pitch = zero height divided by the first zero, folded into one octave",chladni:"sand on a vibrating square plate: each step moves to the next vibration mode and the grains settle on the still lines",chain:"one bell per circle in a chain 1, 3, 9 and nine 27s that adds to 256; pitch = power of 3 folded into one octave"};
 var NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 
 function P(on,deg){var a=[];for(var i=0;i<16;i++)a.push(-1);on.forEach(function(s,i){a[s]=Array.isArray(deg)?deg[i]:deg});return a}
@@ -459,6 +475,7 @@ var VPAT={
  chain:{oct:3,vol:.5,A:P([0,2,4,6,8,10,12,14],0)},
  chladni:{oct:2,vol:.5,A:P([0,2,4,6,8,10,12,14],0)},
  zeta:{oct:2,vol:.5,A:P([0,2,4,6,8,10,12,14],0)},
+ stars:{oct:3,vol:.5,A:P([0,2,4,6,8,10,12,14],0)},
  dna:{oct:3,vol:.5,A:P([0,2,4,6,8,10,12,14],0)}
 };
 function mkTrack(eq,voice,o){
@@ -655,6 +672,7 @@ function playNote(tr,t,p,step,bar,sd,deg){
   else if(tr.voice==="trom")vTrom(tr,t,f,m,sd*3);
   else if(tr.voice==="bass")vBass(tr,t,f,m,sd*2);
   else if(tr.voice==="hum")vHum(tr,t,f,m,sd*6);
+  else if(tr.voice==="stars"){var cs=conOf(tr),ord=conOrder(cs);if(!ord.length){res=0;f=0}else{var kk=(S.conOrd==="random")?ord[Math.floor(Math.random()*ord.length)]:ord[tr.si%ord.length];tr.si++;var st=cs.s[kk];f=starPlay(tr,t,st,bar,deg);res=f;starHits.push({t:t,k:kk,c:cs});if(starHits.length>40)starHits.shift();lastBase=st[4]+" (mag "+st[2]+")"}}
   else if(tr.voice==="zeta"){var zi=tr.si%ZG.length,zr=ZG[zi]/ZG[0];tr.si++;zetaPos=zi;while(zr>=2)zr/=2;f=hzOf(tr,0,bar)*zr;res=f;lastBase="zero "+ZG[zi].toFixed(3);vBell(tr,t,f,.34,0)}
   else if(tr.voice==="chladni"){var mi=tr.si%CHL.length,nn=CHL[mi][0],mm=CHL[mi][1],rr=Math.sqrt(nn*nn+mm*mm)/2.236;tr.si++;chlMode=mi;while(rr>=2)rr/=2;f=hzOf(tr,0,bar)*rr;res=f;lastBase="mode ("+nn+","+mm+")";vBell(tr,t,f,.34,0)}
   else if(tr.voice==="chain"){var ci2=tr.si%CHAIN.length,sz=CHAIN[ci2];tr.si++;chainPos=ci2;f=hzOf(tr,0,bar)*CHR[sz];res=f;lastBase="circle "+sz;vBell(tr,t,f,.36,0)}
@@ -680,7 +698,7 @@ function schedule(step,t){
  S.tracks.forEach(function(tr,i){
   if(!tr.gain)return;var sc=S.scenes[run.scene]&&S.scenes[run.scene][i];if(!sc||!sc.on||!audible(i))return;
   var deg=tr.clips[sc.c][s16];if(deg<0)return;
-  var f=playNote(tr,t,p,s16,gbar,sd,deg);hits.push(i);notes.push({i:i,f:f,b:(tr.voice==="dna"||tr.voice==="chain"||tr.voice==="chladni"||tr.voice==="zeta")?lastBase:null})});
+  var f=playNote(tr,t,p,s16,gbar,sd,deg);hits.push(i);notes.push({i:i,f:f,b:(tr.voice==="dna"||tr.voice==="chain"||tr.voice==="chladni"||tr.voice==="zeta"||tr.voice==="stars")?lastBase:null})});
  queue.push({t:t,step:step,scene:run.scene,hits:hits,notes:notes})}
 function tick(){var sd=60/S.bpm/4;while(nextTime<ac.currentTime+.14){schedule(stepIdx,nextTime);nextTime+=sd;stepIdx++}}
 function start(){
@@ -716,7 +734,7 @@ function toggleRec(){
  if(S.recLen>0)recTimer=setTimeout(function(){if(mr&&mr.state==="recording")mr.stop()},S.recLen*1000)}
 
 /* ================= UI: tracks ================= */
-function trName(tr){var n=tr.voice==="eq"?EQ[tr.eq].n:tr.voice==="dna"?"DNA bells":tr.voice==="chain"?"Circle chain":tr.voice==="chladni"?"Chladni plate":tr.voice==="zeta"?"Riemann zeros":VOICES[tr.voice]+" · "+EQ[tr.eq].s;return n+((S.body&&tr.station>=0)?" · "+BODY[tr.station].n+" ("+BODY[tr.station].e+")":"")}
+function trName(tr){var n=tr.voice==="eq"?EQ[tr.eq].n:tr.voice==="dna"?"DNA bells":tr.voice==="chain"?"Circle chain":tr.voice==="chladni"?"Chladni plate":tr.voice==="zeta"?"Riemann zeros":tr.voice==="stars"?"Constellation · "+conOf(tr).n:VOICES[tr.voice]+" · "+EQ[tr.eq].s;return n+((S.body&&tr.station>=0)?" · "+BODY[tr.station].n+" ("+BODY[tr.station].e+")":"")}
 function stOpts(tr){return'<option value="-1">Body: none</option>'+BODY.map(function(b,i){return'<option value="'+i+'"'+(tr.station===i?" selected":"")+'>'+(i+1)+" "+b.n+" · "+b.e+'</option>'}).join("")}
 function trInfo(tr){return tr.voice==="eq"?EQ[tr.eq].i:VDESC[tr.voice]}
 function curPat(i){var tr=S.tracks[i];return tr.clips[S.scenes[S.scene][i].c]}
@@ -727,7 +745,7 @@ function build(){
   var d=document.createElement("div");d.className="track";d.style.setProperty("--h",tr.hue);d.dataset.i=i;
   var eqOpts=EQK.map(function(k){return'<option value="'+k+'"'+(k===tr.eq?" selected":"")+'>'+EQ[k].s+'</option>'}).join("");
   d.innerHTML='<div class="th"><span class="tn">'+trName(tr)+'</span><span class="te">'+EQ[tr.eq].e+'</span><span class="ti">'+trInfo(tr)+'</span>'+
-   '<div class="tb"><select data-f="voice">'+optsHtml(VOICES,tr.voice)+'</select><select data-f="eq">'+eqOpts+'</select></div>'+
+   '<div class="tb"><select data-f="voice">'+optsHtml(VOICES,tr.voice)+'</select><select data-f="eq">'+eqOpts+'</select>'+(tr.voice==="stars"?'<select data-f="con">'+conOpts(tr)+'</select>':'')+'</div>'+
    '<div class="tb"><select data-f="station">'+stOpts(tr)+'</select></div>'+
    '<div class="tb"><button data-a="power">On</button><button data-a="mute">Mute</button><button data-a="solo">Solo</button><input type="range" min="0" max="100" value="'+Math.round(tr.vol*100)+'" data-a="vol" style="width:80px"></div>'+
    '<div class="tb"><button class="clip" data-c="0">A</button><button class="clip" data-c="1">B</button><button class="clip" data-c="2">C</button><button class="clip" data-c="3">D</button><button data-a="copy">Copy</button><button data-a="paste">Paste</button><button data-a="dup">Dup →</button></div>'+
@@ -761,15 +779,15 @@ function audition(i,deg){
  var bar=lastBar<0?0:lastBar;playNote(tr,ac.currentTime+.03,curPhase(),0,bar,60/S.bpm/4,deg);
  var f=hzOf(tr,deg,bar);msg(trName(tr)+": "+f.toFixed(2)+" Hz ("+noteOf(f,true)+")")}
 function save(){
- var o={rootHz:S.rootHz,tun:S.tun,shiftI:S.shiftI,prog:S.prog,bpm:S.bpm,bars:S.bars,lab:S.lab,eightD:S.eightD,aspect:S.aspect,hd:S.hd,song:S.song,scene:S.scene,scenes:S.scenes,body:S.body,bdir:S.bdir,dnaSeq:S.dnaSeq,dnaPair:S.dnaPair,dnaSeg:S.dnaSeg,dnaGrow:S.dnaGrow,dnaMode:S.dnaMode,
-  tracks:S.tracks.map(function(t){return{eq:t.eq,voice:t.voice,oct:t.oct,vol:t.vol,clips:t.clips,station:t.station}})};
+ var o={rootHz:S.rootHz,tun:S.tun,shiftI:S.shiftI,prog:S.prog,bpm:S.bpm,bars:S.bars,lab:S.lab,eightD:S.eightD,aspect:S.aspect,hd:S.hd,song:S.song,scene:S.scene,scenes:S.scenes,body:S.body,bdir:S.bdir,dnaSeq:S.dnaSeq,dnaPair:S.dnaPair,dnaSeg:S.dnaSeg,dnaGrow:S.dnaGrow,dnaMode:S.dnaMode,conSel:S.conSel,conOrd:S.conOrd,
+  tracks:S.tracks.map(function(t){return{eq:t.eq,voice:t.voice,oct:t.oct,vol:t.vol,clips:t.clips,station:t.station,con:t.con}})};
  lsSet("mbstudio2",JSON.stringify(o))}
 function load(){
  var j=lsGet("mbstudio2");if(!j)return false;
  try{var o=JSON.parse(j);if(!o.tracks||!o.tracks.length||!o.scenes||o.scenes.length!==4)return false;
-  ["rootHz","tun","shiftI","prog","bpm","bars","lab","eightD","aspect","hd","song","scene","body","bdir","dnaSeq","dnaPair","dnaSeg","dnaGrow","dnaMode"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k]});
+  ["rootHz","tun","shiftI","prog","bpm","bars","lab","eightD","aspect","hd","song","scene","body","bdir","dnaSeq","dnaPair","dnaSeg","dnaGrow","dnaMode","conSel","conOrd"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k]});
   if(!TUNINGS[S.tun])S.tun="Just minor pentatonic";
-  S.tracks=o.tracks.map(function(t){var tr=mkTrack(t.eq,t.voice,{oct:t.oct,vol:t.vol,A:t.clips[0]});tr.clips=t.clips;tr.station=t.station===undefined?-1:t.station;return tr});
+  S.tracks=o.tracks.map(function(t){var tr=mkTrack(t.eq,t.voice,{oct:t.oct,vol:t.vol,A:t.clips[0]});tr.clips=t.clips;tr.station=t.station===undefined?-1:t.station;if(t.con)tr.con=t.con;return tr});
   S.scenes=o.scenes;
   for(var s=0;s<4;s++)while(S.scenes[s].length<S.tracks.length)S.scenes[s].push({c:0,on:true});
   recolor();return true}catch(e){return false}}
@@ -807,6 +825,7 @@ $("#tracks").addEventListener("input",function(e){var b=e.target;if(b.dataset.a=
 $("#tracks").addEventListener("change",function(e){var b=e.target;if(!b.dataset.f)return;var i=+b.closest(".track").dataset.i,tr=S.tracks[i];
  if(b.dataset.f==="voice"){tr.voice=b.value;var o=b.value==="eq"?BASE.filter(function(x){return x.eq===tr.eq})[0]:VPAT[b.value];tr.oct=o.oct}
  else if(b.dataset.f==="station"){tr.station=+b.value;recolor()}
+ else if(b.dataset.f==="con"){tr.con=b.value==="sel"?null:b.value}
  else tr.eq=b.value;
  build();save()});
 
@@ -995,7 +1014,7 @@ function drawStage(tm){
   var e=Math.min(1,tr.lvl*7+tr.flash*.9),hue=tr.hue+18*Math.sin(tm*.3+i),amp=.55+e*1.0;
   var o8=S.eightD?orbit(i,ck):null,al=Math.PI*(i/n)*.9+Math.sin(tm*.2+i)*.25,ca=Math.cos(al),sa=Math.sin(al);
   for(var j=0;j<M;j++){
-   profile(tr.voice==="dna"||tr.voice==="chain"||tr.voice==="chladni"||tr.voice==="zeta"?"dna":tr.eq,p,j,M);
+   profile(tr.voice==="dna"||tr.voice==="chain"||tr.voice==="chladni"||tr.voice==="zeta"||tr.voice==="stars"?"dna":tr.eq,p,j,M);
    var ph=j/M*6.2832+tm*(i%2?.3:-.3),cph=Math.cos(ph),sph=Math.sin(ph),path=new Path2D();
    for(var k=0;k<NP;k++){
     var X=PX[k]*1.35,r=.42+PY[k]*.3*amp,Y=r*cph,Z=r*sph;
@@ -1010,7 +1029,7 @@ function drawStage(tm){
    c.setTransform(1,0,0,1,0,0);
    c.setLineDash([10*u,70*u]);c.lineDashOffset=-tm*90*u*(1+e);c.lineWidth=(1.8+e*1.4)*u;c.strokeStyle="hsla("+hue+",100%,80%,"+(.18+e*.4)+")";c.stroke(path);c.setLineDash([])}
  }
- c.globalAlpha=1;if(S.body)drawBody(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="chain"}))drawChain(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="chladni"}))drawChladni(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="zeta"}))drawZeta(c,W,H,u,tm);
+ c.globalAlpha=1;if(S.body)drawBody(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="chain"}))drawChain(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="chladni"}))drawChladni(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="zeta"}))drawZeta(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="stars"}))drawStars(c,W,H,u,tm);drawLyrics(c,W,H,u,tm);
  if(recording){
   c.globalCompositeOperation="source-over";c.fillStyle="rgba(255,255,255,.85)";c.font=(15*u)+"px Calibri,Arial,sans-serif";c.textAlign="left";c.fillText("Math Beats Studio · music and sonification, not a proof",14*u,H-14*u);c.textAlign="right";c.fillText("mathbeatsstudio.com",W-14*u,H-14*u);c.textAlign="left"}}
 
@@ -1020,7 +1039,7 @@ function drawMini(){
  S.tracks.forEach(function(tr){var c=tr.cv;if(!c)return;var x=c.getContext("2d"),W=c.width,H=c.height;x.fillStyle=bg;x.fillRect(0,0,W,H);
   x.strokeStyle="hsl("+tr.hue+" 70% "+(dk?62:42)+"%)";x.fillStyle=x.strokeStyle;x.lineWidth=3;
   if(tr.eq==="gs"&&GS.V){var nn=GS.n,cw=W/nn,ch=H/nn;for(var y=0;y<nn;y++)for(var xx=0;xx<nn;xx++){var v=Math.min(1,GS.V[y*nn+xx]*3);if(v>.04){x.globalAlpha=v;x.fillRect(xx*cw,y*ch,cw+1,ch+1)}}x.globalAlpha=1;return}
-  profile(tr.voice==="dna"||tr.voice==="chain"||tr.voice==="chladni"||tr.voice==="zeta"?"dna":tr.eq,p,3,8);x.beginPath();
+  profile(tr.voice==="dna"||tr.voice==="chain"||tr.voice==="chladni"||tr.voice==="zeta"||tr.voice==="stars"?"dna":tr.eq,p,3,8);x.beginPath();
   for(var k=0;k<NP;k++){var px=W/2+PX[k]*W*.45,py=H/2-PY[k]*H*.42;k?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
   if(tr.eq==="burg"){var tb=Math.min(p*1.06,.985);x.fillStyle=dk?"#ff6b6b":"#c62828";x.font="bold 18px Arial";x.fillText("slope "+(1/(1-tb)).toFixed(1),8,20)}})}
 
@@ -1044,7 +1063,7 @@ function frame(now){
    if(S.eightD&&tr.pn){var o=orbit(S.tracks.indexOf(tr),ac.currentTime);if(tr.pn.positionX){tr.pn.positionX.value=o.x;tr.pn.positionY.value=o.y;tr.pn.positionZ.value=o.z}else tr.pn.setPosition(o.x,o.y,o.z)}});
   if(masterAn){masterAn.getByteFrequencyData(fq);for(var q=1;q<10;q++)bs+=fq[q];bassE=bassE*.8+(bs/9/255)*.2}}
  else S.tracks.forEach(function(tr){tr.flash*=.9;tr.lvl*=.9});
- drawStage(tm);drawMini();
+ drawStage(tm);drawMini();conLab(tm);howTick();
  if(now-lastRead>150){lastRead=now;readout()}
  requestAnimationFrame(frame)}
 function readout(){
@@ -1053,6 +1072,153 @@ function readout(){
  if(lastNote&&S.tracks[lastNote.i])s+="  ·  last: "+trName(S.tracks[lastNote.i])+" "+lastNote.f.toFixed(1)+" Hz"+(lastNote.b?" ("+lastNote.b+")":"");
  $("#readout").textContent=s}
 
+
+/* ================= constellations (stars as notes) ================= */
+var CON={
+ ori:{n:"Orion",t:"Betelgeuse is a red supergiant, Rigel is blue-white, and three stars in a row make the belt.",s:[[.72,.12,.5,"M","Betelgeuse"],[.28,.14,1.6,"B","Bellatrix"],[.62,.50,1.8,"O","Alnitak"],[.50,.48,1.7,"B","Alnilam"],[.38,.46,2.2,"O","Mintaka"],[.66,.88,2.1,"B","Saiph"],[.30,.86,.1,"B","Rigel"]],p:[0,1,4,3,2,5,6],l:[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]]},
+ dip:{n:"Big Dipper",t:"Seven bright stars: a bowl and a handle.",s:[[.80,.22,1.8,"K","Dubhe"],[.78,.46,2.4,"A","Merak"],[.56,.52,2.4,"A","Phecda"],[.54,.30,3.3,"A","Megrez"],[.38,.27,1.8,"A","Alioth"],[.22,.30,2.2,"A","Mizar"],[.07,.42,1.9,"B","Alkaid"]],p:[6,5,4,3,0,1,2],l:[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]]},
+ cas:{n:"Cassiopeia",t:"Five stars in a W (or an M, depending on the hour).",s:[[.08,.62,2.3,"F","Caph"],[.30,.28,2.2,"K","Schedar"],[.50,.62,2.5,"B","Gamma Cas"],[.72,.28,2.7,"A","Ruchbah"],[.92,.52,3.4,"B","Segin"]],p:[0,1,2,3,4],l:[[0,1],[1,2],[2,3],[3,4]]},
+ cru:{n:"Southern Cross",t:"The small bright cross seen from the southern hemisphere.",s:[[.50,.92,.8,"B","Acrux"],[.50,.08,1.6,"M","Gacrux"],[.80,.42,1.3,"B","Mimosa"],[.20,.36,2.8,"B","Delta Crucis"],[.36,.62,3.6,"K","Epsilon Crucis"]],p:[1,3,0,2,4],l:[[0,1],[2,3]]},
+ cyg:{n:"Cygnus (Northern Cross)",t:"The swan flying along the Milky Way, with Deneb at its tail.",s:[[.50,.08,1.2,"A","Deneb"],[.50,.46,2.2,"F","Sadr"],[.50,.92,3.1,"K","Albireo"],[.82,.40,2.5,"K","Gienah"],[.18,.42,2.9,"B","Delta Cygni"]],p:[0,1,2,3,4],l:[[0,1],[1,2],[3,1],[1,4]]},
+ ple:{n:"Pleiades (Seven Sisters)",t:"A tight cluster of hot blue stars, ringing like a chord.",s:[[.52,.46,2.9,"B","Alcyone"],[.60,.62,3.6,"B","Atlas"],[.40,.38,3.7,"B","Electra"],[.38,.52,3.9,"B","Maia"],[.46,.64,4.2,"B","Merope"],[.34,.64,4.3,"B","Taygeta"],[.62,.52,5.1,"B","Pleione"]],p:[0,1,2,3,4,5,6],l:[]}
+};
+var CK=["ori","dip","cas","cru","cyg","ple","mine"];
+var SPH={O:215,B:205,A:195,F:55,G:48,K:28,M:8};
+var starHits=[],MINE=[];
+try{var mj=lsGet("mbstars");if(mj){var ma=JSON.parse(mj);if(Array.isArray(ma))MINE=ma.filter(function(m){return m&&m.length>=3&&isFinite(m[0])&&isFinite(m[1])}).slice(0,24)}}catch(e){}
+if(!S.conSel)S.conSel="ori";if(!S.conOrd)S.conOrd="line";S.lyr=null;
+function mineCon(){var s=MINE.map(function(m,i){return[m[0],m[1],m[2],"A","star "+(i+1)]});var l=[];for(var i=1;i<s.length;i++)l.push([i-1,i]);return{n:"Your stars",t:"Stars you placed. The order you tapped is the melody.",s:s,p:s.map(function(_,i){return i}),l:l}}
+function conByKey(k){return k==="mine"?mineCon():(CON[k]||CON.ori)}
+function conOf(tr){return conByKey(tr.con||S.conSel||"ori")}
+function conOrder(c){var idx=c.s.map(function(_,i){return i}),m=S.conOrd;
+ if(m==="line")return c.p.slice();
+ if(m==="bright")return idx.sort(function(a,b){return c.s[a][2]-c.s[b][2]});
+ if(m==="sweep")return idx.sort(function(a,b){return c.s[a][0]-c.s[b][0]});
+ return idx}
+function conName(k){return k==="mine"?"Draw my own":conByKey(k).n}
+function conOpts(tr){return'<option value="sel"'+(!tr.con?" selected":"")+'>Constellation: use the lab choice</option>'+CK.map(function(k){return'<option value="'+k+'"'+(tr.con===k?" selected":"")+'>'+conName(k)+'</option>'}).join("")}
+function starPlay(tr,t,st,bar,deg){
+ var dg=Math.max(0,Math.min(degMax()-1,Math.round((1-st[1])*7)+(deg||0))),f=hzOf(tr,dg,bar),mag=st[2],cl=st[3];
+ var pk=.1+.27*Math.max(0,Math.min(1,(4.6-mag)/5)),warm=(cl==="M"||cl==="K"),blue=(cl==="O"||cl==="B"),pan=Math.max(-.9,Math.min(.9,(st[0]-.5)*1.5));
+ var c=ac.createOscillator(),m=ac.createOscillator(),mg=ac.createGain(),g=ac.createGain(),dec=warm?2.3:blue?1.5:1.8;
+ c.frequency.value=f;m.frequency.value=f*(blue?3.5:warm?2:3);
+ mg.gain.setValueAtTime(f*(blue?2.2:warm?.6:1.3),t);mg.gain.exponentialRampToValueAtTime(1,t+(warm?1.5:.9));m.connect(mg);mg.connect(c.frequency);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+dec);c.connect(g);out(tr,g,pan);c.start(t);m.start(t);c.stop(t+dec+.1);m.stop(t+dec+.1);
+ var tw=ac.createOscillator(),tg=ac.createGain(),lf=ac.createOscillator(),lg=ac.createGain();tw.frequency.value=f*2;lf.frequency.value=5+Math.random()*4;lg.gain.value=pk*.1;lf.connect(lg);lg.connect(tg.gain);
+ tg.gain.setValueAtTime(0,t+.04);tg.gain.linearRampToValueAtTime(pk*.2,t+.3);tg.gain.exponentialRampToValueAtTime(.001,t+dec+.4);tw.connect(tg);out(tr,tg,-pan*.6);tw.start(t+.04);lf.start(t+.04);tw.stop(t+dec+.5);lf.stop(t+dec+.5);
+ return f}
+var bgStars=null;
+function drawSky(c,x0,y0,w,h,con,u,ck,big,hitOn){
+ var i,s=con.s,hits=starHits.filter(function(q){return q.c===con||(q.c&&q.c.n===con.n)});
+ c.lineWidth=1.3*u;c.strokeStyle="rgba(190,210,255,.38)";
+ con.l.forEach(function(l){var a=s[l[0]],b=s[l[1]];c.beginPath();c.moveTo(x0+a[0]*w,y0+a[1]*h);c.lineTo(x0+b[0]*w,y0+b[1]*h);c.stroke()});
+ for(i=0;i<s.length;i++){var st=s[i],px=x0+st[0]*w,py=y0+st[1]*h,hu=SPH[st[3]]||200,r=Math.max(2.2,(3.9-st[2]*.5))*u*(big?1.5:1),boost=0;
+  for(var q=hits.length-1;q>=0;q--){if(hits[q].k===i&&hits[q].t<=ck){boost=Math.max(0,1-(ck-hits[q].t)/1.1);break}}
+  var tw=.8+.2*Math.sin(ck*3+i*1.7),R=r*(2.6+boost*4.5),gr=c.createRadialGradient(px,py,0,px,py,R);
+  gr.addColorStop(0,"hsla("+hu+",95%,"+(72+boost*20)+"%,"+(.85*tw+boost*.15)+")");gr.addColorStop(.35,"hsla("+hu+",95%,60%,"+(.28+boost*.4)+")");gr.addColorStop(1,"hsla("+hu+",95%,55%,0)");
+  c.fillStyle=gr;c.beginPath();c.arc(px,py,R,0,6.2832);c.fill();
+  c.fillStyle="#fff";c.beginPath();c.arc(px,py,r*(.7+boost*.5),0,6.2832);c.fill();
+  if(boost>.05||big){c.fillStyle="rgba(255,255,255,"+(big?.55+boost*.4:boost)+")";c.font=(12*u)+"px Calibri,Arial,sans-serif";c.textAlign="left";c.fillText(st[4],px+r*2.4+4*u,py+4*u)}}
+ c.textAlign="left"}
+function drawStars(c,W,H,u,tm){
+ var ck=clock(),h=starHits.filter(function(q){return q.t<=ck}),last=h.length?h[h.length-1]:null,con=last?last.c:conOf(S.tracks.filter(function(t){return t.voice==="stars"})[0]);
+ if(!con||!con.s.length)return;
+ c.globalCompositeOperation="source-over";
+ if(!bgStars){bgStars=[];var z=12345;for(var i=0;i<90;i++){z=(z*1103515245+12345)&2147483647;var a=z/2147483647;z=(z*1103515245+12345)&2147483647;bgStars.push([a,z/2147483647,.4+((z>>3)&7)/10])}}
+ for(var j=0;j<bgStars.length;j++){var b=bgStars[j];c.fillStyle="rgba(255,255,255,"+(.15+.35*Math.abs(Math.sin(tm*.8+j))*b[2])+")";c.fillRect(b[0]*W,b[1]*H*.82,1.4*u,1.4*u)}
+ var sz=Math.min(W*.55,H*.46),x0=W/2-sz*.55,y0=H*.26;
+ c.fillStyle="rgba(2,5,14,.45)";c.fillRect(x0-18*u,y0-14*u,sz*1.1+36*u,sz+30*u);
+ drawSky(c,x0,y0,sz*1.1,sz,con,u,ck,true);
+ c.fillStyle="rgba(255,255,255,.9)";c.font="bold "+(17*u)+"px Cambria,Georgia,serif";c.textAlign="center";c.fillText(con.n,W/2,y0+sz+22*u);
+ c.fillStyle="rgba(255,255,255,.6)";c.font=(11*u)+"px Calibri,Arial,sans-serif";c.fillText("Height = pitch, brightness = loudness, colour = tone. Simplified star positions. Sonification, not astronomy.",W/2,y0+sz+40*u);c.textAlign="left"}
+function drawLyrics(c,W,H,u,tm){
+ if(!S.lyr||!playing)return;
+ var L=S.lyr,gb=Math.floor(uiStep/16),bi=gb%L.lines.length,fr=(uiStep%16)/16,al=Math.min(1,fr*6,(1-fr)*6+.35);
+ var sec=L.sec[Math.floor(bi/4)]||"";
+ c.globalCompositeOperation="source-over";c.fillStyle="rgba(2,5,14,.55)";c.fillRect(W*.04,H*.02,W*.92,H*.2);
+ c.textAlign="center";c.fillStyle="rgba(212,168,67,"+Math.min(1,al+.2)+")";c.font="bold "+(13*u)+"px Calibri,Arial,sans-serif";c.fillText(sec.toUpperCase(),W/2,H*.065);
+ c.fillStyle="rgba(255,255,255,"+al+")";c.font="bold "+(Math.max(22,30*u))+"px Cambria,Georgia,serif";
+ var tx=L.lines[bi],mw=W*.84;while(c.measureText(tx).width>mw&&c.font.indexOf("px")>0){var fs=parseFloat(c.font.split("px")[0].replace("bold ",""))-1.5;c.font="bold "+fs+"px Cambria,Georgia,serif";if(fs<12)break}
+ c.fillText(tx,W/2,H*.135);
+ if(bi===L.lines.length-1){c.fillStyle="rgba(212,168,67,"+al+")";c.font=(15*u)+"px Calibri,Arial,sans-serif";c.fillText("mathbeatsstudio.com",W/2,H*.19)}
+ c.textAlign="left"}
+/* ---- constellation lab ---- */
+var conEl=$("#conCv"),conX=conEl.getContext("2d");
+function conLab(tm){
+ var bx=$("#conBox");if(!bx||!bx.open)return;
+ var W=conEl.width,H=conEl.height,c=conX,con=conByKey(S.conSel),ck=clock();
+ c.globalCompositeOperation="source-over";c.fillStyle="#02050e";c.fillRect(0,0,W,H);
+ for(var j=0;j<40;j++){c.fillStyle="rgba(255,255,255,.18)";c.fillRect(((j*97)%W),((j*53)%H),1.5,1.5)}
+ if(!con.s.length){c.fillStyle="rgba(255,255,255,.7)";c.font="18px Calibri,Arial,sans-serif";c.textAlign="center";c.fillText("Tap here to place your first star",W/2,H/2);c.textAlign="left"}
+ else drawSky(c,W*.08,H*.08,W*.84,H*.84,con,1.3,ck,true);
+ var inf=con.t+" "+con.s.length+" stars.";var el=$("#conInfo");if(el.textContent!==inf)el.textContent=inf}
+function conSave(){try{localStorage.setItem("mbstars",JSON.stringify(MINE))}catch(e){}}
+conEl.addEventListener("click",function(e){
+ var r=conEl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ x=(x-.08)/.84;y=(y-.08)/.84;x=Math.max(0,Math.min(1,x));y=Math.max(0,Math.min(1,y));
+ if(S.conSel!=="mine"){S.conSel="mine";$("#conSel").value="mine";msg("Draw my own: tap the sky to place stars.")}
+ for(var i=0;i<MINE.length;i++){if(Math.hypot((MINE[i][0]-x)*1.2,(MINE[i][1]-y))<.05){MINE.splice(i,1);conSave();save();return}}
+ if(MINE.length>=24){msg("That is 24 stars, the most one sky can hold.");return}
+ MINE.push([+x.toFixed(3),+y.toFixed(3),+(.3+Math.random()*3).toFixed(1)]);conSave();save();
+ var tr=S.tracks.filter(function(t){return t.voice==="stars"})[0];if(tr){ensureAudio();wire(tr);var cs=mineCon();starPlay(tr,ac.currentTime+.02,cs.s[cs.s.length-1],0,0)}});
+$("#conSel").innerHTML=CK.map(function(k){return'<option value="'+k+'">'+conName(k)+'</option>'}).join("");
+$("#conSel").value=S.conSel;$("#conOrd").value=S.conOrd;
+$("#conSel").onchange=function(){S.conSel=this.value;save();build()};
+$("#conOrd").onchange=function(){S.conOrd=this.value;save()};
+$("#conClr").onclick=function(){MINE=[];conSave();msg("Your stars are cleared.")};
+$("#conAdd").onclick=function(){addTrack("wave","stars");S.tracks[S.tracks.length-1].con=S.conSel;build();save();msg("Added a Constellation track: "+conName(S.conSel)+". Turn cells on in its row to place the notes.")};
+$("#conHear").onclick=function(){
+ var tr=S.tracks.filter(function(t){return t.voice==="stars"})[0];
+ if(!tr){addTrack("wave","stars");tr=S.tracks[S.tracks.length-1];tr.con=S.conSel;build();save()}
+ ensureAudio();if(ac.state==="suspended")ac.resume();wire(tr);
+ var cs=conByKey(S.conSel),ord=conOrder(cs);if(!ord.length){msg("Place a star first.");return}
+ var t0=ac.currentTime+.06;ord.forEach(function(k,i){var tt=t0+i*.42;starPlay(tr,tt,cs.s[k],0,0);starHits.push({t:tt,k:k,c:cs})});
+ if(starHits.length>40)starHits=starHits.slice(-40);
+ msg("Playing "+cs.n+" once: "+ord.length+" stars.")};
+/* ---- the demo song ---- */
+var SONG={name:"Starlight Equation",sec:["Intro · Cassiopeia","Verse · Orion","Chorus · everything","Outro · Southern Cross"],
+ lines:["Look up.","Five small lights, drawn as a W.","Every star is a note.","Every line is a path.","Betelgeuse burns red and low.","Rigel burns blue and high.","Three in a row make the belt.","The math keeps the time.","Heat flows. A wave steepens.","Stars are the notes.","Equations are the hands.","Everything is a frequency.","Under the Southern Cross,","the Seven Sisters ring.","You built this in a minute.","Now make your own."]};
+function songTracks(){
+ function mk(eq,voice,oct,vol,A,sp,con){var tr=mkTrack(eq,voice,{oct:oct,vol:vol,A:A,sp:sp});if(con)tr.con=con;return tr}
+ return[
+  mk("kdv","bass",1,.62,P([0,6,8,14],[0,0,2,0])),
+  mk("heat","eq",2,.42,P([0,8],0),true),
+  mk("wave","guitar",3,.5,P([0,3,6,8,11,14],[0,2,4,0,2,4])),
+  mk("burg","eq",2,.45,P([0,4,8,12,14],[0,3,4,3,5])),
+  mk("flow","hum",2,.5,P([0,8],[0,4]),true),
+  mk("wave","stars",3,.55,P([0,4,8,12],0),false,"cas"),
+  mk("wave","stars",3,.55,P([0,2,4,6,8,10,12,14],0),false,"ori"),
+  mk("wave","stars",3,.5,P([0,3,6,10,12],0),false,"cru"),
+  mk("wave","stars",4,.4,P([2,5,9,13],0),false,"ple")]}
+var HOW=[
+ ["Key and clock","Root note 55 Hz (A1), Just minor pentatonic tuning, 84 beats per minute. The chords are ratios of the root: 1, then 4/3, then 3/2, then 4/3, one per bar. 16 bars is about 46 seconds."],
+ ["Stars are the melody","Cassiopeia plays in the intro, Orion in the verse and chorus, the Southern Cross in the outro, and the Pleiades chime over the chorus and outro. Each star is one note: height in the sky is pitch, brightness is loudness, colour is tone. The lines are the order they play in."],
+ ["Equations are the band","The heat equation is the slow pad. The wave equation drives the guitar arpeggio. The Burgers equation plays the hits that steepen like a breaking wave. The KdV soliton equation drives the bass, and a flow equation shapes the hum voice."],
+ ["Four sections","Intro: Cassiopeia, pad, hum. Verse: Orion, guitar, bass. Chorus: everything at once plus the Pleiades. Outro: Southern Cross, Pleiades, hum and pad. This is Song mode: four scenes, four bars each."],
+ ["The words","One line of words per bar, drawn on the stage so a recording carries them. Pick Record video above while it plays to save the song with its words."],
+ ["Make it yours","Open the Constellation lab to pick another constellation or draw your own, change the tuning or the root, then press Play. Every track has Mute and Solo, and Restore my setup puts your old project back."]];
+function buildHow(){
+ var h='<ol>'+HOW.map(function(x,i){return'<li data-h="'+i+'"><b>'+x[0]+'.</b> '+x[1]+'</li>'}).join("")+'</ol><div class="lyr"><b>Words, one line per bar:</b> '+SONG.lines.join(" / ")+'</div>';
+ $("#howBody").innerHTML=h;$("#howBody").classList.remove("msg")}
+var howLast=-1;
+function howTick(){if(!S.lyr||!playing){return}var q=Math.floor((Math.floor(uiStep/16)%16)/4),m=[0,2,3,4][q]===undefined?0:[1,1,2,3][q];if(m===howLast)return;howLast=m;
+ var li=document.querySelectorAll("#howBody li");li.forEach(function(e){e.classList.toggle("on",+e.dataset.h===[1,2,3,3][q])})}
+function loadSong(){
+ try{demoEnd()}catch(e){}
+ if(playing)stop();
+ if(!S.lyr){save();var cur=lsGet("mbstudio2");if(cur)lsSet("mbbackup",cur);else lsSet("mbbackup","none")}
+ S.tracks.forEach(function(tr){try{if(tr.gain){tr.gain.disconnect();tr.dry.disconnect();tr.pn.disconnect();tr.wet.disconnect()}}catch(e){}});
+ S.rootHz=55;S.tun="Just minor pentatonic";S.shiftI=0;S.prog=[0,4,5,4];S.bpm=84;S.bars=4;S.eightD=false;S.body=false;S.lights=true;S.conOrd="line";
+ S.tracks=songTracks();
+ var on=[[0,1,0,0,1,1,0,0,0],[1,1,1,0,0,0,1,0,0],[1,1,1,1,1,0,1,0,1],[0,1,0,0,1,0,0,1,1]];
+ S.scenes=on.map(function(r){return r.map(function(v){return{c:0,on:!!v}})});
+ S.song=[{sc:0,len:4},{sc:1,len:4},{sc:2,len:4},{sc:3,len:4},{sc:-1,len:4},{sc:-1,len:4},{sc:-1,len:4},{sc:-1,len:4}];S.songOn=true;S.scene=0;S.lyr=SONG;
+ recolor();if(ac)S.tracks.forEach(wire);
+ syncGlobal();buildSong();$("#conOrd").value=S.conOrd;build();paintScenes();buildHow();howLast=-1;
+ msg("Starlight Equation loaded. Playing.");start()}
+$("#songGo").onclick=loadSong;
+$("#songBack").onclick=function(){var b=lsGet("mbbackup");try{if(b&&b!=="none")localStorage.setItem("mbstudio2",b);else localStorage.removeItem("mbstudio2");localStorage.removeItem("mbbackup")}catch(e){}location.reload()};
+
 /* ================= init ================= */
 defaults();var had=load();
 buildGlobal();syncGlobal();sizeStage();build();gsReset();
@@ -1060,8 +1226,9 @@ if(lsGet("mbtheme")==="1")document.body.classList.add("dark");
 function reTheme(){try{document.documentElement.setAttribute("data-theme",document.body.classList.contains("dark")?"dark":"light")}catch(e){}}
 reTheme();if(typeof window.RE==="object"&&window.RE){try{RE.mount({label:"Return",side:"left",bottom:"14px"})}catch(e){}}
 window.__mb={S:S,start:start,stop:stop,audition:audition,ctx:function(){return ac},master:function(){return comp},hz:hzOf,lvl:function(i){return S.tracks[i].lvl},rec:toggleRec,ksBuf:function(f){ensureAudio();return ksBuf(f)},degMax:degMax,recorder:function(){return mr},chunks:function(){return chunks}};
-function gotoHash(){var h=(location.hash||"").slice(1),m={demo:"#demoCard",pitch:"#rootHz",scenes:"#scenes",voices:".track",lights:"#stagebox",dna:"#dnaBox",body:"#stagebox"},q=m[h];if(!q)return;
+function gotoHash(){var h=(location.hash||"").slice(1),m={demo:"#demoCard",pitch:"#rootHz",scenes:"#scenes",voices:".track",lights:"#stagebox",dna:"#dnaBox",body:"#stagebox",stars:"#conBox",song:"#songCard"},q=m[h];if(!q)return;
  if(h==="dna")$("#dnaBox").open=true;
+ if(h==="stars")$("#conBox").open=true;
  if(h==="body"&&!S.body)$("#bBody").click();
  var e=$(q);if(e&&e.scrollIntoView)setTimeout(function(){e.scrollIntoView({behavior:"smooth",block:"start"})},200)}
 gotoHash();window.addEventListener("hashchange",gotoHash);
