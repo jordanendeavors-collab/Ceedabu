@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brain Music Maker · Math Beats Studio</title>
+<meta name="description" content="Play piano, beats, waves and radio signals and watch the brain areas research links to each one light up.">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+img{max-width:100%}
+/* LAYOUT: lab bench. Brain plate on the left stays in view while the instrument panel on the right plays it. Legend, glossary and sources run below.
+   COLOR: cool neutral paper, ink, one site accent, nine region-family colors that hold up in both themes.
+   TYPE: system grotesque for headings, system sans body, system mono for numbers and readouts. All offline. */
+:root{
+--bg:#f3f4f6;--panel:#ffffff;--panel2:#eceef2;--ink:#161a20;--soft:#596173;--line:#d8dce3;
+--acc:#2c5fa8;--acc2:#c0392b;--accink:#ffffff;
+--brain:#e4e7ec;--brainline:#a9b0bc;
+--hearing:#0b8a8a;--movement:#c4610f;--timing:#9c7a00;--feeling:#c2335a;--memory:#7b4cc6;--language:#2c6cd6;--thinking:#2f8a45;--seeing:#b03fb0;--signal:#5b7385;
+--good:#2f8a45;--warn:#a86a00;
+--f-display:"Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+--f-body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+--f-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#101317;--panel:#181c22;--panel2:#20252d;--ink:#e8eaee;--soft:#9aa3b2;--line:#2e343d;
+--acc:#7fa8ec;--acc2:#ff7a6b;--accink:#0d1116;
+--brain:#232830;--brainline:#4c5461;
+--hearing:#3cc8c4;--movement:#ff9a4d;--timing:#e2c048;--feeling:#ff6f93;--memory:#b08cff;--language:#6fa3ff;--thinking:#62cf7e;--seeing:#e27ae2;--signal:#93aabb;
+--good:#62cf7e;--warn:#e2c048;color-scheme:dark}}
+:root[data-theme="dark"]{
+--bg:#101317;--panel:#181c22;--panel2:#20252d;--ink:#e8eaee;--soft:#9aa3b2;--line:#2e343d;
+--acc:#7fa8ec;--acc2:#ff7a6b;--accink:#0d1116;
+--brain:#232830;--brainline:#4c5461;
+--hearing:#3cc8c4;--movement:#ff9a4d;--timing:#e2c048;--feeling:#ff6f93;--memory:#b08cff;--language:#6fa3ff;--thinking:#62cf7e;--seeing:#e27ae2;--signal:#93aabb;
+--good:#62cf7e;--warn:#e2c048;color-scheme:dark}
+:root{--bg:#f6f7fb;--panel:#ffffff;--panel2:#eef0f6;--ink:#14233f;--soft:#56627a;--line:#d6dbe6;--acc:#14305a;--acc2:#c62828;--accink:#ffffff;--brain:#e3e7ef;--brainline:#a5aec0;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1420;--panel:#162033;--panel2:#1d2940;--ink:#e9edf5;--soft:#9ba7bd;--line:#2b3954;--acc:#e3b341;--acc2:#ff6b5f;--accink:#14233f;--brain:#1f2a3f;--brainline:#4a5874;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1420;--panel:#162033;--panel2:#1d2940;--ink:#e9edf5;--soft:#9ba7bd;--line:#2b3954;--acc:#e3b341;--acc2:#ff6b5f;--accink:#14233f;--brain:#1f2a3f;--brainline:#4a5874;color-scheme:dark}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);overflow-x:clip;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(26px,4vw,40px);font-weight:700}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:700}
+h3{font-size:17px;font-weight:650}
+p{margin:0;max-width:68ch}
+a{color:var(--acc)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.soft{color:var(--soft)}
+.small{font-size:14px}
+.tiny{font-size:12.5px}
+.wrap{max-width:1280px;margin:0 auto}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-block:18px 12px}
+.brand{display:flex;flex-direction:column;gap:4px}
+.brand .home{font-size:13px;text-decoration:none;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.brand .home:hover{color:var(--acc)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--acc)}
+.btn.primary{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.btn.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.btn.rec.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.dot{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
+.lede{color:var(--soft);font-size:15.5px;max-width:72ch;padding-bottom:14px}
+#takeLink{font-size:14px;font-weight:600}
+
+/* main bench */
+.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+.plate{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);padding-top:6px}
+.plateCard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.plateHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.plateHead .seg{display:flex;gap:4px}
+.chipbtn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;min-height:32px}
+.chipbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+svg.brain{width:100%;height:auto;display:block;max-height:52vh}
+.rg{cursor:pointer;transition:fill-opacity .08s linear}
+.rg:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
+.deep{stroke-dasharray:4 4}
+.lbl{font:600 11.5px var(--f-body);fill:var(--soft);pointer-events:none}
+.hideLabels .lbl{display:none}
+.lit{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;min-height:118px}
+.lit li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:start;font-size:14px;line-height:1.35}
+.lit li i{width:12px;height:12px;border-radius:50%;margin-top:3px}
+.lit b{font-weight:650}
+.lit .why{color:var(--soft)}
+.lit .empty{color:var(--soft);font-size:14px;grid-template-columns:1fr}
+.tierchip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 7px;border-radius:999px;border:1px solid currentColor;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.tE{color:var(--good)}.tS{color:var(--warn)}.tD{color:var(--soft)}
+.detail{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:6px}
+.detail h3 span{font-weight:500;color:var(--soft);font-size:14px}
+.detail ul{margin:0;padding-left:18px;font-size:14px}
+.detail .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* instrument panel */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--panel2)}
+.tabs button{flex:none;border:0;background:transparent;padding:12px 14px;font-size:14.5px;font-weight:650;color:var(--soft);border-bottom:3px solid transparent;min-height:46px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc);background:var(--panel)}
+.pane{padding:16px;display:grid;gap:14px}
+.pane[hidden]{display:none!important}
+.pane > p{font-size:15px}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.ctrl{display:grid;gap:4px;font-size:13px;color:var(--soft);font-weight:600}
+.ctrl input[type=range]{width:min(220px,60vw);accent-color:var(--acc)}
+.ctrl select,.ctrl input[type=text]{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 10px;color:var(--ink);font-weight:500}
+.ctrl input[type=text]{width:min(340px,80vw)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:8px 12px;font-size:13.5px;font-weight:600;min-height:38px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.readout{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--f-mono);font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--soft);background:var(--panel2);border-radius:10px;padding:8px 12px}
+.readout b{color:var(--ink);font-weight:600}
+canvas{width:100%;display:block;border-radius:10px;background:var(--panel2)}
+.howto{font-size:13.5px;color:var(--soft)}
+.kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
+
+/* piano */
+.pianoBox{overflow-x:auto;padding-bottom:4px}
+.piano{position:relative;height:170px;min-width:520px;user-select:none;-webkit-user-select:none;touch-action:none}
+.wk{position:absolute;top:0;bottom:0;border:1px solid var(--brainline);border-radius:0 0 8px 8px;background:#fbfbfc;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font:600 11px var(--f-mono);color:#6a7280}
+.bk{position:absolute;top:0;height:60%;border-radius:0 0 6px 6px;background:#1c2028;z-index:2;border:1px solid #0b0d11;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font:600 10px var(--f-mono);color:#9aa1ad}
+.wk.down{background:color-mix(in srgb,var(--hearing) 35%,#fbfbfc)}
+.bk.down{background:color-mix(in srgb,var(--hearing) 55%,#1c2028)}
+.wk.target{box-shadow:inset 0 -6px 0 var(--acc)}
+.chordrow{display:flex;flex-wrap:wrap;gap:8px}
+
+/* beats */
+.grid16{display:grid;grid-template-columns:64px repeat(var(--steps),minmax(0,1fr));gap:4px;align-items:center;overflow-x:auto}
+.grid16 .name{font-size:13px;font-weight:650;color:var(--soft)}
+.cell{aspect-ratio:1;max-width:100%;border-radius:6px;border:1px solid var(--line);background:var(--panel2);padding:0;min-height:22px}
+.cell.q{border-color:var(--brainline)}
+.cell.on{background:var(--acc);border-color:var(--acc)}
+.cell.play{outline:2px solid var(--ink);outline-offset:-2px}
+.tapbig{min-height:64px;font-size:17px;width:100%;border-radius:14px}
+
+/* echo */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.nchip{min-width:44px;text-align:center;font:700 14px var(--f-mono);padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel2)}
+.nchip.ok{background:color-mix(in srgb,var(--good) 25%,var(--panel));border-color:var(--good)}
+.nchip.now{outline:2px solid var(--acc)}
+.stage{display:flex;gap:6px;flex-wrap:wrap}
+.stage span{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--panel2);color:var(--soft)}
+.stage span.on{background:var(--acc);color:var(--accink)}
+.duebox{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+
+/* math & words */
+.seq{display:flex;flex-wrap:wrap;gap:5px;font-family:var(--f-mono);font-size:13px}
+.seq span{padding:3px 7px;border-radius:6px;background:var(--panel2)}
+.seq span.now{background:var(--thinking);color:var(--bg)}
+.syl{display:flex;flex-wrap:wrap;gap:6px}
+.syl span{padding:6px 10px;border-radius:8px;background:var(--panel2);font-weight:650}
+.syl span.now{background:var(--language);color:var(--bg)}
+.morse{font-family:var(--f-mono);font-size:18px;letter-spacing:.12em;word-break:break-all}
+.morse .now{color:var(--acc2)}
+
+/* lower sections */
+section.band{padding-block:28px 8px;display:grid;gap:14px}
+.workout{display:grid;gap:6px;max-width:760px}
+.wrow{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px}
+.wbar{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.wbar i{display:block;height:100%;border-radius:6px}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px;align-content:start}
+.rcard .hd{display:flex;gap:10px;align-items:center}
+.rcard .sw{width:14px;height:14px;border-radius:4px;flex:none}
+.rcard .sci{font-size:13px;color:var(--soft)}
+.rcard ul{margin:0;padding-left:18px;font-size:14px}
+.rcard li{margin:3px 0}
+.rcard button{justify-self:start}
+.key3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.key3 div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft)}
+.tablebox{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+ol.src{font-size:14px;padding-left:22px;margin:0;display:grid;gap:4px}
+.sitelinks{display:flex;flex-wrap:wrap;gap:8px}
+.sitelinks a{text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600}
+footer{padding-block:24px 40px;color:var(--soft);font-size:13px}
+
+@media (max-width:980px){
+ .bench{grid-template-columns:1fr}
+ .plate{margin-inline:-4px}
+ svg.brain{max-height:200px}
+ .lit{min-height:0}
+ .lit li:nth-child(n+3){display:none}
+ .detail{display:none}
+ .detail.open{display:grid}
+}
+@media (max-width:520px){
+ .wrow{grid-template-columns:minmax(0,120px) minmax(0,1fr) 46px}
+ .tabs button{padding:12px 11px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.rg{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand">
+  <a class="home" id="homeLink" href="#">Home</a>
+  <h1>Brain Music Maker</h1>
+ </div>
+ <div class="tools">
+  <button class="btn primary" id="soundBtn" type="button">Turn sound on</button>
+  <button class="btn rec" id="recBtn" type="button" title="Record what you play"><span class="dot"></span> Record</button>
+  <a id="takeLink" hidden>Save take</a>
+  <button class="btn" id="themeBtn" type="button" aria-pressed="false">Dark</button>
+ </div>
+</header>
+<p class="lede" id="lede">Play notes, chords, beats, waves and radio signals, and watch the parts of the brain that research links to each one light up. Tap any area to learn what it does. Headphones help.</p>
+
+<div class="bench">
+ <!-- BRAIN PLATE -->
+ <div class="plate" id="plate">
+  <div class="plateCard">
+   <div class="plateHead">
+    <h3>What's working now</h3>
+    <div class="seg">
+     <button class="chipbtn on" id="lblBtn" type="button" aria-pressed="true">Names</button>
+     <button class="chipbtn" id="infoBtn" type="button" aria-expanded="false">Details</button>
+    </div>
+   </div>
+   <svg class="brain" id="brain" viewBox="0 0 600 430" role="img" aria-labelledby="brainT">
+    <title id="brainT">Side view of the left half of the brain, front of the head on the left. Fifteen areas light up as you play. Dashed shapes sit deep inside.</title>
+    <path d="M88 232C78 150 150 68 262 54C362 40 452 56 506 98C566 142 594 204 572 262C556 302 520 322 470 332C438 362 378 382 318 362C278 350 250 332 230 322C178 332 118 312 94 282Z" fill="var(--brain)" stroke="var(--brainline)" stroke-width="3"/>
+    <g id="regions">
+     <ellipse class="rg" data-r="pfc" cx="168" cy="160" rx="66" ry="56"/>
+     <ellipse class="rg" data-r="ifg" cx="196" cy="246" rx="40" ry="24"/>
+     <path class="rg" data-r="motor" d="M262 70 L326 58 L290 242 L232 236 Z"/>
+     <path class="rg" data-r="soma" d="M330 58 L362 64 L322 246 L294 243 Z"/>
+     <ellipse class="rg" data-r="sma" cx="282" cy="74" rx="30" ry="13"/>
+     <ellipse class="rg" data-r="ips" cx="432" cy="136" rx="58" ry="40"/>
+     <ellipse class="rg" data-r="vis" cx="536" cy="226" rx="34" ry="54"/>
+     <ellipse class="rg" data-r="aud" cx="330" cy="294" rx="72" ry="21" transform="rotate(-4 330 294)"/>
+     <ellipse class="rg" data-r="wern" cx="440" cy="290" rx="40" ry="24"/>
+     <ellipse class="rg" data-r="cb" cx="500" cy="374" rx="62" ry="29"/>
+     <path class="rg" data-r="bs" d="M388 354 C396 380 398 402 396 424 L416 424 C416 400 416 378 416 356 Z"/>
+     <ellipse class="rg deep" data-r="bg" cx="300" cy="196" rx="36" ry="22"/>
+     <circle class="rg deep" data-r="nac" cx="250" cy="226" r="13"/>
+     <circle class="rg deep" data-r="amy" cx="300" cy="258" r="11"/>
+     <ellipse class="rg deep" data-r="hip" cx="372" cy="256" rx="34" ry="9" transform="rotate(8 372 256)"/>
+    </g>
+    <path d="M196 278C262 250 334 244 428 256" fill="none" stroke="var(--brainline)" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+    <line x1="292" y1="294" x2="368" y2="294" stroke="var(--brainline)" stroke-width="1.5" stroke-dasharray="2 4"/>
+    <circle id="tono" cx="330" cy="294" r="6" fill="var(--hearing)" opacity="0"/>
+    <g id="labels">
+     <text class="lbl" x="120" y="150">Planner</text>
+     <text class="lbl" x="150" y="250">Music grammar</text>
+     <text class="lbl" x="238" y="132" transform="rotate(-78 254 132)">Movement</text>
+     <text class="lbl" x="318" y="140" transform="rotate(-78 330 140)">Touch</text>
+     <text class="lbl" x="250" y="50">Beat keeper</text>
+     <text class="lbl" x="398" y="140">Number sense</text>
+     <text class="lbl" x="514" y="230">Seeing</text>
+     <text class="lbl" x="262" y="322">Hearing center</text>
+     <text class="lbl" x="414" y="322">Word meaning</text>
+     <text class="lbl" x="470" y="378">Timing tuner</text>
+     <text class="lbl" x="424" y="412">Signal relay</text>
+     <text class="lbl" x="274" y="186">Beat finder</text>
+     <text class="lbl" x="208" y="210">Reward</text>
+     <text class="lbl" x="250" y="276">Emotion</text>
+     <text class="lbl" x="352" y="244">Memory</text>
+     <text class="lbl" x="96" y="78">Front</text>
+     <text class="lbl" x="520" y="86">Back</text>
+    </g>
+   </svg>
+   <ul class="lit" id="lit" aria-live="polite"><li class="empty">Turn sound on, then play a key. Areas glow while they work and fade as they rest.</li></ul>
+   <div class="detail" id="detail"><p class="small soft">Tap an area of the brain to see what it does, what in music wakes it up, and how sure the science is.</p></div>
+  </div>
+ </div>
+
+ <!-- INSTRUMENT PANEL -->
+ <div class="panel">
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <div class="pane" id="p-piano" role="tabpanel">
+   <p>Every note wakes your hearing center. Chords, surprises and familiar tunes reach further: feeling, reward, memory and music grammar.</p>
+   <div class="ctrls">
+    <div class="ctrl">Key mode
+     <div class="seg" id="chordMode">
+      <button type="button" class="on" data-m="single">One note</button><button type="button" data-m="major">Major chord</button><button type="button" data-m="minor">Minor chord</button><button type="button" data-m="cluster">Clash</button>
+     </div>
+    </div>
+   </div>
+   <div class="pianoBox"><div class="piano" id="piano"></div></div>
+   <div class="readout" id="pianoRead"><span>Note <b id="rNote">none</b></span><span>Frequency <b id="rHz">0 Hz</b></span><span>Two notes <b id="rInt">play two at once</b></span></div>
+   <div class="chordrow">
+    <button class="btn" type="button" id="progOk">Expected ending</button>
+    <button class="btn" type="button" id="progSurprise">Surprise ending</button>
+    <button class="btn" type="button" id="tuneFam">Familiar tune</button>
+    <button class="btn" type="button" id="tuneNew">Brand-new tune</button>
+   </div>
+   <p class="howto">Computer keys: lower row <span class="kbd">Z</span> to <span class="kbd">M</span> plays C3 to B3, top row <span class="kbd">Q</span> to <span class="kbd">I</span> plays C4 to C5. Compare the two endings: the surprise lights music grammar. Compare the two tunes: the familiar one reaches memory.</p>
+  </div>
+
+  <div class="pane" id="p-beats" role="tabpanel" hidden>
+   <p>A steady beat wakes the movement system even when you sit still. Deep beat finders predict the next hit. A little syncopation puts you in the groove.</p>
+   <div class="ctrls">
+    <button class="btn primary" type="button" id="beatPlay">Play beat</button>
+    <div class="ctrl">Tempo <span class="mono" id="bpmOut">96 BPM</span><input type="range" id="bpm" min="60" max="180" value="96"></div>
+    <div class="ctrl">Pattern
+     <select id="beatPreset"><option value="rock">Rock</option><option value="hiphop">Hip-hop</option><option value="groove">Groove</option><option value="poly">3 against 4</option><option value="clear">Blank</option></select>
+    </div>
+   </div>
+   <div class="grid16" id="grid"></div>
+   <div class="readout"><span>Steps <b id="stepsOut">16</b></span><span>Syncopation <b id="syncOut">0%</b></span><span>Groove <b id="grooveOut">steady</b></span></div>
+   <button class="btn tapbig" type="button" id="tapBtn">Tap the beat here (or press Space)</button>
+   <div class="readout"><span>Your timing <b id="tapOut">tap along with the kick</b></span><span>Average off <b id="tapAvg">none</b></span></div>
+  </div>
+
+  <div class="pane" id="p-waves" role="tabpanel" hidden>
+   <p>Sound is a wave of air pressure. Frequency is how many crests pass each second. Pick a shape, slide the frequency, and add a partner tone to hear a ratio.</p>
+   <div class="ctrls">
+    <button class="btn primary" type="button" id="wavePlay">Play wave</button>
+    <div class="ctrl">Shape
+     <div class="seg" id="waveType"><button type="button" class="on" data-t="sine">Sine</button><button type="button" data-t="triangle">Triangle</button><button type="button" data-t="square">Square</button><button type="button" data-t="sawtooth">Saw</button></div>
+    </div>
+   </div>
+   <div class="ctrls">
+    <div class="ctrl">Frequency <span class="mono" id="fOut">220 Hz</span><input type="range" id="freq" min="0" max="1000" value="400"></div>
+    <div class="ctrl">Loudness (amplitude) <span class="mono" id="aOut">50%</span><input type="range" id="amp" min="0" max="100" value="50"></div>
+    <div class="ctrl">Partner tone
+     <select id="ratio"><option value="0">None</option><option value="2">2:1 octave</option><option value="1.5">3:2 fifth</option><option value="1.3333333">4:3 fourth</option><option value="1.25">5:4 major third</option><option value="1.40625">45:32 tritone</option><option value="1.0594631">16:15 rub</option></select>
+    </div>
+   </div>
+   <canvas id="scope" height="200"></canvas>
+   <div class="readout"><span>Period <b id="perOut">4.55 ms</b></span><span>Wavelength in air <b id="wlOut">1.56 m</b></span><span>Nearest note <b id="nnOut">A3</b></span><span>Harmonics <b id="harmOut">just one</b></span></div>
+   <canvas id="harm" height="90"></canvas>
+   <p class="howto">The bars show the harmonics each shape carries. That mix is the tone color you hear: same note, different shape, different sound.</p>
+  </div>
+
+  <div class="pane" id="p-signals" role="tabpanel" hidden>
+   <p>Radio rides a message on a carrier wave. Your ear does the same job in reverse: the cochlea splits sound into frequencies like a spectrum analyzer, and the brainstem relays each one up to the hearing center.</p>
+   <div class="ctrls">
+    <div class="ctrl">Mode
+     <div class="seg" id="sigMode"><button type="button" class="on" data-s="am">AM</button><button type="button" data-s="fm">FM</button><button type="button" data-s="cw">Morse (CW)</button><button type="button" data-s="spec">Spectrum</button></div>
+    </div>
+    <button class="btn primary" type="button" id="sigPlay">Transmit</button>
+   </div>
+   <div class="ctrls" id="modCtrls">
+    <div class="ctrl">Carrier <span class="mono" id="cOut">600 Hz</span><input type="range" id="carrier" min="300" max="1000" value="600"></div>
+    <div class="ctrl">Message speed <span class="mono" id="mOut">4 Hz</span><input type="range" id="msg" min="1" max="20" value="4"></div>
+    <div class="ctrl">Depth <span class="mono" id="dOut">60%</span><input type="range" id="depth" min="0" max="100" value="60"></div>
+   </div>
+   <div class="ctrls" id="cwCtrls" hidden>
+    <div class="ctrl">Message <input type="text" id="cwText" value="HELLO SON" maxlength="40" autocomplete="off"></div>
+    <div class="ctrl">Speed <span class="mono" id="wpmOut">12 WPM</span><input type="range" id="wpm" min="5" max="25" value="12"></div>
+   </div>
+   <div class="morse" id="morseOut" hidden></div>
+   <canvas id="sigScope" height="220"></canvas>
+   <p class="howto" id="sigNote">Top: the message. Middle: the carrier. Bottom: what goes out on the air. Drawn slower than it sounds so you can see each crest. Real AM and FM carriers run from about half a megahertz to 108 megahertz; here the carrier is moved down into hearing range so you can hear the idea.</p>
+  </div>
+
+  <div class="pane" id="p-math" role="tabpanel" hidden>
+   <p>Turn number patterns into tunes. Your number sense handles the numbers, the planner hunts for the pattern, and the hearing center follows the melody.</p>
+   <div class="ctrls">
+    <div class="ctrl">Pattern
+     <select id="mathSeq"><option value="octave">Octave ladder (×2)</option><option value="primes">Prime numbers</option><option value="fib">Fibonacci</option><option value="pi">Digits of pi</option><option value="zeta">Riemann zeros</option></select>
+    </div>
+    <div class="ctrl">Speed <span class="mono" id="msOut">3 per second</span><input type="range" id="mspeed" min="1" max="8" value="3"></div>
+    <button class="btn primary" type="button" id="mathPlay">Play pattern</button>
+   </div>
+   <div class="seq" id="seqOut"></div>
+   <p class="small" id="mathWhy"></p>
+  </div>
+
+  <div class="pane" id="p-words" role="tabpanel" hidden>
+   <p>Put words on a beat. Saying words uses the language network; singing them to the same tune every time helps them stick. Then sing it back.</p>
+   <div class="ctrls">
+    <div class="ctrl">Words <input type="text" id="wordText" value="Sound is a wave you can hear" maxlength="80" autocomplete="off"></div>
+    <div class="ctrl">Tune
+     <select id="wordTune"><option value="climb">Climb and land</option><option value="hum">Four-seven-eight hum</option><option value="call">Call and answer</option></select>
+    </div>
+   </div>
+   <div class="ctrls">
+    <button class="btn" type="button" id="sayBtn">Say it</button>
+    <button class="btn primary" type="button" id="singBtn">Sing it</button>
+   </div>
+   <div class="syl" id="sylOut"></div>
+   <p class="howto">Say it uses your device's voice when it has one. Sing it plays each syllable on its own note, one tune per phrase, the same every time.</p>
+  </div>
+
+  <div class="pane" id="p-echo" role="tabpanel" hidden>
+   <p>Hear a short tune, copy it, then play it from memory. Tunes you learn come back on a growing gap so they stick: same day, then 1, 3, 7, 14 and 30 days.</p>
+   <div class="stage" id="echoStage"><span data-s="model">Model</span><span data-s="copy">Copy</span><span data-s="recall">Recall</span><span data-s="return">Return</span></div>
+   <div class="ctrls">
+    <button class="btn primary" type="button" id="echoStart">New tune</button>
+    <button class="btn" type="button" id="echoReplay">Hear it again</button>
+    <div class="ctrl">Length <span class="mono" id="elOut">3 notes</span><input type="range" id="echoLen" min="3" max="8" value="3"></div>
+   </div>
+   <div class="chips" id="echoChips"></div>
+   <p class="small" id="echoMsg">Press New tune. Play your answer on the piano below, using the white keys from C4 up.</p>
+   <div class="pianoBox"><div class="piano" id="echoPiano" style="height:130px"></div></div>
+   <div class="duebox" id="dueBox">No tunes due yet.</div>
+  </div>
+ </div>
+</div>
+
+<section class="band" id="workout">
+ <div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><h2>Your brain workout this session</h2><button class="btn" type="button" id="woReset">Start over</button></div>
+ <p class="soft small">How long each area has been lit while you played. Try to light all fifteen.</p>
+ <div class="workout" id="woList"></div>
+</section>
+
+<section class="band" id="meaning">
+ <h2>What everything means</h2>
+ <p>Each area below is a real part of the brain with a job studies agree on. The list under it says what lights it in this tool, and how sure the science is about that link.</p>
+ <div class="key3">
+  <div><span class="tierchip tE">Established</span><p style="margin-top:6px">Many studies and review papers agree.</p></div>
+  <div><span class="tierchip tS">Supported</span><p style="margin-top:6px">Good studies show it; scientists are still working out how big or how general it is.</p></div>
+  <div><span class="tierchip tD">Our design</span><p style="margin-top:6px">A teaching link we chose, such as which pattern becomes which note. Helpful, not a lab finding.</p></div>
+ </div>
+ <p class="small soft">Real brains light many areas at once, and every person differs. The glow here is a teaching model built from published studies, not a brain scan.</p>
+ <div class="legend" id="legend"></div>
+</section>
+
+<section class="band" id="glossary">
+ <h2>Sound and signal words</h2>
+ <div class="tablebox"><table><thead><tr><th>Word</th><th>What it means</th><th>Try it</th></tr></thead><tbody id="glossBody"></tbody></table></div>
+</section>
+
+<section class="band" id="sites">
+ <h2>Keep going on our sites</h2>
+ <div class="sitelinks" id="siteLinks"></div>
+</section>
+
+<section class="band" id="sources">
+ <h2>Where the science comes from</h2>
+ <ol class="src">
+  <li>Zatorre, Chen and Penhune (2007). When the brain plays music: auditory and motor interactions in music perception and production. Nature Reviews Neuroscience.</li>
+  <li>Formisano and colleagues (2003). Mirror-symmetric tonotopic maps in human primary auditory cortex. Neuron.</li>
+  <li>Zatorre and Belin (2001). Spectral and temporal processing in human auditory cortex. Cerebral Cortex.</li>
+  <li>Grahn and Brett (2007). Rhythm and beat perception in motor areas of the brain. Journal of Cognitive Neuroscience.</li>
+  <li>Bengtsson and colleagues (2009). Listening to rhythms activates motor and premotor cortices. Cortex.</li>
+  <li>Maess, Koelsch, Gunter and Friederici (2001). Musical syntax is processed in Broca's area: an MEG study. Nature Neuroscience.</li>
+  <li>Koelsch (2014). Brain correlates of music-evoked emotions. Nature Reviews Neuroscience.</li>
+  <li>Blood, Zatorre, Bermudez and Evans (1999). Emotional responses to pleasant and unpleasant music correlate with activity in paralimbic brain regions. Nature Neuroscience.</li>
+  <li>Salimpoor and colleagues (2011). Anatomically distinct dopamine release during anticipation and experience of peak emotion to music. Nature Neuroscience.</li>
+  <li>Witek and colleagues (2014). Syncopation, body-movement and pleasure in groove music. PLoS ONE.</li>
+  <li>Janata (2009). The neural architecture of music-evoked autobiographical memories. Cerebral Cortex.</li>
+  <li>Kraus and Chandrasekaran (2010). Music training for the development of auditory skills. Nature Reviews Neuroscience.</li>
+  <li>Dehaene, Piazza, Pinel and Cohen (2003). Three parietal circuits for number processing. Cognitive Neuropsychology.</li>
+  <li>Herholz and Zatorre (2012). Musical training as a framework for brain plasticity. Neuron.</li>
+  <li>Cepeda and colleagues (2006) on spaced practice, and Dunlosky and colleagues (2013) on practice testing: the Recall and Return steps.</li>
+ </ol>
+</section>
+
+<footer id="foot">Brain Music Maker works offline once loaded. Nothing you play leaves this device. Built on the RE spine: Model, Copy, Recall, Return, Vary.</footer>
+</div>
+
+<script>
+/*SITE_CONFIG_START*/
+var SITE={"name": "Brain Music Maker", "record": true, "home": "/", "homeLabel": "Math Beats Studio", "tabs": ["piano", "beats", "math", "waves", "words", "signals", "echo"], "lede": "Make a beat, play a chord, turn numbers into a tune, and watch which parts of your brain light up while you play. Tap any area to see what it does.", "links": [{"label": "Math Beats Studio", "href": "/studio.html"}, {"label": "Waves: Crest and Trough", "href": "/waves.html"}, {"label": "Word Passport", "href": "/word-songs.html"}, {"label": "Sound Quest", "href": "https://soundquest.dev/"}, {"label": "Frequency Explorer", "href": "https://soundquest.dev/frequencyexplorer.html"}, {"label": "Wave Words", "href": "https://soundquest.dev/wavewords.html"}, {"label": "The Wave Family", "href": "https://4in7hld8hum.com/wave-family.html"}, {"label": "Millennium Problems Field Guide", "href": "https://4in7hld8hum.com/millennium.html"}, {"label": "Constellation Sound Lab", "href": "https://4in7hld8hum.com/stars.html"}, {"label": "The First Hum: octaves", "href": "https://4in7hld8hum.com/octaves.html"}]};
+/*SITE_CONFIG_END*/
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function store(k,v){try{if(v===undefined){var x=localStorage.getItem(k);return x==null?null:JSON.parse(x)}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+
+/* ---------- regions ---------- */
+var FAM={hearing:"var(--hearing)",movement:"var(--movement)",timing:"var(--timing)",feeling:"var(--feeling)",memory:"var(--memory)",language:"var(--language)",thinking:"var(--thinking)",seeing:"var(--seeing)",signal:"var(--signal)"};
+var R={
+ aud:{plain:"Hearing center",sci:"Auditory cortex (superior temporal, Heschl's gyrus)",fam:"hearing",job:"Turns sound into pitch, loudness and tone color. Pitches are laid out along it in maps, low to high. The right side leans toward melody and fine pitch, the left toward fast timing and speech.",trig:[["Every note, beat and wave","E"],["The moving dot: pitch maps are real; the path drawn is simplified","E"],["Following a tune's up and down shape","E"]],src:"Formisano 2003; Zatorre and Belin 2001",tab:"piano"},
+ bs:{plain:"Signal relay",sci:"Auditory brainstem",fam:"signal",job:"Relays sound from the ear to the hearing center and locks onto each cycle of a wave, a response called frequency following. Music training makes that tracking sharper.",trig:[["Any sound at all","E"],["Steady tones and radio-style signals","E"]],src:"Kraus and Chandrasekaran 2010",tab:"signals"},
+ motor:{plain:"Movement",sci:"Motor and premotor cortex",fam:"movement",job:"Plans and drives finger, foot and mouth movements. Simply listening to a beat wakes the premotor part, which is why music makes you want to move.",trig:[["Pressing keys and tapping","E"],["Hearing a steady beat while sitting still","E"],["Moving your mouth to sing or say words","E"]],src:"Zatorre, Chen and Penhune 2007; Bengtsson 2009",tab:"beats"},
+ sma:{plain:"Beat keeper",sci:"Supplementary motor area",fam:"movement",job:"Strings movements into sequences and keeps the pulse, so you can feel where the next beat lands.",trig:[["A steady beat","E"],["Playing a sequence of notes","E"]],src:"Grahn and Brett 2007",tab:"beats"},
+ soma:{plain:"Touch",sci:"Somatosensory cortex",fam:"movement",job:"Feels the keys, strings or drumhead under your fingers and tells the movement areas where your hand is.",trig:[["Playing notes and tapping","E"]],src:"Zatorre, Chen and Penhune 2007",tab:"piano"},
+ bg:{plain:"Beat finder",sci:"Basal ganglia (putamen), deep",fam:"timing",job:"Picks up a regular pulse and predicts when the next beat will land. It works hardest on strong, steady beats.",trig:[["Steady beats, strongest on the main counts","E"]],src:"Grahn and Brett 2007",tab:"beats"},
+ cb:{plain:"Timing tuner",sci:"Cerebellum",fam:"timing",job:"Fine timing and error correction: it notices when your tap is early or late and fixes the next one.",trig:[["Tapping along and correcting","E"],["Fast rhythms","S"],["Dots and dashes in Morse code","S"]],src:"Zatorre, Chen and Penhune 2007",tab:"beats"},
+ pfc:{plain:"Planner",sci:"Prefrontal cortex",fam:"thinking",job:"Holds a tune in mind while you copy it, guesses what comes next, and links songs to memories of your own life.",trig:[["Guessing the next note of a tune","S"],["Holding a tune in mind in the echo game","S"],["Hunting for a pattern in number tunes","S"]],src:"Janata 2009; Zatorre 2007",tab:"echo"},
+ ifg:{plain:"Music grammar",sci:"Inferior frontal gyrus (Broca's area and its right-side twin)",fam:"language",job:"Flags a chord that breaks the expected pattern, the same region that builds and checks sentences in speech.",trig:[["A surprise chord at the end","E"],["Saying and singing words","E"]],src:"Maess 2001; Koelsch 2014",tab:"piano"},
+ wern:{plain:"Word meaning",sci:"Posterior temporal cortex (Wernicke's region)",fam:"language",job:"Understands words and sentences, including song lyrics.",trig:[["Words you say or sing","E"],["Turning Morse sounds back into letters","D"]],src:"Hickok and Poeppel 2007, as used in the RE Learning Map",tab:"words"},
+ ips:{plain:"Number sense",sci:"Intraparietal sulcus",fam:"thinking",job:"Handles quantity: counting, comparing amounts and doing arithmetic, the same for dots, digits and number words.",trig:[["Counting beats and number patterns","E"],["Reading two notes as a ratio like 3:2","D"],["Two rhythms at once, 3 against 4","D"]],src:"Dehaene and colleagues 2003",tab:"math"},
+ vis:{plain:"Seeing",sci:"Visual cortex (occipital)",fam:"seeing",job:"Reads what you see: the wave on the screen, the moving keys, the notes on a chart.",trig:[["Watching the wave drawing","E"],["Watching the signal scope","E"]],src:"Standard visual neuroscience",tab:"waves"},
+ hip:{plain:"Memory",sci:"Hippocampus, deep",fam:"memory",job:"Stores new tunes and pulls up familiar ones, along with where and when you heard them.",trig:[["A familiar tune","S"],["Storing and recalling the echo tune","S"],["Words set to one tune that repeats","S"]],src:"Koelsch 2014; Janata 2009",tab:"echo"},
+ amy:{plain:"Emotion and alarm",sci:"Amygdala, deep",fam:"feeling",job:"Reacts to tense, harsh or sad-sounding music and to sudden loud hits.",trig:[["Clashing notes","S"],["Minor chords","S"],["A sudden surprise","S"]],src:"Blood 1999; Koelsch 2014",tab:"piano"},
+ nac:{plain:"Reward",sci:"Striatum: caudate and nucleus accumbens, deep",fam:"feeling",job:"Releases dopamine twice: while you anticipate a big moment, then when it lands. Groove you want to move to also feeds it.",trig:[["Waiting for the tune to come home","E"],["The tune resolving home","E"],["Groove: some syncopation, not too much","S"],["Getting a tune right from memory","D"]],src:"Salimpoor 2011; Witek 2014",tab:"beats"}
+};
+var ORDER=["aud","bs","motor","sma","soma","bg","cb","pfc","ifg","wern","ips","vis","hip","amy","nac"];
+var TIERNAME={E:"Established",S:"Supported",D:"Our design"};
+
+var L={},WHY={},W={},WTIER={};
+ORDER.forEach(function(k){L[k]=0;W[k]=0;});
+function light(id,amt,why,tier){if(!(id in L))return;L[id]=Math.min(1,L[id]+amt);if(why){WHY[id]=why;WTIER[id]=tier||"E";}}
+function hold(id,level,why,tier){if(!(id in L))return;if(L[id]<level)L[id]=level;if(why){WHY[id]=why;WTIER[id]=tier||"E";}}
+
+/* paint regions */
+var rgEls={};
+$$(".rg").forEach(function(el){var id=el.getAttribute("data-r");rgEls[id]=el;el.setAttribute("fill",FAM[R[id].fam]);el.setAttribute("stroke",FAM[R[id].fam]);el.setAttribute("stroke-width","1.5");el.setAttribute("tabindex","0");el.setAttribute("role","button");el.setAttribute("aria-label",R[id].plain+", "+R[id].sci);
+ el.addEventListener("click",function(){showDetail(id,true)});el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();showDetail(id,true)}});});
+
+var holders={}; // continuous sources set each frame
+var last=performance.now(),litTick=0,tonoLevel=0;
+function frame(now){
+ var dt=Math.min(0.1,(now-last)/1000);last=now;
+ for(var h in holders){var f=holders[h];if(f)f();}
+ ORDER.forEach(function(k){
+  W[k]+=L[k]*dt;
+  var el=rgEls[k];el.style.fillOpacity=(0.10+0.85*L[k]).toFixed(3);el.style.strokeOpacity=(0.35+0.65*L[k]).toFixed(3);
+  el.setAttribute("stroke-width",(1.5+3*L[k]).toFixed(2));
+  L[k]*=Math.pow(0.5,dt/0.55);if(L[k]<0.003)L[k]=0;
+ });
+ tonoLevel*=Math.pow(0.5,dt/0.4);$("#tono").setAttribute("opacity",tonoLevel.toFixed(3));
+ litTick+=dt;if(litTick>0.18){litTick=0;renderLit();}
+ woTick+=dt;if(woTick>1){woTick=0;renderWorkout();}
+ requestAnimationFrame(frame);
+}
+var woTick=0;
+function renderLit(){
+ var on=ORDER.filter(function(k){return L[k]>0.12}).sort(function(a,b){return L[b]-L[a]}).slice(0,5);
+ var ul=$("#lit");
+ if(!on.length){if(!ul.dataset.idle){ul.innerHTML='<li class="empty">'+(started?"Resting. Play something and watch what wakes up.":"Turn sound on, then play a key. Areas glow while they work and fade as they rest.")+'</li>';ul.dataset.idle="1";}return;}
+ delete ul.dataset.idle;
+ ul.innerHTML=on.map(function(k){var t=WTIER[k]||"E";return '<li><i style="background:'+FAM[R[k].fam]+'"></i><span><b>'+R[k].plain+'</b> <span class="why">'+(WHY[k]||"")+'</span><span class="tierchip t'+t+'">'+TIERNAME[t]+'</span></span></li>'}).join("");
+}
+function showDetail(id,open){
+ var r=R[id],d=$("#detail");
+ d.innerHTML='<h3>'+r.plain+' <span>'+r.sci+'</span></h3><p class="small">'+r.job+'</p><ul>'+r.trig.map(function(t){return '<li>'+t[0]+'<span class="tierchip t'+t[1]+'">'+TIERNAME[t[1]]+'</span></li>'}).join("")+'</ul><div class="row"><button class="btn" type="button" id="tryIt">Try it</button><span class="tiny soft">Source: '+r.src+'</span></div>';
+ $("#tryIt").addEventListener("click",function(){tryRegion(id)});
+ if(open){d.classList.add("open");$("#infoBtn").setAttribute("aria-expanded","true");$("#infoBtn").classList.add("on");}
+ light(id,0.5,"you tapped it",null);WTIER[id]="E";
+}
+$("#lblBtn").addEventListener("click",function(){var b=this,on=b.classList.toggle("on");b.setAttribute("aria-pressed",on);$("#brain").classList.toggle("hideLabels",!on);});
+$("#infoBtn").addEventListener("click",function(){var d=$("#detail"),on=d.classList.toggle("open");this.classList.toggle("on",on);this.setAttribute("aria-expanded",on);});
+if(window.matchMedia&&window.matchMedia("(max-width:520px)").matches){$("#lblBtn").click();}
+
+/* ---------- theme ---------- */
+var root=document.documentElement;
+function curDark(){var t=root.getAttribute("data-theme");if(t)return t==="dark";return window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;}
+function setTheme(t){root.setAttribute("data-theme",t);store("bmm-theme",t);syncTheme();}
+function syncTheme(){var d=curDark();$("#themeBtn").textContent=d?"Light":"Dark";$("#themeBtn").setAttribute("aria-pressed",d);drawAll();}
+var savedT=store("bmm-theme");if(savedT==="dark"||savedT==="light")root.setAttribute("data-theme",savedT);
+$("#themeBtn").addEventListener("click",function(){setTheme(curDark()?"light":"dark")});
+function cssv(n){return getComputedStyle(root).getPropertyValue(n).trim()||"#888";}
+
+/* ---------- audio ---------- */
+var AC=null,master,comp,analyser,recDest,noiseBuf,started=false;
+function audio(){
+ if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=0.8;comp=AC.createDynamicsCompressor();comp.threshold.value=-14;master.connect(comp);comp.connect(AC.destination);analyser=AC.createAnalyser();analyser.fftSize=2048;comp.connect(analyser);
+  try{recDest=AC.createMediaStreamDestination();comp.connect(recDest);}catch(e){recDest=null;}
+  noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);var d=noiseBuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+ if(AC.state==="suspended")AC.resume();
+ if(!started){started=true;var b=$("#soundBtn");b.textContent="Sound on";b.classList.remove("primary");}
+ return AC;
+}
+$("#soundBtn").addEventListener("click",function(){if(!audio())return;pluck(mf(60),AC.currentTime,0.8,0.6);noteLights(60,false);});
+function mf(m){return 440*Math.pow(2,(m-69)/12);}
+var NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+function nname(m){return NN[((m%12)+12)%12]+(Math.floor(m/12)-1);}
+function at(t,fn){var ms=Math.max(0,(t-AC.currentTime)*1000);return setTimeout(fn,ms);}
+function pluck(f,t,dur,vel){
+ if(!AC)return;t=t||AC.currentTime;dur=dur||1.2;vel=vel==null?0.7:vel;
+ var g=AC.createGain(),o1=AC.createOscillator(),o2=AC.createOscillator(),g2=AC.createGain(),lp=AC.createBiquadFilter();
+ o1.type="triangle";o2.type="sine";o1.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=0.22;lp.type="lowpass";lp.frequency.value=Math.min(9000,f*9);
+ o1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(master);
+ g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.32*vel,t+0.006);g.gain.exponentialRampToValueAtTime(0.11*vel,t+0.28);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o1.start(t);o2.start(t);o1.stop(t+dur+0.05);o2.stop(t+dur+0.05);
+}
+function beep(f,t,dur,vol,type){var o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;o.connect(g);g.connect(master);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+0.005);g.gain.setValueAtTime(vol,t+Math.max(0.006,dur-0.01));g.gain.linearRampToValueAtTime(0.0001,t+dur);o.start(t);o.stop(t+dur+0.02);}
+function drum(kind,t){
+ var g=AC.createGain();g.connect(master);
+ if(kind==="kick"){var o=AC.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+0.16);o.connect(g);g.gain.setValueAtTime(0.9,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.32);o.start(t);o.stop(t+0.34);return;}
+ var n=AC.createBufferSource();n.buffer=noiseBuf;var f=AC.createBiquadFilter();n.connect(f);f.connect(g);
+ if(kind==="snare"){f.type="bandpass";f.frequency.value=1800;f.Q.value=0.7;g.gain.setValueAtTime(0.55,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);var o2=AC.createOscillator(),g3=AC.createGain();o2.frequency.value=190;o2.connect(g3);g3.connect(master);g3.gain.setValueAtTime(0.25,t);g3.gain.exponentialRampToValueAtTime(0.001,t+0.1);o2.start(t);o2.stop(t+0.12);}
+ else if(kind==="hat"){f.type="highpass";f.frequency.value=7000;g.gain.setValueAtTime(0.22,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.05);}
+ else {f.type="bandpass";f.frequency.value=1200;f.Q.value=1.2;g.gain.setValueAtTime(0.0001,t);[0,0.012,0.024].forEach(function(d){g.gain.setValueAtTime(0.5,t+d);g.gain.exponentialRampToValueAtTime(0.05,t+d+0.01);});g.gain.exponentialRampToValueAtTime(0.001,t+0.2);}
+ n.start(t);n.stop(t+0.3);
+}
+
+/* ---------- recording ---------- */
+var mr=null,chunks=[],takeURL=null;
+$("#recBtn").addEventListener("click",function(){
+ if(!audio())return;var b=this;
+ if(mr&&mr.state==="recording"){mr.stop();return;}
+ if(!recDest||typeof MediaRecorder==="undefined"){b.textContent="Recording not supported here";b.disabled=true;return;}
+ var types=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"],type="";for(var i=0;i<types.length;i++){if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(types[i])){type=types[i];break;}}
+ try{mr=new MediaRecorder(recDest.stream,type?{mimeType:type}:undefined);}catch(e){b.textContent="Recording not supported here";b.disabled=true;return;}
+ chunks=[];mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+ mr.onstop=function(){var blob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});if(takeURL)URL.revokeObjectURL(takeURL);takeURL=URL.createObjectURL(blob);var a=$("#takeLink");a.href=takeURL;a.download="Brain Music Maker take."+((mr.mimeType||"").indexOf("mp4")>-1?"m4a":(mr.mimeType||"").indexOf("ogg")>-1?"ogg":"webm");a.hidden=false;a.textContent="Save take ("+Math.round(blob.size/1024)+" KB)";b.classList.remove("on");b.innerHTML='<span class="dot"></span> Record';};
+ mr.start();b.classList.add("on");b.innerHTML='<span class="dot"></span> Stop recording';
+});
+
+/* ---------- tabs ---------- */
+var TABNAME={piano:"Piano",beats:"Beats",waves:"Waves",signals:"Signals",math:"Math tunes",words:"Words",echo:"Echo game"};
+var tabsEl=$("#tabs"),curTab=null;
+SITE.tabs.forEach(function(t){var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.id="tab-"+t;b.textContent=TABNAME[t];b.setAttribute("aria-controls","p-"+t);b.addEventListener("click",function(){openTab(t)});tabsEl.appendChild(b);});
+Object.keys(TABNAME).forEach(function(t){if(SITE.tabs.indexOf(t)<0){var p=$("#p-"+t);if(p)p.remove();}});
+function openTab(t){if(!$("#p-"+t))return;curTab=t;SITE.tabs.forEach(function(x){var p=$("#p-"+x);if(p)p.hidden=x!==t;var b=$("#tab-"+x);if(b)b.setAttribute("aria-selected",x===t);});store("bmm-tab",t);drawAll();}
+var st=store("bmm-tab");openTab(SITE.tabs.indexOf(st)>-1?st:SITE.tabs[0]);
+
+/* ---------- piano ---------- */
+var chordMode="single",recent=[],lastSingle=null;
+function buildPiano(el,lo,hi,handler){
+ var whites=[];for(var m=lo;m<=hi;m++){if(NN[m%12].length===1)whites.push(m);}
+ var w=100/whites.length;el.innerHTML="";var keys={};
+ whites.forEach(function(m,i){var k=document.createElement("div");k.className="wk";k.style.left=(i*w)+"%";k.style.width=w+"%";k.textContent=nname(m);k.dataset.m=m;el.appendChild(k);keys[m]=k;});
+ for(var m2=lo;m2<=hi;m2++){if(NN[m2%12].length>1){var idx=whites.indexOf(m2-1);var b=document.createElement("div");b.className="bk";b.style.left=((idx+1)*w-w*0.3)+"%";b.style.width=(w*0.6)+"%";b.dataset.m=m2;el.appendChild(b);keys[m2]=b;}}
+ var active={};
+ function down(e){var t=e.target.closest(".wk,.bk");if(!t)return;e.preventDefault();var m=+t.dataset.m;active[e.pointerId]=m;handler(m);flash(keys[m]);}
+ el.addEventListener("pointerdown",down);
+ el.addEventListener("pointerup",function(e){delete active[e.pointerId]});
+ return keys;
+}
+function flash(k){if(!k)return;k.classList.add("down");setTimeout(function(){k.classList.remove("down")},180);}
+var pianoKeys=buildPiano($("#piano"),48,72,function(m){playKey(m)});
+var echoKeys=buildPiano($("#echoPiano"),60,72,function(m){if(!audio())return;pluck(mf(m),AC.currentTime,0.9,0.7);noteLights(m,false);echo.onNote(m);});
+$$("#chordMode button").forEach(function(b){b.addEventListener("click",function(){$$("#chordMode button").forEach(function(x){x.classList.toggle("on",x===b)});chordMode=b.dataset.m;});});
+var INT={0:["unison","1:1"],1:["minor 2nd","16:15"],2:["major 2nd","9:8"],3:["minor 3rd","6:5"],4:["major 3rd","5:4"],5:["perfect 4th","4:3"],6:["tritone","45:32"],7:["perfect 5th","3:2"],8:["minor 6th","8:5"],9:["major 6th","5:3"],10:["minor 7th","16:9"],11:["major 7th","15:8"],12:["octave","2:1"]};
+var ROUGH={1:1,2:1,6:1,10:1,11:1};
+function noteLights(m,chordish){
+ var f=mf(m);light("aud",0.55,"hearing "+nname(m)+" at "+Math.round(f)+" Hz","E");light("bs",0.3,"relaying the sound up from the ear","E");
+ var x=292+76*Math.max(0,Math.min(1,(Math.log2(f)-Math.log2(110))/(Math.log2(1760)-Math.log2(110))));$("#tono").setAttribute("cx",x.toFixed(1));tonoLevel=1;
+ light("motor",0.3,"your finger pressing the key","E");light("soma",0.3,"feeling the key","E");light("sma",0.12,"lining up a sequence of presses","E");
+}
+function playKey(m){
+ if(!audio())return;var t=AC.currentTime,notes=[m];
+ if(chordMode==="major")notes=[m,m+4,m+7];else if(chordMode==="minor")notes=[m,m+3,m+7];else if(chordMode==="cluster")notes=[m,m+1,m+2];
+ notes.forEach(function(n){pluck(mf(n),t,1.4,notes.length>1?0.55:0.75);if(n!==m)flash(pianoKeys[n]);});
+ noteLights(m);$("#rNote").textContent=notes.map(nname).join(" + ");$("#rHz").textContent=notes.map(function(n){return Math.round(mf(n))}).join(", ")+" Hz";
+ var now=performance.now();
+ if(notes.length>1){chordLights(chordMode);showInterval(notes[0],notes[notes.length-1]);}
+ else{
+  recent=recent.filter(function(r){return now-r.t<350});
+  if(recent.length){var lo=Math.min(recent[0].m,m),hi=Math.max(recent[0].m,m);showInterval(lo,hi);}
+  else if(lastSingle&&now-lastSingle.t<1500){light("pfc",0.22,"guessing where the tune goes next","S");light("aud",0.15,"following the tune's up and down shape","E");}
+  recent.push({m:m,t:now});lastSingle={m:m,t:now};
+ }
+ echo.onNote(m);
+}
+function chordLights(mode){
+ if(mode==="major"){light("nac",0.25,"a bright, settled chord most people like","S");}
+ if(mode==="minor"){light("amy",0.4,"a darker, sadder color in the chord","S");}
+ if(mode==="cluster"){light("amy",0.7,"notes rubbing against each other","S");}
+}
+function showInterval(a,b){
+ var d=Math.abs(b-a)%13;var it=INT[Math.min(12,Math.abs(b-a))]||INT[d];
+ $("#rInt").textContent=it[0]+", about "+it[1];
+ light("ips",0.35,"reading two pitches as a ratio, "+it[1],"D");
+ if(ROUGH[Math.abs(b-a)%12])light("amy",0.35,"a rough-sounding pair: "+it[0],"S");
+}
+function chordAt(root,quality,t,dur){var n=quality==="min"?[0,3,7]:quality==="maj"?[0,4,7]:[0,4,7];n.forEach(function(i){pluck(mf(root+i),t,dur,0.5)});}
+$("#progOk").addEventListener("click",function(){
+ if(!audio())return;var t=AC.currentTime+0.05,s=0.75;var P=[[48,"maj"],[53,"maj"],[55,"maj"],[48,"maj"]];
+ P.forEach(function(p,i){chordAt(p[0]+12,p[1],t+i*s,s*1.4);pluck(mf(p[0]),t+i*s,s*1.4,0.6);at(t+i*s,function(){light("aud",0.4,"hearing chord "+(i+1)+" of 4","E");light("pfc",0.18,"predicting the next chord","S");if(i===2)light("nac",0.45,"anticipation: the tune is about to come home","E");if(i===3){light("nac",0.75,"payoff: the tune lands home","E");light("ifg",0.12,"chord grammar checks out","E");}});});
+});
+$("#progSurprise").addEventListener("click",function(){
+ if(!audio())return;var t=AC.currentTime+0.05,s=0.75;var P=[[48,"maj"],[53,"maj"],[55,"maj"],[49,"maj"]];
+ P.forEach(function(p,i){chordAt(p[0]+12,p[1],t+i*s,s*1.4);pluck(mf(p[0]),t+i*s,s*1.4,0.6);at(t+i*s,function(){light("aud",0.4,"hearing chord "+(i+1)+" of 4","E");light("pfc",0.18,"predicting the next chord","S");if(i===2)light("nac",0.45,"anticipation: the tune is about to come home","E");if(i===3){light("ifg",0.95,"that chord breaks the pattern, and this area flags it","E");light("amy",0.35,"a jolt of surprise","S");light("pfc",0.4,"updating the guess","S");}});});
+});
+var TWINKLE=[60,60,67,67,69,69,67,65,65,64,64,62,62,60];
+function playTune(seq,fam){if(!audio())return;var t=AC.currentTime+0.05,s=0.36;seq.forEach(function(m,i){pluck(mf(m),t+i*s,0.5,0.7);at(t+i*s,function(){flash(pianoKeys[m]);noteLights(m);if(fam){light("hip",0.28,"recognizing a tune you already know","S");light("pfc",0.1,"tying the tune to your own memories","S");light("nac",0.08,"a familiar tune feels good","S");}else{light("pfc",0.3,"working out a tune it has never heard","S");light("hip",0.08,"starting to store a new tune","S");}});});}
+$("#tuneFam").addEventListener("click",function(){playTune(TWINKLE,true)});
+$("#tuneNew").addEventListener("click",function(){var sc=[60,62,64,65,67,69,71,72],seq=[];for(var i=0;i<14;i++)seq.push(sc[Math.floor(Math.random()*sc.length)]);playTune(seq,false)});
+
+var KEYMAP={z:48,s:49,x:50,d:51,c:52,v:53,g:54,b:55,h:56,n:57,j:58,m:59,q:60,"2":61,w:62,"3":63,e:64,r:65,"5":66,t:67,"6":68,y:69,"7":70,u:71,i:72};
+document.addEventListener("keydown",function(e){
+ var tg=e.target;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="SELECT"||tg.tagName==="TEXTAREA"))return;if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+ if(e.key===" "&&curTab==="beats"){e.preventDefault();tap();return;}
+ var m=KEYMAP[e.key.toLowerCase()];if(m==null)return;
+ if(curTab==="echo"){if(m>=60){if(!audio())return;pluck(mf(m),AC.currentTime,0.9,0.7);noteLights(m);flash(echoKeys[m]);echo.onNote(m);}return;}
+ if(curTab==="piano"){playKey(m);flash(pianoKeys[m]);}
+});
+
+/* ---------- beats ---------- */
+var TR=["kick","snare","hat","clap"],TRN={kick:"Kick",snare:"Snare",hat:"Hi-hat",clap:"Clap"};
+var steps=16,pat={},playing=false,curStep=0,nextT=0,timer=null,beatTimes=[];
+var PRE={
+ rock:{steps:16,kick:[0,8,10],snare:[4,12],hat:[0,2,4,6,8,10,12,14],clap:[]},
+ hiphop:{steps:16,kick:[0,3,7,10],snare:[4,12],hat:[0,2,4,6,8,10,12,14,15],clap:[12]},
+ groove:{steps:16,kick:[0,3,6,10,11],snare:[4,12],hat:[0,2,3,4,6,8,10,11,12,14],clap:[7,15]},
+ poly:{steps:12,kick:[0,3,6,9],snare:[],hat:[],clap:[0,4,8]},
+ clear:{steps:16,kick:[],snare:[],hat:[],clap:[]}
+};
+function loadPre(name){var p=PRE[name];steps=p.steps;TR.forEach(function(t){pat[t]=[];for(var i=0;i<steps;i++)pat[t].push(p[t].indexOf(i)>-1)});buildGrid();analyzeBeat();store("bmm-beat",{name:name,steps:steps,pat:pat});}
+function buildGrid(){var g=$("#grid");g.style.setProperty("--steps",steps);g.innerHTML="";TR.forEach(function(t){var n=document.createElement("div");n.className="name";n.textContent=TRN[t];g.appendChild(n);for(var i=0;i<steps;i++){var c=document.createElement("button");c.type="button";c.className="cell"+(i%(steps===12?3:4)===0?" q":"")+(pat[t][i]?" on":"");c.dataset.t=t;c.dataset.i=i;c.setAttribute("aria-label",TRN[t]+" step "+(i+1));c.setAttribute("aria-pressed",!!pat[t][i]);g.appendChild(c);}});$("#stepsOut").textContent=steps;}
+$("#grid").addEventListener("click",function(e){var c=e.target.closest(".cell");if(!c)return;var t=c.dataset.t,i=+c.dataset.i;pat[t][i]=!pat[t][i];c.classList.toggle("on",pat[t][i]);c.setAttribute("aria-pressed",pat[t][i]);analyzeBeat();$("#beatPreset").value="";store("bmm-beat",{name:"custom",steps:steps,pat:pat});});
+var sync=0,poly=false;
+function analyzeBeat(){
+ var beatLen=steps===12?3:4,on=0,off=0;["kick","snare","clap"].forEach(function(t){pat[t].forEach(function(v,i){if(v){if(i%beatLen===0)on++;else off+= (i%2===1?1.4:1)}})});
+ sync=on+off?off/(on+off):0;$("#syncOut").textContent=Math.round(sync*100)+"%";
+ poly=steps===12&&pat.kick.filter(Boolean).length===4&&pat.clap.filter(Boolean).length===3;
+ $("#grooveOut").textContent=poly?"3 against 4":sync<0.15?"steady":sync<0.55?"in the groove":"busy";
+}
+function scheduler(){
+ var spb=60/(+$("#bpm").value)/(steps===12?3:4);
+ while(nextT<AC.currentTime+0.12){
+  var i=curStep,t=nextT,hit=false;
+  TR.forEach(function(tr){if(pat[tr][i]){drum(tr,t);hit=true;}});
+  var beatLen=steps===12?3:4;if(i%beatLen===0)beatTimes.push(t);if(beatTimes.length>16)beatTimes.shift();
+  (function(i,t,hit){at(t,function(){
+   $$("#grid .cell.play").forEach(function(c){c.classList.remove("play")});$$('#grid .cell[data-i="'+i+'"]').forEach(function(c){c.classList.add("play")});
+   if(hit){light("aud",0.22,"hearing the drum hits","E");light("bs",0.12,"relaying each hit","E");}
+   if(i%beatLen===0){light("bg",0.4,"predicting when the next beat lands","E");light("sma",0.35,"keeping the pulse","E");light("motor",0.2,"your body wants to move with the beat, even sitting still","E");light("cb",0.15,"fine-tuning the timing","S");
+    if(i===0){if(poly){light("ips",0.45,"counting 3 against 4 at the same time","D");light("pfc",0.3,"tracking two rhythms at once","S");}
+     else if(sync>=0.15&&sync<0.55)light("nac",0.35,"groove: some syncopation makes you want to move","S");}}
+  });})(i,t,hit);
+  nextT+=spb;curStep=(curStep+1)%steps;
+ }
+}
+$("#beatPlay").addEventListener("click",function(){if(!audio())return;if(playing){stopBeat();return;}playing=true;curStep=0;nextT=AC.currentTime+0.06;timer=setInterval(scheduler,25);this.textContent="Stop beat";this.classList.add("on");});
+function stopBeat(){playing=false;clearInterval(timer);$("#beatPlay").textContent="Play beat";$("#beatPlay").classList.remove("on");$$("#grid .cell.play").forEach(function(c){c.classList.remove("play")});}
+$("#bpm").addEventListener("input",function(){$("#bpmOut").textContent=this.value+" BPM"});
+$("#beatPreset").addEventListener("change",function(){if(this.value)loadPre(this.value)});
+var tapErr=[];
+function tap(){
+ if(!audio())return;drum("clap",AC.currentTime);light("motor",0.4,"your tap","E");light("soma",0.25,"feeling the tap","E");
+ if(!playing||!beatTimes.length){$("#tapOut").textContent="start the beat, then tap with the kick";light("cb",0.3,"timing your tap","S");return;}
+ var now=AC.currentTime,spb=60/(+$("#bpm").value),best=1e9;beatTimes.concat([beatTimes[beatTimes.length-1]+spb]).forEach(function(b){var e=now-b;if(Math.abs(e)<Math.abs(best))best=e;});
+ var ms=Math.round(best*1000);tapErr.push(Math.abs(ms));if(tapErr.length>8)tapErr.shift();
+ $("#tapOut").textContent=Math.abs(ms)<25?"right on the beat":(ms<0?Math.abs(ms)+" ms early":ms+" ms late");
+ $("#tapAvg").textContent=Math.round(tapErr.reduce(function(a,b){return a+b},0)/tapErr.length)+" ms";
+ light("cb",0.5,Math.abs(ms)<25?"locked on: timing is tight":"correcting: you were "+Math.abs(ms)+" ms "+(ms<0?"early":"late"),"E");
+}
+$("#tapBtn").addEventListener("pointerdown",function(e){e.preventDefault();tap()});
+var sb=store("bmm-beat");if(sb&&sb.pat&&sb.steps&&sb.pat.kick&&sb.pat.kick.length===sb.steps){steps=sb.steps;pat=sb.pat;buildGrid();analyzeBeat();if(PRE[sb.name])$("#beatPreset").value=sb.name;else $("#beatPreset").value="";}else loadPre("rock");
+
+/* ---------- waves ---------- */
+var wType="sine",wOsc=null,wOsc2=null,wGain=null,wOn=false;
+function freqVal(){return 55*Math.pow(2,(+$("#freq").value/1000)*5);} // 55 to 1760
+function ampVal(){return +$("#amp").value/100;}
+function ratioVal(){return +$("#ratio").value;}
+function nearest(f){var m=Math.round(69+12*Math.log2(f/440));var c=Math.round(1200*Math.log2(f/mf(m)));return nname(m)+(c?(c>0?" +":" ")+c+" cents":"");}
+function waveRead(){var f=freqVal();$("#fOut").textContent=Math.round(f)+" Hz";$("#aOut").textContent=Math.round(ampVal()*100)+"%";$("#perOut").textContent=(1000/f).toFixed(2)+" ms";var wl=343/f;$("#wlOut").textContent=wl>=1?wl.toFixed(2)+" m":(wl*100).toFixed(1)+" cm";$("#nnOut").textContent=nearest(f);$("#harmOut").textContent={sine:"just one",triangle:"odd ones, fading fast",square:"odd ones, strong",sawtooth:"all of them"}[wType];}
+function waveApply(){if(!wOn)return;var f=freqVal(),t=AC.currentTime;wOsc.frequency.setTargetAtTime(f,t,0.02);wOsc.type=wType;wGain.gain.setTargetAtTime(0.25*ampVal()*(wType==="square"||wType==="sawtooth"?0.55:1),t,0.03);
+ var r=ratioVal();if(r&&!wOsc2){wOsc2=AC.createOscillator();wOsc2.connect(wGain);wOsc2.start();}if(wOsc2){if(r){wOsc2.type=wType;wOsc2.frequency.setTargetAtTime(f*r,t,0.02);}else{wOsc2.stop();wOsc2.disconnect();wOsc2=null;}}}
+$("#wavePlay").addEventListener("click",function(){if(!audio())return;if(wOn){wOn=false;wGain.gain.setTargetAtTime(0,AC.currentTime,0.03);var a=wOsc,b=wOsc2;setTimeout(function(){try{a.stop();if(b)b.stop()}catch(e){}},200);wOsc=wOsc2=null;holders.wave=null;this.textContent="Play wave";this.classList.remove("on");return;}
+ wOn=true;wGain=AC.createGain();wGain.gain.value=0;wGain.connect(master);wOsc=AC.createOscillator();wOsc.connect(wGain);wOsc.start();waveApply();this.textContent="Stop wave";this.classList.add("on");
+ holders.wave=function(){var f=freqVal();hold("aud",0.5,"hearing a steady "+Math.round(f)+" Hz "+wType+" tone","E");hold("bs",0.45,"locking onto every cycle, "+Math.round(f)+" times a second","E");if(curTab==="waves")hold("vis",0.4,"reading the wave drawing","E");if(ratioVal())hold("ips",0.32,"comparing two frequencies as a ratio","D");};});
+$$("#waveType button").forEach(function(b){b.addEventListener("click",function(){$$("#waveType button").forEach(function(x){x.classList.toggle("on",x===b)});wType=b.dataset.t;waveRead();waveApply();drawAll();if(wOn)light("aud",0.4,"new tone color: same pitch, different harmonics","E");});});
+["freq","amp","ratio"].forEach(function(id){$("#"+id).addEventListener("input",function(){waveRead();waveApply();drawAll();if(wOn&&id==="amp")light("aud",0.2,"loudness change","E");});});
+function wv(type,ph){ph=ph-Math.floor(ph);if(type==="sine")return Math.sin(2*Math.PI*ph);if(type==="square")return ph<0.5?1:-1;if(type==="sawtooth")return 2*ph-1;return ph<0.25?4*ph:ph<0.75?2-4*ph:4*ph-4;}
+function sizeCanvas(c){var dpr=window.devicePixelRatio||1,w=c.clientWidth||600,h=+c.getAttribute("height");if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}var x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function drawScope(){var c=$("#scope");if(!c||c.offsetParent===null)return;var s=sizeCanvas(c),x=s.x,w=s.w,h=s.h,mid=h/2,A=ampVal()*(h*0.4),r=ratioVal(),f=freqVal();
+ x.clearRect(0,0,w,h);x.strokeStyle=cssv("--line");x.lineWidth=1;x.beginPath();x.moveTo(0,mid);x.lineTo(w,mid);x.stroke();
+ var cyc=3;function path(fn,col,lw){x.strokeStyle=col;x.lineWidth=lw;x.beginPath();for(var i=0;i<=w;i++){var y=mid-fn(i/w*cyc);i?x.lineTo(i,y):x.moveTo(i,y);}x.stroke();}
+ if(r){path(function(p){return A*0.5*wv(wType,p)},cssv("--soft"),1);path(function(p){return A*0.5*wv(wType,p*r)},cssv("--soft"),1);path(function(p){return A*0.5*(wv(wType,p)+wv(wType,p*r))},cssv("--hearing"),2.5);}
+ else path(function(p){return A*wv(wType,p)},cssv("--hearing"),2.5);
+ x.fillStyle=cssv("--soft");x.font="12px "+cssv("--f-mono");x.fillText("3 cycles = "+(3000/f).toFixed(1)+" ms",8,16);if(r)x.fillText("thin lines: each tone   thick line: what reaches your ear",8,h-8);
+ x.fillStyle=cssv("--acc");x.beginPath();x.arc(w/cyc*0.25,mid-A*(r?0.5*(wv(wType,0.25)+wv(wType,0.25*r)):wv(wType,0.25)),4,0,7);x.fill();x.fillText("crest",w/cyc*0.25+7,mid-A-4<14?14:mid-A-4);}
+function drawHarm(){var c=$("#harm");if(!c||c.offsetParent===null)return;var s=sizeCanvas(c),x=s.x,w=s.w,h=s.h;x.clearRect(0,0,w,h);var n=12,bw=(w-20)/n;
+ for(var k=1;k<=n;k++){var a=wType==="sine"?(k===1?1:0):wType==="square"?(k%2?1/k:0):wType==="sawtooth"?1/k:(k%2?1/(k*k):0);var bh=(h-22)*a;x.fillStyle=cssv("--hearing");x.fillRect(10+(k-1)*bw+3,h-16-bh,bw-6,bh);x.fillStyle=cssv("--soft");x.font="11px "+cssv("--f-mono");x.fillText(k+"×",10+(k-1)*bw+4,h-3);}}
+
+/* ---------- signals ---------- */
+var sMode="am",sNodes=null,sOn=false,cwTimer=null;
+function sigRead(){$("#cOut").textContent=$("#carrier").value+" Hz";$("#mOut").textContent=$("#msg").value+" Hz";$("#dOut").textContent=$("#depth").value+"%";$("#wpmOut").textContent=$("#wpm").value+" WPM";}
+function sigStop(){sOn=false;holders.sig=null;if(sNodes){var n=sNodes;n.out.gain.setTargetAtTime(0,AC.currentTime,0.03);setTimeout(function(){n.list.forEach(function(o){try{o.stop()}catch(e){}})},200);sNodes=null;}clearTimeout(cwTimer);$("#sigPlay").textContent=sMode==="spec"?"Listen":"Transmit";$("#sigPlay").classList.remove("on");}
+function sigStart(){
+ if(!audio())return;sOn=true;$("#sigPlay").textContent="Stop";$("#sigPlay").classList.add("on");
+ var out=AC.createGain();out.gain.value=0;out.connect(master);out.gain.setTargetAtTime(0.22,AC.currentTime,0.03);
+ if(sMode==="am"||sMode==="fm"){
+  var car=AC.createOscillator(),lfo=AC.createOscillator(),lg=AC.createGain(),vca=AC.createGain();car.frequency.value=+$("#carrier").value;lfo.frequency.value=+$("#msg").value;
+  if(sMode==="am"){var d=+$("#depth").value/100;vca.gain.value=1-d/2;lg.gain.value=d/2;lfo.connect(lg);lg.connect(vca.gain);car.connect(vca);vca.connect(out);}
+  else{lg.gain.value=(+$("#depth").value/100)*(+$("#carrier").value)*0.25;lfo.connect(lg);lg.connect(car.frequency);car.connect(out);}
+  car.start();lfo.start();sNodes={out:out,list:[car,lfo],car:car,lfo:lfo,lg:lg,vca:vca};
+  holders.sig=function(){hold("aud",0.45,sMode==="am"?"hearing the loudness swell with the message":"hearing the pitch wobble with the message","E");hold("bs",0.55,"tracking each cycle of the carrier","E");if(curTab==="signals")hold("vis",0.35,"reading the signal scope","E");};
+ } else if(sMode==="cw"){sNodes={out:out,list:[]};playMorse(out);}
+ else {var o=AC.createOscillator(),o2=AC.createOscillator(),o3=AC.createOscillator(),g=AC.createGain();o.frequency.value=220;o2.frequency.value=440*1.5;o3.frequency.value=880*1.25;[o,o2,o3].forEach(function(z){z.connect(g);z.start();});g.gain.value=0.5;g.connect(out);sNodes={out:out,list:[o,o2,o3]};
+  holders.sig=function(){hold("bs",0.5,"each frequency from the cochlea, relayed on its own line","E");hold("aud",0.45,"hearing three tones as one chord","E");if(curTab==="signals")hold("vis",0.3,"reading the spectrum bars","E");};}
+}
+var MORSE={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..","0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",".":".-.-.-",",":"--..--","?":"..--..","/":"-..-."};
+function morseOf(txt){return txt.toUpperCase().split("").map(function(ch){return ch===" "?"/":(MORSE[ch]||"")}).filter(function(s){return s!==""});}
+function renderMorse(idx){var codes=morseOf($("#cwText").value),letters=$("#cwText").value.toUpperCase().replace(/[^A-Z0-9.,?\/ ]/g,"").split("");var k=0;$("#morseOut").innerHTML=codes.map(function(c,i){return '<span class="'+(i===idx?"now":"")+'">'+(c==="/"?"&nbsp;/&nbsp;":c)+'</span>'}).join(" ");}
+function playMorse(out){
+ var unit=1.2/(+$("#wpm").value),f=+$("#carrier").value,t=AC.currentTime+0.1,codes=morseOf($("#cwText").value),txt=$("#cwText").value.toUpperCase();
+ var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=0;o.connect(g);g.connect(out);o.start(t);sNodes.list.push(o);
+ var chars=txt.replace(/[^A-Z0-9.,?\/ ]/g,"").split("");
+ codes.forEach(function(code,ci){
+  if(code==="/"){t+=unit*4;return;}
+  var start=t;
+  code.split("").forEach(function(sym){var d=sym==="."?unit:unit*3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.8,t+0.004);g.gain.setValueAtTime(0.8,t+d-0.004);g.gain.linearRampToValueAtTime(0,t+d);t+=d+unit;});
+  (function(ci,start){at(start,function(){if(!sOn)return;renderMorse(ci);light("aud",0.35,"hearing a beep pattern","E");light("cb",0.4,"timing dots against dashes","S");light("wern",0.3,"turning beep patterns back into letters","D");light("bs",0.3,"catching each on and off edge","E");});})(ci,start);
+  t+=unit*2;
+ });
+ o.stop(t+0.05);cwTimer=setTimeout(function(){if(sOn&&sMode==="cw"){sigStop();renderMorse(-1);}},(t-AC.currentTime)*1000+100);
+}
+$$("#sigMode button").forEach(function(b){b.addEventListener("click",function(){$$("#sigMode button").forEach(function(x){x.classList.toggle("on",x===b)});var was=sOn;if(sOn)sigStop();sMode=b.dataset.s;
+ $("#modCtrls").hidden=!(sMode==="am"||sMode==="fm");$("#cwCtrls").hidden=sMode!=="cw";$("#morseOut").hidden=sMode!=="cw";if(sMode==="cw")renderMorse(-1);
+ $("#sigPlay").textContent=sMode==="spec"?"Listen":"Transmit";
+ $("#sigNote").textContent=sMode==="spec"?"Each bar is one frequency band, low on the left. Your cochlea does this mechanically: each spot along it shakes most for one frequency, and the brainstem carries each band up separately. Play a chord here, or any other tab while this view is open.":sMode==="cw"?"Morse code switches the carrier on and off. A dash is three dots long. Ham operators learn it by sound, not by counting, which is why it trains timing.":"Top: the message. Middle: the carrier. Bottom: what goes out on the air. Drawn slower than it sounds so you can see each crest. Real AM and FM carriers run from about half a megahertz to 108 megahertz; here the carrier is moved down into hearing range so you can hear the idea.";
+ drawAll();if(was)sigStart();});});
+$("#sigPlay").addEventListener("click",function(){if(sOn)sigStop();else sigStart();});
+["carrier","msg","depth"].forEach(function(id){$("#"+id).addEventListener("input",function(){sigRead();drawAll();if(sOn&&sNodes&&sNodes.car){var t=AC.currentTime;sNodes.car.frequency.setTargetAtTime(+$("#carrier").value,t,0.02);sNodes.lfo.frequency.setTargetAtTime(+$("#msg").value,t,0.02);var d=+$("#depth").value/100;if(sMode==="am"){sNodes.vca.gain.setTargetAtTime(1-d/2,t,0.02);sNodes.lg.gain.setTargetAtTime(d/2,t,0.02);}else sNodes.lg.gain.setTargetAtTime(d*(+$("#carrier").value)*0.25,t,0.02);}});});
+$("#wpm").addEventListener("input",sigRead);$("#cwText").addEventListener("input",function(){renderMorse(-1)});
+var specData=null;
+function drawSig(){var c=$("#sigScope");if(!c||c.offsetParent===null)return;var s=sizeCanvas(c),x=s.x,w=s.w,h=s.h;x.clearRect(0,0,w,h);x.font="12px "+cssv("--f-mono");
+ if(sMode==="spec"){if(!analyser){x.fillStyle=cssv("--soft");x.fillText("Turn sound on to see the spectrum",10,20);return;}if(!specData)specData=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(specData);var bins=64,bw=w/bins,ny=AC.sampleRate/2;
+  for(var b=0;b<bins;b++){var f0=40*Math.pow(ny/40,b/bins),f1=40*Math.pow(ny/40,(b+1)/bins),i0=Math.floor(f0/ny*specData.length),i1=Math.max(i0+1,Math.floor(f1/ny*specData.length)),mx=0;for(var i=i0;i<i1&&i<specData.length;i++)mx=Math.max(mx,specData[i]);var bh=(h-24)*mx/255;x.fillStyle=cssv("--signal");x.fillRect(b*bw+1,h-18-bh,bw-2,bh);}
+  x.fillStyle=cssv("--soft");[100,1000,10000].forEach(function(f){var px=w*Math.log(f/40)/Math.log(ny/40);x.fillText(f>=1000?(f/1000)+" kHz":f+" Hz",px,h-4);});return;}
+ if(sMode==="cw"){var codes=morseOf($("#cwText").value),xx=10,y=h/2,u=Math.max(3,Math.min(10,(w-20)/Math.max(1,codes.join(" ").length*3)));x.strokeStyle=cssv("--signal");x.lineWidth=2;x.beginPath();x.moveTo(0,y+20);codes.forEach(function(c){if(c==="/"){xx+=u*4;return;}c.split("").forEach(function(sym){var d=sym==="."?u:u*3;x.lineTo(xx,y+20);x.lineTo(xx,y-20);x.lineTo(xx+d,y-20);x.lineTo(xx+d,y+20);xx+=d+u;});xx+=u*2;});x.lineTo(w,y+20);x.stroke();x.fillStyle=cssv("--soft");x.fillText("carrier on = beep, carrier off = gap",10,18);return;}
+ var rows=[h*0.18,h*0.5,h*0.82],amp=h*0.12,mHz=+$("#msg").value,d=+$("#depth").value/100,cyc=26,mc=Math.max(1,mHz/4);
+ x.fillStyle=cssv("--soft");x.fillText("message",8,14);x.fillText("carrier",8,h*0.5-amp-6);x.fillText(sMode.toUpperCase()+" on the air",8,h*0.82-amp-6);
+ function line(row,fn,col){x.strokeStyle=col;x.lineWidth=1.8;x.beginPath();for(var i=0;i<=w;i++){var p=i/w,yy=row-fn(p);i?x.lineTo(i,yy):x.moveTo(i,yy);}x.stroke();}
+ line(rows[0],function(p){return amp*Math.sin(2*Math.PI*mc*p)},cssv("--thinking"));
+ line(rows[1],function(p){return amp*Math.sin(2*Math.PI*cyc*p)},cssv("--soft"));
+ if(sMode==="am")line(rows[2],function(p){return amp*(1-d/2+d/2*Math.sin(2*Math.PI*mc*p))*Math.sin(2*Math.PI*cyc*p)},cssv("--signal"));
+ else line(rows[2],function(p){return amp*Math.sin(2*Math.PI*(cyc*p-d*3*Math.cos(2*Math.PI*mc*p)/mc))},cssv("--signal"));
+}
+
+/* ---------- math tunes ---------- */
+var SEQ={
+ octave:{nums:[55,110,220,440,880,1760],why:"Each step doubles the frequency: 55, 110, 220, 440, 880, 1760 Hz. Your ear hears the same note each time, one octave higher. Octaves sound alike to people in every culture studied, and the number behind it is just ×2.",tier:"E",hz:true},
+ primes:{nums:[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71],why:"Each prime picks a step of the C major scale by its remainder after dividing by 8. Primes never settle into a repeating tune, so your planner keeps hunting for a pattern it can't lock onto.",tier:"D"},
+ fib:{nums:[1,1,2,3,5,8,13,21,34,55,89,144,233,377,610,987,1597,2584,4181,6765],why:"Each number adds the two before it. Played by remainder after dividing by 8, the tune loops every 12 notes, a hidden pattern you can hear before you can see it.",tier:"D"},
+ pi:{nums:[3,1,4,1,5,9,2,6,5,3,5,8,9,7,9,3,2,3,8,4],why:"Each digit of pi is a step up the scale from C: 0 is C, 9 is the E above the next C. The digits never repeat in a known pattern.",tier:"D"},
+ zeta:{nums:[14.1347,21.0220,25.0109,30.4249,32.9351,37.5862,40.9187,43.3271,48.0052,49.7738,52.9703,56.4462,59.3470,60.8318,65.1125,67.0798,69.5464,72.0672,75.7047,77.1448],why:"The heights of the first 20 Riemann zeros, each played as a pitch of height × 8 Hz. The gaps between them are the music: they push apart like energy levels in a quantum system, which is part of why the problem is worth a million dollars. Hear more on the Millennium Problems Field Guide.",tier:"D",zeta:true}
+};
+var SCALE=[60,62,64,65,67,69,71,72,74,76];var mTimer=null,mOn=false;
+function renderSeq(idx){var s=SEQ[$("#mathSeq").value];$("#seqOut").innerHTML=s.nums.map(function(n,i){return '<span class="'+(i===idx?"now":"")+'">'+n+'</span>'}).join("");$("#mathWhy").innerHTML=s.why+' <span class="tierchip t'+s.tier+'">'+TIERNAME[s.tier]+'</span>';}
+$("#mathSeq").addEventListener("change",function(){mathStop();renderSeq(-1)});
+$("#mspeed").addEventListener("input",function(){$("#msOut").textContent=this.value+" per second"});
+function mathStop(){mOn=false;clearTimeout(mTimer);$("#mathPlay").textContent="Play pattern";$("#mathPlay").classList.remove("on");}
+$("#mathPlay").addEventListener("click",function(){if(!audio())return;if(mOn){mathStop();return;}mOn=true;this.textContent="Stop";this.classList.add("on");var key=$("#mathSeq").value,s=SEQ[key],i=0;
+ (function step(){if(!mOn)return;if(i>=s.nums.length){mathStop();renderSeq(-1);return;}var n=s.nums[i],f;
+  if(s.hz)f=n;else if(s.zeta)f=n*8;else if(key==="pi")f=mf(SCALE[n]);else f=mf(SCALE[n%8]);
+  pluck(f,AC.currentTime,0.6,0.7);renderSeq(i);
+  light("aud",0.4,"hearing "+Math.round(f)+" Hz","E");light("ips",0.45,"handling the number "+n,"E");light("pfc",0.25,"hunting for the pattern","S");if(curTab==="math")light("vis",0.15,"reading the numbers","E");if(i>6&&key==="fib")light("hip",0.2,"noticing the tune is starting to repeat","S");
+  i++;mTimer=setTimeout(step,1000/(+$("#mspeed").value));})();});
+renderSeq(-1);
+
+/* ---------- words ---------- */
+var TUNES={climb:[0,2,4,5,7,5,4,2,4,0],hum:[4,4,7,7,4,2,0,2,4,0],call:[7,4,7,9,7,4,2,4,0,0]};
+function syllables(txt){var out=[];txt.trim().split(/\s+/).forEach(function(w){if(!w)return;var p=w.match(/[^aeiouyAEIOUY]*[aeiouyAEIOUY]+(?:[^aeiouyAEIOUY]*$|[^aeiouyAEIOUY](?=[^aeiouyAEIOUY]))?/g);if(!p||p.join("").length<w.replace(/[^A-Za-z]/g,"").length*0.6)p=[w];
+ if(p.length>1&&/^[^aeiouyAEIOUY]*e$/i.test(p[p.length-1])&&p[p.length-1].length<=2){var e=p.pop();p[p.length-1]+=e;}out.push.apply(out,p);});return out;}
+function renderSyl(idx){var s=syllables($("#wordText").value);$("#sylOut").innerHTML=s.map(function(x,i){return '<span class="'+(i===idx?"now":"")+'">'+x.replace(/[<>&]/g,"")+'</span>'}).join("");}
+$("#wordText").addEventListener("input",function(){renderSyl(-1)});
+$("#sayBtn").addEventListener("click",function(){audio();var txt=$("#wordText").value;light("ifg",0.6,"building the sentence","E");light("wern",0.6,"working out what the words mean","E");light("aud",0.4,"hearing speech sounds","E");
+ if("speechSynthesis" in window){try{var u=new SpeechSynthesisUtterance(txt);u.rate=0.9;var iv=setInterval(function(){light("wern",0.25,"following the meaning","E");light("ifg",0.2,"tracking the sentence","E");light("aud",0.2,"hearing speech sounds","E");},300);u.onend=u.onerror=function(){clearInterval(iv)};setTimeout(function(){clearInterval(iv)},8000);speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+ else $("#sylOut").insertAdjacentHTML("beforeend",'<span class="tiny soft">This device has no voice, so read it aloud yourself.</span>');});
+$("#singBtn").addEventListener("click",function(){if(!audio())return;var s=syllables($("#wordText").value),tune=TUNES[$("#wordTune").value],t=AC.currentTime+0.05,step=0.32;
+ s.forEach(function(x,i){var deg=tune[i%tune.length],m=SCALE[deg]||60;pluck(mf(m),t+i*step,0.45,0.75);
+  at(t+i*step,function(){renderSyl(i);light("aud",0.35,"hearing the sung line","E");light("ifg",0.3,"lining syllables up with notes","E");light("wern",0.28,"keeping the meaning","E");light("motor",0.2,"getting your mouth ready to sing it back","E");light("hip",0.25,"one tune per phrase helps the words stick","S");});});
+ at(t+s.length*step+0.2,function(){renderSyl(-1);$("#sylOut").insertAdjacentHTML("beforeend",'<span class="tiny soft">Now sing it back, same tune.</span>');});});
+renderSyl(-1);
+
+/* ---------- echo game (RE spine) ---------- */
+var GAPS=[0,1,3,7,14,30];var DAY=86400000;
+var echo={state:"idle",phrase:[],pos:0,returning:null,
+ setStage:function(s){$$("#echoStage span").forEach(function(x){x.classList.toggle("on",x.dataset.s===s)});},
+ chips:function(show){$("#echoChips").innerHTML=this.phrase.map(function(m,i){return '<span class="nchip'+(i<echo.pos?" ok":"")+(i===echo.pos&&echo.state!=="model"?" now":"")+'">'+(show||i<echo.pos?nname(m):"?")+'</span>'}).join("");},
+ play:function(then){if(!audio())return;var self=this,t=AC.currentTime+0.1,s=0.5;this.state="model";this.setStage(this.returning?"return":"model");this.pos=0;this.chips(true);
+  this.phrase.forEach(function(m,i){pluck(mf(m),t+i*s,0.6,0.75);at(t+i*s,function(){flash(echoKeys[m]);light("aud",0.4,"hearing the model tune","E");light("hip",0.3,"storing a new tune","S");light("pfc",0.2,"holding it in mind","S");});});
+  at(t+this.phrase.length*s+0.1,function(){then()});},
+ start:function(){var len=+$("#echoLen").value,sc=[60,62,64,65,67,69,71,72];this.phrase=[];var prev=-1;for(var i=0;i<len;i++){var n;do{n=sc[Math.floor(Math.random()*sc.length)]}while(n===prev);this.phrase.push(n);prev=n;}this.returning=null;
+  var self=this;$("#echoMsg").textContent="Model: listen.";this.play(function(){self.state="copy";self.pos=0;self.setStage("copy");self.chips(true);$("#echoMsg").textContent="Copy: play it back. The notes are showing.";});},
+ onNote:function(m){if(this.state!=="copy"&&this.state!=="recall")return;var want=this.phrase[this.pos];
+  if(m===want){this.pos++;light("pfc",0.3,"matching your notes to the tune in mind","S");light("motor",0.2,"playing it back","E");
+   if(this.pos>=this.phrase.length){this.done();return;}this.chips(this.state==="copy");}
+  else{light("amy",0.15,"a wrong note stands out","S");light("pfc",0.3,"catching the mistake","S");this.pos=0;$("#echoMsg").textContent=(this.state==="copy"?"Copy":"Recall")+": that was "+nname(m)+". Start again from the first note.";this.chips(this.state==="copy");}},
+ done:function(){var self=this;
+  if(this.state==="copy"){this.state="recall";this.pos=0;this.setStage("recall");this.chips(false);$("#echoMsg").textContent="Recall: the notes are hidden. Play it from memory.";light("hip",0.4,"copied; now it has to come from memory","S");return;}
+  light("hip",0.8,"pulling the tune from memory makes it stick","E");light("nac",0.5,"got it right","D");
+  var list=store("bmm-echo")||[];var key=this.phrase.join(",");
+  if(this.returning){var it=list.filter(function(x){return x.k===key})[0];if(it){it.step=Math.min(GAPS.length-1,it.step+1);it.due=Date.now()+GAPS[it.step]*DAY;}$("#echoMsg").textContent="Return passed. Next check in "+GAPS[it?it.step:1]+" days.";}
+  else{if(!list.some(function(x){return x.k===key}))list.push({k:key,n:this.phrase,step:1,due:Date.now()+DAY,made:Date.now()});$("#echoMsg").textContent="Learned. It comes back tomorrow for a Return. Try a longer one, or press New tune.";}
+  store("bmm-echo",list.slice(-40));this.state="idle";this.chips(true);this.renderDue();},
+ renderDue:function(){var list=store("bmm-echo")||[],now=Date.now(),due=list.filter(function(x){return x.due<=now});var box=$("#dueBox");
+  if(!list.length){box.textContent="No tunes learned yet. Each tune you finish comes back tomorrow.";return;}
+  box.innerHTML='<b>'+list.length+'</b> tune'+(list.length>1?"s":"")+' learned. '+(due.length?'<b>'+due.length+'</b> due for a Return now. <button class="btn" type="button" id="doReturn">Return to one</button>':'None due yet. The next one comes back '+new Date(Math.min.apply(null,list.map(function(x){return x.due}))).toLocaleDateString()+'.');
+  var b=$("#doReturn");if(b)b.addEventListener("click",function(){var it=due[0];echo.phrase=it.n.slice();echo.returning=it.k;echo.state="recall";echo.pos=0;echo.setStage("return");echo.chips(false);$("#echoMsg").textContent="Return: play this tune from memory. The first note is "+nname(it.n[0])+". Miss it and it comes back sooner.";});}
+};
+$("#echoStart").addEventListener("click",function(){echo.start()});
+$("#echoReplay").addEventListener("click",function(){if(!echo.phrase.length)return;var s=echo.state;echo.play(function(){echo.state=s==="idle"?"idle":s;echo.setStage(s==="recall"?"recall":s==="copy"?"copy":"model");echo.chips(s!=="recall");if(s==="recall")$("#echoMsg").textContent="Recall: heard it again. Now play it from memory.";});});
+$("#echoLen").addEventListener("input",function(){$("#elOut").textContent=this.value+" notes"});
+echo.renderDue();
+
+/* ---------- try-it per region ---------- */
+function tryRegion(id){var tab=R[id].tab;if(SITE.tabs.indexOf(tab)<0)tab=SITE.tabs[0];openTab(tab);audio();
+ var A={aud:function(){playKey(60)},soma:function(){playKey(64)},motor:function(){if(!playing)$("#beatPlay").click()},sma:function(){if(!playing)$("#beatPlay").click()},bg:function(){if(!playing)$("#beatPlay").click()},cb:function(){if(!playing)$("#beatPlay").click();$("#tapOut").textContent="tap along with the kick"},
+  ifg:function(){$("#progSurprise").click()},amy:function(){var b=$('#chordMode button[data-m="cluster"]');if(b)b.click();playKey(60)},nac:function(){if(SITE.tabs.indexOf("piano")>-1){openTab("piano");$("#progOk").click();}},
+  hip:function(){if(SITE.tabs.indexOf("piano")>-1){openTab("piano");$("#tuneFam").click();}},pfc:function(){if(SITE.tabs.indexOf("echo")>-1)echo.start()},
+  wern:function(){if(SITE.tabs.indexOf("words")>-1)$("#sayBtn").click()},ips:function(){if(SITE.tabs.indexOf("math")>-1){$("#mathSeq").value="octave";renderSeq(-1);if(!mOn)$("#mathPlay").click();}},
+  vis:function(){if(SITE.tabs.indexOf("waves")>-1&&!wOn)$("#wavePlay").click()},bs:function(){if(SITE.tabs.indexOf("signals")>-1&&!sOn)$("#sigPlay").click()}};
+ if(A[id])A[id]();var p=$(".panel");if(p&&window.innerWidth<980)p.scrollIntoView({behavior:"smooth",block:"start"});}
+
+/* ---------- workout, legend, glossary, links ---------- */
+function renderWorkout(){var mx=Math.max.apply(null,ORDER.map(function(k){return W[k]}).concat([1]));var lit=ORDER.filter(function(k){return W[k]>0.5}).length;
+ $("#woList").innerHTML='<p class="small"><b>'+lit+' of 15</b> areas worked so far.</p>'+ORDER.slice().sort(function(a,b){return W[b]-W[a]}).map(function(k){return '<div class="wrow"><span>'+R[k].plain+'</span><span class="wbar"><i style="width:'+(100*W[k]/mx).toFixed(1)+'%;background:'+FAM[R[k].fam]+'"></i></span><span class="mono soft">'+W[k].toFixed(1)+' s</span></div>'}).join("");}
+$("#woReset").addEventListener("click",function(){ORDER.forEach(function(k){W[k]=0});renderWorkout();});
+$("#legend").innerHTML=ORDER.map(function(k){var r=R[k];return '<article class="rcard"><div class="hd"><span class="sw" style="background:'+FAM[r.fam]+'"></span><h3>'+r.plain+'</h3></div><div class="sci">'+r.sci+'</div><p class="small">'+r.job+'</p><ul>'+r.trig.map(function(t){return '<li>'+t[0]+'<span class="tierchip t'+t[1]+'">'+TIERNAME[t[1]]+'</span></li>'}).join("")+'</ul><button class="btn" type="button" data-try="'+k+'">Light it up</button></article>'}).join("");
+$("#legend").addEventListener("click",function(e){var b=e.target.closest("[data-try]");if(!b)return;var id=b.dataset.try;showDetail(id,false);tryRegion(id);var pl=$("#plate");if(pl)pl.scrollIntoView({behavior:"smooth",block:"start"});});
+var GL=[["Frequency","How many waves pass each second, counted in hertz (Hz). 440 Hz is the A that orchestras tune to.","Waves: slide Frequency"],["Pitch","How high or low a sound feels. Mostly set by frequency.","Piano: any key"],["Octave","Double the frequency and you get the same note, higher. 220 Hz to 440 Hz is one octave.","Math tunes: Octave ladder"],["Amplitude","How big the wave swings. You hear it as loudness.","Waves: Loudness"],["Waveform and timbre","The shape of the wave. Its harmonics give each instrument its own tone color.","Waves: Shape"],["Harmonics","Extra frequencies stacked on the main one at 2×, 3×, 4× and up.","Waves: the bar chart"],["Interval and ratio","The distance between two notes. Simple ratios like 3:2 sound smooth; tangled ones like 45:32 sound rough.","Waves: Partner tone"],["Chord","Three or more notes at once. Major sounds bright, minor sounds darker.","Piano: Key mode"],["Consonance and dissonance","Notes that blend smoothly versus notes that rub and clash.","Piano: Clash"],["Beat and tempo","The steady pulse, counted in beats per minute (BPM).","Beats: Tempo"],["Syncopation","Hits that land between the main beats. A little makes groove.","Beats: Groove"],["Polyrhythm","Two rhythms at once, like 3 claps against 4 kicks.","Beats: 3 against 4"],["Carrier","A steady wave that carries a message, the backbone of radio.","Signals: AM"],["Modulation","Changing the carrier to carry the message: AM changes its size, FM changes its frequency.","Signals: AM and FM"],["CW and Morse","Switching the carrier on and off in dots and dashes.","Signals: Morse"],["Spectrum","A picture of how much of each frequency is in a sound.","Signals: Spectrum"],["Period","The time one wave takes. At 440 Hz it is about 2.27 milliseconds.","Waves: Period"],["Wavelength","The distance one wave covers. Sound at 343 Hz is one meter long in air.","Waves: Wavelength"]];
+$("#glossBody").innerHTML=GL.map(function(g){return '<tr><td><b>'+g[0]+'</b></td><td>'+g[1]+'</td><td class="soft">'+g[2]+'</td></tr>'}).join("");
+$("#siteLinks").innerHTML=SITE.links.map(function(l){return '<a href="'+l.href+'">'+l.label+'</a>'}).join("");
+if(!SITE.record){$("#recBtn").hidden=true;}
+var hl=$("#homeLink");if(SITE.home){hl.href=SITE.home;hl.textContent=SITE.homeLabel;}else{hl.removeAttribute("href");hl.textContent="Repetitive Emulation lab";}
+if(SITE.lede)$("#lede").textContent=SITE.lede;
+
+function drawAll(){drawScope();drawHarm();if(sMode!=="spec")drawSig();}
+(function specLoop(){if(sMode==="spec"&&curTab==="signals")drawSig();setTimeout(function(){requestAnimationFrame(specLoop)},60);})();
+window.addEventListener("resize",function(){drawAll()});
+if(window.matchMedia)try{window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",syncTheme)}catch(e){}
+waveRead();sigRead();renderWorkout();syncTheme();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
