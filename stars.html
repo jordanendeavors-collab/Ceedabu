@@ -37,6 +37,10 @@ button.go{background:var(--acc);border-color:var(--acc);color:#fff}
 .seg{display:flex;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
 .status{min-height:26px;margin-top:8px;color:var(--mute);font-size:15px}
 .status b{color:var(--acc)}
+.xs{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid #c8a951;border-radius:12px;background:var(--card)}
+.xs label{font:700 17px/1.2 Georgia,serif}
+.xs select{font:inherit;font-size:15px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+.xsinfo{margin:8px 0 0;color:var(--mute);font-size:15px}
 .note{border-left:3px solid var(--acc);padding:4px 0 4px 12px;margin:0 0 14px;color:var(--ink)}
 .panel{background:var(--card);border-radius:16px;padding:18px 18px 8px}
 .panel h3{font:700 26px/1.1 Georgia,serif;margin:0}
@@ -94,6 +98,15 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
         <button id="pStop" type="button">Stop</button>
       </div>
       <div class="status" id="status" aria-live="polite"></div>
+      <div class="xs">
+        <label for="xsSel">Christmas songs in the stars</label>
+        <div class="ctl" style="margin-top:6px">
+          <select id="xsSel"></select>
+          <button id="xsGo" type="button" class="go">Play the song</button>
+          <button id="xsStop" type="button">Stop</button>
+        </div>
+        <p class="xsinfo" id="xsInfo"></p>
+      </div>
     </section>
     <aside>
       <p class="note" id="cnote"></p>
@@ -225,7 +238,7 @@ function draw(now){
     const g=ctx.createRadialGradient(x,y,0,x,y,r*3.2);g.addColorStop(0,col);g.addColorStop(.3,col+'88');g.addColorStop(1,col+'00');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*3.2,0,7);ctx.fill();
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r*.55,0,7);ctx.fill();
-    if(playing.has(s)){const pr=r*2.2+6+Math.sin(now/140)*3;ctx.strokeStyle='#e0501f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,pr,0,7);ctx.stroke();ctx.lineWidth=1}
+    if(playing.has(s)){const pr=r*2.2+6+Math.sin(now/140)*3;ctx.strokeStyle=XS.col.get(s)||'#e0501f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,pr,0,7);ctx.stroke();ctx.lineWidth=1}
     else if(sel===s){ctx.strokeStyle='rgba(224,80,31,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r*2+6,0,7);ctx.stroke();ctx.lineWidth=1}
     ctx.font=(sel===s?'600 ':'')+'13px system-ui,sans-serif';
     const lab=e>.5?`${s.n} · ${yr(s.d)}`:s.n,tw=ctx.measureText(lab).width,right=x+r+10+tw<W-6;
@@ -280,7 +293,7 @@ function voice(s,t0,dur,lvl){
     o.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+.5);nodes.push(o);
   }
 }
-function stopAll(){nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[];timers.forEach(clearTimeout);timers=[];playing.clear();st('')}
+function stopAll(){xsStop();nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[];timers.forEach(clearTimeout);timers=[];playing.clear();st('')}
 const later=(ms,fn)=>timers.push(setTimeout(fn,ms));
 function playStar(s){
   stopAll();if(!ac())return;voice(s,actx.currentTime+.05,4,.2);playing.add(s);
@@ -345,6 +358,116 @@ $('#wchord').onclick=()=>{stopAll();if(!ac())return;const t0=actx.currentTime+.0
   st('The Four Watchers together: <b>Antares</b> and <b>Aldebaran</b> are the deep giants, <b>Regulus</b> and <b>Fomalhaut</b> ring high.');
   later(7600,()=>{playing.clear();wheel();st('')})};
 wheel();
+/* ===== Holiday songs core (public-domain melodies, note data written by hand for this site) ===== */
+var XMAS=(function(){
+ var NI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+ function midi(s){var r=/^([A-G])([#b]?)(-?\d)$/.exec(s);if(!r)return null;return 12*(+r[3]+1)+NI[r[1]]+(r[2]==="#"?1:r[2]==="b"?-1:0)}
+ function parse(str){return str.trim().split(/\s+/).map(function(tok){var p=tok.split(":");return{m:p[0]==="r"?null:midi(p[0]),d:+p[1]}})}
+ function rep(s,n){var a=[];for(var i=0;i<n;i++)a.push(s);return a.join(" ")}
+ var GROUND="D3:1 A2:1 B2:1 F#2:1 G2:1 D2:1 G2:1 A2:1";
+ var CL=[
+  "F#5:1 E5:1 D5:1 C#5:1 B4:1 A4:1 B4:1 C#5:1",
+  "D5:1 C#5:1 B4:1 A4:1 G4:1 F#4:1 G4:1 E4:1",
+  "D4:.5 F#4:.5 A4:.5 G4:.5 F#4:.5 D4:.5 F#4:.5 E4:.5 D4:.5 B3:.5 D4:.5 A4:.5 G4:.5 B4:.5 A4:.5 G4:.5",
+  "F#5:.5 A5:.5 E5:.5 A5:.5 D5:.5 F#5:.5 C#5:.5 F#5:.5 B4:.5 D5:.5 A4:.5 D5:.5 B4:.5 G5:.5 C#5:.5 E5:.5",
+  "D5:.25 E5:.25 F#5:.25 A5:.25 C#5:.25 E5:.25 A5:.25 E5:.25 B4:.25 D5:.25 F#5:.25 D5:.25 A4:.25 C#5:.25 F#5:.25 C#5:.25 G4:.25 B4:.25 D5:.25 B4:.25 F#4:.25 A4:.25 D5:.25 A4:.25 G4:.25 B4:.25 D5:.25 G5:.25 A4:.25 C#5:.25 E5:.25 A5:.25",
+  "D6:1 C#6:1 B5:1 A5:1 G5:1 F#5:1 G5:1 A5:1"].join(" ");
+ function bars(map,list){return list.map(function(k){return map[k]}).join(" ")}
+ var J6="E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5";
+ var WP="G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1";
+ var B4={C:"C3:2 G2:2",F:"F2:2 C3:2",D:"D3:2 A2:2",G:"G2:2 D3:2",Cend:"C3:4",CG:"C3:2 G2:2",GC:"G2:2 C3:2",FC:"F2:2 C3:2",CF:"C3:2 F2:2",DD:"D3:4",GG:"G2:4"};
+ var B3={C:"C3:3",F:"F2:3",G:"G2:3",D:"D3:3",E:"E3:3",A:"A2:3",FG:"F2:2 G2:1"};
+ var SONGS=[
+ {id:"canon",name:"Canon in D",by:"Johann Pachelbel, about 1680",bpm:60,beat:4,key:"D major",
+  parts:[{v:"bass",at:0,n:rep(GROUND,9)+" D2:4"},{v:"v1",at:8,n:CL},{v:"v2",at:16,n:CL},{v:"v3",at:24,n:CL+" D5:4"},{v:"v1",at:56,n:"r:16 F#5:4"},{v:"v2",at:64,n:"r:8 A4:4"}],
+  caps:[[0,"The ground bass: 8 notes, over and over"],[8,"Voice 1 plays the tune"],[16,"Voice 2 plays the same tune, 8 beats behind"],[24,"Voice 3 joins: three copies chasing each other. That is a canon"],[32,"Faster notes: 2 per beat"],[40,"Even faster: 4 notes per beat"],[48,"Voice 1 climbs up high"],[64,"The last voice reaches the top"],[72,"Home: D major"]],
+  learn:"A canon is one tune started again later, like a round. In math that is a time shift: voice 2 is voice 1 moved 8 beats later. The notes speed up as it builds: 1, then 2, then 4 notes per beat."},
+ {id:"jingle",name:"Jingle Bells",by:"James Lord Pierpont, 1857",bpm:120,beat:4,key:"C major",bells:true,
+  parts:[{v:"v1",at:0,n:J6},{v:"v1",at:24,n:"E4:1 D4:1 D4:1 E4:1 D4:2 G4:2"},{v:"v1",at:32,n:J6},{v:"v1",at:56,n:"G4:1 G4:1 F4:1 D4:1 C4:4"},
+   {v:"bass",at:0,n:bars(B4,["C","C","C","C","F","C","D","G","C","C","C","C","F","C","G","Cend"])}],
+  caps:[],words:[[0,"Jingle bells, jingle bells,"],[8,"jingle all the way!"],[16,"Oh what fun it is to ride in a"],[24,"one-horse open sleigh, hey!"],[32,"Jingle bells, jingle bells,"],[40,"jingle all the way!"],[48,"Oh what fun it is to ride in a"],[56,"one-horse open sleigh!"]],
+  learn:"E, E, E: the same note three times, 330 vibrations a second each time. A long C (1 and a half beats) plus a short D (half a beat) still adds up to 2 beats: 1.5 + 0.5 = 2."},
+ {id:"silent",name:"Silent Night",by:"Franz Gruber, 1818. English words John Freeman Young, 1859",bpm:96,beat:3,key:"C major",
+  parts:[{v:"v1",at:0,n:"G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1 G4:1 E4:1 G4:1.5 F4:.5 D4:1 C4:6"},
+   {v:"bass",at:0,n:bars(B3,["C","C","C","C","G","G","C","C","F","F","C","C","F","F","C","C","G","G","C","C","C","G","C","C"])}],
+  caps:[],words:[[0,"Silent night, holy night,"],[12,"All is calm, all is bright,"],[24,"Round yon Virgin, mother and child,"],[36,"Holy infant so tender and mild,"],[48,"Sleep in heavenly peace,"],[57,"sleep in heavenly peace."]],
+  learn:"3 beats in each bar: count 1, 2, 3. The high D (587 vibrations a second) is the low D (294) doubled. Doubling the frequency gives the same note, one octave up."},
+ {id:"deck",name:"Deck the Halls",by:"Welsh folk tune. English words Thomas Oliphant, 1862",bpm:120,beat:4,key:"C major",
+  parts:[{v:"v1",at:0,n:rep("G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 C4:1 B3:1 C4:2",2)+" D4:1.5 E4:.5 F4:1 D4:1 E4:1.5 F4:.5 G4:1 D4:1 E4:.5 F#4:.5 G4:1 A4:.5 B4:.5 C5:1 B4:1 A4:1 G4:2 G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 A4:.5 A4:.5 A4:.5 A4:.5 G4:1.5 F4:.5 E4:1 D4:1 C4:4"},
+   {v:"bass",at:0,n:rep("C3:2 G2:2 C3:2 G2:2 G2:2 C3:2 C3:1 G2:1 C3:2",2)+" G2:2 D3:2 C3:2 G2:2 D3:4 G2:4 C3:2 G2:2 C3:2 G2:2 F2:2 C3:2 G2:2 C3:2 C3:2"}],
+  caps:[],words:[[0,"Deck the halls with boughs of holly,"],[8,"fa la la la la, la la la la!"],[16,"'Tis the season to be jolly,"],[24,"fa la la la la, la la la la!"],[32,"Don we now our gay apparel,"],[40,"fa la la, la la la, la la la!"],[48,"Troll the ancient Yuletide carol,"],[56,"fa la la la la, la la la la!"]],
+  learn:"Fa la la: the words are just sounds, so you hear the rhythm. In bar 3, four short notes fit in 2 beats, so each one is half a beat."},
+ {id:"joy",name:"Joy to the World",by:"Tune Lowell Mason, 1839. Words Isaac Watts, 1719",bpm:100,beat:4,key:"C major",
+  parts:[{v:"v1",at:0,n:"C5:2 B4:1.5 A4:.5 G4:3 F4:1 E4:2 D4:2 C4:3 G4:1 A4:3 A4:1 B4:3 B4:1 C5:3 C5:1 C5:1 B4:1 A4:1 G4:1 G4:1.5 F4:.5 E4:1 C5:1 C5:1 B4:1 A4:1 G4:1 G4:1.5 F4:.5 E4:1 E4:1 E4:1 E4:1 E4:1 E4:.5 F4:.5 G4:3 F4:.5 E4:.5 D4:1 D4:1 D4:1 D4:.5 E4:.5 F4:3 E4:.5 D4:.5 C4:1 C5:2 A4:1 G4:1.5 F4:.5 E4:1 F4:1 E4:2 D4:2 C4:4"},
+   {v:"bass",at:0,n:"C3:2 G2:2 G2:4 C3:2 G2:2 C3:4 F2:4 G2:4 C3:4 C3:1 G2:1 F2:1 C3:1 C3:4 C3:1 G2:1 F2:1 C3:1 C3:4 C3:4 C3:4 G2:4 G2:4 C3:2 F2:2 C3:3 F2:1 G2:4 C3:4"}],
+  caps:[],words:[[0,"Joy to the world, the Lord is come!"],[16,"Let earth receive her King;"],[27,"Let every heart prepare Him room,"],[43,"And heaven and nature sing,"],[51,"and heaven and nature sing,"],[59,"and heaven, and heaven, and nature sing."]],
+  learn:"It starts with a falling scale: C, B, A, G, F, E, D, C. Top C (523 vibrations a second) is 2 times bottom C (262). Same note name, one octave apart."},
+ {id:"wish",name:"We Wish You a Merry Christmas",by:"English folk carol",bpm:132,beat:3,key:"C major",
+  parts:[{v:"v1",at:0,n:WP+" C5:2 "+WP+" C5:3"},{v:"bass",at:1,n:rep(bars(B3,["C","F","D","G","E","A","FG","C"]),2)}],
+  caps:[],words:[[0,"We wish you a merry Christmas,"],[6,"we wish you a merry Christmas,"],[12,"we wish you a merry Christmas"],[18,"and a happy New Year!"],[24,"We wish you a merry Christmas,"],[30,"we wish you a merry Christmas,"],[36,"we wish you a merry Christmas"],[42,"and a happy New Year!"]],
+  learn:"3 beats in a bar, like Silent Night, but quick. Each 'mer-ry' is two half-beat notes: one half plus one half makes one whole beat."}
+ ];
+ /* flatten a song into timed notes: {t:start beat,d:beats,m:midi,v:voice} */
+ function events(s){
+  if(s._ev)return s._ev;var ev=[],end=0;
+  s.parts.forEach(function(p){var t=p.at;parse(p.n).forEach(function(n){if(n.m!==null)ev.push({t:t,d:n.d,m:n.m,v:p.v});t+=n.d});if(t>end)end=t});
+  ev.sort(function(a,b){return a.t-b.t||a.m-b.m});s._ev=ev;s._len=end;return ev}
+ function len(s){events(s);return s._len}
+ function hz(m){return 440*Math.pow(2,(m-69)/12)}
+ var NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+ function name(m){return NN[((m%12)+12)%12]+(Math.floor(m/12)-1)}
+ function byId(id){for(var i=0;i<SONGS.length;i++)if(SONGS[i].id===id)return SONGS[i];return SONGS[0]}
+ function lineAt(list,b){var r=null;(list||[]).forEach(function(x){if(x[0]<=b)r=x[1]});return r}
+ /* play(ac, song, onNote(ev, when, durSec), opts) -> {beat(), stop(), song, done} */
+ function play(ac,s,onNote,o){
+  o=o||{};var spb=60/(s.bpm*(o.speed||1)),ev=events(s).filter(function(e){return !o.voices||o.voices.indexOf(e.v)>-1}),t0=ac.currentTime+.12,i=0,stopped=false,
+   h={song:s,spb:spb,t0:t0,done:false,
+    beat:function(){return(ac.currentTime-t0)/spb},
+    stop:function(){stopped=true;h.done=true;clearInterval(tm)}};
+  function pump(){if(stopped)return;var lim=ac.currentTime+.2;
+   while(i<ev.length&&t0+ev[i].t*spb<lim){var e=ev[i++];try{onNote(e,t0+e.t*spb,e.d*spb)}catch(x){}}
+   if(i>=ev.length&&ac.currentTime>t0+len(s)*spb+.3){h.done=true;clearInterval(tm);if(o.onEnd)try{o.onEnd()}catch(x){}}}
+  var tm=setInterval(pump,40);pump();return h}
+ return{SONGS:SONGS,events:events,len:len,hz:hz,name:name,midi:midi,byId:byId,lineAt:lineAt,play:play}
+})();
+
+/* ---------- Christmas songs in the stars ---------- */
+const XS={h:null,tm:[],iv:null,cnt:new Map(),col:new Map(),noise:null};
+const XCOL={v1:'#e0501f',v2:'#c8a951',v3:'#7fb2ff'};
+$('#xsSel').innerHTML=XMAS.SONGS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+function xsInfo(){const s=XMAS.byId($('#xsSel').value);$('#xsInfo').textContent=`${s.name} (${s.by}). ${s.learn} Each note rings the star that sits at the same place in pitch: low notes light the stars that ring lowest, high notes the ones that ring highest.`+(s.id==='canon'?' Watch the colors: red is voice 1, gold is voice 2, blue is voice 3, all playing the same tune 8 beats apart.':'')}
+$('#xsSel').addEventListener('change',()=>{xsInfo();if(XS.h&&!XS.h.done)xsGo()});xsInfo();
+function xsStop(){if(XS.h){XS.h.stop();XS.h=null}XS.tm.forEach(clearTimeout);XS.tm=[];clearInterval(XS.iv);XS.iv=null;XS.cnt.forEach((v,s)=>playing.delete(s));XS.cnt.clear();XS.col.clear()}
+function xsBell(f,t,d,lvl){
+  [[1,1],[2.01,.35],[3.98,.12]].forEach(([k,a])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f*k;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl*a,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(.5,d*1.6)/k);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+Math.max(.5,d*1.6)+.05);nodes.push(o)});
+  if(nodes.length>600)nodes=nodes.slice(-300);
+}
+function xsShake(t){
+  if(!XS.noise){const n=actx.sampleRate*.3|0,b=actx.createBuffer(1,n,actx.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;XS.noise=b}
+  const s=actx.createBufferSource(),hp=actx.createBiquadFilter(),g=actx.createGain();s.buffer=XS.noise;hp.type='highpass';hp.frequency.value=6500;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(hp);hp.connect(g);g.connect(master);s.start(t);s.stop(t+.2);
+}
+function xsGo(){
+  stopAll();if(!ac())return;const s=XMAS.byId($('#xsSel').value),ev=XMAS.events(s).filter(e=>e.v!=='bass');
+  let lo=Math.min(...ev.map(e=>e.m)),hi=Math.max(...ev.map(e=>e.m));if(hi===lo)hi=lo+1;
+  const rank=[...C[cur].s].sort((a,b)=>numax(a)-numax(b)),n=rank.length;let lastBell=-1;
+  XS.h=XMAS.play(actx,s,(e,t,d)=>{
+    const f=XMAS.hz(e.m);
+    if(e.v==='bass'){xsBell(f,t,d,.05);return}
+    xsBell(f,t,d,e.v==='v1'?.11:.08);
+    if(s.bells&&t-lastBell>.24){xsShake(t);lastBell=t}
+    const star=rank[Math.round((e.m-lo)/(hi-lo)*(n-1))],on=Math.max(0,(t-actx.currentTime)*1000),off=on+Math.max(160,d*1000*.9);
+    XS.tm.push(setTimeout(()=>{if(!XS.h)return;XS.cnt.set(star,(XS.cnt.get(star)||0)+1);XS.col.set(star,XCOL[e.v]||XCOL.v1);playing.add(star);if(e.v==='v1')select(star)},on));
+    XS.tm.push(setTimeout(()=>{const c=(XS.cnt.get(star)||1)-1;if(c>0)XS.cnt.set(star,c);else{XS.cnt.delete(star);XS.col.delete(star);playing.delete(star)}},off));
+    if(XS.tm.length>800)XS.tm=XS.tm.slice(-400);
+  },{onEnd:()=>{st(`${esc(s.name)}: the end.`);XS.h=null}});
+  XS.iv=setInterval(()=>{if(!XS.h||XS.h.done)return;const b=XS.h.beat();if(b<0)return;const w=XMAS.lineAt(s.words,b)||XMAS.lineAt(s.caps,b);if(w)st(`🎄 <b>${esc(w)}</b>`)},120);
+  st(`🎄 Playing <b>${esc(s.name)}</b> on the stars of ${esc(C[cur].name)}.`);
+}
+$('#xsGo').onclick=xsGo;$('#xsStop').onclick=stopAll;
+
 const fromHash=()=>{const i=C.findIndex(c=>c.id===location.hash.slice(1));return i<0?0:i};
 addEventListener('hashchange',()=>pick(fromHash(),false));
 size();pick(fromHash(),false);requestAnimationFrame(draw);
