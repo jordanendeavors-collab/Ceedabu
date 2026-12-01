@@ -168,6 +168,15 @@ details li.mine{font-weight:700}
 .tapdots i.extra{background:var(--bad)}
 .gloss{font-size:.95rem;color:var(--muted);margin:6px 0 2px;line-height:1.6}.gloss b{color:var(--ink)}
 .roots{margin:6px 0 0;padding-left:20px}.roots li{margin:3px 0}
+.shape{width:100%;max-width:420px;background:var(--paper);border:2px solid var(--line);border-radius:20px;touch-action:none;display:block;margin:0 auto}
+.shl{stroke:var(--line);stroke-width:1.5}.shl.c{stroke:var(--muted);stroke-width:2}
+.shn{fill:var(--muted);font:700 10px var(--body)}
+.shtri{fill:color-mix(in srgb,var(--sky) 10%,transparent);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.shell{fill:none;stroke:var(--sun);stroke-width:4}.shax{stroke:var(--sky);stroke-width:2;stroke-dasharray:4 4}
+.shc{fill:var(--tomato);stroke:var(--paper);stroke-width:3;cursor:grab}.shc:focus{outline:none;stroke:var(--ink);stroke-width:4}
+.shf{fill:var(--sky);stroke:var(--paper);stroke-width:2}.shm{fill:var(--sun);stroke:var(--ink);stroke-width:2}
+.shc.lit,.shf.lit,.shm.lit{stroke:var(--mint);stroke-width:6}
+.shread{display:grid;gap:4px;justify-items:center;text-align:center;font-size:.95rem}
 .fact{background:var(--paper);border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin:0;font-size:.95rem}
 .towers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tower{border:3px solid var(--line);background:var(--paper);border-radius:20px 20px 10px 10px;padding:16px 6px 12px;display:grid;gap:4px;justify-items:center;min-height:132px;font-family:var(--display);min-width:0}
@@ -708,6 +717,7 @@ const MODES = [
   {id:'quest',    label:'Quest',    render: (r, l) => renderQuest(r, l)},
   {id:'beats',    label:'Beats',    render: (r, l) => renderBeats(r, l)},
   {id:'math',     label:'Math',     render: (r, l) => renderMath(r, l)},
+  {id:'shapes',   label:'Shapes',   render: (r, l) => renderShapes(r, l)},
   {id:'sentences',label:'Sentences',render: (r, l) => renderSentences(r, l)},
   {id:'song',     label:'Song',     render: (r, l) => renderSong(r, l)},
   {id:'roots',    label:'Roots',    render: renderRoots},
@@ -1581,6 +1591,129 @@ function renderSentences(root, lang){
 }
 
 /* ===== Shell ===== */
+/* ===== Shapes: a triangle you can hear. Height is pitch, so the picture is the music. =====
+   Kids: drag three corners, each plays its note; the middle dot is the average.
+   Big kids: Marden's theorem. Corners = 3 roots of a cubic p, foci of the midpoint ellipse = 2 roots of p', centre = 1 root of p''. */
+const SH_NOTES = [['C6',1046.5],['A5',880],['G5',784],['E5',659.3],['D5',587.3],['C5',523.3],['A4',440],['G4',392],['E4',329.6],['D4',293.7],['C4',261.6]];
+const SH_TOP = 24, SH_GAP = 25.2, SH_W = 300, SH_H = 300;
+const SH_CHALLENGES = [
+  {name:'a happy chord', want:['C','E','G'], tip:'Put one corner on a C line, one on an E line and one on a G line.'},
+  {name:'a gentle chord', want:['A','C','E'], tip:'Put one corner on an A line, one on a C line and one on an E line.'},
+  {name:'a stretched song', want:'octave', tip:'Make the highest and lowest corners the same letter: an octave apart.'}
+];
+let shPts = null, shChal = 0;
+function shNoteAt(y){ const i = Math.max(0, Math.min(SH_NOTES.length - 1, Math.round((y - SH_TOP) / SH_GAP))); return {i, n: SH_NOTES[i][0], hz: SH_NOTES[i][1]}; }
+function shSnapY(y){ return SH_TOP + shNoteAt(y).i * SH_GAP; }
+/* complex helpers: [re, im] */
+const cA = (a, b) => [a[0] + b[0], a[1] + b[1]], cS = (a, b) => [a[0] - b[0], a[1] - b[1]], cM = (a, b) => [a[0]*b[0] - a[1]*b[1], a[0]*b[1] + a[1]*b[0]];
+const cK = (a, k) => [a[0]*k, a[1]*k], cAbs = a => Math.hypot(a[0], a[1]);
+function cSqrt(a){ const r = cAbs(a), t = Math.atan2(a[1], a[0]) / 2, s = Math.sqrt(r); return [s * Math.cos(t), s * Math.sin(t)]; }
+/* The roots of p, p' and p'' for corners z1, z2, z3, plus the ellipse that touches each side at its middle. */
+function marden(p){
+  const z = p.map(q => [q.x, q.y]);
+  const s1 = cA(cA(z[0], z[1]), z[2]), s2 = cA(cA(cM(z[0], z[1]), cM(z[0], z[2])), cM(z[1], z[2]));
+  const root = cSqrt(cS(cM(s1, s1), cK(s2, 3)));
+  const f1 = cK(cA(s1, root), 1/3), f2 = cK(cS(s1, root), 1/3), c = cK(s1, 1/3);
+  const m = cK(cA(z[0], z[1]), 0.5), a = (cAbs(cS(m, f1)) + cAbs(cS(m, f2))) / 2, half = cAbs(cS(f1, f2)) / 2;
+  const b = Math.sqrt(Math.max(0, a*a - half*half)), ang = Math.atan2(f2[1] - f1[1], f2[0] - f1[0]) * 180 / Math.PI;
+  return {f1, f2, c, a, b, ang};
+}
+function shMid(p){ return {x:(p[0].x + p[1].x + p[2].x) / 3, y:(p[0].y + p[1].y + p[2].y) / 3}; }
+function shPlay(groups, onStep){
+  stopSong();
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume && audioCtx.resume(); } catch(e) { audioCtx = null; }
+  const t0 = audioCtx ? audioCtx.currentTime + 0.05 : 0;
+  groups.forEach((g, k) => {
+    if (audioCtx) g.hz.forEach(hz => tone(hz, t0 + k * 0.6, 0.55, 0.22 / Math.sqrt(g.hz.length)));
+    songTimers.push(setTimeout(() => onStep(g.key), k * 600));
+  });
+  songTimers.push(setTimeout(() => onStep(null), groups.length * 600 + 100));
+}
+function renderShapes(root, lang){
+  const big = saved.shapeLv === 'big';
+  if (!shPts) shPts = [{x:150, y:shSnapY(40)}, {x:50, y:shSnapY(250)}, {x:250, y:shSnapY(200)}];
+  const NS = 'http://www.w3.org/2000/svg';
+  const sv = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  const svg = sv('svg', {viewBox:'0 0 ' + SH_W + ' ' + SH_H, class:'shape', role:'img', 'aria-label':'Triangle on a music staff. Drag a corner up or down to change its note.'});
+  const word = ix => { const e = LEX_IDX[ix] && lexWord(lang, LEX_IDX[ix][0]); return e && e.w ? e.w : ''; };
+  const n3 = numWord(lang, 3), n2 = numWord(lang, 2), n1 = numWord(lang, 1);
+  const read = el('div', {class:'shread', 'aria-live':'polite'}), fb = el('div', {class:'feedback', 'aria-live':'polite'});
+  let lit = null;
+  function draw(){
+    svg.textContent = '';
+    SH_NOTES.forEach(([nm], i) => { const y = SH_TOP + i * SH_GAP;
+      svg.append(sv('line', {x1:34, x2:SH_W - 6, y1:y, y2:y, class: nm[0] === 'C' ? 'shl c' : 'shl'}));
+      const t = sv('text', {x:4, y:y + 4, class:'shn'}); t.textContent = nm; svg.append(t); });
+    const p = shPts, mid = shMid(p);
+    svg.append(sv('polygon', {points: p.map(q => q.x + ',' + q.y).join(' '), class:'shtri'}));
+    let md = null;
+    if (big){
+      md = marden(p);
+      svg.append(sv('ellipse', {cx:md.c[0], cy:md.c[1], rx:md.a, ry:md.b, transform:'rotate(' + md.ang + ' ' + md.c[0] + ' ' + md.c[1] + ')', class:'shell'}));
+      svg.append(sv('line', {x1:md.f1[0], y1:md.f1[1], x2:md.f2[0], y2:md.f2[1], class:'shax'}));
+      [md.f1, md.f2].forEach(f => svg.append(sv('circle', {cx:f[0], cy:f[1], r:7, class:'shf' + (lit === 'foci' ? ' lit' : '')})));
+    }
+    svg.append(sv('circle', {cx:mid.x, cy:mid.y, r:7, class:'shm' + (lit === 'mid' ? ' lit' : '')}));
+    p.forEach((q, i) => { const c = sv('circle', {cx:q.x, cy:q.y, r:13, class:'shc' + (lit === 'all' || lit === i ? ' lit' : ''), tabindex:'0', role:'slider',
+        'aria-label':'Corner ' + (i + 1) + ': ' + shNoteAt(q.y).n, 'aria-valuetext': shNoteAt(q.y).n});
+      c.addEventListener('pointerdown', ev => { ev.preventDefault(); drag = i; try { svg.setPointerCapture(ev.pointerId); } catch(e) {} });
+      c.addEventListener('keydown', ev => { const d = {ArrowUp:-SH_GAP, ArrowDown:SH_GAP, ArrowLeft:0, ArrowRight:0}[ev.key]; if (d == null) return; ev.preventDefault();
+        if (ev.key === 'ArrowLeft') q.x = Math.max(44, q.x - 10); else if (ev.key === 'ArrowRight') q.x = Math.min(SH_W - 14, q.x + 10); else q.y = shSnapY(q.y + d);
+        moved(i); setTimeout(() => { const n = svg.querySelectorAll('.shc')[i]; n && n.focus(); }, 0); });
+      svg.append(c); });
+    const cn = p.map(q => shNoteAt(q.y)), mn = shNoteAt(mid.y);
+    read.textContent = '';
+    read.append(el('div', {}, el('b', {}, '3 · ' + n3.w + ' '), 'corners: ' + cn.map(x => x.n + ' (' + Math.round(x.hz) + ' Hz)').join(', ')));
+    if (md){ const fn = [md.f1, md.f2].map(f => shNoteAt(f[1])); read.append(el('div', {}, el('b', {}, '2 · ' + n2.w + ' '), 'ellipse foci: ' + fn.map(x => x.n).join(', '))); }
+    read.append(el('div', {}, el('b', {}, '1 · ' + n1.w + ' '), (big ? 'centre: ' : 'middle: ') + mn.n));
+    return {cn, mn, md};
+  }
+  let drag = null;
+  svg.addEventListener('pointermove', ev => { if (drag == null) return; const r = svg.getBoundingClientRect(); if (!r.width) return;
+    const x = (ev.clientX - r.left) / r.width * SH_W, y = (ev.clientY - r.top) / r.height * SH_H;
+    const q = shPts[drag], ny = shSnapY(y), nx = Math.max(44, Math.min(SH_W - 14, x)), changed = ny !== q.y;
+    q.x = nx; q.y = ny; if (changed) moved(drag); else draw(); });
+  const endDrag = () => { drag = null; };
+  svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+  function moved(i){ const st = draw(); stopSong();
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume && audioCtx.resume(); } catch(e) { audioCtx = null; }
+    if (audioCtx) tone(st.cn[i].hz, audioCtx.currentTime + 0.01, 0.3, 0.2);
+    check(st); }
+  function check(st){
+    const ch = SH_CHALLENGES[shChal], letters = st.cn.map(x => x.n[0]);
+    let ok;
+    if (ch.want === 'octave'){ const ys = st.cn.map(x => x.i), hi = st.cn[ys.indexOf(Math.min(...ys))], lo = st.cn[ys.indexOf(Math.max(...ys))]; ok = hi.n[0] === lo.n[0] && hi.n !== lo.n; }
+    else ok = ch.want.every(L => letters.includes(L)) && new Set(letters).size === 3;
+    if (ok && fb.dataset.done !== String(shChal)){ fb.dataset.done = String(shChal); fb.className = 'feedback ok'; fb.textContent = 'You built ' + ch.name + '! ' + letters.join(' + '); addStars(1); nextBtn.hidden = false; }
+  }
+  function play(){
+    const st = draw(), groups = [];
+    st.cn.forEach((x, i) => groups.push({key:i, hz:[x.hz]}));
+    groups.push({key:'all', hz: st.cn.map(x => x.hz)});
+    if (st.md) groups.push({key:'foci', hz:[st.md.f1, st.md.f2].map(f => shNoteAt(f[1]).hz)});
+    groups.push({key:'mid', hz:[st.mn.hz]});
+    shPlay(groups, k => { lit = k; draw(); });
+  }
+  const nextBtn = el('button', {class:'big warm', hidden:'', onclick: () => { shChal = (shChal + 1) % SH_CHALLENGES.length; render(); }}, 'Next challenge ▶');
+  const song = word('song'), music = word('music');
+  root.append(
+    el('div', {class:'row'}, el('div', {class:'seg'},
+      el('button', {'aria-pressed': String(!big), onclick: () => { saved.shapeLv = 'kids'; save(); render(); }}, 'Kids: shape song'),
+      el('button', {'aria-pressed': String(big), onclick: () => { saved.shapeLv = 'big'; save(); render(); }}, 'Big kids: hidden ellipse'))),
+    el('p', {class:'sub'}, big
+      ? 'Every triangle hides one special ellipse that touches each side right at its middle. Drag the corners and watch it follow. Play to hear 3 notes, then 2, then 1.'
+      : 'Height is pitch: higher on the lines means a higher note. Drag a corner up or down, then play your shape. The yellow dot is the middle: the average of all three corners.'),
+    svg, read,
+    el('div', {class:'row'}, el('button', {class:'big primary', html: SPEAKER + ' Play the shape', onclick: play})),
+    el('section', {class:'panel'}, el('h2', {class:'ask'}, 'Challenge: build ' + SH_CHALLENGES[shChal].name),
+      el('p', {class:'sub'}, SH_CHALLENGES[shChal].tip), fb, nextBtn),
+    (song || music) ? el('p', {class:'legend'}, 'In ' + lang.name + ': ' + [song && ('song = ' + song), music && ('music = ' + music)].filter(Boolean).join(' · ')) : '',
+    el('p', {class:'fact'}, big
+      ? 'Marden’s theorem: treat the 3 corners as the answers to a cubic equation. Its slope equation has 2 answers, and they are the two foci of that ellipse. The next slope equation has 1 answer: the centre. Jörg Siebeck proved it in 1864, and Morris Marden made it famous in 1945.'
+      : 'Each line is a note. Up one C to the next C is an octave, and the note wiggles twice as fast: C4 is about 262 Hz and C5 is about 523 Hz.'));
+  draw();
+}
+
 function renderLangs(){
   const nav = $('#langs'); nav.innerHTML = '';
   LANGS.forEach(l => {
