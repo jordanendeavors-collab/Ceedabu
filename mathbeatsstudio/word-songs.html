@@ -1346,11 +1346,45 @@ function wordChip(lang, w, r, pos, extra){
   if (lang.rtl) c.dir = 'rtl';
   return c;
 }
+/* ===== Christmas words: "Merry Christmas" in each language, with where the words come from ===== */
+const XMAS_WORDS = {
+  es:{p:[['Feliz','','a'],['Navidad','','n']], en:'Happy Nativity (birth)', root:'Navidad comes from Latin nātīvitās, "birth". Feliz comes from Latin fēlīx, "lucky, happy".'},
+  fr:{p:[['Joyeux','','a'],['Noël','','n']], en:'Joyful Christmas', root:'Noël comes from Latin nātālis, "of a birth", as in diēs nātālis, "birthday".'},
+  de:{p:[['Frohe','','a'],['Weihnachten','','n']], en:'Glad holy nights', root:'Weihnachten is weih ("holy", from old German wīhen, "to make holy") plus Nacht ("night"): "the holy nights".'},
+  it:{p:[['Buon','','a'],['Natale','','n']], en:'Good Christmas (birth day)', root:'Natale comes from Latin nātālis, "birthday". Buon comes from Latin bonus, "good".'},
+  pt:{p:[['Feliz','','a'],['Natal','','n']], en:'Happy Christmas (birth day)', root:'Natal comes from Latin nātālis, "birthday", like Italian Natale and French Noël.'},
+  zh:{p:[['圣诞','shèngdàn','n'],['快乐','kuàilè','a']], en:'Holy birth, happy!', root:'圣诞 shèngdàn is 圣 "holy" plus 诞 "birth". In Chinese the happy word comes last, so the song ends on an open chord.'},
+  ja:{p:[['メリー','merī','a'],['クリスマス','kurisumasu','n']], en:'Merry Christmas', root:'Japanese borrowed both words from English and wrote them in katakana, the script used for words from other languages.'},
+  ar:{p:[['عيد','ʿīd','n'],['ميلاد','mīlād','n'],['مجيد','majīd','a']], en:'Glorious birth feast', root:'ميلاد mīlād means "birth", from the root w-l-d, "to give birth". عيد ʿīd means "feast, holiday".'},
+  hi:{p:[['क्रिसमस','krisamas','n'],['की','kī','x'],['शुभकामनाएँ','śubhkāmnāẽ','n']], en:'Good wishes of Christmas', root:'क्रिसमस krisamas is borrowed from English. शुभकामनाएँ is शुभ "good, lucky" plus कामना "wish", both from Sanskrit.'},
+  ru:{p:[['С','s','x'],['Рождеством','rozhdestvom','n']], en:'With the Nativity (birth)', root:'Рождество comes from родить, "to give birth". С means "with": "with the birth!"'},
+  la:{p:[['Fēlīx','','a'],['Diēs','','n'],['Nātīvitātis','','n']], en:'Happy day of the birth', root:'Latin is the source: nātīvitās ("birth") became Spanish Navidad, and nātālis became Noël, Natale and Natal.'}
+};
+const XMAS_EN_ROOT = 'English Christmas comes from Old English Crīstes mæsse, "Christ\'s mass".';
+/* "We wish you a merry Christmas" (English folk carol, public domain), as MIDI note and beats. */
+const XMAS_TUNE = [[67,1],[72,1],[72,.5],[74,.5],[72,.5],[71,.5],[69,1],[69,1],[69,1],[74,1],[74,.5],[76,.5],[74,.5],[72,.5],[71,1],[67,1],[67,1],[76,1],[76,.5],[77,.5],[76,.5],[74,.5],[72,1],[69,1],[67,.5],[67,.5],[69,1],[74,1],[71,1],[72,3]];
+function playXmasTune(){
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume && audioCtx.resume(); } catch(e) { audioCtx = null; }
+  if (!audioCtx) return; const b = 0.42; let t = audioCtx.currentTime + 1.4;
+  XMAS_TUNE.forEach(n => { tone(440 * Math.pow(2, (n[0] - 69) / 12), t, Math.max(.25, n[1] * b * .95), 0.16); t += n[1] * b; });
+}
+function xmasBox(lang, song){
+  const x = XMAS_WORDS[lang.id]; if (!x) return null;
+  const phrase = x.p.map(q => q[0]).join(lang.id === 'zh' || lang.id === 'ja' ? '' : ' '), rom = x.p.map(q => q[1]).filter(Boolean).join(' ');
+  const chips = el('div', {class:'row', style:'margin-top:6px;gap:6px'}, ...x.p.map(q => wordChip(lang, q[0], q[1], q[2])));
+  if (lang.rtl) chips.dir = 'rtl';
+  return el('div', {class:'fact'}, el('b', {}, '🎄 Christmas words. '), 'In ' + lang.name + ': ', el('b', {lang: lang.id}, phrase), rom ? ' (' + rom + ')' : '', ', word for word "' + x.en + '".', chips,
+    el('p', {style:'margin:8px 0 0'}, el('b', {}, 'Where it comes from: '), x.root + ' ' + XMAS_EN_ROOT),
+    el('div', {class:'row', style:'margin-top:8px'},
+      el('button', {class:'big', onclick: () => { stopSong(); speak(lang, phrase); playXmasTune(); }}, '♪ Say it, then hear a carol'),
+      el('button', {class:'big', onclick: () => { stopSong(); song.length = 0; x.p.forEach(q => song.push({w:q[0], r:q[1] || undefined, pos:q[2]})); save(); render(); }}, 'Make it my song')));
+}
 function renderSong(root, lang){
   const song = songFor(lang.id);
   root.append(el('p', {class:'sub'}, 'Every kind of word brings its own chord. Tap words to build a song, then move them around until it sounds good.'), posKey(),
     el('div', {class:'fact'}, el('b', {}, 'Passport tune. '), 'Hi, bye, yes, no, please and thank you, always in the same order and the same tune. Play it each time the words come back, so the tune helps them stick.',
       el('div', {class:'row', style:'margin-top:8px'}, el('button', {class:'big', onclick: () => playPassportTune(lang)}, '♪ Play the Passport tune'))));
+  const xb = xmasBox(lang, song); if (xb) root.append(xb);
   const sin = el('input', {type:'text', class:'sentin', placeholder:'Type a sentence to sing, like: My dog likes to play', 'aria-label':'Type a sentence to turn into a song'});
   const mk = () => { const v = sin.value.trim(); if (!v) return; const s2 = typedSong(lang, v); if (s2.length){ stopSong(); song.length = 0; s2.forEach(x => song.push(x)); save(); render(); } };
   sin.onkeydown = e => { if (e.key === 'Enter') mk(); };
