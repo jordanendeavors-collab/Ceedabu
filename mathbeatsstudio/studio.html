@@ -35,6 +35,7 @@ input[type=range]{width:110px}
 .stagebar label{color:#e8eef9;font-size:13px;display:flex;align-items:center;gap:4px;background:rgba(10,20,40,.72);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:0 8px;min-height:32px}
 .readout{position:absolute;left:10px;bottom:8px;right:10px;color:#cfd9ee;font:12px/1.3 Calibri,Arial,sans-serif;text-shadow:0 1px 2px #000;pointer-events:none}
 .stagebox.fs{position:fixed;inset:0;z-index:9999;border-radius:0;margin:0;display:flex;align-items:center;justify-content:center}
+@media (max-width:760px){.stagebox.xm .stagebar,.stagebox.xm .readout{display:none}}
 .stagebox.fs #stage{width:auto;height:auto;max-width:100vw;max-height:100vh}
 .prog{height:8px;background:var(--cell);border-radius:6px;overflow:hidden;margin:2px 0 8px}
 .prog>i{display:block;height:100%;width:0;background:var(--gold)}
@@ -1328,6 +1329,7 @@ function xmPlay(){
  msg("Playing "+s.name+". Each note is a star: higher star, higher note.")}
 $("#xmGo").onclick=xmPlay;$("#xmStop").onclick=function(){xmStop()};
 function xmDraw(tm){
+ var xbx=document.getElementById("stagebox"),xon=!!(XM.h&&XM.s&&ac&&XM.h.beat()<=XMAS.len(XM.s)+3);if(xbx&&xbx.classList.contains("xm")!==xon)xbx.classList.toggle("xm",xon);
  if(!XM.h||!XM.s||!ac)return;var s=XM.s,b=XM.h.beat(),L=XMAS.len(s);if(b>L+3)return;
  var W=cv.width,H=cv.height,u=W/960,c=sx,ev=XMAS.events(s),mel=ev.filter(function(e){return e.v!=="bass"});
  var lo=1e9,hi=-1e9;mel.forEach(function(e){if(e.m<lo)lo=e.m;if(e.m>hi)hi=e.m});if(hi===lo)hi=lo+1;
