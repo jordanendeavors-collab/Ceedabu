@@ -1334,7 +1334,7 @@ function xmDraw(tm){
  var W=cv.width,H=cv.height,u=W/960,c=sx,ev=XMAS.events(s),mel=ev.filter(function(e){return e.v!=="bass"});
  var lo=1e9,hi=-1e9;mel.forEach(function(e){if(e.m<lo)lo=e.m;if(e.m>hi)hi=e.m});if(hi===lo)hi=lo+1;
  var span=16,px=.28;function X(t){return W*(.06+((t-b)/span+px)*.9)}function Y(m){return H*(.8-(m-lo)/(hi-lo)*.5)}
- c.globalCompositeOperation="source-over";c.globalAlpha=1;c.fillStyle="rgba(2,5,14,.55)";c.fillRect(0,0,W,H);
+ c.globalCompositeOperation="source-over";c.globalAlpha=1;c.fillStyle="rgba(2,5,14,.84)";c.fillRect(0,0,W,H);
  c.strokeStyle="rgba(224,176,74,.35)";c.lineWidth=1.5*u;c.beginPath();c.moveTo(X(b),H*.25);c.lineTo(X(b),H*.86);c.stroke();
  var vis=ev.filter(function(e){return e.t+e.d>b-span*px-1&&e.t<b+span*(1-px)+1});
  ["v1","v2","v3"].forEach(function(v){var p=null;c.strokeStyle="hsla("+XMHUE[v]+",80%,70%,.28)";c.lineWidth=1.2*u;c.beginPath();
