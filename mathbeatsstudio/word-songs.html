@@ -177,6 +177,27 @@ details li.mine{font-weight:700}
 .shf{fill:var(--sky);stroke:var(--paper);stroke-width:2}.shm{fill:var(--sun);stroke:var(--ink);stroke-width:2}
 .shc.lit,.shf.lit,.shm.lit{stroke:var(--mint);stroke-width:6}
 .shread{display:grid;gap:4px;justify-items:center;text-align:center;font-size:.95rem}
+.pat{width:100%;max-width:380px;background:var(--paper);border:2px solid var(--line);border-radius:20px;display:block;margin:0 auto}
+.pat.wide{max-width:440px}.frc{touch-action:manipulation;cursor:crosshair}
+.clkrim{fill:none;stroke:var(--line);stroke-width:2}.clktick{stroke:var(--line);stroke-width:2}
+.clkdot{fill:var(--sun);stroke:var(--ink);stroke-width:2}.clklab{fill:var(--ink);font:700 11px var(--body);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.clkpath{stroke-width:4;stroke-linecap:round}.clkpath.p0{stroke:var(--sky)}.clkpath.p1{stroke:var(--tomato)}.clkpath.p2{stroke:var(--mint)}.clkpath.p3{stroke:var(--sun)}
+.patcount{font-family:var(--display);font-weight:800;font-size:1.25rem;text-align:center;min-height:1.6em}
+.seg.wrap{flex-wrap:wrap;max-width:100%}
+.beecell{fill:color-mix(in srgb,var(--sun) 22%,var(--paper));stroke:var(--ink);stroke-width:1.5}.beecell.full{fill:var(--sun)}
+.beebars{display:grid;gap:8px;width:100%;max-width:440px;margin:0 auto}
+.beebar{display:grid;grid-template-columns:5.5em 1fr 3em;align-items:center;gap:8px;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:8px 10px;color:var(--ink);font:inherit;text-align:left;min-height:48px}
+.beebar.on{border-color:var(--sky);border-width:3px}.beename{font-weight:800}
+.beetrack{height:12px;background:var(--line);border-radius:8px;overflow:hidden}.beetrack i{display:block;height:100%;background:var(--sun)}
+.slcball{fill:color-mix(in srgb,var(--sky) 18%,transparent);stroke:var(--ink);stroke-width:2}
+.slccan{fill:color-mix(in srgb,var(--mint) 22%,transparent);stroke:var(--ink);stroke-width:2}
+.slccone{fill:var(--paper);stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+.slcline{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4}.slccut{stroke:var(--tomato);stroke-width:5;stroke-linecap:round}
+.slcghost{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 3}
+.slcdisk{fill:var(--sun);stroke:var(--ink);stroke-width:2}.slchole{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+.slceq{fill:var(--ink);font:800 26px var(--display)}
+.slcrange{width:100%;max-width:380px;display:block;margin:4px auto;accent-color:var(--tomato);min-height:40px}
+details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact p{margin:8px 0 0}
 .fact{background:var(--paper);border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin:0;font-size:.95rem}
 .towers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tower{border:3px solid var(--line);background:var(--paper);border-radius:20px 20px 10px 10px;padding:16px 6px 12px;display:grid;gap:4px;justify-items:center;min-height:132px;font-family:var(--display);min-width:0}
@@ -718,6 +739,7 @@ const MODES = [
   {id:'beats',    label:'Beats',    render: (r, l) => renderBeats(r, l)},
   {id:'math',     label:'Math',     render: (r, l) => renderMath(r, l)},
   {id:'shapes',   label:'Shapes',   render: (r, l) => renderShapes(r, l)},
+  {id:'patterns', label:'Patterns', render: (r, l) => renderPatterns(r, l)},
   {id:'sentences',label:'Sentences',render: (r, l) => renderSentences(r, l)},
   {id:'song',     label:'Song',     render: (r, l) => renderSong(r, l)},
   {id:'roots',    label:'Roots',    render: renderRoots},
@@ -1748,6 +1770,269 @@ function renderShapes(root, lang){
   draw();
 }
 
+/* ===== Patterns: four picture lessons you can hear. Every fact on screen is proven math. =====
+   Star Clock: jump around a 24-hour dial, 3 hours a mark. How many shapes you get = the number 8 and the jump share.
+   Bee Walls: same area, different walls. Hexagon uses the least (Hales proved it in 1999).
+   Slice Twins: Archimedes' ball and hollowed can. Every slice has the same area, so the ball is 2/3 of the can.
+   Flip Fractal: z times z plus c, again and again. Tap a spot to hear it bounce. Flip turns near into far (c = 1 / w). */
+const PAT_LESSONS = [
+  {id:'clock',   label:'⏰ Star Clock'},
+  {id:'bees',    label:'🐝 Bee Walls'},
+  {id:'slices',  label:'⚪ Slice Twins'},
+  {id:'fractal', label:'🌀 Flip Fractal'}
+];
+const PAT_SCALE = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784, 880, 1046.5];
+const svgEl = (tag, at) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+const svgText = (at, s) => { const t = svgEl('text', at); t.textContent = s; return t; };
+function patAudio(){ try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume && audioCtx.resume(); } catch(e) { audioCtx = null; } return audioCtx; }
+/* steps: [{hz:[..], len}] played one per beat; onStep(i) runs on each beat, onStep(-1) at the end */
+function patPlay(steps, beat, onStep){
+  stopSong(); const ac = patAudio(), t0 = ac ? ac.currentTime + 0.05 : 0;
+  steps.forEach((s, i) => {
+    if (ac) (s.hz || []).forEach(hz => tone(hz, t0 + i * beat, s.len || beat * 0.9, 0.2 / Math.sqrt((s.hz || [1]).length)));
+    songTimers.push(setTimeout(() => onStep(i), i * beat * 1000));
+  });
+  songTimers.push(setTimeout(() => onStep(-1), steps.length * beat * 1000 + 80));
+}
+const patWord = (lang, en) => { const e = LEX_IDX[en] && lexWord(lang, LEX_IDX[en][0]); return e && e.w ? e.w : ''; };
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+
+/* --- Star Clock --- */
+const CLK_N = 8, CLK_C = 150, CLK_R = 112;
+const CLK_NAMES = {1:'an octagon: 8 sides, one loop', 2:'two squares', 3:'one eight-point star', 4:'four lines through the middle'};
+let clkStep = 3, clkQ = null;
+function clkPos(i, r){ const a = (i / CLK_N) * 2 * Math.PI - Math.PI / 2; return [CLK_C + (r || CLK_R) * Math.cos(a), CLK_C + (r || CLK_R) * Math.sin(a)]; }
+const clkHour = i => String((i * 3) % 24).padStart(2, '0') + ':00';
+/* Every jump path, split into loops. Loops = gcd(8, step); each loop visits 8 / loops marks. */
+function clkLoops(step){
+  const seen = new Array(CLK_N).fill(false), loops = [];
+  for (let s = 0; s < CLK_N; s++){ if (seen[s]) continue; const loop = []; let i = s;
+    while (!seen[i]){ seen[i] = true; loop.push(i); i = (i + step) % CLK_N; } loops.push(loop); }
+  return loops;
+}
+function clkNewQ(){ const start = Math.floor(Math.random() * CLK_N), add = [3, 6, 9, 12, 15, 18, 21][Math.floor(Math.random() * 7)];
+  return {start, add, ans: (start * 3 + add) % 24}; }
+function renderClock(root, lang){
+  const svg = svgEl('svg', {viewBox:'0 0 300 300', class:'pat', role:'img', 'aria-label':'A 24-hour clock with 8 marks, 3 hours apart.'});
+  const loops = clkLoops(clkStep), n = loops.length, per = CLK_N / n;
+  const count = el('div', {class:'patcount', 'aria-live':'polite'}, ' ');
+  function draw(upto){
+    svg.textContent = '';
+    svg.append(svgEl('circle', {cx:CLK_C, cy:CLK_C, r:CLK_R + 16, class:'clkrim'}));
+    for (let i = 0; i < 24; i++){ const a = i / 24 * 2 * Math.PI - Math.PI / 2;
+      svg.append(svgEl('line', {x1:CLK_C + (CLK_R + 8) * Math.cos(a), y1:CLK_C + (CLK_R + 8) * Math.sin(a), x2:CLK_C + (CLK_R + 16) * Math.cos(a), y2:CLK_C + (CLK_R + 16) * Math.sin(a), class:'clktick'})); }
+    let k = 0;
+    loops.forEach((lp, li) => { for (let j = 0; j < lp.length; j++){ if (upto != null && k >= upto) return; k++;
+      const a = clkPos(lp[j]), b = clkPos(lp[(j + 1) % lp.length]);
+      svg.append(svgEl('line', {x1:a[0], y1:a[1], x2:b[0], y2:b[1], class:'clkpath p' + (li % 4)})); } });
+    for (let i = 0; i < CLK_N; i++){ const p = clkPos(i), t = clkPos(i, CLK_R - 26);
+      svg.append(svgEl('circle', {cx:p[0], cy:p[1], r:7, class:'clkdot'}));
+      svg.append(svgText({x:t[0], y:t[1] + 4, class:'clklab', 'text-anchor':'middle'}, clkHour(i))); }
+  }
+  function play(){
+    const steps = []; loops.forEach(lp => { lp.forEach(i => steps.push({hz:[PAT_SCALE[i + 1]], i})); steps.push({hz:[PAT_SCALE[lp[0] + 1], PAT_SCALE[lp[0] + 1] * 2], i:lp[0], home:true}); });
+    let drawn = 0, beatNo = 0, loopNo = 0;
+    patPlay(steps, 0.42, s => {
+      if (s < 0){ draw(); count.textContent = 'You made ' + CLK_NAMES[clkStep] + '.'; return; }
+      const st = steps[s];
+      if (st.home){ loopNo++; beatNo = 0; count.textContent = 'Home! Loop ' + loopNo + ' of ' + n + '.'; return; }
+      beatNo++; drawn++; draw(drawn - 1); const w = numWord(lang, beatNo);
+      count.textContent = beatNo + ' · ' + w.w + (w.r ? ' (' + w.r + ')' : '') + ' · ' + clkHour(st.i); });
+  }
+  if (!clkQ) clkQ = clkNewQ();
+  const fb = el('div', {class:'feedback', 'aria-live':'polite'});
+  const answers = shuffle([...new Set([clkQ.ans, (clkQ.ans + 6) % 24, (clkQ.ans + 12) % 24, (clkQ.ans + 18) % 24])]);
+  const qBtns = el('div', {class:'row'}, ...answers.map(h => el('button', {class:'big', onclick: () => {
+    if (h === clkQ.ans){ fb.className = 'feedback ok'; fb.textContent = 'Yes! ' + String(h).padStart(2, '0') + ':00. Past 24 the clock starts again at 00.';
+      addStars(1); clkQ = null; nextQ.hidden = false; qBtns.querySelectorAll('button').forEach(b => b.disabled = true); }
+    else { fb.className = 'feedback'; fb.textContent = 'Not quite. Count the marks: each one is 3 hours.'; } }}, String(h).padStart(2, '0') + ':00')));
+  const nextQ = el('button', {class:'big warm', hidden:'', onclick: () => render()}, 'Next question ▶');
+  const hr = patWord(lang, 'hour'), star = patWord(lang, 'star'), time = patWord(lang, 'time');
+  root.append(
+    el('p', {class:'sub'}, 'This clock goes all the way round in 24 hours. The 8 dots are 3 hours apart. Pick a jump, then play: every jump is one beat.'),
+    el('div', {class:'seg wrap'}, ...[1, 2, 3, 4].map(s => el('button', {'aria-pressed': String(s === clkStep), onclick: () => { clkStep = s; stopSong(); render(); }},
+      'Jump ' + s))),
+    svg, count,
+    el('div', {class:'row'}, el('button', {class:'big primary', html: SPEAKER + ' Play the jumps', onclick: play})),
+    el('p', {class:'shread'}, 'Jump ' + clkStep + ' = ' + (clkStep * 3) + ' hours. It makes ' + CLK_NAMES[clkStep] + ': ' + n + (n === 1 ? ' loop' : ' loops') + ' of ' + per + ' beats.'),
+    el('section', {class:'panel'}, el('h2', {class:'ask'}, 'Start at ' + clkHour(clkQ.start) + '. Go ' + clkQ.add + ' hours. Where do you land?'),
+      qBtns, fb, nextQ),
+    (hr || star || time) ? el('p', {class:'legend'}, 'In ' + lang.name + ': ' + [hr && 'hour = ' + hr, time && 'time = ' + time, star && 'star = ' + star].filter(Boolean).join(' · ')) : '',
+    el('p', {class:'fact'}, 'Why? 8 and the jump. Jump 3 shares nothing with 8, so it visits every dot before it gets home: one star. Jump 2 shares 2 with 8, so you get 2 shapes. Jump 4 shares 4, so you get 4. The number of shapes is the biggest number that divides both.'),
+    el('details', {class:'fact'}, el('summary', {}, 'For big kids'),
+      el('p', {}, 'Mathematicians call these star polygons, written {8/3}. Clock adding is modular arithmetic: 18:00 plus 9 hours is 27, and 27 minus 24 is 03:00. The word hour comes from Greek hṓra, "season, time". Polygon is Greek polýs "many" plus gōnía "corner".')));
+  draw();
+}
+
+/* --- Bee Walls --- */
+const BEE_SHAPES = [
+  {id:'tri', n:3, name:'triangle', corner:60,  wall: 3 * Math.sqrt(4 / Math.sqrt(3)),           root:'Latin tri- "three" + angulus "corner"'},
+  {id:'sq',  n:4, name:'square',   corner:90,  wall: 4,                                          root:'Latin ex + quadra "make four-cornered"'},
+  {id:'hex', n:6, name:'hexagon',  corner:120, wall: 6 * Math.sqrt(2 / (3 * Math.sqrt(3))),     root:'Greek héx "six" + gōnía "corner"'}
+];
+let beeShape = 'hex', beeDone = false;
+function beeTiles(id){
+  const out = [], W = 300, H = 190;
+  if (id === 'sq'){ const s = 38; for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) out.push([[x, y], [x + s, y], [x + s, y + s], [x, y + s]]); }
+  else if (id === 'tri'){ const s = 44, h = s * Math.sqrt(3) / 2;
+    for (let r = 0; r * h < H; r++) for (let c = -1; c * s / 2 < W + s; c++){ const x = c * s / 2, y = r * h, up = (c + r) % 2 === 0;
+      out.push(up ? [[x, y + h], [x + s / 2, y], [x + s, y + h]] : [[x, y], [x + s, y], [x + s / 2, y + h]]); } }
+  else { const R = 24, w = Math.sqrt(3) * R;
+    for (let r = 0; r * 1.5 * R < H + R; r++) for (let c = -1; c * w < W + w; c++){ const cx = c * w + (r % 2 ? w / 2 : 0), cy = r * 1.5 * R;
+      out.push([0, 1, 2, 3, 4, 5].map(k => { const a = Math.PI / 3 * k + Math.PI / 6; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; })); } }
+  return out;
+}
+function renderBees(root, lang){
+  const sh = BEE_SHAPES.find(s => s.id === beeShape), min = Math.min(...BEE_SHAPES.map(s => s.wall));
+  const svg = svgEl('svg', {viewBox:'0 0 300 190', class:'pat wide', role:'img', 'aria-label':'A wall covered in ' + sh.name + 's with no gaps.'});
+  beeTiles(sh.id).forEach((pts, i) => svg.append(svgEl('polygon', {points: pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' '), class:'beecell' + (i % 7 === 3 ? ' full' : '')})));
+  const bars = el('div', {class:'beebars'}, ...BEE_SHAPES.map(s => el('button', {class:'beebar' + (s.id === sh.id ? ' on' : ''), 'aria-pressed': String(s.id === sh.id),
+      onclick: () => { beeShape = s.id; render(); setTimeout(() => sing(s), 30); }},
+    el('span', {class:'beename'}, s.name), el('span', {class:'beetrack'}, el('i', {style:'width:' + (s.wall / 4.6 * 100).toFixed(1) + '%'})), el('b', {}, s.wall.toFixed(2)))));
+  function sing(s){ patPlay(Array.from({length: s.n}, (_, i) => ({hz:[PAT_SCALE[2 + i]]})).concat([{hz:[PAT_SCALE[2], PAT_SCALE[4], PAT_SCALE[7]]}]), 0.3, () => {}); }
+  const fb = el('div', {class:'feedback', 'aria-live':'polite'});
+  const pick = el('div', {class:'row'}, ...shuffle(BEE_SHAPES).map(s => el('button', {class:'big', onclick: () => {
+    if (s.wall === min){ fb.className = 'feedback ok'; fb.textContent = 'Yes! The hexagon needs the least wall: about ' + min.toFixed(2) + ' for the same honey.'; if (!beeDone){ addStars(1); beeDone = true; } }
+    else { fb.className = 'feedback'; fb.textContent = 'Look at the bars: which one is shortest?'; } }}, s.name)));
+  const bee = patWord(lang, 'bee'), shape = patWord(lang, 'shape'), n6 = numWord(lang, 6);
+  root.append(
+    el('p', {class:'sub'}, 'Every cell below holds the same amount of honey. The bar shows how much wax wall each cell needs. Tap a shape to fill the wall and hear its corners.'),
+    svg, bars,
+    el('p', {class:'shread'}, 'A ' + sh.name + ' has ' + sh.n + ' corners of ' + sh.corner + '°. ' + (360 / sh.corner) + ' of them meet at each point: ' + (360 / sh.corner) + ' × ' + sh.corner + '° = 360°, a full turn, so no gaps.'),
+    el('section', {class:'panel'}, el('h2', {class:'ask'}, 'Which shape uses the least wax?'), pick, fb),
+    el('p', {class:'legend'}, 'In ' + lang.name + ': 6 = ' + n6.w + (n6.r ? ' (' + n6.r + ')' : '') + [bee && ' · bee = ' + bee, shape && ' · shape = ' + shape].filter(Boolean).join('')),
+    el('p', {class:'fact'}, 'Only three same-size shapes can cover a floor with no gaps: triangles, squares and hexagons. A pentagon’s corner is 108°, and 108 does not fit into 360 evenly, so pentagons leave holes.'),
+    el('details', {class:'fact'}, el('summary', {}, 'For big kids'),
+      el('p', {}, 'People guessed the hexagon was the best wall saver for 2,000 years. Thomas Hales proved it in 1999: the honeycomb is the least-wall way to split a flat space into equal cells. Where the names come from: ' + BEE_SHAPES.map(s => s.name + ', ' + s.root).join('; ') + '.')));
+}
+
+/* --- Slice Twins --- */
+let slcZ = 6;
+const SLC_R = 10;
+function slcArea(z){ return Math.PI * (SLC_R * SLC_R - z * z); }
+function slcHz(z){ const f = 1 - (z * z) / (SLC_R * SLC_R); return 261.6 * Math.pow(2, f * 2); }
+function renderSlices(root, lang){
+  const svg = svgEl('svg', {viewBox:'0 0 300 250', class:'pat', role:'img', 'aria-label':'A ball beside a can with an hourglass cut out. A slice goes through both at the same height.'});
+  const out = el('div', {class:'shread', 'aria-live':'polite'});
+  const k = 4.6, bx = 75, cx = 225, my = 70; /* 10 units = 46 px */
+  function draw(z){
+    svg.textContent = '';
+    const sy = my - z * k;
+    svg.append(svgEl('circle', {cx:bx, cy:my, r:SLC_R * k, class:'slcball'}));
+    svg.append(svgEl('rect', {x:cx - SLC_R * k, y:my - SLC_R * k, width:2 * SLC_R * k, height:2 * SLC_R * k, class:'slccan'}));
+    svg.append(svgEl('polygon', {points:[[cx - SLC_R * k, my - SLC_R * k], [cx + SLC_R * k, my - SLC_R * k], [cx, my], [cx + SLC_R * k, my + SLC_R * k], [cx - SLC_R * k, my + SLC_R * k], [cx, my]].map(p => p.join(',')).join(' '), class:'slccone'}));
+    svg.append(svgEl('line', {x1:20, x2:280, y1:sy, y2:sy, class:'slcline'}));
+    const dr = Math.sqrt(Math.max(0, SLC_R * SLC_R - z * z));
+    svg.append(svgEl('line', {x1:bx - dr * k, x2:bx + dr * k, y1:sy, y2:sy, class:'slccut'}));
+    svg.append(svgEl('line', {x1:cx - SLC_R * k, x2:cx - Math.abs(z) * k, y1:sy, y2:sy, class:'slccut'}));
+    svg.append(svgEl('line', {x1:cx + Math.abs(z) * k, x2:cx + SLC_R * k, y1:sy, y2:sy, class:'slccut'}));
+    /* top views of the two slices */
+    const ty = 200, s = 3.6;
+    svg.append(svgEl('circle', {cx:bx, cy:ty, r:SLC_R * s, class:'slcghost'}));
+    svg.append(svgEl('circle', {cx:bx, cy:ty, r:Math.max(0.5, dr * s), class:'slcdisk'}));
+    svg.append(svgEl('circle', {cx:cx, cy:ty, r:SLC_R * s, class:'slcdisk'}));
+    svg.append(svgEl('circle', {cx:cx, cy:ty, r:Math.max(0.01, Math.abs(z) * s), class:'slchole'}));
+    svg.append(svgText({x:150, y:ty + 6, class:'slceq', 'text-anchor':'middle'}, '='));
+    const a = slcArea(z), ring = Math.PI * SLC_R * SLC_R - Math.PI * z * z;
+    out.textContent = '';
+    out.append(el('div', {}, el('b', {}, 'Ball slice: '), 'π × (10 × 10 − ' + Math.abs(z) + ' × ' + Math.abs(z) + ') = ' + a.toFixed(1)),
+      el('div', {}, el('b', {}, 'Can ring: '), 'π × 10 × 10 − π × ' + Math.abs(z) + ' × ' + Math.abs(z) + ' = ' + ring.toFixed(1)));
+  }
+  const slider = el('input', {type:'range', min:'-10', max:'10', step:'1', value:String(slcZ), class:'slcrange', 'aria-label':'Slice height'});
+  slider.oninput = () => { slcZ = Number(slider.value); draw(slcZ); const ac = patAudio(); stopSong();
+    if (ac){ const h = slcHz(slcZ); tone(h, ac.currentTime + 0.01, 0.35, 0.16); tone(h, ac.currentTime + 0.01, 0.35, 0.12); } };
+  function play(){ const zs = []; for (let z = 10; z >= -10; z -= 2) zs.push(z);
+    patPlay(zs.map(z => ({hz:[slcHz(z), slcHz(z)]})), 0.32, i => { if (i < 0){ draw(slcZ); return; } draw(zs[i]); }); }
+  const ball = patWord(lang, 'ball'), n2 = numWord(lang, 2), n3 = numWord(lang, 3);
+  root.append(
+    el('p', {class:'sub'}, 'Left: a ball. Right: a can with an hourglass scooped out. Slide the knife up and down. The slice of the ball and the ring of the can are always the same size, so they sing the same note.'),
+    svg, slider, out,
+    el('div', {class:'row'}, el('button', {class:'big primary', html: SPEAKER + ' Play top to bottom', onclick: play})),
+    (ball ? el('p', {class:'legend'}, 'In ' + lang.name + ': ball = ' + ball + ' · 2 = ' + n2.w + ' · 3 = ' + n3.w) : ''),
+    el('p', {class:'fact'}, 'Same size at every height means the same amount inside. So the ball holds what the can holds minus the hourglass: 2 out of every 3 scoops of the can.'),
+    el('details', {class:'fact'}, el('summary', {}, 'For big kids'),
+      el('p', {}, 'Archimedes worked this out around 250 BC: a sphere is 2/3 of the cylinder that wraps it. He was so proud he asked for a sphere in a cylinder on his tomb, and the Roman writer Cicero found it there in 75 BC. Sphere is Greek sphaîra "ball", cylinder is Greek kýlindros "roller", and cone is Greek kônos "pine cone".')));
+  draw(slcZ);
+}
+
+/* --- Flip Fractal --- */
+let frcFlip = false, frcImg = null, frcImgKey = '';
+const FRC_N = 240, FRC_MAX = 60;
+function frcToC(px, py){
+  if (!frcFlip){ return [-2.25 + px / FRC_N * 3, -1.5 + py / FRC_N * 3]; }
+  const wr = -1 + py / FRC_N * 5.5, wi = -2.75 + px / FRC_N * 5.5, d = wr * wr + wi * wi; /* c = 1 / w, cusp points down */
+  return d < 1e-12 ? [1e6, 0] : [wr / d, -wi / d];
+}
+function frcFromC(c){
+  if (!frcFlip) return [(c[0] + 2.25) / 3 * FRC_N, (c[1] + 1.5) / 3 * FRC_N];
+  const d = c[0] * c[0] + c[1] * c[1]; if (d < 1e-12) return null; const wr = c[0] / d, wi = -c[1] / d;
+  return [(wi + 2.75) / 5.5 * FRC_N, (wr + 1) / 5.5 * FRC_N];
+}
+function frcEscape(cr, ci){ let x = 0, y = 0;
+  for (let n = 0; n < FRC_MAX; n++){ const x2 = x * x, y2 = y * y; if (x2 + y2 > 4) return n; y = 2 * x * y + ci; x = x2 - y2 + cr; }
+  return -1; }
+function frcOrbit(c, steps){ const o = []; let x = 0, y = 0;
+  for (let n = 0; n < steps; n++){ const nx = x * x - y * y + c[0], ny = 2 * x * y + c[1]; x = nx; y = ny; o.push([x, y]); if (x * x + y * y > 4) break; }
+  return o; }
+function renderFractal(root, lang){
+  const cv = el('canvas', {width:String(FRC_N), height:String(FRC_N), class:'pat frc', role:'img',
+    'aria-label': frcFlip ? 'The fractal turned inside out: a teardrop with a curly edge.' : 'The fractal: a black heart shape with a curly, bubbly edge.'});
+  const out = el('div', {class:'shread', 'aria-live':'polite'}, 'Tap anywhere on the picture.');
+  let ctx = null; try { ctx = cv.getContext && cv.getContext('2d'); } catch(e) { ctx = null; }
+  const css = n => { try { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#2F7BEA'; } catch(e) { return '#2F7BEA'; } };
+  const hex = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h); const v = m ? parseInt(m[1], 16) : 0x2F7BEA; return [v >> 16 & 255, v >> 8 & 255, v & 255]; };
+  function paint(){
+    if (!ctx) return;
+    const ink = hex(css('--ink')), bg = hex(css('--paper')), edge = hex(css('--mint')), key = frcFlip + ink + bg + edge;
+    if (frcImg && frcImgKey === key){ ctx.putImageData(frcImg, 0, 0); return; }
+    const img = ctx.createImageData(FRC_N, FRC_N), d = img.data;
+    for (let py = 0; py < FRC_N; py++) for (let px = 0; px < FRC_N; px++){
+      const c = frcToC(px + 0.5, py + 0.5), n = frcEscape(c[0], c[1]), j = (py * FRC_N + px) * 4;
+      let col; if (n < 0) col = ink; else { const t = Math.pow(n / FRC_MAX, 0.45); col = bg.map((b, i) => Math.round(b + (edge[i] - b) * t)); }
+      d[j] = col[0]; d[j + 1] = col[1]; d[j + 2] = col[2]; d[j + 3] = 255; }
+    ctx.putImageData(img, 0, 0); frcImg = img; frcImgKey = key;
+  }
+  function trace(orbit, upto){
+    paint(); if (!ctx) return;
+    ctx.strokeStyle = css('--tomato'); ctx.fillStyle = css('--sun'); ctx.lineWidth = 2; ctx.beginPath();
+    let first = true; orbit.slice(0, upto).forEach(z => { const p = frcFromC(z); if (!p) return; if (first){ ctx.moveTo(p[0], p[1]); first = false; } else ctx.lineTo(p[0], p[1]); });
+    ctx.stroke();
+    orbit.slice(0, upto).forEach(z => { const p = frcFromC(z); if (p){ ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, 7); ctx.fill(); } });
+  }
+  function tapAt(px, py){
+    const c = frcToC(px, py), orbit = frcOrbit(c, 16), flies = orbit.length < 16 || Math.hypot(...orbit[orbit.length - 1]) > 2;
+    const steps = orbit.map(z => { const r = Math.min(2, Math.hypot(z[0], z[1])); return {hz:[PAT_SCALE[Math.round(r / 2 * (PAT_SCALE.length - 1))]]}; });
+    patPlay(steps, 0.22, i => {
+      if (i < 0){ out.textContent = flies ? 'This spot flew away after ' + orbit.length + ' bounces.' : 'This spot stays close forever. It is inside the shape.'; return; }
+      trace(orbit, i + 1); const w = numWord(lang, Math.min(10, i + 1)); out.textContent = 'Bounce ' + (i + 1) + (i < 10 ? ' · ' + w.w : ''); });
+  }
+  cv.addEventListener('pointerdown', ev => { const r = cv.getBoundingClientRect(); if (!r.width) return;
+    tapAt((ev.clientX - r.left) / r.width * FRC_N, (ev.clientY - r.top) / r.height * FRC_N); });
+  root.append(
+    el('div', {class:'seg wrap'},
+      el('button', {'aria-pressed': String(!frcFlip), onclick: () => { frcFlip = false; render(); }}, 'Normal'),
+      el('button', {'aria-pressed': String(frcFlip), onclick: () => { frcFlip = true; render(); }}, 'Flipped inside out')),
+    el('p', {class:'sub'}, frcFlip
+      ? 'Same picture, turned inside out: near becomes far and far becomes near. The curly edge stays curly. Tap a spot to hear it bounce.'
+      : 'The rule is tiny: take a number, times it by itself, add your spot. Do it again and again. Dark spots stay close forever. Lit-up spots fly away. Tap a spot to hear it bounce.'),
+    ctx ? cv : el('p', {class:'fact'}, 'This screen can’t draw the picture.'), out,
+    el('div', {class:'row'},
+      el('button', {class:'big', onclick: () => tapAt(...(frcFromC([-0.12, 0.74]) || [120, 120]))}, 'Try a stay-close spot'),
+      el('button', {class:'big', onclick: () => tapAt(...(frcFromC([0.4, 0.4]) || [120, 120]))}, 'Try a fly-away spot')),
+    el('p', {class:'fact'}, 'Zoom in on the edge and you find tiny copies of the whole shape, forever. A picture like that is called a fractal, from Latin frāctus, "broken".'),
+    el('details', {class:'fact'}, el('summary', {}, 'For big kids'),
+      el('p', {}, 'This is the Mandelbrot set: every c where z → z² + c stays within 2 of zero. Benoit Mandelbrot named fractals in 1975, and Adrien Douady and John Hubbard proved in 1982 that the whole set is joined in one piece. Flipped uses c = 1 / w, which swaps the inside and outside of a circle.')));
+  paint();
+}
+
+const PAT_RENDER = {clock: renderClock, bees: renderBees, slices: renderSlices, fractal: renderFractal};
+function renderPatterns(root, lang){
+  const cur = PAT_RENDER[saved.patLesson] ? saved.patLesson : 'clock';
+  root.append(el('div', {class:'sentpick'}, ...PAT_LESSONS.map(L => el('button', {class:'chip', 'aria-pressed': String(L.id === cur),
+    onclick: () => { saved.patLesson = L.id; save(); stopSong(); render(); }}, L.label))));
+  PAT_RENDER[cur](root, lang);
+}
+
 function renderLangs(){
   const nav = $('#langs'); nav.innerHTML = '';
   LANGS.forEach(l => {
@@ -1779,6 +2064,6 @@ function render(){
   root.append(panel);
 }
 (function(){ const got = RE.takeFromHash(); if (got){ saved.mode = 'return'; retMsg = got.ok ? 'Progress loaded: ' + got.msg : got.msg; retErr = !got.ok; }
-  const h = (location.hash || '').slice(1); if (MODES.some(m => m.id === h)) saved.mode = h; })();
+  const h = (location.hash || '').slice(1); if (MODES.some(m => m.id === h)) saved.mode = h; if (PAT_RENDER[h]){ saved.mode = 'patterns'; saved.patLesson = h; } })();
 renderLangs(); renderTabs(); updateStars(); render();
 </script>
