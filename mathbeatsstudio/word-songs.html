@@ -1280,6 +1280,7 @@ function songFor(id){ saved.songs = saved.songs || {}; let s = saved.songs[id]; 
 function songItem(lang, it){
   if (it.t === 'p'){ const w = lang.words[it.id]; return {w: w.w, r: w.r, pos:'g', beats: syllables(w.s).length}; }
   if (it.t === 'n'){ const nw = numWord(lang, it.n); return {w: nw.w, r: nw.r, pos:'num', beats: beatsOf(lang, nw.w, nw.r)}; }
+  if (it.en) return {w: it.w, pos: POS[it.pos] ? it.pos : 'x', beats: beatsOf(EN, it.w), en: true};
   return {w: it.w, r: it.r, pos: POS[it.pos] ? it.pos : 'x', beats: beatsOf(lang, it.w, it.r)};
 }
 function stopSong(){ songTimers.forEach(clearTimeout); songTimers = []; songOscs.forEach(o => { try { o.stop(); } catch(e) {} }); songOscs = [];
@@ -1304,7 +1305,7 @@ function playSong(lang, infos, marks, onEnd, tempoIdx){
       if (k === 0) P.hz.forEach(h => tone(h, at, beat * 0.9, 0.18));
       else tone(P.hz[P.hz.length - 1] * 2, at, beat * 0.7, 0.12);
     }
-    songTimers.push(setTimeout(() => { marks.forEach(s => s.classList.remove('on')); if (marks[i]) marks[i].classList.add('on'); if (songVoice) speak(lang, info.w); }, start * 1000 + 100));
+    songTimers.push(setTimeout(() => { marks.forEach(s => s.classList.remove('on')); if (marks[i]) marks[i].classList.add('on'); if (songVoice){ if (info.en) speakEN(info.w); else speak(lang, info.w); } }, start * 1000 + 100));
     t += info.beats * beat + beat; // one rest beat between words
   });
   songTimers.push(setTimeout(() => { marks.forEach(s => s.classList.remove('on')); onEnd && onEnd(); }, t * 1000 + 200));
@@ -1371,7 +1372,72 @@ function renderSong(root, lang){
 }
 
 /* ===== Sentences: one sentence, every language, every word colored by kind ===== */
-let sentId = 'music', sentMsg = '';
+let sentId = 'music', sentMsg = '', sentTyped = '';
+const EN = {id:'en', name:'English', rtl:false, voice:['en-US','en-GB','en']};
+function speakEN(text){ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; const f = findVoice(EN); if (f) u.voice = f.v; u.rate = .85; speechSynthesis.speak(u); } catch(e) {} }
+const KIND_WORDS = {
+  g:'hi hello hey bye goodbye please thanks thank yes no',
+  p:'i me my mine you your yours he him his she her hers it its we us our ours they them their theirs this that these those everyone everybody someone somebody nobody',
+  x:'a an the to of in on at for with and or but so very not too from by up down out over under about if then than as',
+  v:'be am is are was were been being have has had do does did can could will would shall should may might must like likes liked love loves loved eat eats ate play plays played sing sings sang run runs ran go goes went see sees saw want wants need needs make makes made read reads jump jumps swim swims walk walks help helps know knows think thinks dance dances draw draws sleep sleeps drink drinks learn learns say says said get gets got give gives gave look looks listen listens write writes ride rides fly flies take takes come comes came find finds feel feels hear hears talk talks laugh laughs smile smiles cook cooks build builds open opens close closes climb climbs throw throws catch catches kick kicks sit sits stand stands live lives miss misses hug hugs share shares win wins try tries grow grows',
+  a:'big small little happy sad red blue green yellow orange purple pink black white brown gray grey good bad great fast slow hot cold warm new old funny nice cool best better fun kind tall short long loud quiet pretty brave silly smart strong soft hard sweet yummy tiny huge clean dirty wet dry dark bright busy sleepy hungry thirsty angry scared friendly favorite favourite many some all every each'
+};
+const KIND_OF = {}; for (const k in KIND_WORDS) KIND_WORDS[k].split(' ').forEach(w => { if (!KIND_OF[w]) KIND_OF[w] = k; });
+const NUM_EN = ['one','two','three','four','five','six','seven','eight','nine','ten'];
+const PHRASE_EN = {hi:'hi', hello:'hi', hey:'hi', bye:'bye', goodbye:'bye', yes:'yes', no:'no', please:'please', thanks:'thanks'};
+/* Breaks a typed sentence into words, tags each kind, and joins "thank you". */
+function tagTyped(text){
+  const raw = text.replace(/[^A-Za-z0-9' -]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 16);
+  const out = [];
+  for (let i = 0; i < raw.length; i++){
+    const w = raw[i], lw = w.toLowerCase().replace(/^'+|'+$/g, '');
+    if (!lw) continue;
+    if (lw === 'thank' && raw[i+1] && raw[i+1].toLowerCase() === 'you'){ out.push({w: w + ' ' + raw[i+1], k:'g', id:'thanks'}); i++; continue; }
+    const n = /^\d+$/.test(lw) ? +lw : NUM_EN.indexOf(lw) + 1;
+    if (n >= 1 && n <= 10){ out.push({w, k:'num', n}); continue; }
+    if (/^\d+$/.test(lw)){ out.push({w, k:'num'}); continue; }
+    let k = KIND_OF[lw];
+    if (!k){
+      if (/(ing|ed)$/.test(lw) && lw.length > 4) k = 'v';
+      else if (/(ful|ous|ive|est|less)$/.test(lw) && lw.length > 4) k = 'a';
+      else if (/n't$/.test(lw)) k = 'v';
+      else k = 'n';
+    }
+    out.push({w, k, id: k === 'g' ? PHRASE_EN[lw] : undefined});
+  }
+  return out;
+}
+/* The same sentence with the words this game knows in the chosen language swapped in. */
+function swapKnown(lang, tagged){
+  let known = 0;
+  const words = tagged.map(t => {
+    if (t.id && lang.words[t.id]){ known++; const w = lang.words[t.id]; return {w: w.w, r: w.r, k:'g'}; }
+    if (t.n){ known++; const nw = numWord(lang, t.n); return {w: nw.w, r: nw.r, k:'num'}; }
+    return {w: t.w, k: t.k, en: true};
+  });
+  return {words, known};
+}
+function typedBlock(lang, text){
+  const tagged = tagTyped(text);
+  const row = (L, words, title, note) => {
+    const chips = words.map(x => wordChip(x.en ? EN : L, x.w, x.r, x.k));
+    const infos = words.map(x => ({w: x.w, r: x.r, pos: x.k, beats: beatsOf(x.en ? EN : L, x.w, x.r), en: !!x.en}));
+    const line = el('div', {class:'wline'}, ...chips);
+    const shape = words.filter(x => x.k !== 'x').map(x => POS[x.k].name.toLowerCase()).join(' · ');
+    const say = () => { if (L === EN) speakEN(words.map(x => x.w).join(' ')); else { const mine = words.filter(x => !x.en).map(x => x.w); if (mine.length) speak(L, mine.join(' ')); } };
+    return el('div', {class:'srow' + (L === EN ? '' : ' mine')}, el('h3', {}, title), line, el('p', {class:'shape'}, 'Word order: ' + shape), note ? el('p', {class:'fact'}, note) : '',
+      el('div', {class:'row'},
+        el('button', {class:'mini', html: SPEAKER + ' Hear', onclick: say}),
+        el('button', {class:'mini', onclick: () => { const prev = songVoice; songVoice = false; playSong(L, infos, chips, () => { songVoice = prev; }); }}, '🎹 Chords'),
+        el('button', {class:'mini primary', onclick: () => { stopSong(); saved.songs = saved.songs || {}; saved.songs[lang.id] = words.map(x => ({t:'w', w:x.w, r:x.r, pos:x.k, en: !!x.en || undefined})); saved.mode = 'song'; save(); renderTabs(); render(); scrollTo(0, 0); }}, 'Make it my song')));
+  };
+  const sw = swapKnown(lang, tagged);
+  const out = el('div', {class:'sentrows'}, row(EN, tagged.map(t => ({w: t.w, k: t.k, en: true})), 'Your sentence', 'Every word got its kind and its chord. Tap Chords to hear the sentence as music.'));
+  if (sw.known) out.append(row(lang, sw.words, 'With your ' + lang.name + ' words', 'The words you have learned switched to ' + lang.name + '. The rest stay in English for now.'));
+  else out.append(el('p', {class:'fact'}, 'I can only switch hi, bye, yes, no, please, thank you and the numbers one to ten into ' + lang.name + ' for now. Add one of those to see it change!'));
+  return out;
+}
+
 function findSentence(text){
   const ws = text.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
   if (!ws.length) return null;
@@ -1385,14 +1451,20 @@ function renderSentences(root, lang){
   const S = SENTENCES.find(s => s.id === sentId) || SENTENCES[0];
   root.append(el('p', {class:'sub'}, 'Pick a sentence, or type one in English. See it in every language, hear it as chords, then turn it into your song.'));
   const inp = el('input', {type:'text', class:'sentin', placeholder:'Type a sentence, like: I like music', 'aria-label':'Type a sentence in English'});
-  const go = () => { const f = findSentence(inp.value); if (f){ sentId = f.id; sentMsg = ''; } else sentMsg = 'I don\'t know that sentence yet. Try one of the sentences below.'; render(); };
+  inp.value = sentTyped;
+  const go = () => { const v = inp.value.trim(); if (!v) return; const f = findSentence(v);
+    if (f){ sentId = f.id; sentTyped = ''; sentMsg = ''; }
+    else if (tagTyped(v).length){ sentTyped = v; sentMsg = ''; }
+    else sentMsg = 'Type some English words, like: I like music';
+    render(); };
   inp.onkeydown = e => { if (e.key === 'Enter') go(); };
-  root.append(el('div', {class:'row'}, inp, el('button', {class:'big primary', onclick: go}, 'Find it')));
+  root.append(el('div', {class:'row'}, inp, el('button', {class:'big primary', onclick: go}, 'Go')));
   if (sentMsg) root.append(el('p', {class:'fact'}, sentMsg));
-  root.append(el('div', {class:'sentpick'}, ...SENTENCES.map(s => el('button', {class:'chip', 'aria-pressed': String(s.id === S.id), onclick: () => { sentId = s.id; sentMsg = ''; render(); }},
+  root.append(el('div', {class:'sentpick'}, ...SENTENCES.map(s => el('button', {class:'chip', 'aria-pressed': String(!sentTyped && s.id === S.id), onclick: () => { sentId = s.id; sentMsg = ''; sentTyped = ''; render(); }},
     s.pic + ' ' + s.en.map(x => x[0]).join(' ')))));
   root.append(posKey());
-  const en = {id:'en', name:'English', rtl:false, voice:['en-US','en-GB','en']};
+  if (sentTyped){ root.append(typedBlock(lang, sentTyped), el('p', {class:'sub'}, 'Want it in every language? Pick one of the sentences above.')); return; }
+  const en = EN;
   const order = [lang].concat(LANGS.filter(l => l !== lang));
   const rows = el('div', {class:'sentrows'});
   const addRow = (L, words, note, canSong) => {
