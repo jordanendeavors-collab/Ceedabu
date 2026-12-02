@@ -19,6 +19,22 @@
   --good:#45D69B; --bad:#FF8577; --shadow:0 3px 0 rgba(0,0,0,.45); color-scheme:dark}
 *{box-sizing:border-box}
 html,body{background:var(--bg);color:var(--ink)}
+/* brain lights panel (Shapes and Patterns) */
+.wsb{background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:10px 14px;margin:14px 0}
+.wsb summary{font-family:var(--display);font-weight:800;cursor:pointer;font-size:1.05rem}
+.wsbg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:start;margin-top:8px}
+@media (max-width:640px){.wsbg{grid-template-columns:1fr}}
+.wsbs{width:100%;height:auto;display:block}
+.wsbs .rg{cursor:pointer;transition:fill-opacity .08s linear}
+.wsbs .deep{stroke-dasharray:4 4}
+.wsbs .lbl{font:600 12px Calibri,Arial,sans-serif;fill:var(--muted);pointer-events:none}
+.wsbl{list-style:none;margin:0;padding:0;font-size:.95rem}
+.wsbl li{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)}
+.wsbl .sw{width:10px;height:10px;border-radius:50%;flex:0 0 10px;align-self:center}
+.wsbt{font-size:.72rem;border:1px solid var(--line);border-radius:6px;padding:0 4px;color:var(--muted);white-space:nowrap}
+.wsbk,.wsbd{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.wsbd b{color:var(--ink)}
+
 body{font-family:var(--body);font-size:16px;line-height:1.45}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
 .wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -738,7 +754,7 @@ const MODES = [
   {id:'quest',    label:'Quest',    render: (r, l) => renderQuest(r, l)},
   {id:'beats',    label:'Beats',    render: (r, l) => renderBeats(r, l)},
   {id:'math',     label:'Math',     render: (r, l) => renderMath(r, l)},
-  {id:'shapes',   label:'Shapes',   render: (r, l) => renderShapes(r, l)},
+  {id:'shapes',   label:'Shapes',   render: (r, l) => { renderShapes(r, l); WSB.mount(r, saved.shapeLv === 'big' ? 'shapes-big' : 'shapes'); }},
   {id:'patterns', label:'Patterns', render: (r, l) => renderPatterns(r, l)},
   {id:'sentences',label:'Sentences',render: (r, l) => renderSentences(r, l)},
   {id:'song',     label:'Song',     render: (r, l) => renderSong(r, l)},
@@ -1320,6 +1336,7 @@ function songItem(lang, it){
 function stopSong(){ songTimers.forEach(clearTimeout); songTimers = []; songOscs.forEach(o => { try { o.stop(); } catch(e) {} }); songOscs = [];
   try { speechSynthesis.cancel(); } catch(e) {} document.querySelectorAll('.slot.on, .wchip.on').forEach(x => x.classList.remove('on')); }
 function tone(hz, at, len, vol){
+  try { WSB.tone(hz, at); } catch(e) {}
   const o = audioCtx.createOscillator(), g = audioCtx.createGain();
   o.type = 'triangle'; o.frequency.value = hz;
   g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
@@ -2025,12 +2042,67 @@ function renderFractal(root, lang){
   paint();
 }
 
+
+/* ===== Brain lights: the same 15 areas as the Math Beats Studio brain, lit by what you do in Shapes and Patterns.
+   E = established in brain studies, S = supported, D = our design (a teaching link, not a lab result). ===== */
+const WSB = (function(){
+var BR={"aud":{"p":"Hearing center","s":"Auditory cortex (superior temporal, Heschl's gyrus)","f":"hearing","j":"Turns sound into pitch, loudness and tone color. Pitches are laid out along it in maps, low to high. The right side leans toward melody and fine pitch, the left toward fast timing and speech.","r":"Formisano 2003; Zatorre and Belin 2001"},"bs":{"p":"Signal relay","s":"Auditory brainstem","f":"signal","j":"Relays sound from the ear to the hearing center and locks onto each cycle of a wave, a response called frequency following. Music training makes that tracking sharper.","r":"Kraus and Chandrasekaran 2010"},"motor":{"p":"Movement","s":"Motor and premotor cortex","f":"movement","j":"Plans and drives finger, foot and mouth movements. Simply listening to a beat wakes the premotor part, which is why music makes you want to move.","r":"Zatorre, Chen and Penhune 2007; Bengtsson 2009"},"sma":{"p":"Beat keeper","s":"Supplementary motor area","f":"movement","j":"Strings movements into sequences and keeps the pulse, so you can feel where the next beat lands.","r":"Grahn and Brett 2007"},"soma":{"p":"Touch","s":"Somatosensory cortex","f":"movement","j":"Feels the keys, strings or drumhead under your fingers and tells the movement areas where your hand is.","r":"Zatorre, Chen and Penhune 2007"},"bg":{"p":"Beat finder","s":"Basal ganglia (putamen), deep","f":"timing","j":"Picks up a regular pulse and predicts when the next beat will land. It works hardest on strong, steady beats.","r":"Grahn and Brett 2007"},"cb":{"p":"Timing tuner","s":"Cerebellum","f":"timing","j":"Fine timing and error correction: it notices when your tap is early or late and fixes the next one.","r":"Zatorre, Chen and Penhune 2007"},"pfc":{"p":"Planner","s":"Prefrontal cortex","f":"thinking","j":"Holds a tune in mind while you copy it, guesses what comes next, and links songs to memories of your own life.","r":"Janata 2009; Zatorre 2007"},"ifg":{"p":"Music grammar","s":"Inferior frontal gyrus (Broca's area and its right-side twin)","f":"language","j":"Flags a chord that breaks the expected pattern, the same region that builds and checks sentences in speech.","r":"Maess 2001; Koelsch 2014"},"wern":{"p":"Word meaning","s":"Posterior temporal cortex (Wernicke's region)","f":"language","j":"Understands words and sentences, including song lyrics.","r":"Hickok and Poeppel 2007, as used in the RE Learning Map"},"ips":{"p":"Number sense","s":"Intraparietal sulcus","f":"thinking","j":"Handles quantity: counting, comparing amounts and doing arithmetic, the same for dots, digits and number words.","r":"Dehaene and colleagues 2003"},"vis":{"p":"Seeing","s":"Visual cortex (occipital)","f":"seeing","j":"Reads what you see: the wave on the screen, the moving keys, the notes on a chart.","r":"Standard visual neuroscience"},"hip":{"p":"Memory","s":"Hippocampus, deep","f":"memory","j":"Stores new tunes and pulls up familiar ones, along with where and when you heard them.","r":"Koelsch 2014; Janata 2009"},"amy":{"p":"Emotion and alarm","s":"Amygdala, deep","f":"feeling","j":"Reacts to tense, harsh or sad-sounding music and to sudden loud hits.","r":"Blood 1999; Koelsch 2014"},"nac":{"p":"Reward","s":"Striatum: caudate and nucleus accumbens, deep","f":"feeling","j":"Releases dopamine twice: while you anticipate a big moment, then when it lands. Groove you want to move to also feeds it.","r":"Salimpoor 2011; Witek 2014"}};
+var BORD=["aud","bs","motor","sma","soma","bg","cb","pfc","ifg","wern","ips","vis","hip","amy","nac"];
+var BFAM={hearing:["#0b8a8a","#3cc8c4"],movement:["#c4610f","#ff9a4d"],timing:["#9c7a00","#e2c048"],feeling:["#c2335a","#ff6f93"],memory:["#7b4cc6","#b08cff"],language:["#2c6cd6","#6fa3ff"],thinking:["#2f8a45","#62cf7e"],seeing:["#b03fb0","#e27ae2"],signal:["#5b7385","#93aabb"]};
+var BOUT="M88 232C78 150 150 68 262 54C362 40 452 56 506 98C566 142 594 204 572 262C556 302 520 322 470 332C438 362 378 382 318 362C278 350 250 332 230 322C178 332 118 312 94 282Z";
+var BRG=[["pfc","e",168,160,66,56,0],["ifg","e",196,246,40,24,0],["motor","p","M262 70 L326 58 L290 242 L232 236 Z"],["soma","p","M330 58 L362 64 L322 246 L294 243 Z"],["sma","e",282,74,30,13,0],["ips","e",432,136,58,40,0],["vis","e",536,226,34,54,0],["aud","e",330,294,72,21,-4],["wern","e",440,290,40,24,0],["cb","e",500,374,62,29,0],["bs","p","M388 354 C396 380 398 402 396 424 L416 424 C416 400 416 378 416 356 Z"],["bg","e",300,196,36,22,0,1],["nac","e",250,226,13,13,0,1],["amy","e",300,258,11,11,0,1],["hip","e",372,256,34,9,8,1]];
+var BLBL=[["Planner",120,150],["Music grammar",150,250],["Movement",238,132,"-78 254 132"],["Touch",318,140,"-78 330 140"],["Beat keeper",250,50],["Number sense",398,140],["Seeing",514,230],["Hearing center",262,322],["Word meaning",414,322],["Timing tuner",470,378],["Signal relay",424,412],["Beat finder",274,186],["Reward",208,210],["Emotion",250,276],["Memory",352,244],["Front",96,78],["Back",520,86]];
+
+ var L={},W={},T={},els={},ctx='',on=false,last=0,cAt=-1,cN=0,tick=0,panel=null,sel=null;
+ BORD.forEach(function(k){L[k]=0});
+ function dark(){var t=document.documentElement.getAttribute('data-theme');if(t)return t==='dark';try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}}
+ function col(k){return BFAM[BR[k].f][dark()?1:0]}
+ function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function lit(id,a,why,tier){if(!(id in L))return;L[id]=Math.min(1,L[id]+a);W[id]=why;T[id]=tier;wake()}
+ function svg(){var s='<path d="'+BOUT+'" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><g>';
+  BRG.forEach(function(g){var id=g[0],a=' class="rg'+(g[7]?' deep':'')+'" data-r="'+id+'" stroke-width="1.5" tabindex="0" role="button" aria-label="'+esc(BR[id].p+', '+BR[id].s)+'"';
+   if(g[1]==='p')s+='<path d="'+g[2]+'"'+a+'/>';else s+='<ellipse cx="'+g[2]+'" cy="'+g[3]+'" rx="'+g[4]+'" ry="'+g[5]+'"'+(g[6]?' transform="rotate('+g[6]+' '+g[2]+' '+g[3]+')"':'')+a+'/>'});
+  return s+'</g><path d="M196 278C262 250 334 244 428 256" fill="none" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round"/><g>'+BLBL.map(function(l){return'<text class="lbl" x="'+l[1]+'" y="'+l[2]+'"'+(l[3]?' transform="rotate('+l[3]+')"':'')+'>'+l[0]+'</text>'}).join('')+'</g>'}
+ function show(id){var r=BR[id],d=panel&&panel.querySelector('.wsbd');if(!r||!d)return;sel=id;d.innerHTML='<b>'+esc(r.p)+'</b> · <i>'+esc(r.s)+'</i><br>'+esc(r.j)+'<br><small>Source: '+esc(r.r)+'</small>'}
+ function mount(root,c){ctx=c;BORD.forEach(function(k){L[k]=0});
+  var d=document.createElement('details');d.className='wsb';d.open=true;
+  d.innerHTML='<summary>Brain lights: what your brain is doing</summary><div class="wsbg"><svg class="wsbs" viewBox="0 0 600 430" role="img" aria-label="Side view of the brain, front of the head on the left. Areas glow as you play; dashed shapes sit deep inside.">'+svg()+'</svg><div><b>Right now</b><ul class="wsbl" aria-live="polite"></ul></div></div><p class="wsbk">Tap an area to read what it does. E = established in brain studies, S = supported, D = our design for teaching. The same brain lights up in the Math Beats Studio.</p><div class="wsbd"></div>';
+  root.append(d);panel=d;els={};d.querySelectorAll('.rg').forEach(function(e){els[e.getAttribute('data-r')]=e;e.addEventListener('click',function(){show(e.getAttribute('data-r'))});e.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();show(e.getAttribute('data-r'))}})});
+  paint();list();
+  root.addEventListener('pointerdown',function(ev){var t=ev.target;if(!t||!t.closest)return;
+   if(t.closest('svg.wsbs')||t.closest('.wsb'))return;
+   if(t.closest('svg,canvas')){lit('motor',.3,'your hand moving to change the picture','E');lit('vis',.3,'watching the shape change as you move it','E');ctxTouch()}},true)}
+ function ctxTouch(){if(ctx==='clock')lit('ips',.2,'picking a mark on the 24-hour dial','E');else if(ctx==='fractal')lit('pfc',.25,'choosing a spot: will it stay near or fly away?','S');else if(ctx==='slices')lit('ips',.2,'moving the slice up and down the ball','D');else if(ctx==='shapes-big')lit('pfc',.2,'watching the hidden ellipse follow the corners','S')}
+ /* every tone() call passes through here */
+ function tone(hz,at){if(!panel||!panel.isConnected)return;var ac=window.audioCtx||null;var now=(typeof audioCtx!=='undefined'&&audioCtx)?audioCtx.currentTime:0,wait=Math.max(0,(at-now)*1000);
+  if(Math.abs(at-cAt)<.005)cN++;else{cAt=at;cN=1}var n=cN;
+  setTimeout(function(){fire(hz,n)},wait)}
+ function nn(hz){var m=Math.round(69+12*Math.log2(hz/440)),N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];return N[(m%12+12)%12]+(Math.floor(m/12)-1)}
+ function fire(hz,n){
+  lit('aud',.34,'hearing '+nn(hz)+' at '+Math.round(hz)+' Hz','E');lit('bs',.16,'relaying the sound up from the ear','E');
+  if(n===2)lit('ifg',.3,'hearing notes together as one chord','S');
+  if(ctx==='shapes'||ctx==='shapes-big'){lit('ips',.24,'height is pitch: reading each corner\u2019s place on the staff','S');lit('vis',.22,'seeing which corner lights up','E');
+   if(ctx==='shapes-big')lit('pfc',.2,'linking 3 corners, 2 foci and 1 centre: the same polynomial, step by step','D')}
+  else if(ctx==='clock'){lit('ips',.3,'counting jumps around the dial: how many marks until it closes','E');lit('sma',.22,'keeping the steady one-step-per-beat count','E');lit('vis',.24,'tracing the star line by line','E');lit('pfc',.14,'where next? predicting the next mark','S')}
+  else if(ctx==='bees'){lit('ips',.3,'comparing wall lengths: fewer walls for the same honey room','E');lit('vis',.24,'seeing the tiles fit with no gaps','E')}
+  else if(ctx==='slices'){lit('ips',.26,'two slices, one area: matching the twin notes','D');lit('vis',.22,'seeing the ball and the hollow can side by side','E')}
+  else if(ctx==='fractal'){lit('vis',.24,'following the bounce around the picture','E');lit('pfc',.2,'will it stay near or fly away?','S');lit('ips',.16,'z times z plus c, again and again','D')}}
+ function paint(){BORD.forEach(function(k){var e=els[k];if(!e)return;var v=L[k],c=col(k);e.setAttribute('fill',c);e.setAttribute('stroke',c);e.style.fillOpacity=(.1+.85*v).toFixed(3);e.style.strokeOpacity=(.35+.65*v).toFixed(3);e.setAttribute('stroke-width',(1.5+3*v).toFixed(2))})}
+ function list(){var ul=panel&&panel.querySelector('.wsbl');if(!ul)return;var top=BORD.filter(function(k){return L[k]>.08}).sort(function(a,b){return L[b]-L[a]}).slice(0,5);
+  var h=top.length?top.map(function(k){return'<li><span class="sw" style="background:'+col(k)+'"></span><span><b>'+esc(BR[k].p)+'</b> · '+esc(W[k]||'')+' <span class="wsbt">'+(T[k]||'')+'</span></span></li>'}).join(''):'<li>Press Play or move the picture. The areas you use light up here.</li>';if(ul.innerHTML!==h)ul.innerHTML=h}
+ function frame(ts){if(!panel||!panel.isConnected){on=false;return}var dt=Math.min(.1,Math.max(0,(ts-(last||ts))/1000));last=ts;var k2=Math.pow(.5,dt/.55),any=false;
+  BORD.forEach(function(k){L[k]=L[k]*k2<.003?0:L[k]*k2;if(L[k])any=true});paint();tick+=dt;if(tick>.2){tick=0;list()}
+  if(any)requestAnimationFrame(frame);else{on=false;list()}}
+ function wake(){if(on)return;on=true;last=0;requestAnimationFrame(frame)}
+ return{mount:mount,tone:tone,lit:lit};
+})();
 const PAT_RENDER = {clock: renderClock, bees: renderBees, slices: renderSlices, fractal: renderFractal};
 function renderPatterns(root, lang){
   const cur = PAT_RENDER[saved.patLesson] ? saved.patLesson : 'clock';
   root.append(el('div', {class:'sentpick'}, ...PAT_LESSONS.map(L => el('button', {class:'chip', 'aria-pressed': String(L.id === cur),
     onclick: () => { saved.patLesson = L.id; save(); stopSong(); render(); }}, L.label))));
   PAT_RENDER[cur](root, lang);
+  WSB.mount(root, cur);
 }
 
 function renderLangs(){
