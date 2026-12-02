@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* iphone-sound: lets sound play with the iPhone silent switch on, and wakes paused sound on the next tap */
+(function(){var w=window,d=document,n=navigator,N=w.AudioContext||w.webkitAudioContext;if(!N||N.__iphoneSound)return;
+var iOS=/iP(hone|od|ad)/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1),all=[],el=null;
+try{if(n.audioSession&&n.audioSession.type!=="playback")n.audioSession.type="playback"}catch(e){}
+function go(c){try{var p=c.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+function wake(){var live=[];for(var i=0;i<all.length;i++){var c=all[i];if(c.state==="closed")continue;live.push(c);if(c.state!=="running"&&!c.__held)go(c)}all=live;
+ if(iOS&&!n.audioSession&&all.length&&!d.hidden){try{if(!el){el=d.createElement("audio");el.src="ios-silence.wav";el.loop=true;el.preload="auto";el.setAttribute("playsinline","");el.setAttribute("x-webkit-airplay","deny")}if(el.paused){var q=el.play();if(q&&q.catch)q.catch(function(){})}}catch(e){}}}
+function A(o){var c=(o===undefined)?new N():new N(o),s=c.suspend,r=c.resume;
+ if(s)c.suspend=function(){c.__held=true;return s.apply(c,arguments)};
+ if(r)c.resume=function(){c.__held=false;return r.apply(c,arguments)};
+ all.push(c);go(c);return c}
+A.prototype=N.prototype;A.__iphoneSound=true;try{Object.setPrototypeOf(A,N)}catch(e){}
+w.AudioContext=A;if(w.webkitAudioContext)w.webkitAudioContext=A;
+["touchend","pointerup","click","keydown"].forEach(function(t){d.addEventListener(t,wake,true)});
+d.addEventListener("visibilitychange",function(){if(d.hidden){if(el)try{el.pause()}catch(e){}}else wake()});
+w.addEventListener("pageshow",wake);})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Steampunk Resonance</title>
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://4in7hld8hum.com/resonance.html">
+<meta name="description" content="How gears, ratios and vibrations build the music you hear. Tap the notes, turn the circle-of-fifths gear and hear why chords sound good.">
+<style>
+/* VOICE: a field engineer explaining to a sharp friend, with a kids switch that says it simpler
+   IDEA: the Steampunk Resonance poster, made live: every number on it can be tapped and heard
+   PICTURE: brass name plate with glowing tubes, a pressure gauge that reads the note you play, copper pipes framing each panel
+   COLOUR and TYPE: parchment and brass by day, smoked iron and brass by night; Georgia titles, system body; offline, no fonts loaded
+   LAYOUT: plate, note table, fifths gear, ratio gears, resonance and rhythm, word origins; single column on phones */
+:root{--bg:#f2e8d2;--bg2:#fbf6ea;--ink:#2b1e0e;--mute:#6a5638;--line:#c9b48a;--brass:#8a6516;--brass2:#c9a227;--copper:#a8582f;--tube:#1f9b63;--glow:#3fe39a;--plate:linear-gradient(180deg,#e9d39a,#c79f45 55%,#a57d2c);--plateInk:#2b1e0e;--panel:#fffaf0}
+:root[data-theme=dark]{--bg:#13110d;--bg2:#1c1913;--ink:#efe4cc;--mute:#b3a281;--line:#4a3d27;--brass:#d6b04a;--brass2:#c9a227;--copper:#d0844f;--tube:#2fb878;--glow:#62ffb4;--plate:linear-gradient(180deg,#c9a85a,#94702a 55%,#6e521c);--plateInk:#1a1208;--panel:#1d1a14}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#13110d;--bg2:#1c1913;--ink:#efe4cc;--mute:#b3a281;--line:#4a3d27;--brass:#d6b04a;--brass2:#c9a227;--copper:#d0844f;--tube:#2fb878;--glow:#62ffb4;--plate:linear-gradient(180deg,#c9a85a,#94702a 55%,#6e521c);--plateInk:#1a1208;--panel:#1d1a14}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip;transition:background .4s,color .4s}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style",serif}
+h2{font-size:clamp(24px,3.2vw,32px);line-height:1.12;margin:0 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px}
+a{color:var(--brass)}
+.sub{color:var(--mute);max-width:66ch}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+button.go{background:var(--brass);border-color:var(--brass);color:var(--bg)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* nav */
+nav.top{position:sticky;top:0;z-index:40;display:flex;gap:8px;justify-content:space-between;align-items:center;padding:10px max(4vw,16px);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top a.home{font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav.top .tg{display:flex;gap:8px}
+nav.top button{min-height:40px;font-size:14px;padding:0 12px}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.jump a{flex:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;text-decoration:none;font-size:14px}
+/* hero plate */
+.hero{padding:22px 0 6px}
+.plateRow{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center}
+.plate{position:relative;background:var(--plate);border-radius:14px;padding:16px 14px;text-align:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.18)}
+.plate::before,.plate::after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c8,#7a5a14 70%)}
+.plate::before{left:8px}.plate::after{right:8px}
+.plate h1{margin:0;color:var(--plateInk);font-size:clamp(30px,6vw,56px);line-height:1.05;letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.tube svg{width:52px;height:auto;display:block}
+.tube .bulb{fill:color-mix(in srgb,var(--glow) 16%,transparent);stroke:var(--brass);stroke-width:2}
+.tube .fil{stroke:var(--tube);stroke-width:2.5;fill:none;transition:stroke .2s,filter .2s}
+body.sing .tube .fil{stroke:var(--glow);filter:drop-shadow(0 0 5px var(--glow))}
+.lead{text-align:center;font:600 clamp(18px,2.6vw,22px)/1.35 Georgia,serif;margin:14px auto 0;max-width:30ch}
+/* gauge */
+.gaugeRow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin-top:16px}
+#gauge{width:150px;height:auto}
+.gaugeRead{font:700 26px/1 Georgia,serif;font-variant-numeric:tabular-nums}
+.gaugeRead small{display:block;font:14px/1.4 system-ui,sans-serif;color:var(--mute);margin-top:4px}
+/* pipes framed panel */
+section{padding:30px 0;border-top:1px solid var(--line)}
+.pipe{position:relative;border:6px solid transparent;border-radius:16px;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#e0a070,var(--copper) 30%,#6f3418 60%,var(--copper) 85%,#e0a070) border-box;padding:16px}
+.pipe::before{content:"";position:absolute;top:-6px;left:28px;width:26px;height:6px;background:linear-gradient(90deg,#6f3418,#e9b07d,#6f3418)}
+.grid{display:grid;gap:20px;margin-top:14px}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+/* note table */
+.ktog{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.note{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:8px 12px;min-height:58px;background:var(--bg2);border:1px solid var(--line);border-radius:10px}
+.note b{font:700 19px/1.1 Georgia,serif}
+.note span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.note.hit{border-color:var(--brass);box-shadow:inset 0 0 0 2px var(--brass2)}
+.formula{font:600 18px/1.4 Georgia,serif;background:var(--bg2);border-left:4px solid var(--brass);padding:10px 14px;border-radius:6px;margin:12px 0}
+.read{display:grid;gap:12px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card p:last-child{margin:0}
+.card h3{color:var(--brass)}
+/* fifths */
+#fifths{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+#fifths .lbl{cursor:pointer}
+#fifths .lbl circle{fill:var(--bg2);stroke:var(--brass);stroke-width:2;transition:fill .2s}
+#fifths .lbl text{fill:var(--ink);font:700 22px Georgia,serif;pointer-events:none}
+#fifths .lbl.sel circle{fill:var(--brass2)}
+#fifths .lbl.sel text{fill:#1a1208}
+.gearFill{fill:url(#brassG);stroke:#5c4310;stroke-width:1.5}
+.big{font:700 clamp(24px,3.6vw,32px)/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
+/* ratio gears */
+.ratios{display:grid;gap:8px}
+.ratio{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;padding:8px 14px;background:var(--bg2);border:1px solid var(--line);border-radius:10px}
+.ratio b{font:700 18px Georgia,serif}
+.ratio span{font:700 18px Georgia,serif;color:var(--brass);font-variant-numeric:tabular-nums}
+.ratio.sel{border-color:var(--brass);box-shadow:inset 0 0 0 2px var(--brass2)}
+#pair{width:100%;height:auto;display:block;background:var(--bg2);border-radius:12px;border:1px solid var(--line)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+label{font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center;flex:1 1 240px}
+input[type=range]{flex:1;height:44px;accent-color:var(--brass)}
+table.cents{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+table.cents th,table.cents td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+table.cents th:first-child,table.cents td:first-child{text-align:left}
+table.cents th{color:var(--mute);font-weight:600;font-size:13px}
+/* resonance */
+canvas{display:block;width:100%;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.truth{display:grid;gap:12px;margin-top:14px}
+@media(min-width:760px){.truth{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.truth div{border-left:4px solid var(--tube);padding:6px 0 6px 12px}
+.truth .idea{border-color:var(--copper)}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--tube);color:#fff;margin-bottom:4px}
+.idea .tag{background:var(--copper)}
+.beats{display:flex;gap:10px;margin-top:10px}
+.beats i{width:28px;height:28px;border-radius:50%;border:2px solid var(--brass);display:block;transition:background .08s}
+.beats i.on{background:var(--glow);box-shadow:0 0 10px var(--glow)}
+/* words */
+.words{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:14px}
+.word{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.word h3{font-size:20px;margin:0}
+.word .root{color:var(--brass);font-weight:600;font-size:14px;margin:2px 0 6px}
+.word p{margin:0;font-size:15px}
+/* kids switch */
+.kid{display:none}
+body.kids .kid{display:revert}
+body.kids .grown{display:none}
+footer{border-top:1px solid var(--line);padding:24px 0 46px;color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="top">
+  <a class="home" href="/">← The Humming of God</a>
+  <div class="tg"><button id="kidsBtn" type="button" aria-pressed="false">Kids version</button><button id="theme" type="button" aria-label="Switch light or dark">Dark</button></div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="plateRow">
+      <div class="tube" aria-hidden="true"><svg viewBox="0 0 52 110"><path class="bulb" d="M10 70 V30 a16 16 0 0 1 32 0 V70 Z"/><path class="fil" d="M20 66 V40 l6 -8 l6 8 V66 M20 50 h12 M20 58 h12"/><rect x="8" y="70" width="36" height="14" rx="3" fill="#7a5a14"/><path d="M16 84 v18 M26 84 v22 M36 84 v18" stroke="#7a5a14" stroke-width="3"/></svg></div>
+      <div class="plate"><h1>Steampunk Resonance</h1></div>
+      <div class="tube" aria-hidden="true"><svg viewBox="0 0 52 110"><path class="bulb" d="M10 70 V30 a16 16 0 0 1 32 0 V70 Z"/><path class="fil" d="M20 66 V40 l6 -8 l6 8 V66 M20 50 h12 M20 58 h12"/><rect x="8" y="70" width="36" height="14" rx="3" fill="#7a5a14"/><path d="M16 84 v18 M26 84 v22 M36 84 v18" stroke="#7a5a14" stroke-width="3"/></svg></div>
+    </div>
+    <p class="lead">How gears, ratios and vibrations build the music you hear.</p>
+    <div class="gaugeRow">
+      <svg id="gauge" viewBox="0 0 160 120" role="img" aria-label="Pressure gauge showing the frequency you last played">
+        <defs><radialGradient id="face" cx=".45" cy=".4"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#e3d6b6"/></radialGradient></defs>
+        <circle cx="80" cy="80" r="70" fill="#7a5a14"/><circle cx="80" cy="80" r="62" fill="url(#face)"/>
+        <g id="ticks"></g>
+        <path d="M80 80 L80 28" id="needle" stroke="#a8582f" stroke-width="4" stroke-linecap="round" style="transform-origin:80px 80px;transform:rotate(-120deg);transition:transform .5s cubic-bezier(.3,1.6,.5,1)"/>
+        <circle cx="80" cy="80" r="7" fill="#7a5a14"/>
+      </svg>
+      <div class="gaugeRead" aria-live="polite"><span id="gHz">— Hz</span><small id="gName">Tap any note to read it here</small></div>
+    </div>
+    <nav class="jump" aria-label="Sections"><a href="#numbers">The numbers</a><a href="#gear">Circle of fifths</a><a href="#chords">Why chords sound good</a><a href="#resonance">Resonance and rhythm</a><a href="#words">Where the words come from</a></nav>
+  </header>
+
+  <!-- 1 NUMBERS -->
+  <section id="numbers">
+    <h2>The numbers behind the note</h2>
+    <p class="sub grown">Each note is a frequency: how many times a second the air pushes back and forth. This poster tunes the A above middle C to 432 Hz. Most of the world tunes it to 440 Hz. Flip between them and the whole table slides together.</p>
+    <p class="sub kid">Every note is a number. The number tells you how many times the air wiggles every second. Tap a note to hear it.</p>
+    <div class="ktog" role="group" aria-label="Tuning"><button class="on" data-a4="432" type="button">A4 = 432 Hz (poster)</button><button data-a4="440" type="button">A4 = 440 Hz (standard)</button><button class="go" id="scaleBtn" type="button">▶ Play the scale</button></div>
+    <div class="pipe"><div class="notes" id="notes"></div></div>
+    <div class="grid">
+      <div>
+        <div class="formula grown">f = A4 × 2<sup>n/12</sup></div>
+        <div class="formula kid">Next note = this note × 1.06</div>
+        <p class="grown">n is how many half steps you are from A. Each half step multiplies by the twelfth root of 2, about 1.0595. Twelve of them multiply by exactly 2, which is the octave: C 256.87 doubles to C5 513.74.</p>
+        <p class="kid">Go up one key and the number grows a little. Go up twelve keys and the number doubles. That's called an octave, and it sounds like the same note, only higher.</p>
+      </div>
+      <div class="read">
+        <div class="card grown"><h3>Checked</h3><p>Every number on the poster matches equal temperament at A4 = 432 Hz, to two decimals.</p></div>
+        <div class="card grown"><h3>432 or 440?</h3><p>440 Hz is the international standard (ISO 16, 1975). 432 Hz is a real tuning some musicians choose. Both are just a starting point; the math between the notes is the same.</p></div>
+        <div class="card kid"><h3>Try it</h3><p>Tap C, then tap C5. Can you hear they're the same note, one higher?</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 GEAR -->
+  <section id="gear">
+    <h2>The circle of fifths is a gear</h2>
+    <p class="sub grown">Go up a fifth (seven half steps) twelve times and you visit every note once and land back home. Lay those twelve stops around a wheel, 30° apart, and neighbours share the most notes. Tap a note, or turn the gear one tooth at a time.</p>
+    <p class="sub kid">Twelve notes sit around a big gear. Each turn jumps to a note that sounds good with the last one. Twelve turns and you're back where you started.</p>
+    <div class="grid">
+      <div>
+        <svg id="fifths" viewBox="0 0 520 520" role="group" aria-label="Circle of fifths gear. Tap a note to hear it.">
+          <defs>
+            <radialGradient id="brassG" cx=".4" cy=".35"><stop offset="0" stop-color="#f3d98a"/><stop offset=".55" stop-color="#c49a3c"/><stop offset="1" stop-color="#7a5a14"/></radialGradient>
+          </defs>
+          <g id="bigGear" style="transform-origin:260px 260px;transition:transform .7s cubic-bezier(.3,1.3,.5,1)"></g>
+          <g id="arm" style="transform-origin:260px 260px;transition:transform .7s cubic-bezier(.3,1.3,.5,1)"><path d="M260 260 L260 92" stroke="#a8582f" stroke-width="7" stroke-linecap="round"/><path d="M250 100 L260 78 L270 100 Z" fill="#a8582f"/></g>
+          <circle cx="260" cy="260" r="22" fill="url(#brassG)" stroke="#5c4310" stroke-width="2"/><circle cx="260" cy="260" r="6" fill="#5c4310"/>
+          <g id="labels"></g>
+        </svg>
+        <div class="ctl" style="justify-content:center"><button id="turn" class="go" type="button">⟳ Turn one tooth</button><button id="spin12" type="button">Turn all twelve</button></div>
+      </div>
+      <div class="read">
+        <div class="card"><h3>Now playing</h3><p class="big" id="fNote">C</p><p id="fInfo" style="margin:0">Tap a note on the gear.</p></div>
+        <div class="card grown"><h3>The leftover</h3><p>A pure fifth is 3:2. Twelve pure fifths overshoot seven octaves by about 1.36%, a gap called the Pythagorean comma (23.5 cents). Piano tuning shaves each fifth by 2 cents so the gear closes. That's why the table above is "equal temperament".</p></div>
+        <div class="card kid"><h3>Look closer</h3><p>Notes next to each other on the gear make friends. C and G sound great together. C and F# sound spooky.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 CHORDS -->
+  <section id="chords">
+    <h2>Why chords sound good</h2>
+    <p class="sub grown">Two notes blend when their frequencies make a simple ratio. In a fifth, the top note wiggles 3 times while the bottom wiggles 2, so their waves line up again and again. A gear pair does the same thing with teeth.</p>
+    <p class="sub kid">Two notes sound nice together when their numbers fit like puzzle pieces. 3 and 2 fit. Watch the gears: the little one goes around 3 times while the big one goes around 2.</p>
+    <div class="grid">
+      <div>
+        <svg id="pair" viewBox="0 0 560 300" role="img" aria-label="Two meshing gears turning at the selected ratio"></svg>
+        <p id="pairTxt" style="margin:8px 0 0" aria-live="polite"></p>
+        <div class="ctl"><button id="hearPure" class="go" type="button">▶ Hear the pure ratio</button><button id="hearPiano" type="button">▶ Hear it piano-tuned</button></div>
+      </div>
+      <div>
+        <div class="ratios" id="ratios"></div>
+        <div class="card grown" style="margin-top:12px">
+          <h3>Pure versus piano</h3>
+          <table class="cents"><thead><tr><th>Interval</th><th>Pure</th><th>Piano</th><th>Off by</th></tr></thead><tbody id="cents"></tbody></table>
+          <p class="sub" style="margin:8px 0 0">Cents: 100 to a half step. Thirds drift most, which is why a piano's major third has a slight shimmer. Play both buttons on 5:4 to hear it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 RESONANCE AND RHYTHM -->
+  <section id="resonance">
+    <h2>Resonance and rhythm</h2>
+    <p class="sub"><b>Resonance:</b> bodies vibrate in sympathy. <b>Rhythm:</b> it measures the flow of time.</p>
+    <div class="grid">
+      <div>
+        <h3>Push it at its own note</h3>
+        <p class="grown">Everything that can wiggle has a natural frequency. Push it at that frequency and each push adds to the last, so it swings big. Push off-beat and the pushes fight. This resonator is tuned to 432 Hz.</p>
+        <p class="kid">A swing goes highest when you push at just the right moment. Sound works the same way. Slide until the bar gets tall.</p>
+        <canvas id="res" height="230" aria-label="Resonance curve with a marker at the push frequency"></canvas>
+        <div class="ctl"><label for="drive">Push at <b id="dHz" style="color:var(--ink);font-variant-numeric:tabular-nums">300 Hz</b><input type="range" id="drive" min="216" max="864" value="300"></label><button id="dHear" class="go" type="button">▶ Hear it</button></div>
+      </div>
+      <div>
+        <h3>Keep the beat</h3>
+        <p class="grown">Rhythm is time cut into equal pieces. Beats per minute turn into seconds with one division: 60 ÷ BPM. At 120 BPM each beat lasts half a second.</p>
+        <p class="kid">Rhythm is the clock inside music. Count along: one, two, three, four.</p>
+        <div class="card"><p class="big" id="bpmOut">90 BPM</p><p id="beatLen" style="margin:0">each beat = 0.667 s</p>
+          <div class="beats" id="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+        <div class="ctl"><label for="bpm">Tempo<input type="range" id="bpm" min="40" max="180" value="90"></label><button id="metro" class="go" type="button">▶ Start</button></div>
+      </div>
+    </div>
+    <div class="truth">
+      <div><span class="tag">Proven</span><p class="grown">Sympathetic resonance is real physics: sing near a piano with the pedal down and the strings tuned to your note ring back. Bridges, wine glasses and radio tuners all work by it.</p><p class="kid">Hum near a guitar and its strings can hum back. That's real, and you can try it.</p></div>
+      <div class="idea grown"><span class="tag">Idea, not proven</span><p>Claims that 432 Hz heals the body or matches a "frequency of the universe" have no solid evidence behind them. Enjoy it as a tuning choice; don't treat it as medicine.</p></div>
+    </div>
+  </section>
+
+  <!-- 5 WORDS -->
+  <section id="words">
+    <h2>Where the words come from</h2>
+    <p class="sub">Most music words are Latin or Greek. Knowing the root tells you what the word means.</p>
+    <div class="words" id="wordList"></div>
+  </section>
+
+  <footer>Built for <a href="/">The Humming of God</a> · See also <a href="octaves.html">The first hum</a>, <a href="wave-family.html">The Wave Family</a>, <a href="https://mathbeatsstudio.com">Math Beats Studio</a> and <a href="mathbeatsstudio/word-songs.html">Word Passport</a>. Original steampunk art drawn in code. Works offline.</footer>
+</div>
+
+<script>
+{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* theme: light is the default */
+const root=document.documentElement,tb=$('#theme');
+const isDark=()=>root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+const t0=store.get('sr-theme');if(t0)root.dataset.theme=t0;
+const syncT=()=>tb.textContent=isDark()?'Light':'Dark';
+tb.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';store.set('sr-theme',root.dataset.theme);syncT()};syncT();
+
+/* kids switch */
+const kb=$('#kidsBtn');let onKids=()=>{};
+const setKids=on=>{document.body.classList.toggle('kids',on);kb.classList.toggle('on',on);kb.setAttribute('aria-pressed',on);kb.textContent=on?'Grown-up version':'Kids version';store.set('sr-kids',on?'1':'0');onKids()};
+kb.onclick=()=>setKids(!document.body.classList.contains('kids'));setKids(store.get('sr-kids')==='1');
+
+/* audio */
+let actx=null,master=null,singT=0;
+function ac(){try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;actx=new A();master=actx.createGain();master.gain.value=.55;const c=actx.createDynamicsCompressor();master.connect(c);c.connect(actx.destination)}if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
+function tone(f,t,d,g=.22,type='triangle'){const o=actx.createOscillator(),v=actx.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(master);o.start(t);o.stop(t+d+.05)}
+function sing(ms){document.body.classList.add('sing');clearTimeout(singT);singT=setTimeout(()=>document.body.classList.remove('sing'),ms)}
+
+/* gauge: 200 to 560 Hz across 240 degrees */
+{let o='';for(let i=0;i<=9;i++){const a=(-120+i*240/9)*Math.PI/180,x1=80+52*Math.sin(a),y1=80-52*Math.cos(a),x2=80+60*Math.sin(a),y2=80-60*Math.cos(a);o+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#5c4310" stroke-width="${i%3?1.5:3}"/>`}
+o+=`<text x="80" y="108" text-anchor="middle" font-size="11" fill="#5c4310" font-family="Georgia,serif">Hz</text>`;$('#ticks').innerHTML=o}
+function gauge(f,name){const a=-120+Math.max(0,Math.min(1,(f-200)/360))*240;$('#needle').style.transform=`rotate(${a}deg)`;$('#gHz').textContent=f.toFixed(2)+' Hz';$('#gName').textContent=name}
+
+/* 1 note table */
+const NAMES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B','C5'];
+let A4=432;
+const freq=i=>A4*Math.pow(2,(i-9)/12);
+const notesEl=$('#notes');
+NAMES.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.className='note';b.dataset.i=i;b.innerHTML=`<b>${n}</b><span></span>`;b.onclick=()=>playNote(i);notesEl.appendChild(b)});
+function fillNotes(){$$('#notes .note').forEach(b=>b.querySelector('span').textContent=freq(+b.dataset.i).toFixed(2)+' Hz')}
+function playNote(i,when){if(!ac())return;const f=freq(i);tone(f,when||actx.currentTime,1.3);gauge(f,NAMES[i]+(A4===432?' · A4 = 432 tuning':' · A4 = 440 tuning'));sing(900);const b=$$('#notes .note')[i];b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),500)}
+$$('[data-a4]').forEach(b=>b.onclick=()=>{A4=+b.dataset.a4;$$('[data-a4]').forEach(x=>x.classList.toggle('on',x===b));fillNotes();pickFifth(fk,false);pairText()});
+$('#scaleBtn').onclick=()=>{if(!ac())return;[0,2,4,5,7,9,11,12].forEach((i,k)=>setTimeout(()=>playNote(i),k*330))};
+fillNotes();
+
+/* gear outline */
+function gearD(cx,cy,teeth,rOut,rRoot){const s=2*Math.PI/teeth;let d='';for(let k=0;k<teeth;k++){const a=k*s,pts=[[a-s*.5,rRoot],[a-s*.22,rRoot],[a-s*.13,rOut],[a+s*.13,rOut],[a+s*.22,rRoot]];pts.forEach(([t,r],j)=>{const x=cx+r*Math.sin(t),y=cy-r*Math.cos(t);d+=(k===0&&j===0?'M':'L')+x.toFixed(1)+' '+y.toFixed(1)})}return d+'Z'}
+function spokes(cx,cy,r,n,w){let d='';for(let k=0;k<n;k++){const a=k*2*Math.PI/n;d+=`<line x1="${cx}" y1="${cy}" x2="${(cx+r*Math.sin(a)).toFixed(1)}" y2="${(cy-r*Math.cos(a)).toFixed(1)}" stroke="#7a5a14" stroke-width="${w}" stroke-linecap="round"/>`}return d}
+function gearSVG(cx,cy,teeth,rOut,rRoot){return `<path class="gearFill" d="${gearD(cx,cy,teeth,rOut,rRoot)}"/><circle cx="${cx}" cy="${cy}" r="${(rRoot*.78).toFixed(1)}" fill="none" stroke="#5c4310" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${(rRoot*.7).toFixed(1)}" style="fill:var(--bg2);opacity:.85"/>${spokes(cx,cy,rRoot*.7,6,Math.max(5,rRoot*.09))}`}
+
+/* 2 circle of fifths */
+const CIRCLE=['C','G','D','A','E','B','F#','Db','Ab','Eb','Bb','F'];
+const IDX={C:0,'C#':1,Db:1,D:2,Eb:3,E:4,F:5,'F#':6,G:7,Ab:8,A:9,Bb:10,B:11};
+$('#bigGear').innerHTML=gearSVG(260,260,48,175,160);
+{let o='';CIRCLE.forEach((n,k)=>{const a=k*Math.PI/6,x=260+214*Math.sin(a),y=260-214*Math.cos(a);o+=`<g class="lbl" data-k="${k}" tabindex="0" role="button" aria-label="Play ${n}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="27"/><text x="${x.toFixed(1)}" y="${(y+8).toFixed(1)}" text-anchor="middle">${n.replace('b','♭').replace('#','♯')}</text></g>`});$('#labels').innerHTML=o}
+let fk=0,turns=0;
+function pickFifth(k,play=true){fk=(k%12+12)%12;$$('#labels .lbl').forEach(g=>g.classList.toggle('sel',+g.dataset.k===fk));$('#arm').style.transform=`rotate(${fk*30+turns*360}deg)`;$('#bigGear').style.transform=`rotate(${-(fk*30+turns*360)*.5}deg)`;
+const n=CIRCLE[fk],i=IDX[n],prev=CIRCLE[(fk+11)%12];$('#fNote').textContent=n.replace('b','♭').replace('#','♯')+' · '+freq(i).toFixed(2)+' Hz';
+$('#fInfo').textContent=fk===0?'Home. Every turn from here climbs a fifth, then folds back into this octave.':`${n} sits one fifth above ${prev}. A pure fifth is 3:2; the piano-tuned one is 2 cents narrower.`;
+if(play&&ac()){const t=actx.currentTime;tone(freq(i),t,1.4);const pi=IDX[prev];if(fk!==0){tone(freq(pi),t,1.4,.14)}gauge(freq(i),n+' on the fifths gear');sing(1000)}}
+$$('#labels .lbl').forEach(g=>{g.onclick=()=>pickFifth(+g.dataset.k);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickFifth(+g.dataset.k)}}});
+$('#turn').onclick=()=>{if(fk===11)turns++;pickFifth(fk+1)};
+let spinT=[];$('#spin12').onclick=()=>{spinT.forEach(clearTimeout);spinT=[];for(let s=1;s<=12;s++)spinT.push(setTimeout(()=>{if(fk===11)turns++;pickFifth(fk+1)},s*520))};
+pickFifth(0,false);
+
+/* 3 ratios with gear pair */
+const R=[{n:'Octave',p:2,q:1,s:12,t:[20,10]},{n:'Fifth',p:3,q:2,s:7,t:[18,12]},{n:'Fourth',p:4,q:3,s:5,t:[16,12]},{n:'Major third',p:5,q:4,s:4,t:[20,16]},{n:'Minor third',p:6,q:5,s:3,t:[18,15]}];
+const KID={Octave:'Same note, higher. The little gear spins twice as fast.',Fifth:'The power chord in rock songs. Super strong.',Fourth:'Sounds like "Here comes the bride".',"Major third":'Happy and bright.',"Minor third":'A little sad or mysterious.'};
+const rEl=$('#ratios');let cur=1;
+R.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.className='ratio';b.innerHTML=`<b>${r.n}</b><span>${r.p}:${r.q}</span>`;b.onclick=()=>{pickRatio(i);hear(true)};rEl.appendChild(b)});
+$('#cents').innerHTML=R.map(r=>{const pure=1200*Math.log2(r.p/r.q),pia=r.s*100,d=pia-pure;return `<tr><td>${r.n}</td><td>${pure.toFixed(2)}</td><td>${pia}</td><td>${(d>0?'+':'')+d.toFixed(2)}</td></tr>`}).join('');
+const MOD=8.5;let g1,g2,ang=0,last=0,gr;
+function pickRatio(i){cur=i;const r=R[i];$$('.ratio').forEach((b,k)=>b.classList.toggle('sel',k===i));
+const [tBig,tSmall]=r.t,rb=tBig*MOD/2,rs=tSmall*MOD/2,cy=150,cxB=280-(rb+rs)/2,cxS=cxB+rb+rs;
+gr={tBig,tSmall,c:270-(360/tSmall)*(0.5-tBig/4)};
+$('#pair').innerHTML=`<defs><radialGradient id="brassH" cx=".4" cy=".35"><stop offset="0" stop-color="#f3d98a"/><stop offset=".55" stop-color="#c49a3c"/><stop offset="1" stop-color="#7a5a14"/></radialGradient></defs>
+<g id="gB" style="transform-origin:${cxB}px ${cy}px">${gearSVG(cxB,cy,tBig,rb+MOD*.55,rb-MOD*.6).replace(/url\(#brassG\)/g,'url(#brassH)')}<circle cx="${cxB}" cy="${cy-rb*.45}" r="6" fill="#a8582f"/></g>
+<g id="gS" style="transform-origin:${cxS}px ${cy}px">${gearSVG(cxS,cy,tSmall,rs+MOD*.55,rs-MOD*.6)}<circle cx="${cxS}" cy="${cy-rs*.45}" r="6" fill="#a8582f"/></g>
+<circle cx="${cxB}" cy="${cy}" r="9" fill="#5c4310"/><circle cx="${cxS}" cy="${cy}" r="9" fill="#5c4310"/>
+<text x="${cxB}" y="290" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="currentColor">low note · ${tBig} teeth</text><text x="${cxS}" y="290" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="currentColor">high note · ${tSmall} teeth</text>`;
+$('#pair').style.color='var(--ink)';g1=$('#gB');g2=$('#gS');ang=0;pairText();draw()}
+function pairText(){const r=R[cur],low=freq(0);$('#pairTxt').innerHTML=document.body.classList.contains('kids')?`<b>${r.n} ${r.p}:${r.q}.</b> ${KID[r.n]}`:`<b>${r.n} ${r.p}:${r.q}.</b> On C ${low.toFixed(2)} Hz the pure top note is ${(low*r.p/r.q).toFixed(2)} Hz; the piano gives ${(low*Math.pow(2,r.s/12)).toFixed(2)} Hz. The small gear turns ${r.p} times for every ${r.q} turns of the big one.`}
+/* big gear turns +a; small turns -a*tBig/tSmall, offset so a gap sits where a big tooth meets it */
+function draw(){if(!g1)return;g1.style.transform=`rotate(${ang}deg)`;g2.style.transform=`rotate(${gr.c-ang*gr.tBig/gr.tSmall}deg)`}
+function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;if(!RM&&!document.hidden){ang+=dt*.018;draw()}requestAnimationFrame(loop)}
+function hear(pure){if(!ac())return;const r=R[cur],low=freq(0),hi=pure?low*r.p/r.q:low*Math.pow(2,r.s/12),t=actx.currentTime;tone(low,t,2.4,.2,'sine');tone(hi,t,2.4,.2,'sine');tone(low,t+2.6,.9,.16);tone(hi,t+3.0,.9,.16);gauge(hi,r.n+(pure?' · pure ':' · piano ')+r.p+':'+r.q);sing(2400)}
+$('#hearPure').onclick=()=>hear(true);$('#hearPiano').onclick=()=>hear(false);
+pickRatio(1);requestAnimationFrame(loop);onKids=pairText;
+
+/* 4 resonance curve */
+const F0=432,ZETA=.06;
+const amp=f=>{const r=f/F0;return 1/Math.sqrt((1-r*r)**2+(2*ZETA*r)**2)};
+const AMAX=amp(F0*Math.sqrt(1-2*ZETA*ZETA));
+const cv=$('#res'),dr=$('#drive');let ph=0;
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),h=+cv.getAttribute('height');cv.width=Math.max(1,r.width*d);cv.height=h*d;cv.style.height=h+'px';const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,h]}
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim()||'#888';
+function drawRes(){const [x,W,H]=fit(),f=+dr.value,lo=216,hi=864,px=v=>14+(Math.log(v/lo)/Math.log(hi/lo))*(W-28),py=a=>H-28-(a/AMAX)*(H-92);
+x.strokeStyle=css('--line');x.lineWidth=1;x.beginPath();x.moveTo(14,H-28);x.lineTo(W-14,H-28);x.stroke();
+x.fillStyle=css('--mute');x.font='12px system-ui';x.textAlign='center';[216,300,432,600,864].forEach(v=>x.fillText(v+' Hz',px(v),H-10));
+x.strokeStyle=css('--copper');x.lineWidth=2.5;x.beginPath();for(let i=0;i<=200;i++){const v=lo*Math.pow(hi/lo,i/200),X=px(v),Y=py(amp(v));i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
+const a=amp(f),X=px(f),Y=py(a);x.strokeStyle=css('--brass');x.setLineDash([4,4]);x.beginPath();x.moveTo(X,H-28);x.lineTo(X,Y);x.stroke();x.setLineDash([]);
+/* little mass on a spring bobbing with the response */
+const s=Math.sin(ph)*Math.min(26,4+22*a/AMAX);x.strokeStyle=css('--mute');x.lineWidth=1.5;x.beginPath();x.moveTo(X,8);for(let k=1;k<=8;k++)x.lineTo(X+(k%2?6:-6),8+k*(24+s)/8);x.lineTo(X,8+24+s);x.stroke();
+x.fillStyle=css('--glow');x.beginPath();x.arc(X,40+s,9,0,7);x.fill();x.strokeStyle=css('--brass');x.stroke();
+x.fillStyle=css('--ink');x.textAlign=X>W/2?'right':'left';x.font='600 14px system-ui';x.fillText(Math.round(100*a/AMAX)+'% swing',X+(X>W/2?-14:14),Y-6)}
+function resLoop(){ph+=+dr.value/432*.35;drawRes();if(!RM)requestAnimationFrame(resLoop)}
+dr.oninput=()=>{$('#dHz').textContent=dr.value+' Hz';if(RM)drawRes()};
+$('#dHear').onclick=()=>{if(!ac())return;const f=+dr.value,g=.04+.3*amp(f)/AMAX;tone(f,actx.currentTime,1.6,g,'sine');gauge(f,'push frequency · '+Math.round(100*amp(f)/AMAX)+'% swing');sing(1200)};
+addEventListener('resize',drawRes);resLoop();
+
+/* rhythm */
+const bpm=$('#bpm');let mt=null,beat=0;
+const setB=()=>{$('#bpmOut').textContent=bpm.value+' BPM';$('#beatLen').textContent='each beat = '+(60/bpm.value).toFixed(3)+' s'};
+function tick(){const on=$$('#beats i');on.forEach((b,k)=>b.classList.toggle('on',k===beat%4));if(ac()){tone(beat%4?A4*1.5:A4*2,actx.currentTime,.09,beat%4?.18:.26,'square')}beat++;mt=setTimeout(tick,60000/bpm.value)}
+$('#metro').onclick=e=>{if(mt){clearTimeout(mt);mt=null;e.target.textContent='▶ Start';$$('#beats i').forEach(b=>b.classList.remove('on'))}else{beat=0;e.target.textContent='■ Stop';tick()}};
+bpm.oninput=setB;setB();
+
+/* 5 words */
+const W=[
+['Resonance','Latin resonare: re- "again" + sonare "to sound"','To sound again. A string that resonates echoes a note back.','A sound that comes back again.'],
+['Frequency','Latin frequentia "a crowd", from frequens "crowded, often"','How often something happens. 432 Hz means 432 times every second.','How often. Lots of wiggles = high note.'],
+['Harmony','Greek harmonia "a joining, a fitting together"','Notes joined so they fit. Builders used the same word for a tight joint.','Notes that fit together like puzzle pieces.'],
+['Octave','Latin octava "eighth", from octo "eight"','The eighth note of the scale: C D E F G A B C. Same as octopus and October (once the 8th month).','Eight steps up. Octopus has eight arms too.'],
+['Rhythm','Greek rhythmos "measured flow", from rhein "to flow"','A flow cut into equal measures, like water ticking through a clock.','Music flowing in steady steps.'],
+['Ratio','Latin ratio "a reckoning, a counting", from reri "to think"','A count of one thing against another: 3 to 2.','Comparing two numbers, like 3 to 2.'],
+['Sympathy','Greek sympatheia: syn "together" + pathos "feeling"','Feeling together. Two strings in sympathy vibrate together.','Feeling the same thing together.'],
+['Vibrate','Latin vibrare "to shake, to quiver"','To shake back and forth fast. Every sound starts as a vibration.','To shake really fast.']];
+$('#wordList').innerHTML=W.map(([w,r,g,k])=>`<div class="word"><h3>${w}</h3><p class="root">${r}</p><p class="grown">${g}</p><p class="kid">${k}</p></div>`).join('');
+}
+</script>
+</body>
+</html>
