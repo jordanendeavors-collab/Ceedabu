@@ -307,28 +307,6 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
 <div class="sheet" id="sheet" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheetBox"></div></div>
 
 <!-- RE-CORE:START -->
-<script id="mbSoundFix">/* Math Beats phone sound fix: wakes every audio context on a real tap, plays through the iPhone silent switch, resumes after calls and app switches */
-(function(){
- var C=window.AudioContext||window.webkitAudioContext;if(!C||window.__mbSnd)return;window.__mbSnd=1;
- try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
- var all=[],iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),el=null,pill=null;
- try{var K=class extends C{constructor(o){super(o);all.push(this);try{this.addEventListener("statechange",chk)}catch(e){}}};window.AudioContext=K;if(window.webkitAudioContext)window.webkitAudioContext=K}catch(e){}
- function silent(){var n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=function(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
-  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
-  return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
- function wake(){
-  all.forEach(function(c){if(c.state==="closed")return;if(c.state!=="running"){try{var p=c.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
-   try{var s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}});
-  if(iOS&&!navigator.audioSession&&all.length){try{if(!el){el=document.createElement("audio");el.src=silent();el.loop=true;el.setAttribute("playsinline","");el.setAttribute("x-webkit-airplay","deny");el.preload="auto"}var q=el.play();if(q&&q.catch)q.catch(function(){})}catch(e){}}
-  setTimeout(chk,700)}
- function chk(){var bad=all.some(function(c){return c.state!=="running"&&c.state!=="closed"});
-  if(bad&&!document.hidden&&used){if(!pill){pill=document.createElement("button");pill.type="button";pill.textContent="♪ Tap to turn the sound on";pill.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;padding:12px 18px;border-radius:999px;border:0;background:#d4a640;color:#111;font:600 16px Calibri,Arial,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35)");pill.addEventListener("click",function(){wake()});document.body.appendChild(pill)}pill.style.display="block"}
-  else if(pill)pill.style.display="none"}
- var used=false;function go(){used=true;wake()}
- ["touchend","pointerup","click","keydown"].forEach(function(t){document.addEventListener(t,go,true);window.addEventListener(t,go,false)});
- document.addEventListener("visibilitychange",function(){if(document.hidden){if(el)try{el.pause()}catch(e){}}else if(used)wake()});
- window.addEventListener("pageshow",function(){if(used)wake()});
-})();</script>
 <script>
 /* ===== RE Return core v1 =====
    One small, offline spaced-review engine shared by every learning site.
