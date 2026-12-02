@@ -92,6 +92,7 @@ details.song summary{cursor:pointer;font-weight:700;color:var(--gold)}
   <div class="stagebar">
     <button id="bLights" class="act">Lights</button>
     <button id="b8d">8D swirl</button>
+    <button id="bMap" class="act" aria-pressed="true" title="Show or hide the star map and the Riemann zeros chart">Star map</button>
     <select id="aspect"><option value="0">16:9</option><option value="1">1:1</option><option value="2">4:5</option></select>
     <label><input type="checkbox" id="hd"> HD</label>
     <button id="bBody">Body map</button>
@@ -919,6 +920,8 @@ $("#dnaCopy4").onclick=function(){var an=dnaAnalyze(dnaClean());copyTxt(an.orfs.
 $("#dnaCopy5").onclick=function(){copyTxt(dnaPlay().q,"this section")};
 $("#dnaPair").onchange=function(){S.dnaPair=this.checked;save()};dnaRender();
 $("#bLights").onclick=function(){S.lights=!S.lights;this.classList.toggle("act",S.lights)};
+var showMap=lsGet("mbmap")!=="off";function mapBtn(){var b=$("#bMap");b.classList.toggle("act",showMap);b.setAttribute("aria-pressed",showMap?"true":"false")}mapBtn();
+$("#bMap").onclick=function(){showMap=!showMap;lsSet("mbmap",showMap?"on":"off");mapBtn();msg(showMap?"Star map on.":"Star map off. The stars still play; only the chart is hidden.")};
 $("#b8d").onclick=function(){S.eightD=!S.eightD;this.classList.toggle("act",S.eightD);S.tracks.forEach(apply8d);save();if(S.eightD)msg("8D swirl on. Use headphones.")};
 $("#aspect").onchange=function(){S.aspect=+this.value;sizeStage();save()};
 $("#hd").onchange=function(){S.hd=this.checked;sizeStage();save()};
@@ -1031,7 +1034,7 @@ function drawStage(tm){
    c.setTransform(1,0,0,1,0,0);
    c.setLineDash([10*u,70*u]);c.lineDashOffset=-tm*90*u*(1+e);c.lineWidth=(1.8+e*1.4)*u;c.strokeStyle="hsla("+hue+",100%,80%,"+(.18+e*.4)+")";c.stroke(path);c.setLineDash([])}
  }
- c.globalAlpha=1;if(S.body)drawBody(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="chain"}))drawChain(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="chladni"}))drawChladni(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="zeta"}))drawZeta(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="stars"}))drawStars(c,W,H,u,tm);drawLyrics(c,W,H,u,tm);
+ c.globalAlpha=1;if(S.body)drawBody(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="chain"}))drawChain(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="chladni"}))drawChladni(c,W,H,u,tm);if(showMap&&S.tracks.some(function(t){return t.voice==="zeta"}))drawZeta(c,W,H,u,tm);if(showMap&&S.tracks.some(function(t){return t.voice==="stars"}))drawStars(c,W,H,u,tm);drawLyrics(c,W,H,u,tm);
  if(recording){
   c.globalCompositeOperation="source-over";c.fillStyle="rgba(255,255,255,.85)";c.font=(15*u)+"px Calibri,Arial,sans-serif";c.textAlign="left";c.fillText("Math Beats Studio · music and sonification, not a proof",14*u,H-14*u);c.textAlign="right";c.fillText("mathbeatsstudio.com",W-14*u,H-14*u);c.textAlign="left"}}
 
