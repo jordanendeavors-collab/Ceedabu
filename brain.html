@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* iphone-sound: lets sound play with the iPhone silent switch on, and wakes paused sound on the next tap */
+(function(){var w=window,d=document,n=navigator,N=w.AudioContext||w.webkitAudioContext;if(!N||N.__iphoneSound)return;
+var iOS=/iP(hone|od|ad)/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1),all=[],el=null;
+try{if(n.audioSession&&n.audioSession.type!=="playback")n.audioSession.type="playback"}catch(e){}
+function go(c){try{var p=c.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+function wake(){var live=[];for(var i=0;i<all.length;i++){var c=all[i];if(c.state==="closed")continue;live.push(c);if(c.state!=="running"&&!c.__held)go(c)}all=live;
+ if(iOS&&!n.audioSession&&all.length&&!d.hidden){try{if(!el){el=d.createElement("audio");el.src="ios-silence.wav";el.loop=true;el.preload="auto";el.setAttribute("playsinline","");el.setAttribute("x-webkit-airplay","deny")}if(el.paused){var q=el.play();if(q&&q.catch)q.catch(function(){})}}catch(e){}}}
+function A(o){var c=(o===undefined)?new N():new N(o),s=c.suspend,r=c.resume;
+ if(s)c.suspend=function(){c.__held=true;return s.apply(c,arguments)};
+ if(r)c.resume=function(){c.__held=false;return r.apply(c,arguments)};
+ all.push(c);go(c);return c}
+A.prototype=N.prototype;A.__iphoneSound=true;try{Object.setPrototypeOf(A,N)}catch(e){}
+w.AudioContext=A;if(w.webkitAudioContext)w.webkitAudioContext=A;
+["touchend","pointerup","click","keydown"].forEach(function(t){d.addEventListener(t,wake,true)});
+d.addEventListener("visibilitychange",function(){if(d.hidden){if(el)try{el.pause()}catch(e){}}else wake()});
+w.addEventListener("pageshow",wake);})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Brain Music Maker · 4in7hld8hum</title>
 <meta name="description" content="Play piano, beats, waves and radio signals and watch the brain areas research links to each one light up.">
