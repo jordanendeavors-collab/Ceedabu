@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemstone Studio</title>
+<meta name="description" content="Gems and rocks you can hear. Each stone's color becomes a note, its crystal shape becomes a beat, and a song grows the crystal on screen. Real facts, honest labels.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://4in7hld8hum.com/gems.html">
+<style>
+:root{--bg:#ffffff;--ink:#121722;--mute:#5a6372;--line:#e1e5ec;--card:#f4f6f9;--acc:#b0306a;--gold:#a8780c;
+  --sci:#1d5fb8;--art:#a8780c;--trad:#7b3fb0;--good:#1f8a4c;--bad:#c62828;color-scheme:light}
+:root[data-theme=dark]{--bg:#0e1117;--ink:#eef0f4;--mute:#9aa3b2;--line:#283040;--card:#171c26;--acc:#ff6fa8;--gold:#e0b04a;
+  --sci:#7fb2ff;--art:#e0b04a;--trad:#c49bff;--good:#5fd38f;--bad:#ff7b7b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Calibri,Carlito,"Segoe UI",system-ui,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3.2vw,44px) max(4vw,16px);max-width:1280px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1,h2,h3{font-family:Cambria,Georgia,"Times New Roman",serif}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0}
+h2{font-size:clamp(22px,3vw,28px);margin:0 0 6px}
+h3{margin:0}
+.sub{color:var(--mute);margin:6px 0 0;max-width:64ch}
+a{color:var(--acc)}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+select{padding:0 10px;max-width:100%}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button[disabled]{opacity:.5;cursor:default}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;border-radius:999px;padding:3px 10px;border:1.5px solid currentColor;white-space:nowrap}
+.t-sci{color:var(--sci)}.t-art{color:var(--art)}.t-trad{color:var(--trad)}
+.filters{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:thin}
+.chips button{flex:none;display:flex;align-items:center;gap:7px}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;flex:none;border:1px solid rgba(128,128,128,.5)}
+.main{display:grid;gap:18px;margin-top:8px}
+@media(min-width:920px){.main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.fig{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(120% 100% at 50% 30%,#1a2140 0%,#070a14 72%);aspect-ratio:4/3;max-height:70vh;width:100%}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.status{min-height:26px;margin-top:8px;color:var(--mute);font-size:15px}
+.status b{color:var(--acc)}
+.panel{background:var(--card);border-radius:16px;padding:16px 16px 6px}
+.panel h3{font-size:28px;line-height:1.1}
+.of{color:var(--mute);margin:2px 0 10px}
+.row{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.row dt{color:var(--mute);font-size:14px;padding-top:2px}
+.row dd{margin:0}
+.row dd small{display:block;color:var(--mute);font-size:14px}
+.mini{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-right:6px}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:22px}
+.eq{font-family:Consolas,"Courier New",monospace;font-size:15px;background:var(--card);border-radius:10px;padding:12px;overflow-x:auto;white-space:pre-wrap;line-height:1.6}
+.eq b{color:var(--acc)}
+.grid2{display:grid;gap:16px}
+@media(min-width:820px){.grid2{grid-template-columns:1fr 1fr}}
+.grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border-radius:14px;padding:12px 14px}
+.card h4{margin:0 0 4px;font-family:Cambria,Georgia,serif;font-size:18px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.card button{margin-top:8px;min-height:38px;font-size:15px}
+.kb{position:relative;height:150px;margin-top:10px;user-select:none;-webkit-user-select:none}
+.kb button{position:absolute;bottom:0;border-radius:0 0 8px 8px;padding:0;min-height:0;border:1px solid #0006;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;font-weight:700;color:#111;text-shadow:0 0 3px #fff8}
+.kb .wk{height:150px;z-index:1}
+.kb .bk{height:92px;z-index:2;color:#fff;text-shadow:0 0 3px #000}
+.kb button.lit{outline:4px solid var(--acc);outline-offset:-4px}
+.ladder{display:grid;gap:8px;margin-top:10px}
+.ladder button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;min-height:52px;padding:6px 12px}
+.ladder small{color:var(--mute);display:block;font-size:14px}
+.swatch{height:46px;border-radius:10px;border:1px solid var(--line);margin-top:10px}
+.cyc{width:100%;max-width:520px;aspect-ratio:1/0.78;display:block;margin:8px auto 0}
+.game{text-align:center}
+.game .vs{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0;font:700 22px Cambria,Georgia,serif}
+.game .ans{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.stars{font-size:22px;letter-spacing:2px;color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700}
+tr.pick{cursor:pointer}tr.pick:hover td{background:var(--card)}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0 2px 7.5em;position:relative}.stack td::before{content:attr(data-l);position:absolute;left:0;width:7em;color:var(--mute);font-size:13px}}
+.hon{border-left:4px solid var(--gold);background:var(--card);border-radius:0 12px 12px 0;padding:10px 14px;margin:14px 0;color:var(--ink);font-size:15px}
+.safe{color:var(--bad);font-weight:700}
+footer{color:var(--mute);font-size:14px;padding-bottom:30px}
+.dl{display:inline-block;margin-top:8px;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="band">
+<header>
+  <div>
+    <h1>Gemstone Studio</h1>
+    <p class="sub">Every stone has a color, and every color is a wave of light. Slow that wave way down and it becomes a note you can hear. Press <b>Grow song</b> and the crystal grows while its song plays.</p>
+  </div>
+  <div><button id="th" aria-label="Switch light or dark">Light / Dark</button></div>
+</header>
+<div class="tags" aria-label="What the labels mean">
+  <span class="tag t-sci">● Science fact</span>
+  <span class="tag t-art">● Sound mapping (our art rule)</span>
+  <span class="tag t-trad">● Tradition or belief</span>
+</div>
+
+<div class="filters" role="group" aria-label="Show">
+  <button data-flt="all" class="on">All stones</button><button data-flt="gem">Gems and crystals</button><button data-flt="rock">Rocks</button>
+</div>
+<div class="chips" id="chips"></div>
+
+<div class="main">
+  <div>
+    <div class="fig"><canvas id="cv" aria-label="The crystal growing as its song plays"></canvas></div>
+    <div class="ctl">
+      <button class="go" id="bGrow">▶ Grow song</button>
+      <button id="bNote">Play its note</button>
+      <button id="bRec">● Record video</button>
+      <button id="bStop">Stop</button>
+      <a class="btn" id="bHum" href="https://4in7hld8hum.com/">Hum it on the breath page</a>
+    </div>
+    <div class="status" id="st" aria-live="polite">Pick a stone, then press Grow song.</div>
+    <a id="dl" class="dl" hidden>Save the video</a>
+  </div>
+  <div class="panel" id="panel"></div>
+</div>
+
+<section class="box" id="math">
+  <h2>The math, for this stone</h2>
+  <p class="sub" style="margin-top:0">Light is far too fast to hear. Halve its frequency 40 times and it lands in the middle of a piano. Halving keeps the same note name (that is what an octave is), so this is the same trick a piano uses to repeat its notes.</p>
+  <div class="eq" id="eqBox"></div>
+</section>
+
+<section class="box" id="kbSec">
+  <h2>The rainbow keyboard</h2>
+  <p class="sub" style="margin-top:0">All the colors your eyes can see fit on these few keys: red is near G, violet is near F. That means visible light is only about one octave wide. Tap a key to hear it and see which stones sit on it. <span class="tag t-art">art rule</span></p>
+  <div class="kb" id="kb"></div>
+  <div class="status" id="kbSt"></div>
+</section>
+
+<section class="box" id="energy">
+  <h2>Do stones give off energy?</h2>
+  <p class="sub" style="margin-top:0">Most stones just sit there, and nobody has measured a healing energy coming from one. But some do real physics tricks you can test. Tap one to open that stone. <span class="tag t-sci">science</span></p>
+  <div class="grid3" id="enGrid"></div>
+</section>
+
+<section class="box" id="chakra">
+  <h2>Chakra colors <span class="tag t-trad">tradition</span></h2>
+  <p class="sub" style="margin-top:0">Chakras are seven centers of the body in Indian yoga tradition. Giving each one a rainbow color is a newer Western idea from the 1900s, and pairing stones with them comes from modern crystal tradition. None of it is measured science. Here we just run each rainbow color through the same light-to-note rule, so the seven colors climb like a scale.</p>
+  <div class="ladder" id="ladder"></div>
+  <div class="ctl"><button id="bLadder">▶ Play the ladder</button></div>
+</section>
+
+<section class="box" id="chordSec">
+  <h2>Build a crystal chord</h2>
+  <p class="sub" style="margin-top:0">Pick three stones. Their notes play together, and their colors of light mix on the strip below (light mixes to brighter, unlike paint). <span class="tag t-art">art rule</span></p>
+  <div class="ctl" id="chordSel"></div>
+  <div class="swatch" id="chordSw"></div>
+  <div class="ctl"><button class="go" id="bChord">▶ Play my chord</button></div>
+  <div class="status" id="chordSt"></div>
+</section>
+
+<section class="box" id="cycle">
+  <h2>The rock cycle song</h2>
+  <p class="sub" style="margin-top:0">Rocks change from one kind to another over millions of years. Fire rocks (igneous) wear down into sand and mud, which harden into layer rocks (sedimentary). Heat and squeezing turn them into changed rocks (metamorphic). Melt them and you start again. <span class="tag t-sci">science</span> Each stop gets its own chord. <span class="tag t-art">art rule</span></p>
+  <canvas class="cyc" id="cyc" aria-label="Rock cycle diagram"></canvas>
+  <div class="ctl" style="justify-content:center"><button class="go" id="bCycle">▶ Play the cycle</button></div>
+  <div class="status" id="cycSt" style="text-align:center"></div>
+</section>
+
+<section class="box game" id="game">
+  <h2>Scratch test game</h2>
+  <p class="sub" style="margin:0 auto">The Mohs scale ranks how hard minerals are. A harder stone scratches a softer one. Which one wins? <span class="tag t-sci">science</span></p>
+  <div class="vs" id="gVs"></div>
+  <div class="ans" id="gAns"></div>
+  <div class="status" id="gSt"></div>
+  <div class="stars" id="gStars"></div>
+</section>
+
+<section class="box" id="tableSec">
+  <h2>Every stone at a glance</h2>
+  <div style="overflow-x:auto"><table class="stack" id="tbl"></table></div>
+</section>
+
+<section class="box" id="how">
+  <h2>How it works, and what's real</h2>
+  <div class="grid2">
+    <div>
+      <h4 style="margin:0 0 4px">Science facts</h4>
+      <p class="sub" style="margin:0">Formula, crystal system, hardness, refractive index, the rough wavelength of each color, and the physics tricks (squeeze voltage in quartz, static in amber, glow in ruby and fluorite, magnetism in magnetite) are measured facts. Colors are approximate: real stones come in ranges.</p>
+    </div>
+    <div>
+      <h4 style="margin:0 0 4px">Sound mapping (our art rule)</h4>
+      <p class="sub" style="margin:0">Note = light frequency ÷ 2<sup>40</sup>, rounded to the nearest piano key (A4 = 440 Hz). Clear stones play major keys, cloudy or opaque ones play minor. The beat follows the crystal's symmetry (3-fold turn = 3 beats). Harder stones get brighter instruments. Purple and pink are not in the rainbow, so they play two or three colors at once. Black reflects almost no light, so it gets a low hum. These are our choices, not laws of nature.</p>
+    </div>
+    <div>
+      <h4 style="margin:0 0 4px">Tradition or belief</h4>
+      <p class="sub" style="margin:0">Chakra pairings and "energy" beliefs come from crystal-healing tradition and old stories. They are shown so you can learn the history, not as medicine. If someone is sick or hurt, see a doctor.</p>
+    </div>
+    <div>
+      <h4 style="margin:0 0 4px">Word roots</h4>
+      <p class="sub" style="margin:0">Most gem names come from Greek or Latin. When a word's history isn't known for sure, the page says "origin uncertain." More words live in <a href="https://4in7hld8hum.com/mathbeatsstudio/word-songs.html">Word Passport</a>.</p>
+    </div>
+  </div>
+  <div class="hon">Honest label: this is music made from stone facts, not a measurement of any energy. Works offline once loaded. Nothing you make leaves your device.</div>
+</section>
+
+<footer>
+  More: <a href="https://4in7hld8hum.com/octaves.html">The First Hum (element colors as notes)</a> · <a href="https://4in7hld8hum.com/stars.html">Constellation Sound Lab</a> · <a href="https://mathbeatsstudio.com/studio.html">Math Beats Studio</a> · <a href="https://4in7hld8hum.com/mathbeatsstudio/brain.html">Brain Music Maker</a> · <a href="https://4in7hld8hum.com/">The Humming of God</a>
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var D=document,$=function(i){return D.getElementById(i)};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+/* ---------- theme ---------- */
+var R=D.documentElement;
+if(lsGet("gemth")==="dark")R.setAttribute("data-theme","dark");
+$("th").onclick=function(){var d=R.getAttribute("data-theme")==="dark";if(d)R.removeAttribute("data-theme");else R.setAttribute("data-theme","dark");lsSet("gemth",d?"light":"dark")};
+
+/* ---------- data ----------
+ wl: list of wavelengths in nm; "W" = white light (all colors), "K" = black (low hum)
+ clear: true = see-through (major key), false = cloudy/opaque (minor key)
+ ch: chakra index or list (tradition), -1 none */
+var CH=[
+ {n:"Root",s:"Muladhara",p:"base of the spine",c:"red",nm:700},
+ {n:"Sacral",s:"Svadhisthana",p:"below the belly button",c:"orange",nm:610},
+ {n:"Solar plexus",s:"Manipura",p:"stomach",c:"yellow",nm:580},
+ {n:"Heart",s:"Anahata",p:"chest",c:"green",nm:530},
+ {n:"Throat",s:"Vishuddha",p:"throat",c:"blue",nm:470},
+ {n:"Third eye",s:"Ajna",p:"forehead",c:"indigo",nm:445},
+ {n:"Crown",s:"Sahasrara",p:"top of the head",c:"violet",nm:410}];
+
+var S=[
+{id:"quartz",n:"Clear quartz",g:"gem",f:"SiO₂",sys:"trigonal",shape:"qtz",h:[7,7],ri:"1.544 to 1.553",col:"Clear",wl:["W"],clear:true,ch:6,
+ real:"Piezoelectric: squeeze it and it makes a tiny voltage. Push voltage in and it rings. The quartz in a watch rings 32,768 times a second.",
+ trad:"Crystal tradition calls it a 'master healer' and pairs it with the crown.",
+ word:"<b>crystal</b> comes from Greek <i>krystallos</i>, \"ice.\" Ancient Greeks thought clear quartz was ice frozen forever. <b>Quartz</b> is from German <i>Quarz</i> (origin uncertain).",
+ tryit:"Find 32,768 in the math box. It is 2 times itself 15 times, so a watch halves it 15 times to get one tick a second."},
+{id:"amethyst",n:"Amethyst",g:"gem",f:"SiO₂ + a little iron",sys:"trigonal",shape:"qtz",h:[7,7],ri:"1.544 to 1.553",col:"Purple",wl:[415,680],clear:true,ch:[5,6],
+ real:"Its purple comes from iron atoms plus natural radiation in the rock. Heat it and it can turn yellow.",
+ trad:"Ancient Greeks believed it kept you from getting drunk. Crystal tradition pairs it with the third eye and crown, for calm.",
+ word:"Greek <i>amethystos</i> = <i>a-</i> \"not\" + <i>methystos</i> \"drunk.\"",
+ tryit:"Purple is not in the rainbow! Listen: it plays two notes, red light and violet light together."},
+{id:"citrine",n:"Citrine",g:"gem",f:"SiO₂ + iron",sys:"trigonal",shape:"qtz",h:[7,7],ri:"1.544 to 1.553",col:"Lemon to golden yellow",wl:[578],clear:true,ch:2,
+ real:"Natural citrine is rare. Most citrine sold is amethyst that was heated until it turned yellow.",
+ trad:"Called the 'merchant's stone' in crystal tradition and paired with the solar plexus.",
+ word:"French <i>citrin</i>, \"lemon-colored,\" from Latin <i>citrus</i>.",
+ tryit:"Compare it to Amethyst: same mineral, same shape, different color, different note."},
+{id:"rose",n:"Rose quartz",g:"gem",f:"SiO₂ + tiny mineral fibers",sys:"trigonal",shape:"nodule",h:[7,7],ri:"about 1.54 to 1.55",col:"Soft pink",wl:[645,540,460],wt:[1,.35,.35],clear:false,ch:3,
+ real:"Its cloudy pink comes from tiny fibers inside that scatter light. It almost never grows as clear pointed crystals.",
+ trad:"Called the 'love stone' and paired with the heart chakra.",
+ word:"<b>rose</b> from Latin <i>rosa</i>.",
+ tryit:"Pink isn't one color of light. It's mostly red with a little of everything, so it plays a soft chord."},
+{id:"diamond",n:"Diamond",g:"gem",f:"C (pure carbon)",sys:"cubic",shape:"oct",h:[10,10],ri:"2.417",n2:2.417,col:"Clear, with rainbow 'fire'",wl:["W"],clear:true,ch:6,
+ real:"Bends light more than almost any natural gem and splits it into rainbow flashes. It carries heat better than any other natural material, so it feels cold.",
+ trad:"Paired with the crown in crystal tradition, as a stone of strength.",
+ word:"Greek <i>adamas</i>, \"unconquerable,\" the stone nothing could tame.",
+ tryit:"Same element as pencil 'lead' (graphite). Only the way the carbon atoms stack is different. See how slow light goes inside it in the math box."},
+{id:"ruby",n:"Ruby",g:"gem",f:"Al₂O₃ + chromium",sys:"trigonal",shape:"barrel",h:[9,9],ri:"1.762 to 1.770",n2:1.766,col:"Red",wl:[694],clear:true,ch:0,
+ real:"Chromium makes it glow red at 694 nm under ultraviolet light. The first laser ever, in 1960, was a ruby rod shining exactly that red.",
+ trad:"Paired with the root (sometimes the heart): courage and life.",
+ word:"Latin <i>ruber</i>, \"red.\"",
+ tryit:"Ruby and Sapphire are the same mineral, corundum. Play both: a pinch of a different metal changes the color and the note."},
+{id:"sapphire",n:"Sapphire",g:"gem",f:"Al₂O₃ + iron and titanium",sys:"trigonal",shape:"barrel",h:[9,9],ri:"1.762 to 1.770",n2:1.766,col:"Blue",wl:[465],clear:true,ch:4,
+ real:"Lab-grown sapphire is so hard and clear that it's used for scratch-proof watch glass and some phone camera covers.",
+ trad:"Paired with the throat chakra: speaking the truth.",
+ word:"Greek <i>sappheiros</i>, from an older Semitic word (Hebrew <i>sappir</i>). Long ago it may have meant lapis lazuli.",
+ tryit:"Play it right after Ruby. Blue light waves are shorter, so the note is higher."},
+{id:"emerald",n:"Emerald",g:"gem",f:"Be₃Al₂Si₆O₁₈ + chromium",sys:"hexagonal",shape:"hex",h:[7.5,8],ri:"1.565 to 1.602",n2:1.58,col:"Green",wl:[525],clear:true,ch:3,
+ real:"Green from a little chromium or vanadium. Most emeralds have tiny inside cracks that jewelers call the 'jardin', French for garden.",
+ trad:"Paired with the heart chakra: love and growth.",
+ word:"Greek <i>smaragdos</i>, to Latin <i>smaragdus</i>, to Old French <i>esmeraude</i>.",
+ tryit:"Count the sides on the growing crystal: six. Its song has six beats in a bar."},
+{id:"aqua",n:"Aquamarine",g:"gem",f:"Be₃Al₂Si₆O₁₈ + iron",sys:"hexagonal",shape:"hex",h:[7.5,8],ri:"1.567 to 1.590",n2:1.58,col:"Sea blue",wl:[490],clear:true,ch:4,
+ real:"Same mineral as emerald (beryl). Iron instead of chromium makes it sea blue.",
+ trad:"Sailors carried it for safe seas. Crystal tradition pairs it with the throat.",
+ word:"Latin <i>aqua marina</i>, \"sea water.\"",
+ tryit:"Play Emerald, then Aquamarine: same shape and beat, different note."},
+{id:"topaz",n:"Topaz",g:"gem",f:"Al₂SiO₄(F,OH)₂",sys:"orthorhombic",shape:"ortho",h:[8,8],ri:"1.609 to 1.643",n2:1.62,col:"Golden orange",wl:[590],clear:true,ch:2,
+ real:"It has 'perfect cleavage': one sharp knock in the right direction splits it flat, even though it's hard.",
+ trad:"Paired with the solar plexus in crystal tradition.",
+ word:"Greek <i>topazos</i>, maybe from an island in the Red Sea (origin uncertain).",
+ tryit:"Hard is not the same as tough. Topaz scratches quartz but can still split."},
+{id:"garnet",n:"Garnet",g:"gem",f:"Fe₃Al₂(SiO₄)₃ (almandine)",sys:"cubic",shape:"dodec",h:[7,7.5],ri:"about 1.77 to 1.83",n2:1.79,col:"Deep red",wl:[700],clear:true,ch:0,
+ real:"Grows as a 12-sided ball called a rhombic dodecahedron. Crushed garnet is used in sandpaper and water-jet cutters.",
+ trad:"Paired with the root chakra: grounding.",
+ word:"Latin <i>granatum</i>, \"pomegranate.\" The seeds look like little garnets.",
+ tryit:"Count the faces as it grows: 12, and every face is a diamond shape."},
+{id:"peridot",n:"Peridot",g:"gem",f:"(Mg,Fe)₂SiO₄ (olivine)",sys:"orthorhombic",shape:"ortho",h:[6.5,7],ri:"1.654 to 1.690",n2:1.67,col:"Yellow-green",wl:[555],clear:true,ch:3,
+ real:"Olivine is one of the most common minerals deep in Earth's upper mantle. Peridot has even been found inside meteorites.",
+ trad:"Paired with the heart chakra.",
+ word:"French <i>péridot</i> (origin uncertain).",
+ tryit:"Arizona is one of the world's big peridot sources. Find its spot on the rainbow keyboard."},
+{id:"zircon",n:"Zircon",g:"gem",f:"ZrSiO₄",sys:"tetragonal",shape:"tet",h:[7.5,7.5],ri:"about 1.92 to 2.01",n2:1.96,col:"Blue (often heat-treated)",wl:[470],clear:true,ch:4,
+ real:"Holds tiny bits of uranium that slowly turn into lead, like a natural clock. Zircons from Australia are about 4.4 billion years old, the oldest bits of Earth ever found.",
+ trad:"Some crystal traditions pair blue zircon with the throat.",
+ word:"German <i>Zirkon</i>, probably from Persian <i>zargun</i>, \"gold-colored.\"",
+ tryit:"Its square shape has a 4-fold turn, so its song has 4 beats."},
+{id:"tourmaline",n:"Watermelon tourmaline",g:"gem",f:"a boron silicate (many versions)",sys:"trigonal",shape:"tri",h:[7,7.5],ri:"1.62 to 1.65",n2:1.63,col:"Green outside, pink inside",wl:[530,645],clear:true,ch:3,
+ real:"Warm it and it gets an electric charge (pyroelectric). Dutch traders called it the 'ash puller' because a warm crystal pulled ash out of their pipes.",
+ trad:"Paired with the heart chakra in crystal tradition.",
+ word:"From Sinhalese <i>thoramalli</i>, a name for gem pebbles from Sri Lanka.",
+ tryit:"Two colors in one crystal, so two notes at once: green light and pink."},
+{id:"opal",n:"Opal",g:"gem",f:"SiO₂·nH₂O (silica + water)",sys:"amorphous",shape:"opal",h:[5.5,6.5],ri:"1.37 to 1.47",n2:1.45,col:"Flashes of every color",wl:[680,610,580,530,480,430],clear:false,ch:6,
+ real:"Made of tiny silica balls stacked like oranges at a store. The gaps split light into colors (diffraction), the same trick as the shiny side of a CD.",
+ trad:"Paired with the crown. Old stories called it lucky in some places and unlucky in others.",
+ word:"Latin <i>opalus</i>, from Greek <i>opallios</i>, maybe from Sanskrit <i>upala</i>, \"precious stone\" (origin uncertain).",
+ tryit:"No crystal shape means no steady beat. Opal's song floats in free time.",
+ safe:"Opal holds water: keep it away from heat."},
+{id:"fluorite",n:"Fluorite",g:"gem",f:"CaF₂",sys:"cubic",shape:"cube",h:[4,4],ri:"1.434",n2:1.434,col:"Purple (also green)",wl:[420,660],clear:true,ch:5,
+ real:"Many pieces glow blue under ultraviolet light. The word 'fluorescence' was named after fluorite in 1852.",
+ trad:"Called a 'genius stone' in crystal tradition and paired with the third eye.",
+ word:"Latin <i>fluere</i>, \"to flow.\" Miners added it to make metal ore melt and flow more easily.",
+ tryit:"Fluorite is number 4 on the Mohs scale, one of its 10 reference minerals. Try it in the scratch game."},
+{id:"lapis",n:"Lapis lazuli",g:"gem",f:"a rock: lazurite + calcite + pyrite",sys:"rock",shape:"nodule",h:[5,5.5],ri:"about 1.50",n2:1.5,col:"Deep blue with gold flecks",wl:[450],clear:false,ch:[5,4],fleck:true,
+ real:"Ground up, it made ultramarine, the most costly blue paint of the Renaissance, once worth more than gold.",
+ trad:"Egyptian royalty wore it. Crystal tradition pairs it with the third eye and throat.",
+ word:"Latin <i>lapis</i>, \"stone\" + Medieval Latin <i>lazuli</i>, from Persian <i>lāzhward</i>, \"blue.\" Same root as the word <b>azure</b>.",
+ tryit:"The gold flecks are pyrite. Open Pyrite and play them together."},
+{id:"turq",n:"Turquoise",g:"gem",f:"CuAl₆(PO₄)₄(OH)₈·4H₂O",sys:"triclinic",shape:"nodule",h:[5,6],ri:"1.61 to 1.65",n2:1.62,col:"Sky blue-green",wl:[485],clear:false,ch:4,
+ real:"Copper gives the blue. It's porous and can soak up skin oils, so it can slowly change color over years.",
+ trad:"Worn for protection in many cultures, including by Navajo and other Southwest peoples. Crystal tradition pairs it with the throat.",
+ word:"French <i>pierre turquoise</i>, \"Turkish stone,\" because it reached Europe through Turkey.",
+ tryit:"Triclinic means no turning symmetry at all, so the song gets an odd, limping 5-beat bar."},
+{id:"malachite",n:"Malachite",g:"gem",f:"Cu₂CO₃(OH)₂",sys:"monoclinic",shape:"bands",h:[3.5,4],ri:"1.655 to 1.909",n2:1.8,col:"Deep green bands",wl:[515],clear:false,ch:3,
+ real:"A copper ore that grows in round bubbly layers, so a cut slice shows rings like a tree.",
+ trad:"Paired with the heart chakra in crystal tradition.",
+ word:"Greek <i>malachē</i>, \"mallow,\" a plant with green leaves.",
+ tryit:"Watch the rings grow one by one as the song plays.",
+ safe:"Its dust is toxic: never sand it, and wash hands after touching rough pieces."},
+{id:"jade",n:"Jade (jadeite)",g:"gem",f:"NaAlSi₂O₆",sys:"monoclinic",shape:"nodule",h:[6.5,7],ri:"about 1.66",n2:1.66,col:"Green",wl:[530],clear:false,ch:3,
+ real:"Its tiny crystals lock together like felt, so it's very tough. Early people made axe heads from jade.",
+ trad:"In China jade stands for kindness and long life. Crystal tradition pairs it with the heart.",
+ word:"Spanish <i>piedra de ijada</i>, \"stone of the side,\" because people believed it cured side and kidney pain. The other jade, nephrite, is from Greek <i>nephros</i>, \"kidney.\"",
+ tryit:"A name that came from a healing belief: that's tradition, kept alive in a word."},
+{id:"amber",n:"Amber",g:"gem",f:"fossil tree resin (carbon, hydrogen, oxygen)",sys:"amorphous",shape:"drop",h:[2,2.5],ri:"about 1.54",n2:1.54,col:"Honey orange",wl:[600],clear:true,ch:[1,2],
+ real:"Rub it on wool and it gets a static charge that picks up bits of paper. The Greek word for amber, <i>elektron</i>, gave us 'electricity' and 'electron'.",
+ trad:"Paired with the sacral and solar plexus in crystal tradition.",
+ word:"Arabic <i>ʿanbar</i>. Greek <i>ēlektron</i> = amber, the root of <b>electric</b>.",
+ tryit:"Rub a plastic comb on your hair and pick up paper bits. Amber did that first."},
+{id:"carnelian",n:"Carnelian",g:"gem",f:"SiO₂ (chalcedony) + iron",sys:"trigonal",shape:"nodule",h:[6.5,7],ri:"about 1.53 to 1.54",n2:1.535,col:"Orange-red",wl:[610],clear:false,ch:1,
+ real:"It's quartz made of crystals too small to see. Romans carved it into seals because hot wax doesn't stick to it.",
+ trad:"Paired with the sacral chakra: energy and courage.",
+ word:"Medieval Latin <i>corneolus</i>, maybe from <i>cornum</i>, \"cornel cherry\"; later linked to Latin <i>carnis</i>, \"flesh\" (origin uncertain).",
+ tryit:"Compare it to Clear quartz: same atoms, tiny crystals, so it's cloudy and plays in a minor key."},
+{id:"pyrite",n:"Pyrite",g:"gem",f:"FeS₂",sys:"cubic",shape:"cube",h:[6,6.5],ri:"metallic (light can't pass)",col:"Brassy gold",wl:[578],clear:false,ch:2,
+ real:"'Fool's gold.' Strike it with steel and it throws sparks. Early wheel-lock guns used pyrite to light the powder.",
+ trad:"Paired with the solar plexus and called a stone of plenty.",
+ word:"Greek <i>pyr</i>, \"fire\": <i>pyritēs lithos</i>, \"stone that strikes fire.\"",
+ tryit:"It really grows as near-perfect cubes. Nature made those corners, not a machine."},
+{id:"hematite",n:"Hematite",g:"gem",f:"Fe₂O₃",sys:"trigonal",shape:"tab",h:[5.5,6.5],ri:"metallic",col:"Silver-gray, red when powdered",wl:[650],clear:false,ch:0,
+ real:"Iron oxide, the same stuff as rust. It's part of the dust that makes Mars red, and rubbed on rough tile it leaves a blood-red streak.",
+ trad:"Paired with the root chakra: grounding.",
+ word:"Greek <i>haima</i>, \"blood\": <i>haimatitēs</i>, \"blood-like stone.\"",
+ tryit:"Its note comes from its red streak, not its silver shine."},
+{id:"magnetite",n:"Magnetite",g:"gem",f:"Fe₃O₄",sys:"cubic",shape:"oct",h:[5.5,6.5],ri:"metallic",col:"Black",wl:["K"],clear:false,ch:0,
+ real:"Naturally magnetic. A magnetized piece is called lodestone. Hung on a string it turns to point north: the first compass.",
+ trad:"Paired with the root chakra in crystal tradition.",
+ word:"Greek <i>Magnētis lithos</i>, \"stone from Magnesia,\" a region of Greece. That gave us <b>magnet</b>.",
+ tryit:"Black reflects almost no light, so it gets a low hum instead of a color note."},
+{id:"selenite",n:"Selenite (gypsum)",g:"gem",f:"CaSO₄·2H₂O",sys:"monoclinic",shape:"blade",h:[2,2],ri:"1.52 to 1.53",n2:1.525,col:"Clear to white",wl:["W"],clear:true,ch:6,
+ real:"So soft you can scratch it with a fingernail. Mexico's Cave of Crystals has gypsum crystals over 10 meters long.",
+ trad:"Named for the moon. Crystal tradition pairs it with the crown.",
+ word:"Greek <i>selēnē</i>, \"moon.\"",
+ tryit:"Number 2 on the Mohs scale. Your fingernail is about 2.5, so you win.",
+ safe:"Water slowly dissolves it: keep it dry."},
+{id:"calcite",n:"Calcite",g:"gem",f:"CaCO₃",sys:"trigonal",shape:"rhombo",h:[3,3],ri:"1.486 and 1.658 (two!)",n2:1.57,col:"Clear",wl:["W"],clear:true,ch:-1,
+ real:"Clear calcite splits light in two: set it on a word and you see the word twice (double refraction). Vinegar makes it fizz.",
+ trad:"Crystal tradition gives each color of calcite its own chakra.",
+ word:"Latin <i>calx</i>, \"lime.\" Its little form <i>calculus</i>, \"pebble,\" gave us <b>calculate</b>, from counting with pebbles.",
+ tryit:"The crystal is a squashed cube called a rhombohedron. Watch it grow."},
+/* rocks */
+{id:"granite",n:"Granite",g:"rock",f:"quartz + feldspar + mica",sys:"rock",kind:"Igneous (fire rock)",shape:"r-granite",h:[6,7],col:"Speckled pink, white and black",wl:[640,560,"K"],clear:false,ch:-1,
+ real:"It cooled so slowly deep underground that its crystals had time to grow big enough to see.",
+ trad:"Builders have trusted it for strength for thousands of years.",
+ word:"Italian <i>granito</i>, \"grainy,\" from Latin <i>granum</i>, \"grain.\"",
+ tryit:"Look at a kitchen counter or a stone wall and count the colors of the grains. Each grain is a different mineral, so the rock plays a chord."},
+{id:"basalt",n:"Basalt",g:"rock",f:"plagioclase + pyroxene (+ olivine)",sys:"rock",kind:"Igneous (fire rock)",shape:"r-basalt",h:[6,6],col:"Dark gray to black",wl:["K",555],clear:false,ch:-1,
+ real:"Most of the ocean floor is basalt. Thick lava that cools slowly cracks into tall six-sided columns, like the Giant's Causeway in Northern Ireland.",
+ trad:"Hot basalt stones are used in spa massages, a custom rather than medicine.",
+ word:"Latin <i>basaltes</i>, used by Pliny, likely from a Greek word for a dark touchstone (origin uncertain).",
+ tryit:"Why six sides? Cracks that shrink evenly meet at about 120°, the angle a honeycomb uses."},
+{id:"pumice",n:"Pumice",g:"rock",f:"volcanic glass full of gas bubbles",sys:"rock",kind:"Igneous (fire rock)",shape:"r-pumice",h:[6,6],col:"Light gray",wl:["W"],clear:false,ch:-1,
+ real:"So full of bubbles it can float on water. After some eruptions, rafts of pumice drift across the ocean.",
+ trad:"Used for thousands of years to scrub skin and polish.",
+ word:"Latin <i>pumex</i>.",
+ tryit:"If you have a pumice stone in the bathroom, drop it in a bowl of water."},
+{id:"obsidian",n:"Obsidian",g:"rock",f:"volcanic glass (mostly SiO₂)",sys:"amorphous",kind:"Igneous (fire rock)",shape:"r-obsidian",h:[5,5.5],ri:"about 1.48 to 1.51",col:"Glassy black",wl:["K"],clear:false,ch:0,
+ real:"Lava that cooled too fast to make crystals. It breaks with edges sharper than a steel scalpel, so ancient people made blades and arrowheads from it.",
+ trad:"Paired with the root chakra as a protection stone.",
+ word:"Latin <i>obsidianus</i>, a copying mistake for <i>obsianus</i>, after a man named Obsius who Pliny says found it.",
+ tryit:"Glass has no crystal pattern, so its song has no steady beat."},
+{id:"sandstone",n:"Sandstone",g:"rock",f:"sand grains (mostly quartz) glued together",sys:"rock",kind:"Sedimentary (layer rock)",shape:"r-sand",h:[6,7],col:"Tan to red",wl:[620,585],clear:false,ch:-1,
+ real:"Its layers are old beaches, rivers and deserts. Sedona's red rocks and Utah's arches are sandstone; iron oxide (rust) makes the red.",
+ trad:"Many Southwest peoples hold red rock places as sacred.",
+ word:"Old English <i>sand</i> + <i>stān</i>.",
+ tryit:"Each layer is a different time. The song adds one layer per note."},
+{id:"limestone",n:"Limestone",g:"rock",f:"calcite (CaCO₃), often from shells and coral",sys:"rock",kind:"Sedimentary (layer rock)",shape:"r-lime",h:[3,3],col:"Cream to gray",wl:["W"],clear:false,ch:-1,
+ real:"Much of it is made of old sea shells. Drip vinegar on it and it fizzes: the acid frees carbon dioxide gas.",
+ trad:"The Great Pyramid of Giza was cased in white limestone.",
+ word:"Old English <i>līm</i>, \"lime\" or \"sticky stuff.\"",
+ tryit:"Ask a grown-up for vinegar and a piece of chalk (chalk is limestone). Watch the bubbles."},
+{id:"slate",n:"Slate",g:"rock",f:"squeezed shale: mica + quartz + clay",sys:"rock",kind:"Metamorphic (changed rock)",shape:"r-slate",h:[3,4],col:"Blue-gray",wl:["K",470],clear:false,ch:-1,
+ real:"Squeezing lined up its flat grains, so it splits into thin sheets. It was used for roofs and old school chalkboards.",
+ trad:"Pool tables still use slate beds because it lies so flat.",
+ word:"Old French <i>esclat</i>, \"splinter.\"",
+ tryit:"It started as mud, became shale, then slate. Find that path on the rock cycle."},
+{id:"marble",n:"Marble",g:"rock",f:"limestone that was heated: calcite crystals",sys:"rock",kind:"Metamorphic (changed rock)",shape:"r-marble",h:[3,3],col:"White with veins",wl:["W"],clear:false,ch:-1,
+ real:"Heat turned limestone's shells into sugar-like calcite crystals. Many statues and the Taj Mahal are marble. It fizzes in vinegar too.",
+ trad:"Greek and Roman sculptors prized it for statues of gods.",
+ word:"Greek <i>marmaros</i>, \"shining stone.\"",
+ tryit:"Play Limestone, then Marble: same mineral, so the same note. Only the texture changed."}
+];
+var BY={};S.forEach(function(s){BY[s.id]=s});
+
+/* ---------- light and notes ---------- */
+var C=299792458, TWO40=Math.pow(2,40);
+var NN=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+function lightHz(nm){return C/(nm*1e-9)}
+function soundHz(nm){return lightHz(nm)/TWO40}
+function midiOf(hz){return 69+12*Math.log(hz/440)/Math.LN2}
+function hzOfMidi(m){return 440*Math.pow(2,(m-69)/12)}
+function nameOf(m){m=Math.round(m);return NN[((m%12)+12)%12]+(Math.floor(m/12)-1)}
+function nmRGB(w,arr){
+  var r=0,g=0,b=0;
+  if(w>=380&&w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}
+  else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else if(w<=780){r=1}
+  var f=1;if(w<420)f=.3+.7*(w-380)/40;else if(w>700)f=.3+.7*(780-w)/80;
+  function c(x){return Math.round(255*Math.pow(Math.max(0,x)*f,.8))}
+  return arr?[c(r),c(g),c(b)]:"rgb("+c(r)+","+c(g)+","+c(b)+")";
+}
+function expandWl(s){var o=[],w=[];s.wl.forEach(function(x,i){var k=s.wt?s.wt[i]:1;
+  if(x==="W"){o.push(650,530,455);w.push(k,k,k)}else{o.push(x);w.push(k)}});return{nm:o,wt:w}}
+function stoneRGB(s){
+  if(s.wl.length===1&&s.wl[0]==="K")return[40,40,46];
+  var e=expandWl(s),R=0,G=0,B=0,t=0,hasK=s.wl.indexOf("K")>=0;
+  e.nm.forEach(function(nm,i){if(nm==="K")return;var c=nmRGB(nm,1);R+=c[0]*e.wt[i];G+=c[1]*e.wt[i];B+=c[2]*e.wt[i];t+=e.wt[i]});
+  if(!t)return[40,40,46];
+  var m=Math.max(R,G,B)||1,k=255/m;R*=k;G*=k;B*=k;
+  if(s.wl[0]==="W"){R=G=B=232;B=245}
+  if(s.id==="rose"){R=242;G=170;B=190}
+  if(s.id==="pumice"||s.id==="limestone"){R=G=205;B=200}
+  if(s.id==="marble"){R=G=B=238}
+  if(s.id==="tourmaline"){R=70;G=175;B=95}
+  if(s.id==="hematite"){R=150;G=150;B=160}
+  if(hasK){R*=.45;G*=.45;B*=.45}
+  return[Math.round(R),Math.round(G),Math.round(B)];
+}
+function css(c,a){return a===undefined?"rgb("+c+")":"rgba("+c+","+a+")"}
+/* main note of a stone (midi) */
+function mainMidi(s){
+  var w=s.wl[0];
+  if(w==="K")return 36; /* C2 hum */
+  if(w==="W")return Math.round(midiOf(soundHz(530)));
+  return Math.round(midiOf(soundHz(w)));
+}
+function colorMidis(s){var e=expandWl(s),o=[];e.nm.forEach(function(nm,i){o.push({m:nm==="K"?36:midiOf(soundHz(nm)),w:e.wt[i],k:nm==="K"})});return o}
+function hmid(s){return(s.h[0]+s.h[1])/2}
+var INST=[
+ {max:3,  n:"Soft pad (felt hum)",p:[[1,1],[2,.22]],a:.09,d:1.5,type:"triangle"},
+ {max:5,  n:"Marimba (wood bars)",p:[[1,1],[3.93,.32],[9.2,.06]],a:.004,d:.9},
+ {max:6.6,n:"Kalimba (thumb piano)",p:[[1,1],[5.4,.18],[2,.12]],a:.003,d:1.3},
+ {max:7.6,n:"Vibraphone (metal bars)",p:[[1,1],[4,.28],[10,.05]],a:.004,d:2.1,trem:5.5},
+ {max:9.5,n:"Glockenspiel (bell plates)",p:[[1,1],[2.76,.42],[5.4,.18],[8.93,.07]],a:.002,d:2},
+ {max:11, n:"Crystal singing bowl",p:[[1,1],[2.71,.33],[5.15,.12]],a:.18,d:3.6,beat:1.4}];
+function instOf(s){var h=hmid(s);for(var i=0;i<INST.length;i++)if(h<=INST[i].max)return INST[i];return INST[5]}
+var SYS={
+ cubic:{n:"Cubic",sym:"four 3-fold turns, like a cube",meter:"4 beats",pat:[1,1,1,1],u:.36},
+ tetragonal:{n:"Tetragonal",sym:"one 4-fold turn, like a square tower",meter:"4 beats, long-short",pat:[1.5,.5,1,1],u:.36},
+ hexagonal:{n:"Hexagonal",sym:"one 6-fold turn",meter:"6 beats",pat:[1,1,1,1,1,1],u:.25},
+ trigonal:{n:"Trigonal",sym:"one 3-fold turn",meter:"3 beats (waltz)",pat:[1,1,1],u:.4},
+ orthorhombic:{n:"Orthorhombic",sym:"three 2-fold turns, like a brick",meter:"2 beats (march)",pat:[1,1],u:.42},
+ monoclinic:{n:"Monoclinic",sym:"one 2-fold turn, a leaning brick",meter:"2 beats, swung",pat:[1.4,.6],u:.4},
+ triclinic:{n:"Triclinic",sym:"no turning symmetry",meter:"5 beats, uneven",pat:[1,1,1,1,1],u:.25,acc:[0,2]},
+ amorphous:{n:"No crystal (glass-like)",sym:"no repeating pattern",meter:"free time, no steady beat",pat:null,u:.4},
+ rock:{n:"Rock (a mix of minerals)",sym:"many minerals mixed",meter:"chord walk, one mineral at a time",pat:[1,1,1,1],u:.34}};
+var ELS=[["Hydrogen",656.3],["Hydrogen",486.1],["Hydrogen",434.0],["Helium",587.6],["Sodium",589.0],["Neon",640.2],["Lithium",670.8],["Mercury",546.1],["Calcium",422.7]];
+function elTwin(nm){var b=null,d=1e9;ELS.forEach(function(e){var x=Math.abs(e[1]-nm);if(x<d){d=x;b=e}});return b}
+
+/* ---------- audio ---------- */
+var AC=null,MASTER=null,REC=null,live=[];
+function ac(){
+  if(!AC){var K=window.AudioContext||window.webkitAudioContext;if(!K)return null;
+    AC=new K();MASTER=AC.createGain();MASTER.gain.value=.75;var comp=AC.createDynamicsCompressor();
+    MASTER.connect(comp);comp.connect(AC.destination);MASTER._c=comp}
+  if(AC.state==="suspended")try{AC.resume()}catch(e){}
+  return AC}
+function voice(hz,t,inst,vol,dur){
+  var a=AC,out=a.createGain();out.gain.value=vol;out.connect(MASTER);live.push(out);
+  var d=dur||inst.d;
+  inst.p.forEach(function(pt,i){
+    var o=a.createOscillator(),g=a.createGain();o.type=(i===0&&inst.type)||"sine";o.frequency.value=hz*pt[0];
+    var dd=d/(1+i*.7);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pt[1],t+inst.a);
+    g.gain.exponentialRampToValueAtTime(.0001,t+inst.a+dd);o.connect(g);g.connect(out);o.start(t);o.stop(t+inst.a+dd+.05);
+    if(inst.beat&&i===0){var o2=a.createOscillator(),g2=a.createGain();o2.frequency.value=hz+inst.beat;g2.gain.setValueAtTime(.0001,t);
+      g2.gain.exponentialRampToValueAtTime(.5,t+inst.a);g2.gain.exponentialRampToValueAtTime(.0001,t+inst.a+dd);o2.connect(g2);g2.connect(out);o2.start(t);o2.stop(t+inst.a+dd+.05)}
+  });
+  if(inst.trem){var l=a.createOscillator(),lg=a.createGain();l.frequency.value=inst.trem;lg.gain.value=vol*.35;l.connect(lg);lg.connect(out.gain);l.start(t);l.stop(t+d+.1)}
+  setTimeout(function(){var i=live.indexOf(out);if(i>=0)live.splice(i,1)},(t-a.currentTime+d+.4)*1000);
+}
+function hum(t,vol,dur){var a=AC,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain();o.frequency.value=65.41;o2.type="triangle";o2.frequency.value=130.81;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.15);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  var g2=a.createGain();g2.gain.value=.25;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(MASTER);live.push(g);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05)}
+function playColor(s,t,vol,dur){var inst=instOf(s);colorMidis(s).forEach(function(c){if(c.k)hum(t,vol*.9,dur||1.6);else voice(hzOfMidi(Math.round(c.m)),t,inst,vol*c.w/Math.max(1,colorMidis(s).length*.6),dur)})}
+function stopAll(){live.forEach(function(g){try{g.gain.cancelScheduledValues(0);g.gain.value=0;g.disconnect()}catch(e){}});live=[];
+  timers.forEach(clearTimeout);timers=[];growing=false;if(REC&&REC.state==="recording")try{REC.stop()}catch(e){}}
+var timers=[];
+
+/* ---------- song builder ---------- */
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){var x=seed||1;return function(){x^=x<<13;x^=x>>>17;x^=x<<5;return((x>>>0)%10000)/10000}}
+var MAJ=[0,2,4,5,7,9,11],MIN=[0,2,3,5,7,8,10];
+function degMidi(tonic,sc,d){var o=Math.floor(d/7),i=((d%7)+7)%7;return tonic+12*o+sc[i]}
+function buildSong(s){
+  var r=rng(hash(s.id)),sy=SYS[s.sys],sc=s.clear?MAJ:MIN,tonic=mainMidi(s);
+  if(tonic<55)tonic=60; /* black stones sing their melody in C minor */
+  var prog=s.clear?[0,4,5,3]:[0,5,2,6],ev=[],t=0,d=0;
+  if(s.sys==="rock"){ /* walk each mineral color as its own bar */
+    var cm=colorMidis(s);
+    for(var b=0;b<4;b++){var c=cm[b%cm.length];
+      for(var k=0;k<4;k++){var m=c.k?36+(k%2?7:0):Math.round(c.m)+[0,sc[2],sc[4],12][k];ev.push({t:t,m:m,dur:sy.u,bass:k===0?Math.round(c.k?36:c.m)-24:null,hum:c.k&&k===0,bar:k===0});t+=sy.u}}
+    return{ev:ev,len:t};
+  }
+  for(var bar=0;bar<4;bar++){
+    var pat=sy.pat||[r()+.5,r()+.5,r()+.6,r()+.5],root=prog[bar];
+    for(var k2=0;k2<pat.length;k2++){
+      if(k2===0)d=root+(r()<.5?0:2);else d+=Math.round(r()*4)-2;
+      if(d<-1)d=1;if(d>9)d=7;
+      if(bar===3&&k2===pat.length-1)d=7;
+      ev.push({t:t,m:degMidi(tonic,sc,d),dur:pat[k2]*sy.u,bass:k2===0?degMidi(tonic,sc,root)-24:null,bar:k2===0,acc:sy.acc?sy.acc.indexOf(k2)>=0:k2===0});
+      t+=pat[k2]*sy.u}}
+  return{ev:ev,len:t};
+}
+
+/* ---------- canvas: crystals ---------- */
+var cv=$("cv"),cx=cv.getContext("2d"),W=0,H=0,DPR=1;
+function fit(){var r=cv.getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2);W=Math.max(300,r.width);H=Math.max(225,r.height);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0)}
+function ring(n,r,y,rot,sx,sz){var o=[];for(var i=0;i<n;i++){var a=rot+i*2*Math.PI/n;o.push([Math.cos(a)*r*(sx||1),y,Math.sin(a)*r*(sz||1)])}return o}
+function shapeVerts(k){
+  var v=[],i,s;
+  if(k==="cube"){for(i=0;i<8;i++)v.push([i&1?1:-1,i&2?1:-1,i&4?1:-1])}
+  else if(k==="oct"){v=[[1.3,0,0],[-1.3,0,0],[0,1.3,0],[0,-1.3,0],[0,0,1.3],[0,0,-1.3]]}
+  else if(k==="dodec"){for(i=0;i<8;i++)v.push([i&1?.7:-.7,i&2?.7:-.7,i&4?.7:-.7]);v.push([1.4,0,0],[-1.4,0,0],[0,1.4,0],[0,-1.4,0],[0,0,1.4],[0,0,-1.4])}
+  else if(k==="hex"){v=ring(6,.85,-1.3,0).concat(ring(6,.85,1.3,0))}
+  else if(k==="qtz"){v=ring(6,.75,-1.4,0).concat(ring(6,.75,.6,0));v.push([0,1.65,0])}
+  else if(k==="barrel"){v=ring(6,.5,-1.3,0).concat(ring(6,1,-.35,0),ring(6,1,.35,0),ring(6,.5,1.3,0))}
+  else if(k==="tri"){var t=[];[0,1,2].forEach(function(j){var a=j*2*Math.PI/3;t.push(a-.28,a+.28)});
+    t.forEach(function(a){v.push([Math.cos(a)*.8,-1.4,Math.sin(a)*.8])});t.forEach(function(a){v.push([Math.cos(a)*.8,1,Math.sin(a)*.8])});v.push([0,1.5,0])}
+  else if(k==="tet"){[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(p){v.push([p[0]*.6,-.8,p[1]*.6],[p[0]*.6,.8,p[1]*.6])});v.push([0,1.6,0],[0,-1.6,0])}
+  else if(k==="ortho"){v=ring(8,1,-1.1,Math.PI/8,1,.6).concat(ring(8,1,.7,Math.PI/8,1,.6));v.push([.45,1.35,0],[-.45,1.35,0])}
+  else if(k==="rhombo"){var d=1/Math.sqrt(3),kk=.75;for(i=0;i<8;i++){var p=[i&1?.8:-.8,i&2?.8:-.8,i&4?.8:-.8],dot=(p[0]+p[1]+p[2])*d;v.push([p[0]+kk*dot*d,p[1]+kk*dot*d,p[2]+kk*dot*d])}
+    /* tip the long axis upward */ v=v.map(function(p){return rotToY(p)})}
+  else if(k==="tab"){v=ring(6,1.3,-.28,0).concat(ring(6,1.3,.28,0),ring(6,1,.45,0),ring(6,1,-.45,0))}
+  else if(k==="blade"){for(i=0;i<8;i++){var y=i&1?1.7:-1.7,x=i&2?.5:-.5,z=i&4?.17:-.17;v.push([x+.35*y/1.7,y,z])}}
+  return v;
+}
+function rotToY(p){/* rotate so (1,1,1) points up */ var a=Math.atan2(Math.SQRT2,1),c1=Math.cos(Math.PI/4),s1=Math.sin(Math.PI/4);
+  var x=p[0]*c1-p[2]*s1,z=p[0]*s1+p[2]*c1,y=p[1];var ca=Math.cos(a),sa=Math.sin(a);return[x*ca-y*sa,x*sa+y*ca,z]}
+/* faces by brute-force convex hull (small point sets) */
+function hull(v){
+  var n=v.length,faces=[],seen={};
+  function sub(a,b){return[a[0]-b[0],a[1]-b[1],a[2]-b[2]]}
+  function crs(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+  function dt(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+  for(var i=0;i<n;i++)for(var j=i+1;j<n;j++)for(var k=j+1;k<n;k++){
+    var nr=crs(sub(v[j],v[i]),sub(v[k],v[i])),L=Math.hypot(nr[0],nr[1],nr[2]);if(L<1e-6)continue;nr=[nr[0]/L,nr[1]/L,nr[2]/L];
+    var d0=dt(nr,v[i]),pos=0,neg=0,on=[];
+    for(var m=0;m<n;m++){var e=dt(nr,v[m])-d0;if(e>1e-5)pos++;else if(e<-1e-5)neg++;else on.push(m)}
+    if(pos&&neg)continue;if(pos){nr=[-nr[0],-nr[1],-nr[2]]}
+    var key=on.slice().sort(function(a,b){return a-b}).join(",");if(seen[key])continue;seen[key]=1;
+    var c=[0,0,0];on.forEach(function(m){c[0]+=v[m][0];c[1]+=v[m][1];c[2]+=v[m][2]});c=c.map(function(x){return x/on.length});
+    var u=sub(v[on[0]],c),Lu=Math.hypot(u[0],u[1],u[2]);u=u.map(function(x){return x/Lu});var w=crs(nr,u);
+    on.sort(function(a,b){var pa=sub(v[a],c),pb=sub(v[b],c);return Math.atan2(dt(pa,w),dt(pa,u))-Math.atan2(dt(pb,w),dt(pb,u))});
+    faces.push({ix:on,n:nr})}
+  return faces;
+}
+var SHAPES={};
+function getShape(k){if(!SHAPES[k]){var v=shapeVerts(k);SHAPES[k]={v:v,f:hull(v)}}return SHAPES[k]}
+
+var cur=BY[lsGet("gemlast")]||BY.amethyst,grow=1,growTo=1,phantoms=[],spin=0,flash=0,growing=false,t0=performance.now(),seedLayout=[];
+function proj(p,sc,ox,oy){var a=spin,ca=Math.cos(a),sa=Math.sin(a),x=p[0]*ca+p[2]*sa,z=-p[0]*sa+p[2]*ca,y=p[1];
+  var tl=.38,ct=Math.cos(tl),st=Math.sin(tl),y2=y*ct-z*st,z2=y*st+z*ct;var pz=1/(1+z2*.08);return[ox+x*sc*pz,oy-y2*sc*pz,z2]}
+function rotN(n){var a=spin,ca=Math.cos(a),sa=Math.sin(a),x=n[0]*ca+n[2]*sa,z=-n[0]*sa+n[2]*ca,y=n[1];var tl=.38,ct=Math.cos(tl),st=Math.sin(tl);return[x,y*ct-z*st,y*st+z*ct]}
+function drawPoly(s,scale,alpha,outline){
+  var sh=getShape(s.shape),col=stoneRGB(s),ox=W/2,oy=H*.53,base=Math.min(W,H)*.27*scale;
+  var P=sh.v.map(function(p){return proj(p,base,ox,oy)});
+  var fs=sh.f.map(function(f){var z=0;f.ix.forEach(function(i){z+=P[i][2]});return{f:f,z:z/f.ix.length,n:rotN(f.n)}}).sort(function(a,b){return a.z-b.z});
+  fs.forEach(function(o){
+    var front=o.n[2]<0, L=Math.max(0,-(o.n[0]*-.4+o.n[1]*.6+o.n[2]*-.7)), sh2=.35+.75*L;
+    if(outline){if(!front)return;cx.beginPath();o.f.ix.forEach(function(i,j){j?cx.lineTo(P[i][0],P[i][1]):cx.moveTo(P[i][0],P[i][1])});cx.closePath();cx.strokeStyle=css(col.map(function(c){return Math.min(255,c+60)}),alpha);cx.lineWidth=1;cx.stroke();return}
+    cx.beginPath();o.f.ix.forEach(function(i,j){j?cx.lineTo(P[i][0],P[i][1]):cx.moveTo(P[i][0],P[i][1])});cx.closePath();
+    var c2=col.map(function(c){return Math.min(255,Math.round(c*sh2+(front?18:0)))});
+    cx.fillStyle=css(c2,front?alpha:alpha*.45);cx.fill();
+    cx.strokeStyle="rgba(255,255,255,"+(front?.55:.18)*alpha+")";cx.lineWidth=1.2;cx.stroke()});
+  if(s.wl[0]==="W"||s.id==="diamond"){ /* sparkle */ for(var i=0;i<5;i++){var a=spin*3+i*1.3,px=ox+Math.cos(a*1.7+i)*base*.6,py=oy+Math.sin(a+i*2)*base*.6,r=(Math.sin(a*2+i)+1)*3*scale;
+    cx.fillStyle="hsla("+((i*70+performance.now()/20)%360)+",90%,75%,.8)";cx.beginPath();cx.arc(px,py,r,0,7);cx.fill()}}
+}
+function blob(cx0,cy0,r,seed,k){var R=rng(seed);var pts=[];for(var i=0;i<k;i++){pts.push(r*(.82+.3*R()))}cx.beginPath();
+  for(i=0;i<=k;i++){var a=i/k*Math.PI*2,rr=pts[i%k],x=cx0+Math.cos(a)*rr,y=cy0+Math.sin(a)*rr*.82;i?cx.lineTo(x,y):cx.moveTo(x,y)}cx.closePath()}
+function drawMassive(s,p){
+  var col=stoneRGB(s),ox=W/2,oy=H*.52,R0=Math.min(W,H)*.34,R=rng(hash(s.id));
+  if(s.shape==="opal"){var rr=Math.max(6,R0/9),n=Math.ceil(p*90),k=0;
+    for(var row=-6;row<=6;row++)for(var c=-8;c<=8;c++){var x=ox+c*rr*2+(row&1?rr:0),y=oy+row*rr*1.73;if(Math.hypot(x-ox,(y-oy)*1.2)>R0)continue;if(k++>n)break;
+      var hue=(x*1.3+y*.7+performance.now()/30)%360;cx.fillStyle="hsla("+hue+",85%,"+(55+15*Math.sin(k))+"%,.85)";cx.beginPath();cx.arc(x,y,rr*.92,0,7);cx.fill()}
+    return}
+  if(s.shape==="bands"){var bubbles=[[0,0,1],[-.55,.25,.55],[.5,.3,.6],[.1,-.5,.5],[-.4,-.4,.45]];
+    bubbles.forEach(function(b,bi){var rings=Math.ceil(p*9);for(var i=rings;i>=1;i--){var rad=R0*b[2]*i/9;cx.beginPath();cx.arc(ox+b[0]*R0,oy+b[1]*R0,rad,0,7);
+      var dk=(i%2)?.55:1;cx.fillStyle=css(col.map(function(c){return Math.round(c*dk)}),1);cx.fill()}});return}
+  if(s.shape==="drop"){var layers=Math.ceil(p*8);for(var i2=layers;i2>=1;i2--){var sc=i2/8;cx.beginPath();cx.moveTo(ox,oy-R0*1.05*sc);
+      cx.bezierCurveTo(ox+R0*.9*sc,oy-R0*.2*sc,ox+R0*.8*sc,oy+R0*.8*sc,ox,oy+R0*.85*sc);cx.bezierCurveTo(ox-R0*.8*sc,oy+R0*.8*sc,ox-R0*.9*sc,oy-R0*.2*sc,ox,oy-R0*1.05*sc);
+      cx.fillStyle=css(col.map(function(c,ci){return Math.round(c*(.55+.45*sc))}),.55);cx.fill()}
+    if(p>.6){cx.fillStyle="rgba(255,255,255,.5)";cx.beginPath();cx.arc(ox+R0*.15,oy+R0*.15,R0*.04,0,7);cx.fill()}return}
+  /* nodule: grows in concentric bands like agate */
+  var nb=Math.max(1,Math.ceil(p*10));
+  for(var b2=nb;b2>=1;b2--){var f=b2/10;blob(ox,oy,R0*f,hash(s.id)+b2,22);var dk2=.6+.4*((b2%3)/2);
+    cx.fillStyle=css(col.map(function(c){return Math.round(c*dk2)}),1);cx.fill()}
+  if(s.fleck){var R2=rng(7);for(var q=0;q<Math.floor(p*40);q++){var a=R2()*7,r=R2()*R0*.8;cx.fillStyle="rgba(230,190,70,.95)";cx.fillRect(ox+Math.cos(a)*r,oy+Math.sin(a)*r*.8,3,3)}}
+}
+function drawRock(s,p){
+  var ox=W/2,oy=H*.52,w=Math.min(W*.8,H*1.1),h=w*.62,x0=ox-w/2,y0=oy-h/2,R=rng(hash(s.id)),col=stoneRGB(s);
+  cx.save();cx.beginPath();cx.rect(x0,y0,w,h);cx.clip();cx.fillStyle="#1b1e26";cx.fillRect(x0,y0,w,h);
+  if(s.shape==="r-granite"){var n=Math.floor(p*260);var pal=[[236,150,140],[225,225,228],[30,30,34],[240,190,175]];
+    for(var i=0;i<n;i++){var c=pal[Math.floor(R()*4)],x=x0+R()*w,y=y0+R()*h,r=4+R()*12;cx.fillStyle=css(c,1);cx.beginPath();for(var k=0;k<5;k++){var a=k/5*7+R(),rr=r*(.6+R()*.6);k?cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr):cx.moveTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}cx.fill()}}
+  else if(s.shape==="r-basalt"){var hr=w/11,cnt=0,tot=Math.ceil(p*70);
+    for(var row=0;row<9&&cnt<tot;row++)for(var c2=0;c2<13&&cnt<tot;c2++,cnt++){var cx1=x0+c2*hr*1.5,cy1=y0+row*hr*1.73+(c2&1?hr*.86:0);cx.beginPath();
+      for(var k2=0;k2<6;k2++){var a2=k2*Math.PI/3,px=cx1+Math.cos(a2)*hr*.95,py=cy1+Math.sin(a2)*hr*.95;k2?cx.lineTo(px,py):cx.moveTo(px,py)}cx.closePath();
+      var g=50+R()*30;cx.fillStyle="rgb("+g+","+g+","+(g+6)+")";cx.fill();cx.strokeStyle="#0a0a0c";cx.lineWidth=2;cx.stroke()}}
+  else if(s.shape==="r-pumice"){cx.fillStyle="#bdbab4";cx.fillRect(x0,y0,w,h*Math.min(1,p*1.5));for(var i3=0;i3<p*160;i3++){cx.fillStyle="rgba(60,58,55,.55)";cx.beginPath();cx.ellipse(x0+R()*w,y0+R()*h*Math.min(1,p*1.5),2+R()*7,1+R()*4,R()*3,0,7);cx.fill()}}
+  else if(s.shape==="r-obsidian"){cx.fillStyle="#0b0b10";cx.fillRect(x0,y0,w,h);var rings=Math.ceil(p*14);for(var i4=1;i4<=rings;i4++){cx.beginPath();cx.arc(x0+w*.3,y0+h*.4,i4*w/18,-.9,1.2);cx.strokeStyle="rgba(150,160,190,"+(.25-.012*i4)+")";cx.lineWidth=2;cx.stroke()}}
+  else if(s.shape==="r-sand"||s.shape==="r-lime"||s.shape==="r-slate"){
+    var L=s.shape==="r-slate"?22:12,nL=Math.ceil(p*L),lh=h/L;cx.fillStyle=s.shape==="r-sand"?"#a8644a":s.shape==="r-lime"?"#b9b49e":"#3b4452";cx.fillRect(x0,y0+h-nL*lh,w,nL*lh);
+    for(var i5=0;i5<nL;i5++){var y=y0+h-(i5+1)*lh,v=.75+R()*.3,base=s.shape==="r-sand"?[200,120,80]:s.shape==="r-lime"?[205,200,180]:[70,80,96];
+      if(s.shape==="r-sand"&&i5%3===1)base=[225,170,110];
+      cx.fillStyle=css(base.map(function(c){return Math.round(c*v)}),1);cx.beginPath();cx.moveTo(x0,y+lh);for(var xx=0;xx<=w;xx+=w/20)cx.lineTo(x0+xx,y+Math.sin(xx/w*6+i5)*lh*.25);cx.lineTo(x0+w,y+lh);cx.closePath();cx.fill();
+      if(s.shape==="r-lime"&&R()<.7){var sx=x0+R()*w,sy=y+lh/2;cx.strokeStyle="rgba(120,110,90,.8)";cx.lineWidth=1.5;cx.beginPath();for(var tt=0;tt<14;tt+=.3){var rr2=tt*.6;cx.lineTo(sx+Math.cos(tt)*rr2,sy+Math.sin(tt)*rr2)}cx.stroke()}}}
+  else if(s.shape==="r-marble"){cx.fillStyle="#ecebe7";cx.fillRect(x0,y0,w,h);var nv=Math.ceil(p*9);for(var i6=0;i6<nv;i6++){cx.beginPath();var yy=y0+R()*h;cx.moveTo(x0,yy);
+      for(var xx2=0;xx2<=w;xx2+=12){yy+=(R()-.5)*14;cx.lineTo(x0+xx2,yy)}cx.strokeStyle="rgba(120,125,140,"+(.25+R()*.4)+")";cx.lineWidth=.8+R()*2;cx.stroke()}}
+  cx.restore();cx.strokeStyle="rgba(255,255,255,.25)";cx.strokeRect(x0,y0,w,h);
+}
+function frame(now){
+  var dt=Math.min(.05,(now-t0)/1000);t0=now;spin+=dt*.45;grow+=(growTo-grow)*Math.min(1,dt*6);flash*=Math.pow(.02,dt);
+  cx.clearRect(0,0,W,H);
+  var s=cur,col=stoneRGB(s);
+  /* glow */ var gr=cx.createRadialGradient(W/2,H*.52,4,W/2,H*.52,Math.min(W,H)*.6);gr.addColorStop(0,css(col,.18+.35*flash));gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.fillRect(0,0,W,H);
+  if(s.shape.indexOf("r-")===0)drawRock(s,Math.max(.02,grow));
+  else if(SHAPESET[s.shape]){phantoms.forEach(function(ph){drawPoly(s,ph,.5,true)});drawPoly(s,Math.max(.05,grow),s.clear?.62:.95)}
+  else drawMassive(s,Math.max(.03,grow));
+  cx.fillStyle="rgba(255,255,255,.85)";cx.font="600 15px Calibri,system-ui,sans-serif";cx.textAlign="left";
+  cx.fillText(s.n+" · "+nameOf(mainMidi(s))+(s.clear?" major":" minor"),14,24);
+  cx.fillStyle="rgba(255,255,255,.55)";cx.font="13px Calibri,system-ui,sans-serif";cx.fillText(SYS[s.sys].n+" · "+SYS[s.sys].meter,14,42);
+  if(growing){cx.textAlign="right";cx.fillText("growing "+Math.round(growTo*100)+"%",W-14,24)}
+  requestAnimationFrame(frame)}
+var SHAPESET={cube:1,oct:1,dodec:1,hex:1,qtz:1,barrel:1,tri:1,tet:1,ortho:1,rhombo:1,tab:1,blade:1};
+
+/* ---------- picking and panel ---------- */
+function tagS(t){return'<span class="mini t-'+t+'">'+(t==="sci"?"Science":t==="art"?"Our rule":"Tradition")+'</span>'}
+function chakraTxt(s){if(s.ch===-1||s.ch===undefined)return"No common pairing";var a=[].concat(s.ch);return a.map(function(i){return CH[i].n+" ("+CH[i].s+")"}).join(" and ")}
+function wlTxt(s){return s.wl.map(function(x){return x==="W"?"white light (all colors)":x==="K"?"black (almost no light back)":"about "+x+" nm"}).join(" + ")}
+function noteTxt(s){var ms=colorMidis(s);return ms.map(function(c){return c.k?"C2 hum":nameOf(c.m)}).join(" + ")}
+function render(){
+  var s=cur,inst=instOf(s),sy=SYS[s.sys],m=mainMidi(s),col=stoneRGB(s);
+  var rows=[
+   ["What it is",tagS("sci")+s.f+(s.kind?"<small>"+s.kind+"</small>":"")],
+   ["Crystal shape",tagS("sci")+sy.n+"<small>Symmetry: "+sy.sym+"</small>"],
+   ["Hardness",tagS("sci")+"Mohs "+(s.h[0]===s.h[1]?s.h[0]:s.h[0]+" to "+s.h[1])+" of 10"],
+   ["Bends light",s.ri?tagS("sci")+"Refractive index "+s.ri:tagS("sci")+"A mix of minerals, so no single number"],
+   ["Color and wave",tagS("sci")+'<span class="dot" style="background:'+css(col)+'"></span> '+s.col+"<small>"+wlTxt(s)+"</small>"],
+   ["Note and key",tagS("art")+"<b>"+noteTxt(s)+"</b>, key of "+nameOf(m).replace(/\d+$/,"")+(s.clear?" major (clear stone)":" minor (cloudy stone)")+"<small>Beat: "+sy.meter+", from its symmetry</small>"],
+   ["Plays like",tagS("art")+inst.n+"<small>Harder stones get brighter, longer-ringing instruments.</small>"],
+   ["Real energy",tagS("sci")+s.real],
+   ["Tradition says",tagS("trad")+s.trad+"<small>Chakra: "+chakraTxt(s)+"</small>"],
+   ["Word roots",s.word],
+   ["Try this",s.tryit+(s.safe?'<small class="safe">Safety: '+s.safe+"</small>":"")]];
+  var tw=null;if(typeof s.wl[0]==="number"){tw=elTwin(s.wl[0])}
+  if(tw)rows.splice(5,0,["Color twin",tagS("sci")+"Closest element glow: "+tw[0]+" at "+tw[1]+' nm. <a href="https://4in7hld8hum.com/octaves.html">Hear the elements</a>']);
+  $("panel").innerHTML='<h3>'+s.n+'</h3><p class="of">'+(s.g==="rock"?"Rock":"Gem or crystal")+'</p><dl style="margin:0">'+rows.map(function(r){return'<div class="row"><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'}).join("")+'</dl>';
+  renderMath();
+  var hr=s.wl[0]==="K"?130.8:hzOfMidi(m);while(hr>160)hr/=2;while(hr<80)hr*=2;
+  $("bHum").href="https://4in7hld8hum.com/?hum="+hr.toFixed(1)+"#night-cta";
+  [].forEach.call($("chips").children,function(b){b.classList.toggle("on",b.dataset.id===s.id);b.setAttribute("aria-pressed",b.dataset.id===s.id)});
+  lightKeys();
+}
+function fmt(n,d){return n.toLocaleString("en-US",{maximumFractionDigits:d||0})}
+function renderMath(){
+  var s=cur,lines=[],w=s.wl[0];
+  if(w==="K"){lines.push("Black sends back almost no visible light.","No wavelength to convert, so our rule gives it a low hum: <b>C2 = 65.4 Hz</b>.")}
+  else{
+    var nm=w==="W"?530:w,f=lightHz(nm),snd=f/TWO40,mm=midiOf(snd);
+    if(w==="W")lines.push("White light holds every color. We use green, 530 nm, the middle of the rainbow, as its home note.");
+    lines.push("Wavelength          λ = "+nm+" nm = "+nm+" × 10⁻⁹ m",
+      "Light frequency     f = c ÷ λ = 299,792,458 ÷ "+(nm*1e-9).toExponential(3).replace("e-7"," × 10⁻⁷")+" = <b>"+fmt(f/1e12,1)+" THz</b>",
+      "                    ("+fmt(f/1e12,1)+" trillion waves every second)",
+      "Drop 40 octaves     f ÷ 2⁴⁰ = "+fmt(f,0)+" ÷ "+fmt(TWO40,0)+" = <b>"+snd.toFixed(1)+" Hz</b>",
+      "Nearest piano key   12 × log₂("+snd.toFixed(1)+" ÷ 440) = "+(mm-69).toFixed(2)+" keys from A4 → <b>"+nameOf(mm)+"</b> ("+hzOfMidi(Math.round(mm)).toFixed(1)+" Hz)");
+  }
+  if(s.n2){var v=C/s.n2;lines.push("","Light inside the stone   v = c ÷ n = 299,792 km/s ÷ "+s.n2+" = <b>"+fmt(v/1000,0)+" km/s</b>",
+    "Trapped-light angle      θ = arcsin(1 ÷ n) = <b>"+(Math.asin(1/s.n2)*180/Math.PI).toFixed(1)+"°</b>  (smaller angle = more light bounces back = more sparkle)")}
+  if(s.id==="quartz")lines.push("","Watch crystal   32,768 = 2¹⁵, so halving 15 times gives exactly 1 tick per second.");
+  if(s.id==="ruby")lines.push("","Ruby laser line   694.3 nm → "+fmt(lightHz(694.3)/1e12,1)+" THz → "+soundHz(694.3).toFixed(1)+" Hz ("+nameOf(midiOf(soundHz(694.3)))+").");
+  lines.push("","Mohs hardness is a ranking, not a ruler: diamond (10) is far more than 10% harder than corundum (9).");
+  $("eqBox").innerHTML=lines.join("\n");
+}
+function pick(id,silent){if(!BY[id])return;stopAll();cur=BY[id];lsSet("gemlast",id);grow=growTo=1;phantoms=[];render();if(!silent){noteNow();$("st").innerHTML="<b>"+cur.n+"</b>: "+noteTxt(cur)+". Press Grow song to grow it."}}
+var flt="all";
+function chips(){var h="";S.forEach(function(s){if(flt!=="all"&&s.g!==flt)return;h+='<button data-id="'+s.id+'" aria-pressed="false"><span class="dot" style="background:'+css(stoneRGB(s))+'"></span>'+s.n+'</button>'});$("chips").innerHTML=h;render()}
+$("chips").onclick=function(e){var b=e.target.closest("button");if(b)pick(b.dataset.id)};
+[].forEach.call(D.querySelectorAll("[data-flt]"),function(b){b.onclick=function(){flt=b.dataset.flt;[].forEach.call(D.querySelectorAll("[data-flt]"),function(x){x.classList.toggle("on",x===b)});chips()}});
+
+function noteNow(){if(!ac())return;flash=1;playColor(cur,AC.currentTime+.02,.5,1.8)}
+$("bNote").onclick=function(){noteNow()};
+$("bStop").onclick=function(){stopAll();growTo=grow=1;$("st").textContent="Stopped."};
+
+function growSong(onEnd){
+  if(!ac()){$("st").textContent="Sound isn't available in this browser.";return}
+  stopAll();growing=true;var s=cur,song=buildSong(s),inst=instOf(s),t=AC.currentTime+.15,N=song.ev.length;
+  grow=growTo=.03;phantoms=[];
+  playColor(s,t,.35,1.2);t+=.5;
+  song.ev.forEach(function(e,i){
+    var at=t+e.t,v=e.acc?.42:.3;
+    if(e.hum)hum(at,.35,e.dur*4);else voice(hzOfMidi(e.m),at,inst,v,Math.max(.5,e.dur*3));
+    if(e.bass!=null&&e.bass>30)voice(hzOfMidi(e.bass),at,INST[0],.32,e.dur*4);
+    timers.push(setTimeout(function(){growTo=(i+1)/N;flash=.8;if(e.bar&&i>0&&SHAPESET[s.shape])phantoms.push(i/N);
+      $("st").innerHTML="Note "+(i+1)+" of "+N+": <b>"+nameOf(e.m)+"</b>"},(at-AC.currentTime)*1000))});
+  var end=t+song.len;playColor(s,end,.45,2.4);
+  timers.push(setTimeout(function(){growing=false;growTo=1;$("st").innerHTML="<b>"+s.n+"</b> is full grown. "+SYS[s.sys].n+" shape, "+SYS[s.sys].meter+".";if(onEnd)onEnd()},(end-AC.currentTime+2.4)*1000));
+}
+$("bGrow").onclick=function(){growSong()};
+
+/* ---------- video ---------- */
+$("bRec").onclick=function(){
+  if(!ac()){$("st").textContent="Sound isn't available in this browser.";return}
+  if(!cv.captureStream||!window.MediaRecorder){$("st").textContent="This browser can't record video here. Try Chrome, Edge or a recent Safari, or use your phone's screen recorder.";return}
+  try{
+    var dest=AC.createMediaStreamDestination();MASTER._c.connect(dest);
+    var vs=cv.captureStream(30),ms=new MediaStream(vs.getVideoTracks().concat(dest.stream.getAudioTracks()));
+    var types=["video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"],mt="";
+    for(var i=0;i<types.length;i++)if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(types[i])){mt=types[i];break}
+    var rec=new MediaRecorder(ms,mt?{mimeType:mt}:undefined),chunks=[],s=cur;
+    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){try{MASTER._c.disconnect(dest)}catch(e){}
+      var type=rec.mimeType||mt||"video/webm",blob=new Blob(chunks,{type:type}),a=$("dl");
+      if(!blob.size){$("st").textContent="The recording came out empty. Try again.";return}
+      a.href=URL.createObjectURL(blob);a.download="Gemstone Studio "+s.n+(type.indexOf("mp4")>=0?".mp4":".webm");a.hidden=false;a.textContent="Save the video ("+s.n+")";
+      $("st").innerHTML="Video ready. Tap <b>Save the video</b>."};
+    $("dl").hidden=true;REC=rec;rec.start(250);
+    growSong(function(){setTimeout(function(){if(rec.state==="recording")rec.stop()},300)});
+    REC=rec;$("st").innerHTML="<b>Recording…</b> the crystal grows with its song.";
+  }catch(e){$("st").textContent="Recording didn't start on this browser."}
+};
+
+/* ---------- rainbow keyboard ---------- */
+var KEYS=[];for(var km=67;km<=77;km++)KEYS.push(km); /* G4..F5 */
+function keyNm(m){return C/(hzOfMidi(m)*TWO40)*1e9}
+function buildKb(){
+  var kb=$("kb"),whites=KEYS.filter(function(m){return[1,3,6,8,10].indexOf(m%12)<0}),ww=100/whites.length,h="",wi=0;
+  KEYS.forEach(function(m){var black=[1,3,6,8,10].indexOf(m%12)>=0,nm=keyNm(m),col=nm>=380&&nm<=780?nmRGB(nm):"#999";
+    if(!black){h+='<button class="wk" data-m="'+m+'" style="left:'+(wi*ww)+'%;width:'+ww+'%;background:linear-gradient('+col+',#fff 140%)" aria-label="'+nameOf(m)+', about '+Math.round(nm)+' nanometers">'+nameOf(m)+'<span style="font-weight:400">'+Math.round(nm)+'</span></button>';wi++}
+    else h+='<button class="bk" data-m="'+m+'" style="left:'+(wi*ww-ww*.32)+'%;width:'+(ww*.64)+'%;background:linear-gradient('+col+',#000 120%)" aria-label="'+nameOf(m)+', about '+Math.round(nm)+' nanometers">'+nameOf(m).replace(/\d/,"")+'</button>'});
+  kb.innerHTML=h}
+function stonesOn(m){return S.filter(function(s){return colorMidis(s).some(function(c){return!c.k&&Math.round(c.m)===m})})}
+function lightKeys(){var ms=colorMidis(cur).map(function(c){return Math.round(c.m)});[].forEach.call($("kb").children,function(b){b.classList.toggle("lit",ms.indexOf(+b.dataset.m)>=0)})}
+$("kb").onclick=function(e){var b=e.target.closest("button");if(!b||!ac())return;var m=+b.dataset.m,on=stonesOn(m);
+  voice(hzOfMidi(m),AC.currentTime+.02,INST[4],.45);
+  $("kbSt").innerHTML="<b>"+nameOf(m)+"</b> = "+hzOfMidi(m).toFixed(1)+" Hz × 2⁴⁰ → light of about "+Math.round(keyNm(m))+" nm. "+(on.length?"Stones on this key: "+on.map(function(s){return'<a href="#" data-go="'+s.id+'">'+s.n+'</a>'}).join(", "):"No stone in this studio sits on this key.")};
+$("kbSt").onclick=function(e){var a=e.target.closest("[data-go]");if(a){e.preventDefault();pick(a.dataset.go);$("cv").scrollIntoView({behavior:"smooth",block:"center"})}};
+
+/* ---------- energy board ---------- */
+var EN=[["quartz","Squeeze voltage","Quartz makes electricity when squeezed (piezoelectric). Watches, phones and computers count time with it."],
+ ["tourmaline","Heat charge","Warm tourmaline gets electrically charged and pulls in dust and ash (pyroelectric)."],
+ ["amber","Static spark","Rubbed amber grabs paper bits. Its Greek name became the word electricity."],
+ ["ruby","Red glow and lasers","Ultraviolet light makes ruby glow red. The first laser was a ruby."],
+ ["fluorite","Glow in UV","Fluorite glows under ultraviolet light, and the word fluorescence comes from it."],
+ ["magnetite","Magnetism","Lodestone is a natural magnet and made the first compasses."],
+ ["pyrite","Sparks","Pyrite struck on steel throws sparks hot enough to start a fire."],
+ ["zircon","Atomic clock","Uranium inside zircon slowly turns to lead, so it tells its own age."],
+ ["opal","Rainbow from gaps","Tiny stacked silica balls split white light into colors."],
+ ["calcite","Double vision","Clear calcite splits light into two paths, so you see things twice."],
+ ["diamond","Heat highway","Diamond moves heat faster than any other natural material."]];
+$("enGrid").innerHTML=EN.map(function(e){var s=BY[e[0]];return'<div class="card"><h4><span class="dot" style="background:'+css(stoneRGB(s))+'"></span> '+e[1]+'</h4><p>'+e[2]+'</p><button data-go="'+e[0]+'">Open '+s.n+'</button></div>'}).join("");
+$("enGrid").onclick=function(e){var b=e.target.closest("[data-go]");if(b){pick(b.dataset.go);$("cv").scrollIntoView({behavior:"smooth",block:"center"})}};
+
+/* ---------- chakra ladder ---------- */
+$("ladder").innerHTML=CH.map(function(c,i){var m=Math.round(midiOf(soundHz(c.nm))),st=S.filter(function(s){return[].concat(s.ch).indexOf(i)>=0}).map(function(s){return s.n});
+  return'<button data-i="'+i+'"><span class="dot" style="width:20px;height:20px;background:'+nmRGB(c.nm)+'"></span><span><b>'+c.n+'</b> · '+c.s+' · '+c.p+'<small>Tradition pairs: '+(st.join(", ")||"none here")+'</small></span><span>'+c.c+', about '+c.nm+' nm → <b>'+nameOf(m)+'</b></span></button>'}).join("");
+$("ladder").onclick=function(e){var b=e.target.closest("button");if(!b||!ac())return;var c=CH[+b.dataset.i];voice(hzOfMidi(Math.round(midiOf(soundHz(c.nm)))),AC.currentTime+.02,INST[5],.45)};
+$("bLadder").onclick=function(){if(!ac())return;stopAll();var t=AC.currentTime+.1;CH.forEach(function(c,i){var m=Math.round(midiOf(soundHz(c.nm)));voice(hzOfMidi(m),t+i*.55,INST[5],.4,2.2);
+  var btn=$("ladder").children[i];timers.push(setTimeout(function(){[].forEach.call($("ladder").children,function(x){x.classList.toggle("on",x===btn)})},(t+i*.55-AC.currentTime)*1000))});
+  timers.push(setTimeout(function(){[].forEach.call($("ladder").children,function(x){x.classList.remove("on")})},(t+7*.55+.5-AC.currentTime)*1000))};
+
+/* ---------- chord builder ---------- */
+var chordIds=["ruby","emerald","sapphire"];
+function buildChordSel(){$("chordSel").innerHTML=[0,1,2].map(function(i){return'<select data-i="'+i+'" aria-label="Stone '+(i+1)+'">'+S.map(function(s){return'<option value="'+s.id+'"'+(chordIds[i]===s.id?" selected":"")+'>'+s.n+'</option>'}).join("")+'</select>'}).join("");chordInfo()}
+function chordInfo(){var r=0,g=0,b=0;chordIds.forEach(function(id){var c=stoneRGB(BY[id]);r+=c[0];g+=c[1];b+=c[2]});var m=Math.max(r,g,b,1);
+  $("chordSw").style.background="linear-gradient(90deg,"+chordIds.map(function(id){return css(stoneRGB(BY[id]))}).join(",")+") top/100% 50% no-repeat, rgb("+Math.round(r*255/m)+","+Math.round(g*255/m)+","+Math.round(b*255/m)+")";
+  $("chordSt").innerHTML="Top: the three colors. Bottom: the light mixed together. Notes: <b>"+chordIds.map(function(id){return noteTxt(BY[id])}).join(" · ")+"</b>"}
+$("chordSel").onchange=function(e){var s=e.target.closest("select");if(s){chordIds[+s.dataset.i]=s.value;chordInfo()}};
+$("bChord").onclick=function(){if(!ac())return;stopAll();var t=AC.currentTime+.05;chordIds.forEach(function(id,i){playColor(BY[id],t+i*.35,.35,2.6)});chordIds.forEach(function(id){playColor(BY[id],t+1.4,.3,3)})};
+
+/* ---------- rock cycle ---------- */
+var CY=[{n:"Igneous",k:"fire rock",x:.5,y:.17,col:"#e0501f",ch:[60,64,67],eg:"granite"},
+        {n:"Sedimentary",k:"layer rock",x:.83,y:.78,col:"#c99a4b",ch:[57,60,64],eg:"sandstone"},
+        {n:"Metamorphic",k:"changed rock",x:.17,y:.78,col:"#7a86a8",ch:[53,57,60],eg:"marble"}];
+var ARW=["weathering: wind and water break it into sand","heat and squeezing deep underground","melting into magma, then cooling"];
+var cyc=$("cyc"),cc=cyc.getContext("2d"),cyStep=-1,cyT=0;
+function drawCycle(){var r=cyc.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2),w=r.width,h=r.height;if(!w)return;cyc.width=w*d;cyc.height=h*d;cc.setTransform(d,0,0,d,0,0);
+  var ink=getComputedStyle(R).getPropertyValue("--ink"),mute=getComputedStyle(R).getPropertyValue("--mute");
+  cc.clearRect(0,0,w,h);cc.lineWidth=3;
+  CY.forEach(function(a,i){var b=CY[(i+1)%3],x1=a.x*w,y1=a.y*h,x2=b.x*w,y2=b.y*h,mx=(x1+x2)/2+(w/2-(x1+x2)/2)*-.25,my=(y1+y2)/2+(h*.58-(y1+y2)/2)*-.25;
+    cc.strokeStyle=cyStep===i?a.col:mute;cc.globalAlpha=cyStep===i?1:.45;cc.beginPath();cc.moveTo(x1,y1);cc.quadraticCurveTo(mx,my,x2,y2);cc.stroke();cc.globalAlpha=1;
+    var tt=.86,ax=(1-tt)*(1-tt)*x1+2*(1-tt)*tt*mx+tt*tt*x2,ay=(1-tt)*(1-tt)*y1+2*(1-tt)*tt*my+tt*tt*y2,ang=Math.atan2(y2-ay,x2-ax);
+    cc.fillStyle=cc.strokeStyle;cc.beginPath();cc.moveTo(ax+Math.cos(ang)*10,ay+Math.sin(ang)*10);cc.lineTo(ax+Math.cos(ang+2.5)*10,ay+Math.sin(ang+2.5)*10);cc.lineTo(ax+Math.cos(ang-2.5)*10,ay+Math.sin(ang-2.5)*10);cc.fill();
+    if(cyStep===i){var p=(performance.now()-cyT)/1600;p=Math.min(1,p);var px=(1-p)*(1-p)*x1+2*(1-p)*p*mx+p*p*x2,py=(1-p)*(1-p)*y1+2*(1-p)*p*my+p*p*y2;cc.fillStyle=a.col;cc.beginPath();cc.arc(px,py,7,0,7);cc.fill()}});
+  CY.forEach(function(a,i){var x=a.x*w,y=a.y*h,rr=Math.min(w,h)*.13;cc.fillStyle=a.col;cc.globalAlpha=cyStep===i||cyStep===(i+2)%3?1:.8;cc.beginPath();cc.arc(x,y,rr,0,7);cc.fill();cc.globalAlpha=1;
+    cc.fillStyle="#fff";cc.textAlign="center";cc.font="700 "+Math.max(12,rr*.32)+"px Cambria,Georgia,serif";cc.fillText(a.n,x,y-2);cc.font=Math.max(11,rr*.26)+"px Calibri,system-ui,sans-serif";cc.fillText(a.k,x,y+rr*.32)});
+  if(cyStep>=0)requestAnimationFrame(drawCycle)}
+$("bCycle").onclick=function(){if(!ac())return;stopAll();var t=AC.currentTime+.05;
+  for(var lap=0;lap<2;lap++)CY.forEach(function(a,i){var at=t+(lap*3+i)*1.6;a.ch.forEach(function(m,j){voice(hzOfMidi(m),at+j*.08,INST[2],.3,1.8)});voice(hzOfMidi(a.ch[0]-24),at,INST[0],.3,1.8);
+    timers.push(setTimeout(function(){cyStep=i;cyT=performance.now();$("cycSt").innerHTML="<b>"+a.n+"</b> ("+a.k+", like "+BY[a.eg].n.toLowerCase()+"), then "+ARW[i];requestAnimationFrame(drawCycle)},(at-AC.currentTime)*1000))});
+  timers.push(setTimeout(function(){cyStep=-1;drawCycle();$("cycSt").textContent="Round and round, over millions of years."},(t+6*1.6-AC.currentTime)*1000))};
+
+/* ---------- scratch game ---------- */
+var stars=+(lsGet("gemstars")||0),gA,gB;
+function showStars(){$("gStars").textContent=stars?("★".repeat(Math.min(stars,20))+(stars>20?" +"+(stars-20):"")):"No stars yet";$("gStars").setAttribute("aria-label",stars+" stars")}
+function mohs(s){return s.h[0]===s.h[1]?s.h[0]:s.h[0]+" to "+s.h[1]}
+function newRound(){var pool=S.filter(function(s){return s.g==="gem"&&s.ri&&s.ri.indexOf("metallic")<0||s.id==="pyrite"});
+  gA=pool[Math.floor(Math.random()*pool.length)];do{gB=pool[Math.floor(Math.random()*pool.length)]}while(gB===gA);
+  $("gVs").innerHTML='<span><span class="dot" style="background:'+css(stoneRGB(gA))+'"></span> '+gA.n+'</span><span style="color:var(--mute)">vs</span><span><span class="dot" style="background:'+css(stoneRGB(gB))+'"></span> '+gB.n+'</span>';
+  $("gAns").innerHTML='<button data-a="A">'+gA.n+' scratches '+gB.n+'</button><button data-a="B">'+gB.n+' scratches '+gA.n+'</button><button data-a="T">About the same</button>';$("gSt").textContent=""}
+$("gAns").onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;var a=hmid(gA),c=hmid(gB),right=Math.abs(a-c)<.6?"T":a>c?"A":"B",ok=b.dataset.a===right;
+  [].forEach.call($("gAns").children,function(x){x.disabled=true});
+  if(ok){stars++;lsSet("gemstars",stars);if(ac()){voice(hzOfMidi(72),AC.currentTime+.02,INST[4],.4);voice(hzOfMidi(79),AC.currentTime+.14,INST[4],.4)}}
+  $("gSt").innerHTML=(ok?"<b>Right!</b> ":"<b>Not this time.</b> ")+gA.n+" is Mohs "+mohs(gA)+", "+gB.n+" is Mohs "+mohs(gB)+". "+(right==="T"?"Close enough to scratch each other.":"The harder one wins.");
+  showStars();timers.push(setTimeout(newRound,2600))};
+
+/* ---------- table ---------- */
+function buildTable(){var h='<thead><tr><th>Stone</th><th>Formula</th><th>Shape</th><th>Mohs</th><th>Color</th><th>Note</th><th>Tradition</th></tr></thead><tbody>';
+  S.forEach(function(s){h+='<tr class="pick" data-id="'+s.id+'"><td><span class="dot" style="background:'+css(stoneRGB(s))+'"></span> '+s.n+'</td><td>'+s.f+'</td><td>'+SYS[s.sys].n+'</td><td>'+(s.h[0]===s.h[1]?s.h[0]:s.h[0]+"–"+s.h[1])+'</td><td>'+wlTxt(s)+'</td><td>'+noteTxt(s)+'</td><td>'+chakraTxt(s)+'</td></tr>'});
+  $("tbl").innerHTML=h+"</tbody>";
+  var heads=["Stone","Formula","Shape","Mohs","Color","Note","Tradition"];[].forEach.call($("tbl").querySelectorAll("tbody tr"),function(tr){[].forEach.call(tr.children,function(td,i){td.setAttribute("data-l",heads[i])})})}
+$("tbl").onclick=function(e){var tr=e.target.closest("tr[data-id]");if(tr){pick(tr.dataset.id);$("cv").scrollIntoView({behavior:"smooth",block:"center"})}};
+
+/* ---------- start ---------- */
+fit();addEventListener("resize",function(){fit();drawCycle()});
+buildKb();chips();buildChordSel();buildTable();newRound();showStars();drawCycle();
+if(location.hash&&BY[location.hash.slice(1)])pick(location.hash.slice(1),true);
+requestAnimationFrame(frame);
+window.__gem={S:S,buildSong:buildSong,mainMidi:mainMidi,colorMidis:colorMidis,getShape:getShape,stoneRGB:stoneRGB,pick:pick};
+})();
+</script>
+</body>
+</html>
