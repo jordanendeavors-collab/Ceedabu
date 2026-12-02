@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="https://4in7hld8hum.com/watchers.html">
-<meta name="description" content="Hum Through Time, episode 3: four bright stars, one slow wobble, five thousand years. Eleven boards with narration, a record mode, and charts to run the sky yourself.">
+<meta name="description" content="Hum Through Time, episode 3: four bright stars, one slow wobble, five thousand years. Twelve boards with narration, a record mode, and charts to run the sky yourself.">
 <style>
 /* VOICE: quiet wonder, documentary pace, every claim checkable
    IDEA: a brass-framed observatory plate projected one board at a time, with the narration and a "know more" line under it
@@ -107,7 +107,7 @@ html.rec .lead.on{display:grid}
   <header>
     <div>
       <h1>The Four Watchers</h1>
-      <p class="sub">The Hum Through Time, episode 3. Eleven boards with the narration under each one. Press Play to run them at narration pace, or Record mode for a clean full-screen run. Below the boards, charts let you run the sky yourself.</p>
+      <p class="sub">The Hum Through Time, episode 3. Twelve boards with the narration under each one. Press Play to run them at narration pace, or Record mode for a clean full-screen run. Below the boards, charts let you run the sky yourself.</p>
     </div>
     <button id="theme" type="button" aria-label="Toggle light or dark theme">Dark</button>
   </header>
@@ -123,7 +123,7 @@ html.rec .lead.on{display:grid}
   </div>
   <div class="ctl">
     <button type="button" id="prev" aria-label="Previous board">Previous</button>
-    <span class="count" id="count" aria-live="polite">1 / 11</span>
+    <span class="count" id="count" aria-live="polite">1 / 12</span>
     <button type="button" id="next" aria-label="Next board">Next</button>
     <button type="button" id="play">Play</button>
     <button type="button" id="rec" class="go">Record mode</button>
@@ -131,7 +131,7 @@ html.rec .lead.on{display:grid}
   </div>
   <div class="ctl" style="margin-top:6px">
     <select id="len" aria-label="Run length">
-      <option value="take" selected>2:59 · your Miles take (Nov 28)</option>
+      <option value="take" selected>3:22 · your Miles take plus the Aquarius board</option>
       <option value="170">2:50 run (even pacing)</option>
       <option value="150">2:30 run</option>
       <option value="200">3:20 run</option>
@@ -142,7 +142,7 @@ html.rec .lead.on{display:grid}
   <div class="chips" id="chips" aria-label="Jump to a board"></div>
   <div class="status" id="status" aria-live="polite"></div>
   <div class="nar" aria-live="polite">
-    <p class="nk" id="nK">Board 1 of 11 · about 15 seconds</p>
+    <p class="nk" id="nK">Board 1 of 12 · about 14 seconds</p>
     <h2 id="nT">The Four Watchers</h2>
     <p class="say" id="nSay"></p>
     <p class="more" id="nMore"></p>
@@ -165,6 +165,7 @@ html.rec .lead.on{display:grid}
       <button type="button" data-y="-2999">3000 BC: the four corners</button>
       <button type="button" data-y="-2830">2830 BC: Thuban at the pole</button>
       <button type="button" data-y="2026">Today</button>
+      <button type="button" data-y="2597">AD 2597: into Aquarius</button>
       <button type="button" data-y="13790">AD 13,790: Vega near the pole</button>
     </div>
     <div class="facts" id="yrFacts">
@@ -222,19 +223,19 @@ html.rec .lead.on{display:grid}
   <h2>How record mode works</h2>
   <div class="how">
     <div><h3>Start your screen recorder</h3><p>Then press Record mode. The board fills the screen with no buttons showing, after a two-second black lead-in you can trim.</p></div>
-    <div><h3>It runs at narration pace</h3><p>The default follows the Miles take: each board appears when its paragraph starts. In your editor, start the audio at 0:02, where the black lead-in ends. The other run lengths split the time by word count. Arrow keys still step if you want to drive it by hand.</p></div>
+    <div><h3>It runs at narration pace</h3><p>The default follows the Miles take: each board appears when its paragraph starts. In your editor, start the audio at 0:02, where the black lead-in ends. The Into Aquarius board is new, so record its paragraph and drop it in where that board appears. The other run lengths split the time by word count. Arrow keys still step if you want to drive it by hand.</p></div>
     <div><h3>Pause or stop any time</h3><p>Tap the screen or press Space to pause. Press Esc, or tap and choose Exit, to come back here. It exits by itself after the last board. On a phone, turn it sideways first.</p></div>
   </div>
 </div>
 
-<div class="band"><footer>Star positions are J2000 ecliptic longitudes, turned with a steady 50.29″ a year. Good to about a degree over 5,000 years. The pole star chart also leaves out the stars' own drift and the slow change in Earth's tilt, so its far-future dates are good to a few hundred years. Scripture quotes are KJV. Works offline.<br><a href="stars.html#watchers">The Four Watchers, live in the Sound Lab</a> · <a href="stars.html">Constellation Sound Lab</a> · <a href="/">Back to The Humming of God</a></footer></div>
+<div class="band"><footer>Star positions are J2000 ecliptic longitudes, turned with a steady 50.29″ a year. Good to about a degree over 5,000 years. The pole star chart also leaves out the stars' own drift and the slow change in Earth's tilt, so its far-future dates are good to a few hundred years. Constellation borders are set so the equinox crossings match Jean Meeus's dates from the 1930 IAU borders. Scripture quotes are KJV. Works offline.<br><a href="stars.html#watchers">The Four Watchers, live in the Sound Lab</a> · <a href="stars.html">Constellation Sound Lab</a> · <a href="/">Back to The Humming of God</a></footer></div>
 
 <script>
 {
 const $=q=>document.querySelector(q);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const W4=[{n:'Aldebaran',cr:'Ox',c:'Taurus',l:69.79,d:65,t:3900,r:45,m:1.16,k:'--c1'},{n:'Regulus',cr:'Lion',c:'Leo',l:149.83,d:79,t:12460,r:4.35,m:3.8,k:'--c2'},{n:'Antares',cr:'Eagle',c:'Scorpius',l:249.76,d:550,t:3660,r:680,m:12,k:'--c3'},{n:'Fomalhaut',cr:'Man',c:'Piscis Austrinus',l:333.87,d:25,t:8590,r:1.84,m:1.92,k:'--c4'}];
-const CON=[['Pisces',352,29],['Aries',29,53.5],['Taurus',53.5,90.1],['Gemini',90.1,118],['Cancer',118,138],['Leo',138,174],['Virgo',174,218],['Libra',218,241],['Sco',241,248],['Oph',248,266],['Sagittarius',266,300],['Capricornus',300,328],['Aquarius',328,352]];
+const CON=[['Pisces',351.667,28.88],['Aries',28.88,53.995],['Taurus',53.995,90.1],['Gemini',90.1,118],['Cancer',118,138],['Leo',138,174],['Virgo',174,218],['Libra',218,241],['Sco',241,248],['Oph',248,266],['Sagittarius',266,300],['Capricornus',300,328],['Aquarius',328,351.667]];
 const CNAME=s=>s==='Sco'?'Scorpius':s==='Oph'?'Ophiuchus':s;
 const CARD=[[0,'Spring equinox'],[90,'Summer solstice'],[180,'Autumn equinox'],[270,'Winter solstice']];
 const tcol=t=>t<3900?'#ffad66':t<5300?'#ffd09a':t<6200?'#fff0d6':t<7600?'#f7f6ff':t<10500?'#cfdcff':'#9fb6ff';
@@ -288,6 +289,18 @@ function net(cx,cy,u){const pos=[[1,0],[0,1],[1,1],[2,1],[1,2],[1,3]],ox=cx-1.5*
 function waves(){return W4.map((w,i)=>{const nu=numax(w),f=Math.max(1.5,Math.min(14,(Math.log10(nu)+1.5)*2.6)),y=250+i*150;let d=`M420 ${y}`;for(let x=0;x<=980;x+=6)d+=`L${420+x} ${(y+34*Math.sin(x/980*f*2*Math.PI)).toFixed(1)}`;
   return star(300,y,w.t,12)+`<text x="300" y="${y+62}" text-anchor="middle" font-size="24" fill="#fff" font-family="${SF}" font-weight="700">${w.n}</text><path d="${d}" fill="none" stroke="${tcol(w.t)}" stroke-width="3" opacity=".9"/>`}).join('')}
 
+function aqua(){
+  const X=L=>{const u=L<300?L+360:L;return 140+(396-u)/68*1320},YB=b=>420-b*9;let o=title('Into Aquarius','The equinox Sun slides west out of Pisces · it crosses into Aquarius about AD 2597');
+  [['Aquarius',328,351.66,'rgba(120,170,255,.10)'],['Pisces',351.66,388.88,'rgba(201,162,39,.08)'],['Aries',388.88,396,'rgba(224,80,31,.07)']].forEach(([nm,a,b,f])=>{const x1=X(b>360?b-360:b),x2=X(a>360?a-360:a);o+=`<rect x="${x1}" y="170" width="${x2-x1}" height="470" fill="${f}"/>`;if(b-a>15)o+=`<text x="${(x1+x2)/2}" y="214" text-anchor="middle" font-family="${FT}" font-size="40" font-weight="700" fill="#e8d48a">${nm}</text>`});
+  [351.66,28.88].forEach(L=>o+=`<line x1="${X(L)}" y1="170" x2="${X(L)}" y2="640" stroke="${BR}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="10 8"/>`);
+  o+=`<line x1="140" y1="${YB(0)}" x2="1460" y2="${YB(0)}" stroke="rgba(205,215,240,.45)" stroke-width="2"/><text x="1450" y="${YB(0)-12}" text-anchor="end" font-size="20" fill="#cdd5ea" font-family="${SF}">the Sun's path</text>`;
+  o+=`<text x="152" y="160" font-size="20" fill="#9aa6c4" font-family="${SF}">east</text><text x="1448" y="160" text-anchor="end" font-size="20" fill="#9aa6c4" font-family="${SF}">west</text>`;
+  const ax1=X(28.88)+30,ax2=X(351.66)-24,ay=YB(0)-62;o+=`<defs><marker id="aqa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#e0501f"/></marker></defs><path d="M${ax1} ${ay}L${ax2} ${ay}" stroke="#e0501f" stroke-width="4" marker-end="url(#aqa)"/><text x="${(ax1+ax2)/2}" y="${ay-14}" text-anchor="middle" font-size="22" fill="#f3ead2" font-family="${SF}">the equinox Sun drifts about 1° every 72 years</text>`;
+  [[28.88,'68 BC','enters Pisces',.55],[n360(-shift(2026)),'Today','',.85],[351.66,'AD 2597','enters Aquarius',1]].forEach(([L,y,s,op])=>{const x=X(L),yy=YB(0);o+=`<g opacity="${op}"><circle cx="${x}" cy="${yy}" r="34" fill="#ffd36b" opacity=".18"/><circle cx="${x}" cy="${yy}" r="18" fill="#ffd36b"/><text x="${x}" y="${yy+58}" text-anchor="middle" font-size="24" font-weight="700" fill="#fff" font-family="${SF}">${y}</text>${s?`<text x="${x}" y="${yy+84}" text-anchor="middle" font-size="20" fill="#cdd5ea" font-family="${SF}">${s}</text>`:''}</g>`});
+  const f=W4[3],fx=X(f.l),fy=YB(-21.08);o+=star(fx,fy,f.t,10)+`<text x="${fx-36}" y="${fy+2}" text-anchor="end" font-size="24" font-weight="700" fill="#fff" font-family="${SF}">Fomalhaut</text><text x="${fx-36}" y="${fy+28}" text-anchor="end" font-size="20" fill="#cdd5ea" font-family="${SF}">the Man, below the water bearer</text>`;
+  const box=(x,h,a,b)=>`<rect x="${x}" y="668" width="590" height="122" rx="10" fill="rgba(201,162,39,.07)" stroke="${BR}" stroke-opacity=".6"/><text x="${x+24}" y="706" font-family="${FT}" font-size="28" font-weight="700" fill="#f3ead2">${h}</text><text x="${x+24}" y="742" font-size="22" fill="#cdd5ea" font-family="${SF}">${a}</text><text x="${x+24}" y="772" font-size="22" fill="#e8d48a" font-family="${SF}" font-weight="700">${b}</text>`;
+  return o+box(190,'Constellation: the real stars','Moves with the wobble.','Aquarius from about AD 2597')+box(820,'Sign: a slice of the calendar','Fixed to the seasons. Never moves.','Aquarius: about Jan 20 to Feb 18');
+}
 const B=[
 {t:'The Four Watchers',art:()=>`<text x="800" y="380" text-anchor="middle" font-family="${FT}" font-size="104" font-weight="700" fill="#f3ead2">The Four Watchers</text><text x="800" y="450" text-anchor="middle" font-size="32" fill="#cdd5ea" font-family="${SF}">The Hum Through Time · Episode 3</text>`+star(800,170,3900,12)+star(560,610,12460,10)+star(1040,610,8590,10)+star(800,720,3660,12),
  n:'Look up on a clear night and you see the same sky every culture before us saw. Four of those stars carry a story older than most books. This is the story of the four watchers.',
@@ -318,14 +331,19 @@ const B=[
  k:'Estimated ring periods: <b>Antares about 115 days, Aldebaran about 5 days, Regulus about 39 minutes, Fomalhaut about 12 minutes.</b> Reading stars this way is called asteroseismology. Press Hear the Watchers to play the chord.'},
 {t:'Today',art:()=>title('Today','The spring equinox now sits in Pisces · the cross has turned away from the watchers')+wheel(2026,800,476,.84),
  n:'Today the spring equinox has drifted out of Taurus, past Aries, into Pisces. The signs in a horoscope still start at Aries. The real stars moved on. The watchers are still there. The cross has turned away from them.',
- k:'Using today\'s official constellation borders, the spring equinox left Taurus around <b>1830 BC</b>, entered Pisces around <b>76 BC</b>, and reaches Aquarius around <b>AD 2570</b>. Each watcher now sits 60° to 70° from the season it once marked.'},
+ k:'Using today\'s official constellation borders, the spring equinox left Taurus in <b>1866 BC</b>, entered Pisces in <b>68 BC</b>, and reaches Aquarius in <b>AD 2597</b> (Jean Meeus\'s dates). Each watcher now sits 60° to 70° from the season it once marked.'},
+{t:'Into Aquarius',art:aqua,
+ n:'Keep the clock running. The equinox Sun is sliding west, out of the fishes, toward the water bearer, whose water Fomalhaut drinks. By today\'s star borders it crosses into Aquarius around the year twenty-five ninety-seven. Astrologers call it the Age of Aquarius. The calendar sign never moves. Only the stars behind the Sun do.',
+ k:'<b>Constellation:</b> the real stars behind the Sun. By the official 1930 star borders, the spring equinox crosses from Pisces into Aquarius in <b>AD 2597</b>, Jean Meeus\'s figure. <b>Sign:</b> a fixed 30° slice of the year, counted from the equinox, so the sign Aquarius stays about <b>January 20 to February 18</b> for good. Nothing changes on Earth: the seasons follow the equinox, not the stars. Astrologers do not agree on when the Age of Aquarius starts.'},
 {t:'Look up',art:()=>`<text x="800" y="330" text-anchor="middle" font-family="${FT}" font-size="64" font-weight="700" fill="#f3ead2">The heavens declare</text><text x="800" y="400" text-anchor="middle" font-family="${FT}" font-size="64" font-weight="700" fill="#f3ead2">the glory of God.</text><text x="800" y="460" text-anchor="middle" font-size="28" fill="#cdd5ea" font-family="${SF}">Psalm 19:1</text><text x="800" y="640" text-anchor="middle" font-size="40" fill="#e8d48a" font-family="${SF}" font-weight="700">4in7hld8hum.com/stars.html</text><text x="800" y="690" text-anchor="middle" font-size="26" fill="#cdd5ea" font-family="${SF}">Hear the Four Watchers for yourself</text>`,
  n:'People found order in the heavens long before telescopes. You do not have to settle every question to feel what they felt looking up. The heavens declare the glory of God. Hear the four watchers for yourself at 4 in 7 hold 8 hum dot com.',
  k:'<b>Measured:</b> the wobble rate, where the four stars sat in 3000 BC, how fast each star rings. <b>Tradition:</b> pairing Ezekiel\'s faces with these stars, and calling them watchers. Drag the 5,000 years yourself in the <a href="stars.html#watchers" style="color:inherit">Sound Lab</a>.'}
 ];
 const N=B.length,WORDS=B.map(b=>b.n.split(/\s+/).length),TW=WORDS.reduce((a,b)=>a+b,0);
 /* board starts in seconds, measured from the pauses in the Nov 28 Miles take (178.9 s) */
-const TAKE=[0,13.53,31.73,52.88,71.54,84.31,102.13,114.9,131.06,146.94,162.5],TAKE_END=178.9;
+/* board 11 (Into Aquarius) is not in that take yet: AQ is its estimated length until it is recorded */
+const AQ=23;
+const TAKE=[0,13.53,31.73,52.88,71.54,84.31,102.13,114.9,131.06,146.94,162.5,162.5+AQ],TAKE_END=178.9+AQ;
 const takeLen=i=>(i+1<N?TAKE[i+1]:TAKE_END)-TAKE[i];
 const dur=i=>{const v=$('#len').value;if(v==='take')return takeLen(i);const L=+v;return L<60?4:Math.max(5,WORDS[i]/TW*L)};
 
@@ -450,7 +468,7 @@ function chOff(Y){
   o+=markLine(g,Y,W4.map((w,i)=>[Math.abs(own(w,i,Y)),w.k]));
   el.innerHTML=`<svg viewBox="0 0 ${g.W} ${g.H}" width="${g.W}" height="${g.H}" role="img" aria-label="How far each of the four stars sits from its old season marker, 6000 BC to AD 16000">${o}</svg>`;
 }
-const AGES=(()=>{const a=[];let prev=null;for(let x=X0;x<=X1;x+=5){const c=conAt(x);if(c!==prev){a.push({c,s:x});prev=c}}a.forEach((s,i)=>s.e=i<a.length-1?a[i+1].s:X1);return a})();
+const AGES=(()=>{const a=[];let prev=null;for(let x=X0;x<=X1;x+=1){const c=conAt(x);if(c!==prev){a.push({c,s:x});prev=c}}a.forEach((s,i)=>s.e=i<a.length-1?a[i+1].s:X1);return a})();
 function chAge(Y){
   const el=$('#chAge'),W=Math.max(300,Math.round(el.clientWidth||640)),m={l:6,r:6},bh=54,H=bh+64;
   const X=x=>m.l+(x-X0)/(X1-X0)*(W-m.l-m.r);let o='';
