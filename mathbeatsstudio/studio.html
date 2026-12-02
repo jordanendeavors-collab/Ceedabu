@@ -35,6 +35,7 @@ input[type=range]{width:110px}
 .stagebar label{color:#e8eef9;font-size:13px;display:flex;align-items:center;gap:4px;background:rgba(10,20,40,.72);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:0 8px;min-height:32px}
 .readout{position:absolute;left:10px;bottom:8px;right:10px;color:#cfd9ee;font:12px/1.3 Calibri,Arial,sans-serif;text-shadow:0 1px 2px #000;pointer-events:none}
 .stagebox.fs{position:fixed;inset:0;z-index:9999;border-radius:0;margin:0;display:flex;align-items:center;justify-content:center}
+@media (max-width:760px){.stagebox.xm .stagebar,.stagebox.xm .readout{display:none}}
 .stagebox.fs #stage{width:auto;height:auto;max-width:100vw;max-height:100vh}
 .prog{height:8px;background:var(--cell);border-radius:6px;overflow:hidden;margin:2px 0 8px}
 .prog>i{display:block;height:100%;width:0;background:var(--gold)}
@@ -109,12 +110,14 @@ details.song summary{cursor:pointer;font-weight:700;color:var(--gold)}
 <div class="demo" id="demoCard"><div class="dtxt"><b>New here? Watch the 50-second demo.</b><span class="d">It plays four scenes by itself and explains each one. Sound on. Tap Stop any time, then it is yours. New to waves? <a href="waves.html">Learn waves from the start</a>, from crest and trough to the octave.</span></div><button class="pri" id="demoBtn">▶ Watch the demo</button></div>
 
 <div class="demo" id="songCard"><div class="dtxt"><b>Hear a finished song: "Starlight Equation"</b><span class="d">About 46 seconds. Constellations play the melody, equations play the band, and the words are on screen. Sound on. Your current setup is saved first, and "Restore my setup" brings it back.</span></div><button class="pri" id="songGo">&#9654; Play the song</button><button id="songBack">Restore my setup</button></div>
+<div class="demo" id="xmCard"><div class="dtxt"><b>Christmas songs in the stars</b><span class="d" id="xmInfo"></span></div><label class="k">Song<select id="xmSel"></select></label><button class="pri" id="xmGo">&#9654; Play</button><button id="xmStop">Stop</button></div>
 <details class="song how" id="howBox"><summary>How "Starlight Equation" was made</summary><div id="howBody" class="msg">Press Play the song and this fills in, step by step.</div></details>
 <div class="stagebox" id="stagebox">
   <canvas id="stage" width="960" height="540"></canvas>
   <div class="stagebar">
     <button id="bLights" class="act">Lights</button>
     <button id="b8d">8D swirl</button>
+    <button id="bMap" class="act" aria-pressed="true" title="Show or hide the star map and the Riemann zeros chart">Star map</button>
     <select id="aspect"><option value="0">16:9</option><option value="1">1:1</option><option value="2">4:5</option></select>
     <label><input type="checkbox" id="hd"> HD</label>
     <button id="bBody">Body map</button>
@@ -754,7 +757,7 @@ function schedule(step,t){
  queue.push({t:t,step:step,scene:run.scene,hits:hits,notes:notes})}
 function tick(){var sd=60/S.bpm/4;while(nextTime<ac.currentTime+.14){schedule(stepIdx,nextTime);nextTime+=sd;stepIdx++}}
 function start(){
- ensureAudio();master.gain.value=$("#vol").value/100;
+ try{if(XM.h)xmStop(true)}catch(e){}ensureAudio();master.gain.value=$("#vol").value/100;
  if(ac.state==="suspended")ac.resume();
  S.tracks.forEach(function(t){t.si=0});playing=true;stepIdx=0;queue=[];nextTime=ac.currentTime+.08;run.scene=S.scene;run.pending=null;S.active=S.scene;gsReset();tick();timer=setInterval(tick,25);$("#play").textContent="■ Stop";paintScenes()}
 function stop(){playing=false;clearInterval(timer);$("#play").textContent="▶ Play";if(mr&&mr.state==="recording")mr.stop();queue=[];uiStep=0;lastBar=-1;paintNow()}
@@ -970,6 +973,8 @@ $("#dnaCopy4").onclick=function(){var an=dnaAnalyze(dnaClean());copyTxt(an.orfs.
 $("#dnaCopy5").onclick=function(){copyTxt(dnaPlay().q,"this section")};
 $("#dnaPair").onchange=function(){S.dnaPair=this.checked;save()};dnaRender();
 $("#bLights").onclick=function(){S.lights=!S.lights;this.classList.toggle("act",S.lights)};
+var showMap=lsGet("mbmap")!=="off";function mapBtn(){var b=$("#bMap");b.classList.toggle("act",showMap);b.setAttribute("aria-pressed",showMap?"true":"false")}mapBtn();
+$("#bMap").onclick=function(){showMap=!showMap;lsSet("mbmap",showMap?"on":"off");mapBtn();msg(showMap?"Star map on.":"Star map off. The stars still play; only the chart is hidden.")};
 $("#b8d").onclick=function(){S.eightD=!S.eightD;this.classList.toggle("act",S.eightD);S.tracks.forEach(apply8d);save();if(S.eightD)msg("8D swirl on. Use headphones.")};
 $("#aspect").onchange=function(){S.aspect=+this.value;sizeStage();save()};
 $("#hd").onchange=function(){S.hd=this.checked;sizeStage();save()};
@@ -1082,7 +1087,7 @@ function drawStage(tm){
    c.setTransform(1,0,0,1,0,0);
    c.setLineDash([10*u,70*u]);c.lineDashOffset=-tm*90*u*(1+e);c.lineWidth=(1.8+e*1.4)*u;c.strokeStyle="hsla("+hue+",100%,80%,"+(.18+e*.4)+")";c.stroke(path);c.setLineDash([])}
  }
- c.globalAlpha=1;if(S.body)drawBody(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="chain"}))drawChain(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="chladni"}))drawChladni(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="zeta"}))drawZeta(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="stars"}))drawStars(c,W,H,u,tm);drawLyrics(c,W,H,u,tm);
+ c.globalAlpha=1;if(S.body)drawBody(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="chain"}))drawChain(c,W,H,u,tm);if(S.tracks.some(function(t){return t.voice==="chladni"}))drawChladni(c,W,H,u,tm);if(showMap&&S.tracks.some(function(t){return t.voice==="zeta"}))drawZeta(c,W,H,u,tm);if(showMap&&S.tracks.some(function(t){return t.voice==="stars"}))drawStars(c,W,H,u,tm);drawLyrics(c,W,H,u,tm);
  if(recording){
   c.globalCompositeOperation="source-over";c.fillStyle="rgba(255,255,255,.85)";c.font=(15*u)+"px Calibri,Arial,sans-serif";c.textAlign="left";c.fillText("Math Beats Studio · music and sonification, not a proof",14*u,H-14*u);c.textAlign="right";c.fillText("mathbeatsstudio.com",W-14*u,H-14*u);c.textAlign="left"}}
 
@@ -1116,7 +1121,7 @@ function frame(now){
    if(S.eightD&&tr.pn){var o=orbit(S.tracks.indexOf(tr),ac.currentTime);if(tr.pn.positionX){tr.pn.positionX.value=o.x;tr.pn.positionY.value=o.y;tr.pn.positionZ.value=o.z}else tr.pn.setPosition(o.x,o.y,o.z)}});
   if(masterAn){masterAn.getByteFrequencyData(fq);for(var q=1;q<10;q++)bs+=fq[q];bassE=bassE*.8+(bs/9/255)*.2}}
  else S.tracks.forEach(function(tr){tr.flash*=.9;tr.lvl*=.9});
- drawStage(tm);drawStageExtras(tm);drawMini();conLab(tm);howTick();brainFrame(Math.min(.1,Math.max(0,dt/1000)));
+ drawStage(tm);xmDraw(tm);drawStageExtras(tm);drawMini();conLab(tm);howTick();brainFrame(Math.min(.1,Math.max(0,dt/1000)));
  if(now-lastRead>150){lastRead=now;readout()}
  requestAnimationFrame(frame)}
 function readout(){
@@ -1432,6 +1437,140 @@ $("#sbrain").addEventListener("click",function(e){var el=e.target.closest(".rg")
 $("#sbrain").addEventListener("keydown",function(e){var el=e.target.closest(".rg");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();bShow(el.getAttribute("data-r"))}});
 $("#bNames").onclick=function(){var on=this.classList.toggle("act");$("#sbrain").classList.toggle("hideLabels",!on)};
 $("#bStageBrain").onclick=function(){S.stageBrain=!S.stageBrain;this.classList.toggle("act",S.stageBrain);save()};
+/* ===== Holiday songs core (public-domain melodies, note data written by hand for this site) ===== */
+var XMAS=(function(){
+ var NI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+ function midi(s){var r=/^([A-G])([#b]?)(-?\d)$/.exec(s);if(!r)return null;return 12*(+r[3]+1)+NI[r[1]]+(r[2]==="#"?1:r[2]==="b"?-1:0)}
+ function parse(str){return str.trim().split(/\s+/).map(function(tok){var p=tok.split(":");return{m:p[0]==="r"?null:midi(p[0]),d:+p[1]}})}
+ function rep(s,n){var a=[];for(var i=0;i<n;i++)a.push(s);return a.join(" ")}
+ var GROUND="D3:1 A2:1 B2:1 F#2:1 G2:1 D2:1 G2:1 A2:1";
+ var CL=[
+  "F#5:1 E5:1 D5:1 C#5:1 B4:1 A4:1 B4:1 C#5:1",
+  "D5:1 C#5:1 B4:1 A4:1 G4:1 F#4:1 G4:1 E4:1",
+  "D4:.5 F#4:.5 A4:.5 G4:.5 F#4:.5 D4:.5 F#4:.5 E4:.5 D4:.5 B3:.5 D4:.5 A4:.5 G4:.5 B4:.5 A4:.5 G4:.5",
+  "F#5:.5 A5:.5 E5:.5 A5:.5 D5:.5 F#5:.5 C#5:.5 F#5:.5 B4:.5 D5:.5 A4:.5 D5:.5 B4:.5 G5:.5 C#5:.5 E5:.5",
+  "D5:.25 E5:.25 F#5:.25 A5:.25 C#5:.25 E5:.25 A5:.25 E5:.25 B4:.25 D5:.25 F#5:.25 D5:.25 A4:.25 C#5:.25 F#5:.25 C#5:.25 G4:.25 B4:.25 D5:.25 B4:.25 F#4:.25 A4:.25 D5:.25 A4:.25 G4:.25 B4:.25 D5:.25 G5:.25 A4:.25 C#5:.25 E5:.25 A5:.25",
+  "D6:1 C#6:1 B5:1 A5:1 G5:1 F#5:1 G5:1 A5:1"].join(" ");
+ function bars(map,list){return list.map(function(k){return map[k]}).join(" ")}
+ var J6="E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5";
+ var WP="G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1";
+ var B4={C:"C3:2 G2:2",F:"F2:2 C3:2",D:"D3:2 A2:2",G:"G2:2 D3:2",Cend:"C3:4",CG:"C3:2 G2:2",GC:"G2:2 C3:2",FC:"F2:2 C3:2",CF:"C3:2 F2:2",DD:"D3:4",GG:"G2:4"};
+ var B3={C:"C3:3",F:"F2:3",G:"G2:3",D:"D3:3",E:"E3:3",A:"A2:3",FG:"F2:2 G2:1"};
+ var SONGS=[
+ {id:"canon",name:"Canon in D",by:"Johann Pachelbel, about 1680",bpm:60,beat:4,key:"D major",
+  parts:[{v:"bass",at:0,n:rep(GROUND,9)+" D2:4"},{v:"v1",at:8,n:CL},{v:"v2",at:16,n:CL},{v:"v3",at:24,n:CL+" D5:4"},{v:"v1",at:56,n:"r:16 F#5:4"},{v:"v2",at:64,n:"r:8 A4:4"}],
+  caps:[[0,"The ground bass: 8 notes, over and over"],[8,"Voice 1 plays the tune"],[16,"Voice 2 plays the same tune, 8 beats behind"],[24,"Voice 3 joins: three copies chasing each other. That is a canon"],[32,"Faster notes: 2 per beat"],[40,"Even faster: 4 notes per beat"],[48,"Voice 1 climbs up high"],[64,"The last voice reaches the top"],[72,"Home: D major"]],
+  learn:"A canon is one tune started again later, like a round. In math that is a time shift: voice 2 is voice 1 moved 8 beats later. The notes speed up as it builds: 1, then 2, then 4 notes per beat."},
+ {id:"jingle",name:"Jingle Bells",by:"James Lord Pierpont, 1857",bpm:120,beat:4,key:"C major",bells:true,
+  parts:[{v:"v1",at:0,n:J6},{v:"v1",at:24,n:"E4:1 D4:1 D4:1 E4:1 D4:2 G4:2"},{v:"v1",at:32,n:J6},{v:"v1",at:56,n:"G4:1 G4:1 F4:1 D4:1 C4:4"},
+   {v:"bass",at:0,n:bars(B4,["C","C","C","C","F","C","D","G","C","C","C","C","F","C","G","Cend"])}],
+  caps:[],words:[[0,"Jingle bells, jingle bells,"],[8,"jingle all the way!"],[16,"Oh what fun it is to ride in a"],[24,"one-horse open sleigh, hey!"],[32,"Jingle bells, jingle bells,"],[40,"jingle all the way!"],[48,"Oh what fun it is to ride in a"],[56,"one-horse open sleigh!"]],
+  learn:"E, E, E: the same note three times, 330 vibrations a second each time. A long C (1 and a half beats) plus a short D (half a beat) still adds up to 2 beats: 1.5 + 0.5 = 2."},
+ {id:"silent",name:"Silent Night",by:"Franz Gruber, 1818. English words John Freeman Young, 1859",bpm:96,beat:3,key:"C major",
+  parts:[{v:"v1",at:0,n:"G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1 G4:1 E4:1 G4:1.5 F4:.5 D4:1 C4:6"},
+   {v:"bass",at:0,n:bars(B3,["C","C","C","C","G","G","C","C","F","F","C","C","F","F","C","C","G","G","C","C","C","G","C","C"])}],
+  caps:[],words:[[0,"Silent night, holy night,"],[12,"All is calm, all is bright,"],[24,"Round yon Virgin, mother and child,"],[36,"Holy infant so tender and mild,"],[48,"Sleep in heavenly peace,"],[57,"sleep in heavenly peace."]],
+  learn:"3 beats in each bar: count 1, 2, 3. The high D (587 vibrations a second) is the low D (294) doubled. Doubling the frequency gives the same note, one octave up."},
+ {id:"deck",name:"Deck the Halls",by:"Welsh folk tune. English words Thomas Oliphant, 1862",bpm:120,beat:4,key:"C major",
+  parts:[{v:"v1",at:0,n:rep("G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 C4:1 B3:1 C4:2",2)+" D4:1.5 E4:.5 F4:1 D4:1 E4:1.5 F4:.5 G4:1 D4:1 E4:.5 F#4:.5 G4:1 A4:.5 B4:.5 C5:1 B4:1 A4:1 G4:2 G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 A4:.5 A4:.5 A4:.5 A4:.5 G4:1.5 F4:.5 E4:1 D4:1 C4:4"},
+   {v:"bass",at:0,n:rep("C3:2 G2:2 C3:2 G2:2 G2:2 C3:2 C3:1 G2:1 C3:2",2)+" G2:2 D3:2 C3:2 G2:2 D3:4 G2:4 C3:2 G2:2 C3:2 G2:2 F2:2 C3:2 G2:2 C3:2 C3:2"}],
+  caps:[],words:[[0,"Deck the halls with boughs of holly,"],[8,"fa la la la la, la la la la!"],[16,"'Tis the season to be jolly,"],[24,"fa la la la la, la la la la!"],[32,"Don we now our gay apparel,"],[40,"fa la la, la la la, la la la!"],[48,"Troll the ancient Yuletide carol,"],[56,"fa la la la la, la la la la!"]],
+  learn:"Fa la la: the words are just sounds, so you hear the rhythm. In bar 3, four short notes fit in 2 beats, so each one is half a beat."},
+ {id:"joy",name:"Joy to the World",by:"Tune Lowell Mason, 1839. Words Isaac Watts, 1719",bpm:100,beat:4,key:"C major",
+  parts:[{v:"v1",at:0,n:"C5:2 B4:1.5 A4:.5 G4:3 F4:1 E4:2 D4:2 C4:3 G4:1 A4:3 A4:1 B4:3 B4:1 C5:3 C5:1 C5:1 B4:1 A4:1 G4:1 G4:1.5 F4:.5 E4:1 C5:1 C5:1 B4:1 A4:1 G4:1 G4:1.5 F4:.5 E4:1 E4:1 E4:1 E4:1 E4:1 E4:.5 F4:.5 G4:3 F4:.5 E4:.5 D4:1 D4:1 D4:1 D4:.5 E4:.5 F4:3 E4:.5 D4:.5 C4:1 C5:2 A4:1 G4:1.5 F4:.5 E4:1 F4:1 E4:2 D4:2 C4:4"},
+   {v:"bass",at:0,n:"C3:2 G2:2 G2:4 C3:2 G2:2 C3:4 F2:4 G2:4 C3:4 C3:1 G2:1 F2:1 C3:1 C3:4 C3:1 G2:1 F2:1 C3:1 C3:4 C3:4 C3:4 G2:4 G2:4 C3:2 F2:2 C3:3 F2:1 G2:4 C3:4"}],
+  caps:[],words:[[0,"Joy to the world, the Lord is come!"],[16,"Let earth receive her King;"],[27,"Let every heart prepare Him room,"],[43,"And heaven and nature sing,"],[51,"and heaven and nature sing,"],[59,"and heaven, and heaven, and nature sing."]],
+  learn:"It starts with a falling scale: C, B, A, G, F, E, D, C. Top C (523 vibrations a second) is 2 times bottom C (262). Same note name, one octave apart."},
+ {id:"wish",name:"We Wish You a Merry Christmas",by:"English folk carol",bpm:132,beat:3,key:"C major",
+  parts:[{v:"v1",at:0,n:WP+" C5:2 "+WP+" C5:3"},{v:"bass",at:1,n:rep(bars(B3,["C","F","D","G","E","A","FG","C"]),2)}],
+  caps:[],words:[[0,"We wish you a merry Christmas,"],[6,"we wish you a merry Christmas,"],[12,"we wish you a merry Christmas"],[18,"and a happy New Year!"],[24,"We wish you a merry Christmas,"],[30,"we wish you a merry Christmas,"],[36,"we wish you a merry Christmas"],[42,"and a happy New Year!"]],
+  learn:"3 beats in a bar, like Silent Night, but quick. Each 'mer-ry' is two half-beat notes: one half plus one half makes one whole beat."}
+ ];
+ /* flatten a song into timed notes: {t:start beat,d:beats,m:midi,v:voice} */
+ function events(s){
+  if(s._ev)return s._ev;var ev=[],end=0;
+  s.parts.forEach(function(p){var t=p.at;parse(p.n).forEach(function(n){if(n.m!==null)ev.push({t:t,d:n.d,m:n.m,v:p.v});t+=n.d});if(t>end)end=t});
+  ev.sort(function(a,b){return a.t-b.t||a.m-b.m});s._ev=ev;s._len=end;return ev}
+ function len(s){events(s);return s._len}
+ function hz(m){return 440*Math.pow(2,(m-69)/12)}
+ var NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+ function name(m){return NN[((m%12)+12)%12]+(Math.floor(m/12)-1)}
+ function byId(id){for(var i=0;i<SONGS.length;i++)if(SONGS[i].id===id)return SONGS[i];return SONGS[0]}
+ function lineAt(list,b){var r=null;(list||[]).forEach(function(x){if(x[0]<=b)r=x[1]});return r}
+ /* play(ac, song, onNote(ev, when, durSec), opts) -> {beat(), stop(), song, done} */
+ function play(ac,s,onNote,o){
+  o=o||{};var spb=60/(s.bpm*(o.speed||1)),ev=events(s).filter(function(e){return !o.voices||o.voices.indexOf(e.v)>-1}),t0=ac.currentTime+.12,i=0,stopped=false,
+   h={song:s,spb:spb,t0:t0,done:false,
+    beat:function(){return(ac.currentTime-t0)/spb},
+    stop:function(){stopped=true;h.done=true;clearInterval(tm)}};
+  function pump(){if(stopped)return;var lim=ac.currentTime+.2;
+   while(i<ev.length&&t0+ev[i].t*spb<lim){var e=ev[i++];try{onNote(e,t0+e.t*spb,e.d*spb)}catch(x){}}
+   if(i>=ev.length&&ac.currentTime>t0+len(s)*spb+.3){h.done=true;clearInterval(tm);if(o.onEnd)try{o.onEnd()}catch(x){}}}
+  var tm=setInterval(pump,40);pump();return h}
+ return{SONGS:SONGS,events:events,len:len,hz:hz,name:name,midi:midi,byId:byId,lineAt:lineAt,play:play}
+})();
+
+/* ---- Christmas songs in the stars ---- */
+var XM={h:null,s:null,bus:null,hits:[],end:0};window.__xm=XM;
+$("#xmSel").innerHTML=XMAS.SONGS.map(function(s){return'<option value="'+s.id+'">'+s.name+'</option>'}).join("");
+function xmInfo(){var s=XMAS.byId($("#xmSel").value);$("#xmInfo").textContent=s.name+" ("+s.by+"). "+s.learn}
+$("#xmSel").onchange=function(){xmInfo();if(XM.h&&!XM.h.done)xmPlay()};xmInfo();
+var XMHUE={v1:45,v2:200,v3:330,bass:220};
+function xmNote(e,t,d){
+ var f=XMAS.hz(e.m),bus=XM.bus;
+ if(e.v==="bass"){
+  var o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
+  o.type="triangle";o.frequency.value=f;o2.type="sine";o2.frequency.value=f*2;lp.type="lowpass";lp.frequency.value=900;
+  var g2=ac.createGain();g2.gain.value=.25;o2.connect(g2);g2.connect(lp);o.connect(lp);lp.connect(g);g.connect(bus);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.02);g.gain.setValueAtTime(.32,t+Math.max(.05,d*.75));g.gain.linearRampToValueAtTime(0,t+d+.25);
+  o.start(t);o2.start(t);o.stop(t+d+.3);o2.stop(t+d+.3);
+  if(XM.s&&XM.s.bells){xmShake(t);xmShake(t+d/2)}
+ }else{
+  var pan=e.v==="v1"?-.45:e.v==="v2"?.45:0,c=ac.createOscillator(),m=ac.createOscillator(),mg=ac.createGain(),gg=ac.createGain(),dec=Math.max(.9,Math.min(3.2,d+.7));
+  c.frequency.value=f;m.frequency.value=f*(e.v==="v2"?3.5:e.v==="v3"?2:3);
+  mg.gain.setValueAtTime(f*(e.v==="v2"?1.8:1.1),t);mg.gain.exponentialRampToValueAtTime(1,t+.8);m.connect(mg);mg.connect(c.frequency);
+  var pk=e.v==="v1"?.2:.15;gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(pk,t+.008);gg.gain.exponentialRampToValueAtTime(.001,t+dec);c.connect(gg);
+  if(ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=pan;gg.connect(p);p.connect(bus)}else gg.connect(bus);
+  c.start(t);m.start(t);c.stop(t+dec+.1);m.stop(t+dec+.1)}
+ XM.hits.push({e:e,t:t,d:d});if(XM.hits.length>60)XM.hits.shift()}
+function xmShake(t){var s=ac.createBufferSource();s.buffer=noise();var hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=6500;var g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(hp);hp.connect(g);g.connect(XM.bus);s.start(t,Math.random());s.stop(t+.2)}
+function xmStop(quiet){if(XM.h){XM.h.stop();XM.h=null}if(XM.bus&&ac){var b=XM.bus;b.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(function(){try{b.disconnect()}catch(e){}},600);XM.bus=null}if(!quiet)msg("Stopped.")}
+function xmPlay(){
+ try{demoEnd()}catch(e){}
+ if(playing)stop();xmStop(true);ensureAudio();if(ac.state==="suspended")ac.resume();master.gain.value=$("#vol").value/100;
+ if(!S.lights){S.lights=true;var bl=$("#bLights");if(bl)bl.classList.add("act")}
+ var s=XMAS.byId($("#xmSel").value);XM.s=s;XM.hits=[];
+ XM.bus=ac.createGain();XM.bus.gain.value=.9;XM.bus.connect(master);
+ XM.h=XMAS.play(ac,s,xmNote,{onEnd:function(){msg(s.name+" finished. Pick another song, or press Play again.")}});
+ msg("Playing "+s.name+". Each note is a star: higher star, higher note.")}
+$("#xmGo").onclick=xmPlay;$("#xmStop").onclick=function(){xmStop()};
+function xmDraw(tm){
+ var xbx=document.getElementById("stagebox"),xon=!!(XM.h&&XM.s&&ac&&XM.h.beat()<=XMAS.len(XM.s)+3);if(xbx&&xbx.classList.contains("xm")!==xon)xbx.classList.toggle("xm",xon);
+ if(!XM.h||!XM.s||!ac)return;var s=XM.s,b=XM.h.beat(),L=XMAS.len(s);if(b>L+3)return;
+ var W=cv.width,H=cv.height,u=W/960,c=sx,ev=XMAS.events(s),mel=ev.filter(function(e){return e.v!=="bass"});
+ var lo=1e9,hi=-1e9;mel.forEach(function(e){if(e.m<lo)lo=e.m;if(e.m>hi)hi=e.m});if(hi===lo)hi=lo+1;
+ var span=16,px=.28;function X(t){return W*(.06+((t-b)/span+px)*.9)}function Y(m){return H*(.8-(m-lo)/(hi-lo)*.5)}
+ c.globalCompositeOperation="source-over";c.globalAlpha=1;c.fillStyle="rgba(2,5,14,.84)";c.fillRect(0,0,W,H);
+ c.strokeStyle="rgba(224,176,74,.35)";c.lineWidth=1.5*u;c.beginPath();c.moveTo(X(b),H*.25);c.lineTo(X(b),H*.86);c.stroke();
+ var vis=ev.filter(function(e){return e.t+e.d>b-span*px-1&&e.t<b+span*(1-px)+1});
+ ["v1","v2","v3"].forEach(function(v){var p=null;c.strokeStyle="hsla("+XMHUE[v]+",80%,70%,.28)";c.lineWidth=1.2*u;c.beginPath();
+  vis.forEach(function(e){if(e.v!==v)return;var x=X(e.t),y=Y(e.m);if(p)c.lineTo(x,y);else c.moveTo(x,y);p=e});c.stroke()});
+ c.globalCompositeOperation="lighter";
+ vis.forEach(function(e){
+  var on=b>=e.t&&b<e.t+e.d,past=b>=e.t+e.d,age=past?Math.max(0,1-(b-e.t-e.d)/3):1,hu=XMHUE[e.v];
+  var x=X(e.t),y=e.v==="bass"?H*(.9-(e.m-38)/24*.06):Y(e.m),r=(e.v==="bass"?2.2:e.v==="v1"?3.6:3)*u*(on?1.8:1);
+  var a=on?1:past?.25+.5*age:.35,R=r*(on?6:2.6);
+  var gr=c.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,"hsla("+hu+",95%,"+(on?85:70)+"%,"+a+")");gr.addColorStop(.4,"hsla("+hu+",95%,60%,"+(a*.35)+")");gr.addColorStop(1,"hsla("+hu+",95%,55%,0)");
+  c.fillStyle=gr;c.beginPath();c.arc(x,y,R,0,6.2832);c.fill();c.fillStyle="rgba(255,255,255,"+(on?1:a*.8)+")";c.beginPath();c.arc(x,y,r*.6,0,6.2832);c.fill();
+  if(on&&e.v!=="bass"){c.fillStyle="rgba(255,255,255,.85)";c.font=(12*u)+"px Calibri,Arial,sans-serif";c.textAlign="left";c.fillText(XMAS.name(e.m)+" · "+Math.round(XMAS.hz(e.m))+" Hz",x+R*.5,y-6*u)}});
+ c.globalCompositeOperation="source-over";c.textAlign="center";
+ var cap=XMAS.lineAt(s.caps,b),wd=XMAS.lineAt(s.words,b);
+ c.fillStyle="rgba(2,5,14,.6)";c.fillRect(W*.04,H*.02,W*.92,H*.19);
+ c.fillStyle="#e0b04a";c.font="bold "+(13*u)+"px Calibri,Arial,sans-serif";c.fillText((s.name+(cap&&wd?" · "+cap:"")).toUpperCase(),W/2,H*.065);
+ var big=wd||cap||s.name;c.fillStyle="#fff";var fs=Math.max(20,28*u);c.font="bold "+fs+"px Cambria,Georgia,serif";while(c.measureText(big).width>W*.86&&fs>12){fs-=1.5;c.font="bold "+fs+"px Cambria,Georgia,serif"}c.fillText(big,W/2,H*.135);
+ c.fillStyle="rgba(255,255,255,.65)";c.font=(12*u)+"px Calibri,Arial,sans-serif";c.fillText(s.by+" · public domain tune · higher star = higher note",W/2,H*.19);
+ if(s.id==="canon"){var vs=[["v1","Voice 1"],["v2","Voice 2"],["v3","Voice 3"],["bass","Ground bass"]];vs.forEach(function(q,i){c.fillStyle="hsla("+XMHUE[q[0]]+",85%,70%,.95)";c.font="bold "+(12*u)+"px Calibri,Arial,sans-serif";c.textAlign="left";c.fillText("● "+q[1],W*.05+i*110*u,H*.97)})}
+ c.textAlign="left"}
 
 /* ================= init ================= */
 defaults();var had=load();if(!S.starDeg||typeof S.starDeg!=="object")S.starDeg={};
@@ -1441,7 +1580,7 @@ if(lsGet("mbtheme")==="1")document.body.classList.add("dark");
 function reTheme(){try{document.documentElement.setAttribute("data-theme",document.body.classList.contains("dark")?"dark":"light")}catch(e){}}
 reTheme();if(typeof window.RE==="object"&&window.RE){try{RE.mount({label:"Return",side:"left",bottom:"14px"})}catch(e){}}
 window.__mb={S:S,start:start,stop:stop,audition:audition,ctx:function(){return ac},master:function(){return comp},hz:hzOf,lvl:function(i){return S.tracks[i].lvl},rec:toggleRec,ksBuf:function(f){ensureAudio();return ksBuf(f)},degMax:degMax,recorder:function(){return mr},chunks:function(){return chunks}};
-function gotoHash(){var h=(location.hash||"").slice(1),m={demo:"#demoCard",pitch:"#rootHz",scenes:"#scenes",voices:".track",lights:"#stagebox",dna:"#dnaBox",body:"#stagebox",stars:"#conBox",song:"#songCard",brain:"#brainBox",lyrics:"#lyrBox"},q=m[h];if(!q)return;
+function gotoHash(){var h=(location.hash||"").slice(1),m={demo:"#demoCard",pitch:"#rootHz",scenes:"#scenes",voices:".track",lights:"#stagebox",dna:"#dnaBox",body:"#stagebox",stars:"#conBox",song:"#songCard",christmas:"#xmCard",brain:"#brainBox",lyrics:"#lyrBox"},q=m[h];if(!q)return;
  if(h==="dna")$("#dnaBox").open=true;
  if(h==="stars")$("#conBox").open=true;
  if(h==="lyrics")$("#lyrBox").open=true;
