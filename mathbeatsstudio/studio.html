@@ -1300,8 +1300,8 @@ function brainSvg(){
  s+='</g><path d="M196 278C262 250 334 244 428 256" fill="none" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round"/><g>'+BLBL.map(function(l){return'<text class="lbl" x="'+l[1]+'" y="'+l[2]+'"'+(l[3]?' transform="rotate('+l[3]+')"':'')+'>'+l[0]+'</text>'}).join("")+'</g>';
  var sv=$("#sbrain");sv.innerHTML=s;sv.querySelectorAll(".rg").forEach(function(el){bEls[el.getAttribute("data-r")]=el});brainColors()}
 function brainColors(){var d=bDark();BORD.forEach(function(k){var el=bEls[k];if(!el)return;var c=bCol(k,d);el.setAttribute("fill",c);el.setAttribute("stroke",c)})}
-function bSrcName(k){if(k==="band")return"The whole band: chords, count and lights";if(k==="lab")return"Played by hand in the labs";var tr=S.tracks[+k];return tr?trName(tr):""}
-function bSrcHue(k){if(k==="band")return 45;if(k==="lab")return 200;var tr=S.tracks[+k];return tr?tr.hue:0}
+function bSrcName(k){if(k==="band")return"The whole band: chords, count and lights";if(k==="xm")return(XM.s?XM.s.name:"Christmas song")+" · the whole song";if(String(k).indexOf("xm:")===0)return(XM.s?XM.s.name:"Christmas song")+" · "+xmVoice(k.slice(3));if(k==="lab")return"Played by hand in the labs";var tr=S.tracks[+k];return tr?trName(tr):""}
+function bSrcHue(k){if(k==="band")return 45;if(k==="xm")return 0;if(String(k).indexOf("xm:")===0)return XMHUE[k.slice(3)]||0;if(k==="lab")return 200;var tr=S.tracks[+k];return tr?tr.hue:0}
 function bEsc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function brainNote(tr,i,n,step){
  if(!tr||!(n.f>0))return;
@@ -1329,6 +1329,7 @@ function brainEv(ev){
   if(S.lyr)lit("wern",.3,"reading the song's words on the stage","E","band")}}
 function brainFrame(dt){
  if(playing&&S.lights)bHold("vis",.2,"watching the lights move with the music","E","band");
+ if(XM.h&&!XM.h.done&&XM.s)bHold("vis",.24,"watching each note light up as a star","E","xm");
  if(playing&&S.lyr)bHold("vis",.3,"reading the words on the stage","E","band");
  var k2=Math.pow(.5,dt/.55);
  BORD.forEach(function(k){var el=bEls[k],v=BL[k];if(el){el.style.fillOpacity=(.1+.85*v).toFixed(3);el.style.strokeOpacity=(.35+.65*v).toFixed(3);el.setAttribute("stroke-width",(1.5+3*v).toFixed(2))}BL[k]=v*k2<.003?0:v*k2});
@@ -1339,7 +1340,7 @@ function renderBrain(){
  var on=BORD.filter(function(k){return BL[k]>.08}).sort(function(a,b){return BL[b]-BL[a]}).slice(0,6);
  var h=on.length?on.map(function(k){return'<li><span class="sw" style="background:'+bCol(k,d)+'"></span><span><b>'+BR[k].p+'</b> · '+bEsc(BW[k]||"")+' <span class="tier" title="'+({E:"Established",S:"Supported",D:"Our design"}[BT[k]]||"")+'">'+(BT[k]||"")+'</span></span></li>'}).join(""):'<li>Press Play, tap a cell, a star or type a word. Every playing track lights its own areas, all at the same time.</li>';
  var nw=$("#bNow");if(nw.innerHTML!==h)nw.innerHTML=h;
- var ks=Object.keys(bTr).sort(function(a,b){return(a==="band"?99:a==="lab"?98:+a)-(b==="band"?99:b==="lab"?98:+b)}),t="";
+ var bOrd=function(a){return a==="band"?99:a==="lab"?98:a==="xm"?97.9:String(a).indexOf("xm:")===0?97+["v1","v2","v3","bass"].indexOf(a.slice(3))/10:+a},ks=Object.keys(bTr).sort(function(a,b){return bOrd(a)-bOrd(b)}),t="";
  ks.forEach(function(s){var m=bTr[s],rs=Object.keys(m).sort(function(a,b){return m[b]-m[a]});if(!rs.length)return;t+='<div class="row" style="--h:'+bSrcHue(s)+'"><b>'+bEsc(bSrcName(s))+'</b>'+rs.map(function(r){return BR[r].p}).join(", ")+'</div>'});
  if(t)t='<b>Every track at once</b>'+t;var bt=$("#bTracks");if(bt.innerHTML!==t)bt.innerHTML=t}
 function bShow(id){var r=BR[id];if(!r)return;bSel=id;var by=Object.keys(bTr).filter(function(s){return bTr[s][id]}).map(bSrcName);
@@ -1532,14 +1533,36 @@ function xmNote(e,t,d){
   var pk=e.v==="v1"?.2:.15;gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(pk,t+.008);gg.gain.exponentialRampToValueAtTime(.001,t+dec);c.connect(gg);
   if(ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=pan;gg.connect(p);p.connect(bus)}else gg.connect(bus);
   c.start(t);m.start(t);c.stop(t+dec+.1);m.stop(t+dec+.1)}
- XM.hits.push({e:e,t:t,d:d});if(XM.hits.length>60)XM.hits.shift()}
+ XM.hits.push({e:e,t:t,d:d});if(XM.hits.length>60)XM.hits.shift();
+ var wait=Math.max(0,(t-ac.currentTime)*1000),s0=XM.s;setTimeout(function(){if(XM.s===s0&&XM.h&&!XM.h.done)xmBrain(e,d)},wait)}
 function xmShake(t){var s=ac.createBufferSource();s.buffer=noise();var hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=6500;var g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(hp);hp.connect(g);g.connect(XM.bus);s.start(t,Math.random());s.stop(t+.2)}
+
+/* brain lighting for the Christmas songs: each voice lights its own areas, all at once */
+var XMV={v1:"Tune",v2:"Voice 2",v3:"Voice 3",bass:"Bass"},xmPrev={},xmLine=null,xmSeen={};
+function xmVoice(v){if(XM.s&&XM.s.id==="canon")return{v1:"Voice 1",v2:"Voice 2",v3:"Voice 3",bass:"Ground bass"}[v]||v;return XMV[v]||v}
+function xmBrain(e,dsec){
+ var s=XM.s;if(!s)return;var src="xm:"+e.v,f=XMAS.hz(e.m),nm=XMAS.name(e.m),pv=xmPrev[e.v];xmPrev[e.v]=e;
+ lit("aud",e.v==="bass"?.26:.36,"hearing "+s.name+": "+nm+" at "+Math.round(f)+" Hz","E",src);
+ lit("bs",.16,"relaying the sound up from the ear and locking onto its wave","E",src);
+ if(e.v==="bass"){lit("bg",.3,"feeling the beat the bass lays down","E",src);
+  if(Math.abs(e.t%s.beat)<.01){lit("sma",.3,"counting "+(s.beat===3?"1, 2, 3":"1, 2, 3, 4")+" in each bar","E",src)}
+  if(s.bells)lit("soma",.12,"the jingle of the sleigh bells on every beat","S",src);return}
+ lit("pfc",.16,"guessing where the tune goes next","S",src);
+ if(e.d<=.26)lit("cb",.26,"fast notes, 4 to a beat, timed to the hundredth of a second","S",src);
+ else if(e.d<=.5)lit("cb",.14,"short notes, 2 to a beat","S",src);
+ if(pv&&pv.m===e.m)lit("ips",.18,"the same note again ("+nm+"): counting the repeats","D",src);
+ if(pv&&Math.abs(pv.m-e.m)===12)lit("ips",.3,"an octave jump: the frequency doubled or halved","D",src);
+ if(s.id==="canon"&&(e.v==="v2"||e.v==="v3")){lit("hip",.26,"remembering the tune Voice 1 played 8 beats ago","S",src);lit("pfc",.2,"keeping three voices apart at once","S",src)}
+ var wd=XMAS.lineAt(s.words,e.t);
+ if(wd&&wd!==xmLine){xmLine=wd;lit("wern",.4,'understanding the words "'+wd+'"',"E","xm");lit("ifg",.3,"fitting each word onto the tune","E","xm");
+  var k=s.id+"|"+wd.toLowerCase().replace(/[^a-z ]/g,"");if(xmSeen[k])lit("hip",.32,"this line came back, and repeated lines stick","S","xm");xmSeen[k]=1}
+ if(e.t+e.d>=XMAS.len(s)-.01)lit("nac",.5,"the tune landing home on its last note","E","xm")}
 function xmStop(quiet){if(XM.h){XM.h.stop();XM.h=null}if(XM.bus&&ac){var b=XM.bus;b.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(function(){try{b.disconnect()}catch(e){}},600);XM.bus=null}if(!quiet)msg("Stopped.")}
 function xmPlay(){
  try{demoEnd()}catch(e){}
  if(playing)stop();xmStop(true);ensureAudio();if(ac.state==="suspended")ac.resume();master.gain.value=$("#vol").value/100;
  if(!S.lights){S.lights=true;var bl=$("#bLights");if(bl)bl.classList.add("act")}
- var s=XMAS.byId($("#xmSel").value);XM.s=s;XM.hits=[];
+ var s=XMAS.byId($("#xmSel").value);XM.s=s;XM.hits=[];xmPrev={};xmLine=null;xmSeen={};
  XM.bus=ac.createGain();XM.bus.gain.value=.9;XM.bus.connect(master);
  XM.h=XMAS.play(ac,s,xmNote,{onEnd:function(){msg(s.name+" finished. Pick another song, or press Play again.")}});
  msg("Playing "+s.name+". Each note is a star: higher star, higher note.")}
