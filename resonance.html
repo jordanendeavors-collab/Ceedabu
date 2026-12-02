@@ -70,7 +70,7 @@ body.sing .tube .fil{stroke:var(--glow);filter:drop-shadow(0 0 5px var(--glow))}
 .lead{text-align:center;font:600 clamp(18px,2.6vw,22px)/1.35 Georgia,serif;margin:14px auto 0;max-width:30ch}
 /* gauge */
 .gaugeRow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin-top:16px}
-#gauge{width:150px;height:auto}
+#gauge{width:140px;height:auto}
 .gaugeRead{font:700 26px/1 Georgia,serif;font-variant-numeric:tabular-nums}
 .gaugeRead small{display:block;font:14px/1.4 system-ui,sans-serif;color:var(--mute);margin-top:4px}
 /* pipes framed panel */
@@ -82,9 +82,9 @@ section{padding:30px 0;border-top:1px solid var(--line)}
 /* note table */
 .ktog{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.note{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:8px 12px;min-height:58px;background:var(--bg2);border:1px solid var(--line);border-radius:10px}
+.note{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:8px 10px;min-height:58px;background:var(--bg2);border:1px solid var(--line);border-radius:10px}
 .note b{font:700 19px/1.1 Georgia,serif}
-.note span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.note span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 .note.hit{border-color:var(--brass);box-shadow:inset 0 0 0 2px var(--brass2)}
 .formula{font:600 18px/1.4 Georgia,serif;background:var(--bg2);border-left:4px solid var(--brass);padding:10px 14px;border-radius:6px;margin:12px 0}
 .read{display:grid;gap:12px}
@@ -154,7 +154,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 46px;color:var(--mute);fo
     </div>
     <p class="lead">How gears, ratios and vibrations build the music you hear.</p>
     <div class="gaugeRow">
-      <svg id="gauge" viewBox="0 0 160 120" role="img" aria-label="Pressure gauge showing the frequency you last played">
+      <svg id="gauge" viewBox="0 0 160 160" role="img" aria-label="Pressure gauge showing the frequency you last played">
         <defs><radialGradient id="face" cx=".45" cy=".4"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#e3d6b6"/></radialGradient></defs>
         <circle cx="80" cy="80" r="70" fill="#7a5a14"/><circle cx="80" cy="80" r="62" fill="url(#face)"/>
         <g id="ticks"></g>
@@ -366,7 +366,7 @@ const AMAX=amp(F0*Math.sqrt(1-2*ZETA*ZETA));
 const cv=$('#res'),dr=$('#drive');let ph=0;
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),h=+cv.getAttribute('height');cv.width=Math.max(1,r.width*d);cv.height=h*d;cv.style.height=h+'px';const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,h]}
 const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim()||'#888';
-function drawRes(){const [x,W,H]=fit(),f=+dr.value,lo=216,hi=864,px=v=>14+(Math.log(v/lo)/Math.log(hi/lo))*(W-28),py=a=>H-28-(a/AMAX)*(H-92);
+function drawRes(){const [x,W,H]=fit(),f=+dr.value,lo=216,hi=864,px=v=>14+(Math.log(v/lo)/Math.log(hi/lo))*(W-28),py=a=>H-28-(a/AMAX)*(H-112);
 x.strokeStyle=css('--line');x.lineWidth=1;x.beginPath();x.moveTo(14,H-28);x.lineTo(W-14,H-28);x.stroke();
 x.fillStyle=css('--mute');x.font='12px system-ui';x.textAlign='center';[216,300,432,600,864].forEach(v=>x.fillText(v+' Hz',px(v),H-10));
 x.strokeStyle=css('--copper');x.lineWidth=2.5;x.beginPath();for(let i=0;i<=200;i++){const v=lo*Math.pow(hi/lo,i/200),X=px(v),Y=py(amp(v));i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
