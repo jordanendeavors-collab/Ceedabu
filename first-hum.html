@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<script>/* iphone-sound: lets sound play with the iPhone silent switch on, and wakes paused sound on the next tap */
+(function(){var w=window,d=document,n=navigator,N=w.AudioContext||w.webkitAudioContext;if(!N||N.__iphoneSound)return;
+var iOS=/iP(hone|od|ad)/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1),all=[],el=null;
+try{if(n.audioSession&&n.audioSession.type!=="playback")n.audioSession.type="playback"}catch(e){}
+function go(c){try{var p=c.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+function wake(){var live=[];for(var i=0;i<all.length;i++){var c=all[i];if(c.state==="closed")continue;live.push(c);if(c.state!=="running"&&!c.__held)go(c)}all=live;
+ if(iOS&&!n.audioSession&&all.length&&!d.hidden){try{if(!el){el=d.createElement("audio");el.src="ios-silence.wav";el.loop=true;el.preload="auto";el.setAttribute("playsinline","");el.setAttribute("x-webkit-airplay","deny")}if(el.paused){var q=el.play();if(q&&q.catch)q.catch(function(){})}}catch(e){}}}
+function A(o){var c=(o===undefined)?new N():new N(o),s=c.suspend,r=c.resume;
+ if(s)c.suspend=function(){c.__held=true;return s.apply(c,arguments)};
+ if(r)c.resume=function(){c.__held=false;return r.apply(c,arguments)};
+ all.push(c);go(c);return c}
+A.prototype=N.prototype;A.__iphoneSound=true;try{Object.setPrototypeOf(A,N)}catch(e){}
+w.AudioContext=A;if(w.webkitAudioContext)w.webkitAudioContext=A;
+["touchend","pointerup","click","keydown"].forEach(function(t){d.addEventListener(t,wake,true)});
+d.addEventListener("visibilitychange",function(){if(d.hidden){if(el)try{el.pause()}catch(e){}}else wake()});
+w.addEventListener("pageshow",wake);})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your first hum · 4·7·8</title>
+<meta name="description" content="A first hum for beginners: what you'll feel, why it's normal, five easy rounds, and what the nasal nitric oxide studies actually measured.">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://4in7hld8hum.com/first-hum.html">
+<meta property="og:title" content="Your first hum · 4·7·8">
+<meta property="og:description" content="What you'll feel, why it's normal, five easy rounds, and what the nasal nitric oxide studies measured.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://4in7hld8hum.com/first-hum.html">
+<meta property="og:image" content="https://4in7hld8hum.com/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your first hum · 4·7·8">
+
+<style>
+:root{--dsp:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--ut:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+[data-theme="dark"]{--ink:#070f12;--ink-2:#0c1a1e;--ink-3:#112329;--panel:rgba(17,35,41,.6);--verdigris:#2E6A63;--patina:#7FB8AE;--brass:#C9A227;--bone:#E8DFC9;--dim:rgba(232,223,201,.68);--dimmer:rgba(232,223,201,.45);--line:rgba(46,106,99,.4);--line-2:rgba(46,106,99,.24);--low:#7FB4DC;color-scheme:dark}
+[data-theme="mid"]{--ink:#41504F;--ink-2:#4B5C5B;--ink-3:#576A68;--panel:rgba(97,116,113,.42);--verdigris:#5C9B8F;--patina:#B7E0D5;--brass:#EFC85A;--bone:#F7F2E6;--dim:rgba(247,242,230,.82);--dimmer:rgba(247,242,230,.62);--line:rgba(183,224,213,.32);--line-2:rgba(183,224,213,.2);--low:#9CC8EA;color-scheme:dark}
+[data-theme="light"]{--ink:#EDE7D9;--ink-2:#F5F1E7;--ink-3:#FBF8F1;--panel:rgba(255,255,255,.72);--verdigris:#2E6A63;--patina:#1F5C55;--brass:#8A6A16;--bone:#16201F;--dim:rgba(22,32,31,.74);--dimmer:rgba(22,32,31,.55);--line:rgba(46,106,99,.34);--line-2:rgba(46,106,99,.2);--low:#2F6A93;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--dsp);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background .5s,color .5s}
+a{color:var(--patina)}
+#nav{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--ink) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line-2)}
+.nav-in{max-width:1120px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:baseline;gap:9px;color:var(--bone);text-decoration:none}
+.brand b{font-size:17px;font-weight:400}
+.brand span{font-family:var(--ut);font-size:9.5px;letter-spacing:.2em;color:var(--brass);text-transform:uppercase}
+.theme{display:flex;border:1px solid var(--line);overflow:hidden}
+.theme button{padding:9px 10px;min-height:36px;background:transparent;border:0;color:var(--dimmer);font-family:var(--ut);font-size:10px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.theme button[aria-pressed="true"]{background:var(--verdigris);color:#F7F2E6}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+section{padding:58px 0;border-bottom:1px solid var(--line-2)}
+.eyebrow{font-family:var(--ut);font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);margin:0 0 14px}
+h1,h2,h3{font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,70px);line-height:1.02;margin-bottom:20px}
+h1 em,h2 em{font-style:normal;color:var(--patina);display:block}
+h2{font-size:clamp(27px,4.4vw,40px);line-height:1.1;margin-bottom:13px}
+h3{font-size:20px;margin-bottom:6px}
+.lead{font-size:17px;line-height:1.62;color:var(--dim);max-width:62ch}
+.fine{font-size:14px;color:var(--dim)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.tag{font-family:var(--ut);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);display:block;margin-bottom:8px}
+.tag.real{color:var(--patina)}.tag.son{color:var(--low)}
+.fix{border-left:3px solid var(--brass);padding:6px 0 6px 14px;margin:18px 0 0;max-width:62ch}
+/* evidence card */
+.ev-card{border-color:rgba(201,162,39,.5);background:linear-gradient(120deg,var(--panel),transparent)}
+.ev-big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 10px}
+.ev-big b{font-size:clamp(54px,12vw,84px);font-weight:400;line-height:.9;color:var(--brass)}
+.ev-big span{color:var(--dim);max-width:32ch}
+.ev-list{list-style:none;margin:14px 0 0;padding:0}
+.ev-list li{padding:11px 0;border-top:1px solid var(--line-2)}
+.ev-list b{color:var(--bone);font-weight:400}
+.ev-list small{display:block;font-family:var(--ut);font-size:11px;letter-spacing:.04em;color:var(--dimmer);margin-top:3px}
+/* feel list */
+.feel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:22px 0 0;padding:0;list-style:none}
+.feel li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--dim);font-size:15.5px}
+.feel b{display:block;color:var(--bone);font-weight:400;font-size:19px;margin-bottom:4px}
+ol.steps{padding-left:1.3em;font-size:17px}ol.steps li{margin:.5em 0}
+audio{width:100%;margin:10px 0}
+ol.tl{margin:10px 0 0;padding:0;list-style:none;font-size:15px}
+ol.tl li{display:grid;grid-template-columns:4.4em 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line-2);color:var(--dim)}
+ol.tl button{all:unset;cursor:pointer;color:var(--patina);font-family:var(--ut);font-size:13px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--dim)}
+.key i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+/* tuner */
+.fig{position:relative;height:260px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font-size:clamp(40px,9vw,60px);color:var(--patina);line-height:1}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:4px 12px;align-items:center;margin:12px 0}
+.ctl label{font-size:15px}.ctl output{text-align:right;font-family:var(--ut);font-size:13px;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--verdigris)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font-family:var(--ut);font-size:12px;letter-spacing:.06em;min-height:44px;padding:10px 18px;border-radius:22px;border:1px solid var(--brass);background:var(--brass);color:var(--ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--brass);border-color:var(--line)}
+.btn:focus-visible,ol.tl button:focus-visible,input:focus-visible,.theme button:focus-visible,a:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.next{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.next a{font-family:var(--ut);font-size:12px;letter-spacing:.06em;text-decoration:none;color:var(--brass);border:1px solid var(--line);border-radius:22px;padding:10px 16px}
+footer{padding:44px 0 60px;text-align:center}
+footer p{font-size:12.5px;line-height:1.6;color:var(--dimmer);margin:0 auto;max-width:60ch}
+.foot-links{margin-top:16px}
+.foot-links a{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav id="nav">
+  <div class="nav-in">
+    <a class="brand" href="./"><b>4 · 7 · 8</b><span>The Humming of God</span></a>
+    <div class="theme" role="group" aria-label="Light level">
+      <button type="button" data-theme-set="dark" aria-pressed="true">Dark</button>
+      <button type="button" data-theme-set="mid" aria-pressed="false">Med</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Start here · Your first hum</p>
+    <h1>Your first hum. <em>Air out your sinuses.</em></h1>
+    <p class="lead">One slow hum through your nose swaps most of the air in your sinuses, and nasal nitric oxide runs about 15 times higher while you do it. It feels strange the first few times. Here's what you'll feel, why it's normal, and a minute-and-a-half way to start.</p>
+    <p class="fix fine">One fix to what you may have heard: the hum doesn't make your cells produce more. Your sinuses make nitric oxide all the time and store it. The hum shakes that air and pumps it out through the small opening into your nose.</p>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="panel ev-card">
+      <span class="tag">Why the 8 is a hum · Measured</span>
+      <div class="ev-big"><b>15×</b><span>more nitric oxide in the air leaving your nose while you hum, compared with a quiet breath out.</span></div>
+      <ul class="ev-list">
+        <li><b>Where it comes from:</b> the sinuses. Blocking nitric oxide made in the nose lining cut the resting level by over half, but the humming jump stayed.<small>Maniscalco et al., European Respiratory Journal, 2003</small></li>
+        <li><b>How it gets out:</b> the hum's vibration swaps the sinus air through its small opening. With an opening over 2 mm, one hum swapped more than 80% of it in a model.<small>Maniscalco, Karolinska Institutet thesis, 2006</small></li>
+        <li><b>It runs out, then refills:</b> back-to-back hums give smaller jumps. About 3 minutes of quiet breathing refills it.<small>Maniscalco et al., 2003</small></li>
+        <li><b>A blocked sinus doesn't join in:</b> with closed sinus openings there was no humming rise.<small>Lundberg et al., JAMA, 2003</small></li>
+      </ul>
+      <p class="fine" style="margin-top:12px">The 15× number: Weitzberg and Lundberg, American Journal of Respiratory and Critical Care Medicine, July 2002. These studies measured nitric oxide in the air leaving the nose. They didn't measure what it does in the body after that.</p>
+    </div>
+  </div>
+</section>
+
+<section id="feel">
+  <div class="wrap">
+    <p class="eyebrow">The awkward part</p>
+    <h2>What you'll feel, <em>and why it's normal.</em></h2>
+    <ul class="feel">
+      <li><b>Buzz in your nose and lips</b>With your lips closed, the sound can only leave through your nose, so your whole nose vibrates. That's the point.</li>
+      <li><b>Tingle in your cheeks or around your eyes</b>Your sinuses sit right there. The buzz reaching them is the part that moves their air.</li>
+      <li><b>Your hum sounds loud inside your head</b>With your mouth shut, more of the sound reaches your ears through bone than through air. Everyone hears themselves louder when humming.</li>
+      <li><b>Teeth or jaw buzzing</b>Teeth touching pass the buzz into your jaw. Let them part a little and keep your jaw loose.</li>
+      <li><b>A little lightheaded</b>Usually from breathing in too hard or too often. Go back to normal breathing for a minute, and leave out the breath hold until it passes.</li>
+      <li><b>Feeling silly</b>Almost everyone does for the first week. Quiet is fine. You don't need to be loud, just steady.</li>
+      <li><b>One side feels weak or blocked</b>A stuffed side won't buzz much. In the studies, sinuses with blocked openings showed no rise at all.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="week1">
+  <div class="wrap">
+    <div class="panel">
+      <p class="eyebrow">Week one</p>
+      <h2>5 easy rounds, <em>no hold.</em></h2>
+      <ol class="steps">
+        <li>Sit tall. Lips together, teeth slightly apart, tongue resting, jaw loose.</li>
+        <li>Breathe in through your nose for 4.</li>
+        <li>Hum out through your nose for about 6, on a low, easy note. Steady, not loud.</li>
+        <li>Take two quiet breaths.</li>
+        <li>Do 5 rounds. That's one session, about a minute and a half. Once or twice a day.</li>
+      </ol>
+      <p class="fix fine">Why the quiet breaths: each hum empties most of the stored gas. Easy breathing between rounds lets it start to refill.</p>
+      <span class="tag real" style="margin-top:18px">Hum along with this guide</span>
+      <audio id="aud2" controls preload="auto" src="first-hum-rounds.mp3"></audio>
+      <p class="fine">A soft chime starts each round. Breathe in on the breath sound, then hum along with the tone.</p>
+      <ol class="tl" id="tl2"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="week2">
+  <div class="wrap">
+    <div class="panel">
+      <p class="eyebrow">Week two</p>
+      <h2>Three rounds of <em>4 in, 7 hold, 8 hum.</em></h2>
+      <p class="fine">Once easy hums feel normal, add the hold. The 7-second hold is the hard part, so skip it any day it makes you lightheaded.</p>
+      <audio id="aud" controls preload="auto" src="hum-478-rounds.mp3"></audio>
+      <div class="key"><span><i style="background:var(--patina)"></i>Real acoustics: a 130 Hz nasal hum, shaped by the nasal tract and a sinus resonating at 357 Hz</span><span><i style="background:var(--low)"></i>Sonification: the soft bell's loudness follows the modeled nitric oxide level</span></div>
+      <ol class="tl" id="tl"></ol>
+      <p class="fine">The bell is a picture of the numbers, not a sound your body makes. It peaks near 15× on the first hum, then smaller peaks, because each hum empties most of the sinus and it takes about 3 minutes to refill.</p>
+    </div>
+  </div>
+</section>
+
+<section id="clear">
+  <div class="wrap">
+    <p class="eyebrow">The honest answer</p>
+    <h2>Can humming clear your sinuses? <em>It airs them out. It doesn't drain them.</em></h2>
+    <div class="grid" style="margin-top:22px">
+      <div class="panel"><span class="tag real">Measured</span><h3>Airs them out</h3><p class="fine">In a model of the sinus, one hum swapped more than 80% of its air when the opening was wider than 2 mm. Quiet breathing moves far less.</p></div>
+      <div class="panel"><span class="tag">Small trial</span><h3>May ease symptoms</h3><p class="fine">In a 2019 trial of 60 adults with long-term sinusitis, those who added Bhramari humming twice a day to their usual treatment had better symptom scores at 4 and 12 weeks. Small and unblinded: promising, not proof.</p></div>
+      <div class="panel"><span class="tag real">Measured</span><h3>Doesn't get past a blockage</h3><p class="fine">People with blocked sinus openings showed no humming rise. A hum won't open a sinus that's sealed shut.</p></div>
+      <div class="panel"><span class="tag">Use it alongside care</span><h3>Not a treatment</h3><p class="fine">Facial pain, fever, or symptoms lasting more than 10 days are a reason to see a doctor. Humming goes alongside care, not in place of it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tune">
+  <div class="wrap">
+    <p class="eyebrow">Tune your sinus</p>
+    <h2>A bottle with <em>a narrow neck.</em></h2>
+    <p class="lead">Blow across a bottle at the right pitch and the air in its neck swings hardest. A sinus works the same way. Move the sliders and the hum re-tunes live.</p>
+    <div class="grid" style="margin-top:22px">
+      <div class="panel">
+        <span class="tag real">Real math · Helmholtz resonance</span>
+        <div class="big"><span id="fh">0</span> Hz</div>
+        <p class="fine" id="near"></p>
+        <div class="ctl"><label for="d">Opening (ostium) width</label><output id="dv"></output><input id="d" type="range" min="1" max="5" step="0.1" value="2.5"></div>
+        <div class="ctl"><label for="v">Sinus volume</label><output id="vv"></output><input id="v" type="range" min="8" max="30" step="0.5" value="15"></div>
+        <div class="ctl"><label for="l">Neck length</label><output id="lv"></output><input id="l" type="range" min="3" max="12" step="0.5" value="6"></div>
+        <div class="ctl"><label for="p">Your hum pitch</label><output id="pv"></output><input id="p" type="range" min="80" max="320" step="1" value="130"></div>
+        <div class="row"><button class="btn" id="play" type="button">Play hum</button><button class="btn ghost" id="reset" type="button">Reset</button></div>
+      </div>
+      <div class="panel">
+        <span class="tag real">Model · where your hum's harmonics land</span>
+        <div class="fig"><svg id="chart" role="img" aria-label="Resonance curve with hum harmonics"></svg></div>
+        <p class="fine">Curve: how strongly the sinus neck answers each pitch. Bars: the harmonics of your hum. Bars under the peak do the most pumping. The research found the biggest effect near each sinus's own resonance, and that the opening's width mattered most.</p>
+      </div>
+    </div>
+    <p class="fine" style="margin-top:14px">Sliders start at typical adult values (sinus about 15 mL, opening about 2.5 mm). Your own anatomy will differ. The sound shows the acoustics; it doesn't prove a health effect.</p>
+    <div class="next">
+      <a href="#chapters">Walk with me: the five chapters</a>
+      <a href="meditations.html">Guided sessions</a>
+      <a href="#books">The books</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Not a replacement for medical care. Talk to a doctor first if you have cardiovascular or respiratory conditions, or if you're pregnant. Shorten the hold if you get light-headed, and stop if humming worsens tinnitus or causes face or ear pain. Never practice while driving or in water.</p>
+    <p class="foot-links"><a href="./">Home</a> · <a href="meditations.html">Guided sessions</a> · <a href="octaves.html">The first hum board</a> · <a href="boards.html">Traditions</a> · <a href="#books">The books</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+  </div>
+</footer>
+
+<script>
+{
+/* theme: same three levels and storage key as the home page */
+const THEMES=['dark','mid','light'];
+function applyTheme(t){if(THEMES.indexOf(t)<0)t='dark';document.documentElement.setAttribute('data-theme',t);
+  document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeSet===t)));
+  try{localStorage.setItem('hum:theme',t)}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-theme-set]');if(b)applyTheme(b.dataset.themeSet)});
+let saved=null;try{saved=localStorage.getItem('hum:theme')}catch(e){}
+applyTheme(saved||'dark');
+
+const TL=[[0, "quiet nasal exhale (baseline NO = 1x)"], [4.0, "round 1: inhale 4"], [8.0, "round 1: hold 7"], [15.0, "round 1: hum 8 (peak about 15.0x)"], [23.0, "round 2: inhale 4"], [27.0, "round 2: hold 7"], [34.0, "round 2: hum 8 (peak about 5.7x)"], [42.0, "round 3: inhale 4"], [46.0, "round 3: hold 7"], [53.0, "round 3: hum 8 (peak about 4.1x)"], [61.0, "rest: sinus reservoir refills over ~3 min"]];
+const TL2=[[0.0, "settle in: lips together, teeth apart, jaw loose"], [2.0, "round 1: breathe in through your nose for 4"], [6.0, "round 1: hum out through your nose for 6"], [12.0, "round 1: two quiet breaths"], [18.0, "round 2: breathe in through your nose for 4"], [22.0, "round 2: hum out through your nose for 6"], [28.0, "round 2: two quiet breaths"], [34.0, "round 3: breathe in through your nose for 4"], [38.0, "round 3: hum out through your nose for 6"], [44.0, "round 3: two quiet breaths"], [50.0, "round 4: breathe in through your nose for 4"], [54.0, "round 4: hum out through your nose for 6"], [60.0, "round 4: two quiet breaths"], [66.0, "round 5: breathe in through your nose for 4"], [70.0, "round 5: hum out through your nose for 6"], [76.0, "round 5: two quiet breaths"], [82.0, "done: that is one session"]];
+const aud=document.getElementById('aud'),aud2=document.getElementById('aud2');
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const esc=l=>l.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function bindTL(a,id,data){const ol=document.getElementById(id);ol.innerHTML=data.map(([t,l])=>`<li><button type="button" data-t="${t}">${fmt(t)}</button><span>${esc(l)}</span></li>`).join('');ol.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;a.currentTime=+b.dataset.t;a.play().catch(()=>{})})}
+bindTL(aud,'tl',TL);bindTL(aud2,'tl2',TL2);
+aud.addEventListener('play',()=>aud2.pause());aud2.addEventListener('play',()=>aud.pause());
+
+const c=353;
+const res=(f,f0,Q)=>{const x=f/f0;return 1/Math.sqrt((1-x*x)**2+(x/Q)**2)};
+const tract=f=>{const p=res(f,270,4)+0.25*res(f,2100,8)+0.15*res(f,2700,8);const z=Math.abs(1-(f/1000)**2)+0.15;return p*Math.min(z,1.6)};
+const helm=(d,V,L)=>{const r=d/2000,A=Math.PI*r*r,Le=L/1000+1.7*r;return c/(2*Math.PI)*Math.sqrt(A/(V*1e-6*Le))};
+const ids=['d','v','l','p'];const el=Object.fromEntries(ids.map(k=>[k,document.getElementById(k)]));
+const DEF={d:2.5,v:15,l:6,p:130};
+try{const s=JSON.parse(localStorage.getItem('hum:firsttune')||'null');if(s)ids.forEach(k=>{if(s[k])el[k].value=s[k]})}catch(e){}
+let st={};
+const svg=document.getElementById('chart');
+function amps(f0,fh){const a=[];for(let k=1;k<=40&&k*f0<6000;k++){const f=k*f0;a.push([f,Math.pow(k,-1.4)*tract(f)*(1+0.6*res(f,fh,6))])}return a}
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const {fh,f0}=st;const lo=Math.log(50),hi=Math.log(3000);
+  const X=f=>30+(W-40)*(Math.log(f)-lo)/(hi-lo);
+  let path='';for(let i=0;i<=200;i++){const f=Math.exp(lo+(hi-lo)*i/200);const y=H-28-(H-50)*Math.min(1,res(f,fh,6)/6);path+=(i?'L':'M')+X(f).toFixed(1)+' '+y.toFixed(1)}
+  const a=amps(f0,fh);const m=Math.max(...a.map(x=>x[1]));
+  const bars=a.filter(x=>x[0]<3000).map(([f,v])=>{const db=Math.max(0,1+20*Math.log10(v/m)/45);const h=(H-50)*db;return `<rect x="${(X(f)-2.5).toFixed(1)}" y="${(H-28-h).toFixed(1)}" width="5" height="${h.toFixed(1)}" rx="1.5" fill="var(--brass)" opacity=".85"/>`}).join('');
+  const ticks=(W<520?[100,300,1000,3000]:[50,100,200,300,500,1000,2000,3000]).map(f=>`<line x1="${X(f)}" x2="${X(f)}" y1="${H-28}" y2="${H-23}" stroke="var(--dim)"/><text x="${X(f)}" y="${H-8}" font-size="12" font-family="ui-monospace,monospace" text-anchor="middle" fill="var(--dim)">${f>=1000?f/1000+'k':f}</text>`).join('');
+  svg.innerHTML=`<line x1="30" x2="${W-10}" y1="${H-28}" y2="${H-28}" stroke="var(--line)"/>${ticks}${bars}<path d="${path}" fill="none" stroke="var(--patina)" stroke-width="2.5"/><line x1="${X(fh)}" x2="${X(fh)}" y1="14" y2="${H-28}" stroke="var(--patina)" stroke-dasharray="3 4"/><text x="${Math.min(W-60,X(fh)+6)}" y="16" font-size="12" font-family="ui-monospace,monospace" fill="var(--patina)">${Math.round(fh)} Hz</text>`;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+let ctx=null,osc=null,gain=null,extra=[];
+function wave(){const {fh,f0}=st;const a=amps(f0,fh);const n=a.length+1;const re=new Float32Array(n),im=new Float32Array(n);a.forEach(([f,v],i)=>{im[i+1]=v});return ctx.createPeriodicWave(re,im)}
+function update(){
+  st={d:+el.d.value,V:+el.v.value,L:+el.l.value,f0:+el.p.value};st.fh=helm(st.d,st.V,st.L);
+  document.getElementById('dv').textContent=st.d.toFixed(1)+' mm';
+  document.getElementById('vv').textContent=st.V+' mL';
+  document.getElementById('lv').textContent=st.L+' mm';
+  document.getElementById('pv').textContent=st.f0+' Hz';
+  document.getElementById('fh').textContent=Math.round(st.fh);
+  let best=1,bd=1e9;for(let k=1;k<=12;k++){const dd=Math.abs(k*st.f0-st.fh);if(dd<bd){bd=dd;best=k}}
+  document.getElementById('near').textContent=`Closest harmonic of your hum: number ${best} at ${Math.round(best*st.f0)} Hz, ${Math.round(bd)} Hz from the sinus peak.`;
+  try{localStorage.setItem('hum:firsttune',JSON.stringify({d:st.d,v:st.V,l:st.L,p:st.f0}))}catch(e){}
+  draw();
+  if(osc){osc.frequency.setTargetAtTime(st.f0,ctx.currentTime,.05);osc.setPeriodicWave(wave())}
+}
+ids.forEach(k=>el[k].addEventListener('input',update));
+document.getElementById('reset').onclick=()=>{ids.forEach(k=>el[k].value=DEF[k]);update()};
+const pb=document.getElementById('play');
+/* a person's hum: scoop into the note, vibrato that fades in, slow wander, tremolo, breathy nasal air */
+pb.onclick=()=>{
+  try{
+    if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+    if(osc){const o=osc,g=gain,x=extra;g.gain.setTargetAtTime(0,ctx.currentTime,.15);setTimeout(()=>{[o].concat(x).forEach(n=>{try{n.stop()}catch(e){}})},700);osc=null;extra=[];pb.textContent='Play hum';return}
+    ctx.resume();aud.pause();aud2.pause();
+    const now=ctx.currentTime;
+    gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);
+    const trem=ctx.createGain();trem.gain.value=1;trem.connect(gain);
+    osc=ctx.createOscillator();osc.frequency.value=st.f0;osc.setPeriodicWave(wave());osc.connect(trem);
+    osc.detune.setValueAtTime(-70,now);osc.detune.setTargetAtTime(0,now,.12);
+    const vib=ctx.createOscillator();vib.frequency.value=5.4;
+    const vd=ctx.createGain();vd.gain.setValueAtTime(0,now+.55);vd.gain.linearRampToValueAtTime(28,now+1.45);vib.connect(vd);vd.connect(osc.detune);
+    const wan=ctx.createOscillator();wan.frequency.value=.23;const wd=ctx.createGain();wd.gain.value=8;wan.connect(wd);wd.connect(osc.detune);
+    const td=ctx.createGain();td.gain.setValueAtTime(0,now+.55);td.gain.linearRampToValueAtTime(.07,now+1.45);vib.connect(td);td.connect(trem.gain);
+    const nb=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),nd=nb.getChannelData(0);for(let q=0;q<nd.length;q++)nd[q]=Math.random()*2-1;
+    const ns=ctx.createBufferSource();ns.buffer=nb;ns.loop=true;
+    const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3000;bp.Q.value=.7;
+    const ng=ctx.createGain();ng.gain.value=.05;ns.connect(bp);bp.connect(ng);ng.connect(gain);
+    [osc,vib,wan,ns].forEach(x=>x.start());extra=[vib,wan,ns];
+    gain.gain.setTargetAtTime(.22,now,.12);pb.textContent='Stop';
+  }catch(e){pb.textContent='Audio blocked'}
+};
+aud.addEventListener('play',()=>{if(osc)pb.click()});aud2.addEventListener('play',()=>{if(osc)pb.click()});
+update();
+}
+</script>
+</body>
+</html>
