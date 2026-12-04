@@ -163,7 +163,7 @@ html.rec .lead.on{display:grid}
   </div>
   <div class="ctl" style="margin-top:6px">
     <select id="len" aria-label="Run length">
-      <option value="take" selected>3:22 · your Miles take plus the Aquarius board</option>
+      <option value="take" selected>3:24 · your Miles take with the Aquarius board</option>
       <option value="170">2:50 run (even pacing)</option>
       <option value="150">2:30 run</option>
       <option value="200">3:20 run</option>
@@ -255,7 +255,7 @@ html.rec .lead.on{display:grid}
   <h2>How record mode works</h2>
   <div class="how">
     <div><h3>Start your screen recorder</h3><p>Then press Record mode. The board fills the screen with no buttons showing, after a two-second black lead-in you can trim.</p></div>
-    <div><h3>It runs at narration pace</h3><p>The default follows the Miles take: each board appears when its paragraph starts. In your editor, start the audio at 0:02, where the black lead-in ends. The Into Aquarius board is new, so record its paragraph and drop it in where that board appears. The other run lengths split the time by word count. Arrow keys still step if you want to drive it by hand.</p></div>
+    <div><h3>It runs at narration pace</h3><p>The default follows the Miles take: each board appears when its paragraph starts. In your editor, start the audio at 0:02, where the black lead-in ends. Use the combined take that includes the Into Aquarius paragraph. The other run lengths split the time by word count. Arrow keys still step if you want to drive it by hand.</p></div>
     <div><h3>Pause or stop any time</h3><p>Tap the screen or press Space to pause. Press Esc, or tap and choose Exit, to come back here. It exits by itself after the last board. On a phone, turn it sideways first.</p></div>
   </div>
 </div>
@@ -373,8 +373,8 @@ const B=[
 ];
 const N=B.length,WORDS=B.map(b=>b.n.split(/\s+/).length),TW=WORDS.reduce((a,b)=>a+b,0);
 /* board starts in seconds, measured from the pauses in the Nov 28 Miles take (178.9 s) */
-/* board 11 (Into Aquarius) is not in that take yet: AQ is its estimated length until it is recorded */
-const AQ=23;
+/* board 11 (Into Aquarius) was recorded Dec 4 and spliced in at 162.5 s: 23.25 s of speech plus a 0.35 s pause */
+const AQ=23.6;
 const TAKE=[0,13.53,31.73,52.88,71.54,84.31,102.13,114.9,131.06,146.94,162.5,162.5+AQ],TAKE_END=178.9+AQ;
 const takeLen=i=>(i+1<N?TAKE[i+1]:TAKE_END)-TAKE[i];
 const dur=i=>{const v=$('#len').value;if(v==='take')return takeLen(i);const L=+v;return L<60?4:Math.max(5,WORDS[i]/TW*L)};
