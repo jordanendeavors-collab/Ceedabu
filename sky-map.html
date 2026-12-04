@@ -50,7 +50,7 @@ figcaption a{color:var(--acc);font-weight:600;min-height:44px;display:inline-fle
 .mix label{display:grid;grid-template-columns:96px 1fr 3em;align-items:center;gap:10px;font-weight:600}
 .mix input{width:100%;accent-color:var(--acc);min-height:32px}
 .mix output{font:600 14px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mute);text-align:right}
-.hbtns{display:flex;gap:8px}
+.hbtns{display:flex;gap:8px;flex:none}
 #how{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
 .go{font:inherit;font-weight:600;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--acc);background:var(--on);color:var(--ink);cursor:pointer}
 figcaption .acts{display:flex;gap:12px;align-items:center}
@@ -170,7 +170,7 @@ function show(i){cur=i;if(lit)lit.classList.remove('spot');var s=steps[i];lit=do
   document.body.appendChild(coach);coach.onclick=function(e){var a=e.target.getAttribute('data-a');if(a==='skip')end();if(a==='back'&&cur>0)show(cur-1);if(a==='next'){if(cur<steps.length-1)show(cur+1);else end()}}}
  dim.hidden=false;coach.hidden=false;coach.querySelector('h3').textContent=s.h;coach.querySelector('p').textContent=s.p;
  coach.querySelector('.row span').textContent=(i+1)+' of '+steps.length;coach.querySelector('[data-a=back]').hidden=i===0;coach.querySelector('[data-a=next]').textContent=i===steps.length-1?'Done':'Next';
- if(lit){lit.classList.add('spot');lit.scrollIntoView({behavior:'smooth',block:'center'})}coach.querySelector('.pri').focus({preventScroll:true})}
+ if(lit){lit.classList.add('spot');lit.scrollIntoView({behavior:'smooth',block:lit.offsetHeight>window.innerHeight*0.6?'start':'center'})}coach.querySelector('.pri').focus({preventScroll:true})}
 document.getElementById('how').onclick=function(){show(0)};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&coach&&!coach.hidden)end()});
 if(!store('sm-demo')&&!location.hash)setTimeout(function(){show(0)},600);
