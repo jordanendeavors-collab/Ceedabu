@@ -40,6 +40,12 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .tm{font:600 14px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--acc);min-width:3.2em}
 .note a{color:inherit}
 .note{color:var(--mute);font-size:14px;margin-top:16px}
+.clips{margin-top:36px}
+.grid{display:grid;gap:16px;margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card video{max-height:none}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;font-weight:600}
+figcaption a{color:var(--acc);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
@@ -52,8 +58,8 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 <button id="thm" aria-label="Switch light or dark">◐</button>
 </header>
 <div class="wrap">
-<div class="vbox"><video id="v" controls playsinline preload="metadata" poster="media/skymap/sky-map-poster.jpg"><source src="media/skymap/sky-map-tour.mp4?v=5" type="video/mp4"></video></div>
-<p class="note"><a href="media/skymap/sky-map-tour.mp4?v=5" download="Universe Sound Map Full Tour.mp4">Download the video</a> (50 MB) · <a href="sky-map-clips.html">Just the moving clips</a></p>
+<div class="vbox"><video id="v" src="media/skymap/sky-map-tour-v5.mp4" controls playsinline preload="metadata" poster="media/skymap/sky-map-poster.jpg"></video></div>
+<p class="note"><a href="media/skymap/sky-map-tour-v5.mp4" download="Universe Sound Map Full Tour.mp4">Download the video</a> (50 MB) · <a href="#clips">The moving clips</a></p>
 <section aria-label="Stops">
 <h2>Jump to a stop</h2>
 <ol id="chs">
@@ -76,6 +82,23 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 <p class="note">Everything you see is real science; the sound is that science turned into sound. Scripture lines are King James Version.</p>
 </section>
 </div>
+<section id="clips" class="clips" aria-labelledby="clh">
+<h2 id="clh">The moving clips</h2>
+<p class="note">The moving picture from each stop on its own, with no narration. Welcome, Milky Way, Local Group and Cosmic Web are coming soon. If a clip won't play here, tap Open.</p>
+<div class="grid">
+<figure class="card"><video src="media/skymap/clips/stop-01.mp4" controls playsinline loop muted preload="metadata" poster="media/skymap/clips/stop-01.jpg"></video><figcaption><span>Magnetic Shield</span><a href="media/skymap/clips/stop-01.mp4">Open</a></figcaption></figure>
+<figure class="card"><video src="media/skymap/clips/stop-02.mp4" controls playsinline loop muted preload="metadata" poster="media/skymap/clips/stop-02.jpg"></video><figcaption><span>Moon Orbit</span><a href="media/skymap/clips/stop-02.mp4">Open</a></figcaption></figure>
+<figure class="card"><video src="media/skymap/clips/stop-03.mp4" controls playsinline loop muted preload="metadata" poster="media/skymap/clips/stop-03.jpg"></video><figcaption><span>Sun to Earth</span><a href="media/skymap/clips/stop-03.mp4">Open</a></figcaption></figure>
+<figure class="card"><video src="media/skymap/clips/stop-04.mp4" controls playsinline loop muted preload="metadata" poster="media/skymap/clips/stop-04.jpg"></video><figcaption><span>Orrery</span><a href="media/skymap/clips/stop-04.mp4">Open</a></figcaption></figure>
+<figure class="card"><video src="media/skymap/clips/stop-05.mp4" controls playsinline loop muted preload="metadata" poster="media/skymap/clips/stop-05.jpg"></video><figcaption><span>Heliosphere</span><a href="media/skymap/clips/stop-05.mp4">Open</a></figcaption></figure>
+<figure class="card"><video src="media/skymap/clips/stop-06.mp4" controls playsinline loop muted preload="metadata" poster="media/skymap/clips/stop-06.jpg"></video><figcaption><span>Oort Cloud</span><a href="media/skymap/clips/stop-06.mp4">Open</a></figcaption></figure>
+<figure class="card"><video src="media/skymap/clips/stop-07.mp4" controls playsinline loop muted preload="metadata" poster="media/skymap/clips/stop-07.jpg"></video><figcaption><span>Watchers</span><a href="media/skymap/clips/stop-07.mp4">Open</a></figcaption></figure>
+<figure class="card"><video src="media/skymap/clips/stop-11.mp4" controls playsinline loop muted preload="metadata" poster="media/skymap/clips/stop-11.jpg"></video><figcaption><span>Edge</span><a href="media/skymap/clips/stop-11.mp4">Open</a></figcaption></figure>
+<figure class="card"><video src="media/skymap/clips/stop-12.mp4" controls playsinline loop muted preload="metadata" poster="media/skymap/clips/stop-12.jpg"></video><figcaption><span>Off the Blueprint</span><a href="media/skymap/clips/stop-12.mp4">Open</a></figcaption></figure>
+<figure class="card"><video src="media/skymap/clips/stop-13.mp4" controls playsinline loop muted preload="metadata" poster="media/skymap/clips/stop-13.jpg"></video><figcaption><span>Live Sky</span><a href="media/skymap/clips/stop-13.mp4">Open</a></figcaption></figure>
+<figure class="card"><video src="media/skymap/clips/stop-14.mp4" controls playsinline loop muted preload="metadata" poster="media/skymap/clips/stop-14.jpg"></video><figcaption><span>Closing</span><a href="media/skymap/clips/stop-14.mp4">Open</a></figcaption></figure>
+</div>
+</section>
 </main>
 <script>
 (function(){
@@ -83,6 +106,7 @@ var v=document.getElementById('v'),bs=[].slice.call(document.querySelectorAll('.
 function store(k,x){try{if(x===undefined)return localStorage.getItem(k);localStorage.setItem(k,x)}catch(e){return null}}
 var t=store('skymap-theme');if(t)r.dataset.theme=t;
 document.getElementById('thm').onclick=function(){var dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';store('skymap-theme',r.dataset.theme)};
+var vs=[].slice.call(document.querySelectorAll('video'));vs.forEach(function(x){x.addEventListener('play',function(){vs.forEach(function(o){if(o!==x)o.pause()})})});
 bs.forEach(function(b){b.onclick=function(){v.currentTime=+b.dataset.t;var p=v.play();if(p&&p.catch)p.catch(function(){});v.scrollIntoView({behavior:'smooth',block:'nearest'})}});
 v.addEventListener('timeupdate',function(){var c=v.currentTime,k=0;for(var i=0;i<bs.length;i++)if(c>=+bs[i].dataset.t-0.05)k=i;bs.forEach(function(b,i){b.classList.toggle('on',i===k)})});
 })();
