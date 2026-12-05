@@ -56,6 +56,7 @@ header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between
 h1{font:700 clamp(30px,4.4vw,48px)/1.05 Georgia,"Times New Roman",serif;margin:0;text-wrap:balance}
 h2{font:700 24px/1.2 Georgia,serif;margin:0 0 8px;text-wrap:balance}
 .sub{color:var(--mute);margin:6px 0 0;max-width:66ch}
+.watch{display:grid;gap:10px;max-width:880px}.watch h2{margin:0;font-size:clamp(20px,2.4vw,26px)}.watch p{margin:0;color:var(--mute)}.watch video{width:100%;aspect-ratio:16/9;display:block;background:#000;border-radius:14px;border:1px solid var(--line)}
 button,select{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -143,6 +144,14 @@ html.rec .lead.on{display:grid}
     </div>
     <button id="theme" type="button" aria-label="Toggle light or dark theme">Dark</button>
   </header>
+</div>
+
+<div class="band" id="watch" style="padding-top:0">
+  <section class="watch" aria-label="Episode 3 teaser">
+    <h2>Watch the teaser</h2>
+    <p>One minute from episode 3. The full episode comes out tomorrow, right here.</p>
+    <video src="media/watchers/four-watchers-teaser.mp4" controls playsinline preload="metadata" poster="media/watchers/four-watchers-teaser.jpg"></video>
+  </section>
 </div>
 
 <div class="band stageband" style="padding-top:0">
