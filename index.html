@@ -557,6 +557,7 @@ w.addEventListener("pageshow",wake);})();
   <a href="#doors"><span>Doors</span><i></i></a>
   <a href="#chapters"><span>Chapters</span><i></i></a>
   <a href="#freq"><span>Frequencies</span><i></i></a>
+  <a href="#research"><span>Research</span><i></i></a>
   <a href="#learn"><span>Boards</span><i></i></a>
 </div>
 
@@ -1151,7 +1152,7 @@ w.addEventListener("pageshow",wake);})();
   });
 
   /* right rail follows the section you're actually reading */
-  var SECTS=['doors','chapters','freq','learn'];
+  var SECTS=['doors','chapters','freq','research','learn'];
   var railLinks=Array.prototype.slice.call(document.querySelectorAll('#rail-r a'));
   function onScroll(){
     navEl.classList.toggle('stuck', window.scrollY>12);
