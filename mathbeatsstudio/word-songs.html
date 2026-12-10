@@ -322,6 +322,23 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
 .trtag.r{background:#B8892B;color:#fff}
 .trteach{border-color:var(--sun);box-shadow:0 6px 0 var(--sun)}
 .trwin{border-color:var(--good);box-shadow:0 6px 0 var(--good)}
+.thpick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 4px}
+.thpick button{font:inherit;font-weight:700;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.thpick button[aria-pressed="true"]{border-color:var(--ink);background:var(--sun);color:var(--sunInk)}
+.thlab{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;margin:6px 0 0}
+.thbox{border:2px solid var(--line);border-radius:18px;background:var(--paper);padding:10px 14px;margin:10px 0}
+.thbox summary{font-weight:800;cursor:pointer;min-height:32px;display:flex;align-items:center;gap:8px}
+.thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.thcard{border:2px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:4px;justify-items:center;text-align:center;background:var(--card, var(--paper))}
+.thcard .pic{font-size:2rem;line-height:1.1}.thcard b{font-family:var(--display)}.thcard p{margin:0;font-size:.9rem;color:var(--muted)}
+.thcard.lock{border-style:dashed;opacity:.65}
+.thcard.new{border-color:var(--good);box-shadow:0 4px 0 var(--good);max-width:360px;margin:8px auto 0}
+.thcard.new p{color:inherit}
+.thrank{font-weight:800;color:var(--good)}
+.trstory{font-weight:700;font-size:1.05rem;margin:0 0 6px;text-align:center}
+.trdots i.emo{background:none;width:auto;height:auto;border-radius:0;font-style:normal;font-size:1.4rem;line-height:1.15}
+.trdots i.emo.gone{border:none;opacity:.45}
+.trdots i.emo.hole{border:none;opacity:.25;filter:grayscale(1)}
 .trlist{display:grid;gap:8px;width:100%}
 .trline{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;text-align:left;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
 .trline .pic{font-size:1.6rem}
@@ -2308,6 +2325,138 @@ function trPlayNotes(list){
   });
 }
 
+/* ===== Theme packs =====
+   A kid picks a theme on the trail map. The math stories, the counting pictures, some First words and
+   Word roots questions, and the rewards switch to it. Classic keeps the trail as it was.
+   The pick and the cards collected are kept on this device only. Facts are kid-safe: no combat or weapons. */
+const TR_THEMES = {
+  jets:{icon:'✈️', name:'Jets', trail:'jet trail', obj:'✈️', box:'Hangar', boxIcon:'🛩️',
+    ranks:['Cadet','Co-pilot','Pilot','Flight Lead','Top Flyer'],
+    words:[['plane','n','✈️','Short for airplane: Greek aēr, "air," plus French planer, "to glide."'],['sky','n','🌤️'],['cloud','n','☁️','Old English clūd meant "a pile of rock." Puffy clouds looked like rocky hills.'],['wind','n','🌬️'],['airport','n','🛫','Air plus port, from Latin portus, "harbor." An airport is a harbor for planes.'],['fly','v','🪽','Old English flēogan. Same family as German fliegen.'],['fast','a','💨','Old English fæst meant "firm and steady." Running fast first meant running hard.'],['bird','n','🐦','Old English bridd first meant a baby bird.']],
+    story:{count:'Count the jets on the runway.',
+      add:(a, b) => a + (a === 1 ? ' jet is' : ' jets are') + ' on the runway. ' + b + ' more ' + (b === 1 ? 'lands' : 'land') + '. How many jets now?',
+      sub:(t, b) => t + ' jets wait on the runway. ' + b + (b === 1 ? ' takes' : ' take') + ' off. How many are still waiting?',
+      times:(a, b) => a + (a === 1 ? ' team flies' : ' teams fly') + ' over the air show. Each team has ' + b + (b === 1 ? ' jet' : ' jets') + '. How many jets?'},
+    roots:[
+      {r:'aēr', g:1, m:'air', w:['aerospace','aerial','aerobatics'], k:'Greek aēr gave us aero-. Aerobatics are the loops and rolls at an air show.'},
+      {r:'avis', m:'bird', w:['aviation','aviator','avian'], k:'Flying is called aviation because people wanted to fly like birds.'},
+      {r:'iacere', m:'to throw', w:['jet','project','inject'], k:'Jet came through French jeter, "to throw." A jet engine throws hot air out the back, and that pushes the plane forward.'},
+      {r:'altus', m:'high', w:['altitude','altimeter','exalt'], k:'Pilots call how high they fly the altitude.'},
+      {r:'velōx', m:'fast', w:['velocity','velociraptor'], k:'Velocity is how fast something goes, and in which direction.'},
+      {r:'sonus', m:'sound', w:['supersonic','subsonic','sonic'], k:'Super means "above." A supersonic jet flies faster than the speed of sound.'},
+      {r:'nāvis', m:'ship', w:['navigate','navigator','navy'], k:'Pilots navigate: they find the way. Long ago that word was only for ships.'}
+    ],
+    cards:[
+      {i:'🛩️', t:'Wright Flyer', f:'The first airplane flight with an engine was on December 17, 1903, in North Carolina. It lasted 12 seconds.'},
+      {i:'⚙️', t:'Jet engine', f:'A jet engine sucks in air, squeezes it, burns fuel in it, and blasts hot air out the back to push the plane forward.'},
+      {i:'🧭', t:'Amelia Earhart', f:'In 1932 Amelia Earhart became the first woman to fly alone across the Atlantic Ocean.'},
+      {i:'🟠', t:'Bell X-1', f:'In 1947 pilot Chuck Yeager flew the X-1 faster than the speed of sound for the first time ever.'},
+      {i:'💨', t:'Mach 1', f:'Mach 1 is the speed of sound: about 760 miles per hour near the ground. Mach 2 is twice as fast.'},
+      {i:'💥', t:'Sonic boom', f:'When a jet flies faster than sound, it pushes the air into a wave. On the ground you hear it as a loud boom.'},
+      {i:'🔵', t:'Blue Angels', f:'The U.S. Navy air show team flies F/A-18 Super Hornets, sometimes just 18 inches apart.'},
+      {i:'⚪', t:'Thunderbirds', f:'The U.S. Air Force air show team flies red, white and blue F-16 Fighting Falcons in a tight diamond.'},
+      {i:'🚁', t:'Harrier jump jet', f:'The Harrier can take off straight up and hover in the air like a helicopter.'},
+      {i:'🖤', t:'SR-71 Blackbird', f:'The fastest jet-powered airplane ever. In 1976 it flew about 2,193 miles per hour.'},
+      {i:'☁️', t:'Contrails', f:'The white lines behind jets are thin clouds. Water from the engines freezes into ice in the cold air up high.'},
+      {i:'✈️', t:'Concorde', f:'This passenger jet flew faster than sound and crossed the Atlantic Ocean in about three and a half hours.'}
+    ]},
+  space:{icon:'🚀', name:'Space', trail:'space trail', obj:'🚀', box:'Star Log', boxIcon:'🔭',
+    ranks:['Star Cadet','Mission Crew','Astronaut','Mission Commander','Space Explorer'],
+    words:[['star','n','⭐'],['moon','n','🌙'],['sun','n','☀️'],['planet','n','🪐'],['space','n','🌌'],['earth','n','🌍','Old English eorþe. Same family as German Erde.'],['night','n','🌃'],['robot','n','🤖']],
+    story:{count:'Count the rockets on the launch pad.',
+      add:(a, b) => a + (a === 1 ? ' rocket is' : ' rockets are') + ' on the launch pad. ' + b + ' more ' + (b === 1 ? 'rolls' : 'roll') + ' out. How many rockets now?',
+      sub:(t, b) => t + ' rockets wait on the launch pad. ' + b + (b === 1 ? ' blasts' : ' blast') + ' off. How many are still waiting?',
+      times:(a, b) => a + (a === 1 ? ' launch pad has' : ' launch pads each have') + ' ' + b + (b === 1 ? ' rocket' : ' rockets') + '. How many rockets?'},
+    roots:[
+      {r:'astron', g:1, m:'star', w:['astronaut','astronomy','asteroid'], k:'Astronaut means "star sailor": Greek astron (star) plus nautēs (sailor).'},
+      {r:'kosmos', g:1, m:'order, the world', w:['cosmos','cosmic','cosmonaut'], k:'Russian space travelers are called cosmonauts.'},
+      {r:'planētēs', g:1, m:'wanderer', w:['planet','planetarium'], k:'Planets seem to wander across the night sky while the stars stay in place.'},
+      {r:'orbis', m:'circle, ring', w:['orbit','orbital'], k:'The Moon orbits Earth: it goes around and around.'},
+      {r:'gravis', m:'heavy', w:['gravity','gravitate'], k:'Gravity is the pull that keeps your feet on the ground and the Moon near Earth.'},
+      {r:'sōl', m:'sun', w:['solar','solstice','parasol'], k:'Our solar system is the Sun and everything that goes around it.'},
+      {r:'lūna', m:'moon', w:['lunar','lunar eclipse'], k:'A lunar eclipse is when Earth’s shadow covers the Moon.'}
+    ],
+    cards:[
+      {i:'🛰️', t:'Sputnik', f:'In 1957 Sputnik became the first satellite people sent into orbit around Earth.'},
+      {i:'🌕', t:'Apollo 11', f:'On July 20, 1969, Neil Armstrong and Buzz Aldrin became the first people to walk on the Moon.'},
+      {i:'👣', t:'Moon footprints', f:'The Moon has no wind or rain, so the astronauts’ footprints can stay there for a very long time.'},
+      {i:'🟠', t:'Jupiter', f:'Jupiter is the biggest planet. More than 1,000 Earths could fit inside it.'},
+      {i:'🔴', t:'Mars', f:'Mars looks red because its dust has rust in it.'},
+      {i:'☀️', t:'The Sun', f:'The Sun is a star. Its light takes about 8 minutes to reach Earth.'},
+      {i:'🏠', t:'Space station', f:'The International Space Station goes all the way around Earth about every 90 minutes.'},
+      {i:'🪐', t:'Saturn’s rings', f:'Saturn’s rings are made of chunks of ice and rock.'},
+      {i:'🔭', t:'Hubble', f:'The Hubble Space Telescope went up in 1990 and takes pictures of faraway galaxies.'},
+      {i:'🔇', t:'Quiet space', f:'Space has no air, so sound cannot travel there. Astronauts talk to each other by radio.'}
+    ]},
+  ocean:{icon:'🐠', name:'Ocean', trail:'ocean trail', obj:'🐟', box:'Reef', boxIcon:'🪸',
+    ranks:['Deckhand','Diver','Reef Explorer','Captain','Ocean Guardian'],
+    words:[['fish','n','🐟'],['sea','n','🌊','Old English sǣ. Same family as German See.'],['boat','n','⛵','Old English bāt.'],['turtle','n','🐢','Sailors in the 1600s turned French tortue into turtle.'],['beach','n','🏖️','Beach first meant the smooth pebbles on the shore.'],['island','n','🏝️','Old English īegland, "water land." The s was added later because people mixed it up with Latin īnsula.'],['water','n','💧','Same family as Greek hydōr (hydrant).'],['swim','v','🏊','Old English swimman. Same family as German schwimmen.']],
+    story:{count:'Count the fish at the reef.',
+      add:(a, b) => a + ' fish ' + (a === 1 ? 'swims' : 'swim') + ' by. ' + b + ' more ' + (b === 1 ? 'joins' : 'join') + ' them. How many fish now?',
+      sub:(t, b) => t + ' fish are at the reef. ' + b + ' ' + (b === 1 ? 'swims' : 'swim') + ' away. How many fish stay?',
+      times:(a, b) => a + (a === 1 ? ' school of fish swims' : ' schools of fish swim') + ' by. Each has ' + b + ' fish. How many fish?'},
+    roots:[
+      {r:'mare', m:'sea', w:['marine','submarine','mariner'], k:'A submarine goes under (sub) the sea (mare).'},
+      {r:'aqua', m:'water', w:['aquarium','aquatic','aqualung'], k:'An aquarium is a home for water animals.'},
+      {r:'piscis', m:'fish', w:['porpoise','Pisces'], k:'Porpoise comes from old words for "pig fish."'},
+      {r:'īnsula', m:'island', w:['peninsula','insulate'], k:'A peninsula is "almost an island": land with water on three sides.'},
+      {r:'unda', m:'wave', w:['inundate','undulate','abundant'], k:'Abundant first meant "overflowing like waves."'},
+      {r:'ōkeanos', g:1, m:'the great sea', w:['ocean','oceanic'], k:'Old Greeks pictured Ōkeanos as a great river flowing around the whole world.'},
+      {r:'nāvis', m:'ship', w:['navy','navigate','naval'], k:'A navy is a group of ships.'}
+    ],
+    cards:[
+      {i:'🐋', t:'Blue whale', f:'The blue whale is the biggest animal that has ever lived, even bigger than the dinosaurs.'},
+      {i:'🐙', t:'Octopus', f:'An octopus has three hearts and blue blood.'},
+      {i:'🌍', t:'Ocean planet', f:'Oceans cover about 7 out of every 10 parts of Earth.'},
+      {i:'🌊', t:'Pacific Ocean', f:'The Pacific is the biggest ocean. It is bigger than all the land on Earth put together.'},
+      {i:'🕳️', t:'Mariana Trench', f:'The deepest spot in the ocean is almost 7 miles down.'},
+      {i:'🐬', t:'Dolphins', f:'Dolphins rest one half of their brain at a time, so they can keep swimming and come up to breathe.'},
+      {i:'🐴', t:'Seahorses', f:'Seahorse dads carry the eggs in a pouch until the babies hatch.'},
+      {i:'⭐', t:'Sea stars', f:'A sea star can grow back an arm it has lost.'},
+      {i:'🐢', t:'Sea turtles', f:'Mother sea turtles swim far across the ocean and often come back to the beach where they hatched.'},
+      {i:'🪸', t:'Coral reefs', f:'Coral reefs are built by tiny animals called coral polyps.'}
+    ]},
+  music:{icon:'🎸', name:'Music', trail:'music trail', obj:'🥁', box:'Band Room', boxIcon:'🎼',
+    ranks:['Listener','Drummer','Soloist','Bandleader','Maestro'],
+    words:[['music','n','🎶'],['guitar','n','🎸'],['piano','n','🎹'],['drum','n','🥁','Probably from Dutch trom, a word that copies the sound of a drum.'],['song','n','🎵','Old English sang, from singan, "to sing."'],['sing','v','🎤','Old English singan. Same family as German singen.'],['dance','v','💃','From Old French dancier.'],['band','n','🎺','From French bande, "a troop or group."']],
+    story:{count:'Count the drums on stage.',
+      add:(a, b) => a + (a === 1 ? ' drum is' : ' drums are') + ' on stage. ' + b + ' more ' + (b === 1 ? 'rolls' : 'roll') + ' out. How many drums now?',
+      sub:(t, b) => t + ' drums are on stage. ' + b + ' ' + (b === 1 ? 'gets' : 'get') + ' packed away. How many are left?',
+      times:(a, b) => a + (a === 1 ? ' band plays' : ' bands play') + '. Each band has ' + b + (b === 1 ? ' drum' : ' drums') + '. How many drums?'},
+    roots:[
+      {r:'mousikē', g:1, m:'art of the Muses', w:['music','musician','musical'], k:'The Muses were nine goddesses of the arts in old Greek stories.'},
+      {r:'cantāre', m:'to sing', w:['chant','enchant','accent'], k:'Italian cantare and Spanish cantar still mean to sing.'},
+      {r:'vōx', m:'voice', w:['vocal','vowel','vocabulary'], k:'Vowels are the sounds your voice makes with an open mouth: a, e, i, o, u.'},
+      {r:'harmonia', g:1, m:'fitting together', w:['harmony','harmonica'], k:'Harmony is notes that fit together and sound good at the same time.'},
+      {r:'rhythmos', g:1, m:'flow', w:['rhythm','rhythmic'], k:'Rhythm is the flow of the beats.'},
+      {r:'audīre', m:'to hear', w:['audio','audience','auditorium'], k:'An auditorium is a room for hearing a show.'},
+      {r:'tonos', g:1, m:'stretching, tone', w:['tone','tune','monotone'], k:'Stretch a string tighter and its tone goes higher.'}
+    ],
+    cards:[
+      {i:'🎹', t:'Piano', f:'A piano has 88 keys: 52 white and 36 black.'},
+      {i:'🎻', t:'Violin', f:'A violin has 4 strings. You play it with a bow.'},
+      {i:'🎸', t:'Guitar', f:'Most guitars have 6 strings.'},
+      {i:'🎵', t:'The note A', f:'Orchestras tune to the note A, which vibrates 440 times every second.'},
+      {i:'🎶', t:'Octave', f:'Go up one octave and the note vibrates twice as fast.'},
+      {i:'🔊', t:'Speed of sound', f:'Sound moves through air at about 343 meters every second.'},
+      {i:'🎼', t:'Mozart', f:'Mozart was writing his own music when he was 5 years old.'},
+      {i:'👂', t:'Beethoven', f:'Beethoven kept writing music even after he lost his hearing.'},
+      {i:'🥁', t:'Orchestra families', f:'An orchestra has four families: strings, woodwinds, brass and percussion.'},
+      {i:'〰️', t:'Hertz', f:'Hertz means vibrations each second. People can hear from about 20 to 20,000 hertz.'}
+    ]}
+};
+const trTheme = () => (saved.theme && TR_THEMES[saved.theme]) || null;
+Object.values(TR_THEMES).forEach(T => { T.words = T.words.map(([en, type, pic, h]) => ({en, pic, h: h || '', ix: LEX_EN.findIndex(e => e[0] === en && e[1] === type)})).filter(x => x.ix >= 0); });
+function trThemeWords(lang){ const T = trTheme(); if (!T) return [];
+  const seen = new Set(); return T.words.map(x => ({en: x.en, pic: x.pic, ix: x.ix, h: x.h, w: lexWord(lang, x.ix)})).filter(x => x.w && x.w.w && !seen.has(x.w.w) && seen.add(x.w.w)); }
+function trCardsGot(key){ return Math.min((saved.thCards && saved.thCards[key]) || 0, TR_THEMES[key].cards.length); }
+function trAwardCard(r){ const T = trTheme(); if (!T) return;
+  saved.thCards = saved.thCards || {}; const n = saved.thCards[saved.theme] || 0;
+  if (n < T.cards.length){ r.card = T.cards[n]; r.cardNew = true; saved.thCards[saved.theme] = n + 1; }
+  else { r.card = trPick(T.cards); r.cardNew = false; } }
+function trRank(T, t){ const n = TR_STOPS.filter(s => s.k === 'tower' && t.u[s.id] && t.u[s.id].done).length; return n ? T.ranks[Math.min(n, T.ranks.length) - 1] : ''; }
+function trCardEl(c, cls){ return el('div', {class:'thcard' + (cls ? ' ' + cls : '')}, el('div', {class:'pic', 'aria-hidden':'true'}, c.i), el('b', {}, c.t), el('p', {}, c.f)); }
+
 /* ===== Saved trail state ===== */
 function trState(langId){
   saved.trail = saved.trail || {};
@@ -2325,7 +2474,8 @@ function trWordOpt(lang, n, ok){ const nw = numWord(lang, n); return {big: nw.w,
 function trDigitOpts(a, spread){ const s = new Set([a]); let g = 0;
   while (s.size < 4 && g++ < 50){ const d = a + trPick([-2, -1, 1, 2, spread, -spread].filter(Boolean)); if (d > 0) s.add(d); }
   return shuffle([...s]).map(n => ({big: String(n), ok: n === a})); }
-function trDots(n, cls){ const d = el('div', {class:'trdots' + (cls ? ' ' + cls : '')}); for (let i = 0; i < n; i++) d.append(el('i', {})); return d; }
+function trDots(n, cls){ const d = el('div', {class:'trdots' + (cls ? ' ' + cls : '')}), T = trTheme(); if (T) d.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < n; i++) d.append(T ? el('i', {class:'emo'}, T.obj) : el('i', {})); return d; }
 function trHear(lang, text){ return el('button', {class:'big', html: SPEAKER + ' Hear it', onclick: () => speak(lang, text)}); }
 function trNumRow(lang, max){ const strip = el('div', {class:'numstrip'});
   for (let n = 1; n <= max; n++){ const nw = numWord(lang, n);
@@ -2334,7 +2484,7 @@ function trNumRow(lang, max){ const strip = el('div', {class:'numstrip'});
 function trSayNum(lang, n){ return n >= 1 && n <= 10 ? numWord(lang, n).w : ''; }
 function trFirstWords(lang){
   const skip = TR_FW.skip[lang.id] || [];
-  return Object.keys(TR_FW.idx).filter(en => skip.indexOf(en) < 0).map(en => ({en, pic: TR_FW.em[en], w: lexWord(lang, TR_FW.idx[en])})).filter(x => x.w && x.w.w);
+  return Object.keys(TR_FW.idx).filter(en => skip.indexOf(en) < 0).map(en => ({en, pic: TR_FW.em[en], ix: TR_FW.idx[en], w: lexWord(lang, TR_FW.idx[en])})).filter(x => x.w && x.w.w);
 }
 function trTeachCard(title, ...kids){ return el('div', {class:'qcard trteach'}, el('div', {class:'trtag'}, 'Teach me'), el('h2', {}, title), ...kids); }
 
@@ -2367,8 +2517,9 @@ const TR_MAKE = {
   count(lang, lv, stop){
     const max = stop.max || 10, n = rnd(1, max);
     const teach = () => trTeachCard('Count with me', trNumRow(lang, max), el('p', {class:'sub'}, 'Tap each number and say it.'));
+    const T = trTheme();
     const dig = lang.id === 'la' || lang.id === 'ar' || lang.id === 'hi' ? numeral(lang, n) + '  (' + n + ')' : String(n);
-    if (lv < 3) return {key: 'c' + n, card: el('div', {class:'qcard'}, el('div', {class:'eq'}, dig), trDots(n), el('h2', {}, 'Which word is this number?')),
+    if (lv < 3) return {key: 'c' + n, card: el('div', {class:'qcard'}, T ? el('p', {class:'trstory'}, T.story.count) : null, el('div', {class:'eq'}, dig), trDots(n), el('h2', {}, 'Which word is this number?')),
       opts: trNumOpts(n, lv === 1 ? 3 : 4, max).map(x => trWordOpt(lang, x, x === n)), say: numWord(lang, n).w, after: n + ' = ' + numWord(lang, n).w, teach};
     const nw = numWord(lang, n);
     return {key: 'c3' + n, card: el('div', {class:'qcard'}, el('h2', {}, 'Which number is this?'), nativeEl(lang, nw), nw.r ? el('div', {class:'roman'}, nw.r) : null, trHear(lang, nw.w)),
@@ -2379,19 +2530,19 @@ const TR_MAKE = {
     if (lv === 1){ const s = rnd(2, 5); a = rnd(1, s - 1); b = s - a; }
     else if (lv === 2){ const s = rnd(4, 10); a = rnd(1, s - 1); b = s - a; }
     else { const s = rnd(5, 10); a = rnd(1, s - 3); b = rnd(1, s - a - 1); c = s - a - b; }
-    const sum = a + b + c, text = c ? a + ' + ' + b + ' + ' + c : a + ' + ' + b;
+    const sum = a + b + c, text = c ? a + ' + ' + b + ' + ' + c : a + ' + ' + b, T = trTheme();
     const teach = () => trTeachCard('Put them together', el('div', {class:'trgroups'}, trDots(a), el('b', {}, '+'), trDots(b), c ? el('b', {}, '+') : null, c ? trDots(c) : null),
       el('p', {class:'sub'}, 'Count every dot. Start at 1 and touch each one.'), trDots(sum, 'all'), el('p', {class:'sub'}, text + ' = ' + sum));
-    return {key: 'a' + text, card: el('div', {class:'qcard'}, el('div', {class:'eq'}, text + ' = ?'), lv === 1 ? el('div', {class:'trgroups'}, trDots(a), el('b', {}, '+'), trDots(b)) : null,
+    return {key: 'a' + text, card: el('div', {class:'qcard'}, T && !c ? el('p', {class:'trstory'}, T.story.add(a, b)) : null, el('div', {class:'eq'}, text + ' = ?'), lv === 1 ? el('div', {class:'trgroups'}, trDots(a), el('b', {}, '+'), trDots(b)) : null,
       el('p', {class:'sub'}, 'Tap the answer in ' + lang.name)),
       opts: trNumOpts(sum, 4).map(x => trWordOpt(lang, x, x === sum)), say: numWord(lang, sum).w, after: text + ' = ' + sum + ' = ' + numWord(lang, sum).w, teach};
   },
   sub(lang, lv){
     const top = lv === 1 ? rnd(3, 5) : rnd(4, 10), b = rnd(1, top - 1), d = top - b;
-    const text = top + ' − ' + b;
+    const text = top + ' − ' + b, T = trTheme();
     const crossed = () => { const g = trDots(top); [...g.children].slice(d).forEach(i => i.classList.add('gone')); return g; };
     const teach = () => trTeachCard('Take some away', crossed(), el('p', {class:'sub'}, 'Start with ' + top + '. Cross out ' + b + '. Count the ones left: ' + d + '.'));
-    return {key: 's' + text, card: el('div', {class:'qcard'}, el('div', {class:'eq'}, text + ' = ?'), lv === 1 ? crossed() : null, el('p', {class:'sub'}, 'Tap the answer in ' + lang.name)),
+    return {key: 's' + text, card: el('div', {class:'qcard'}, T ? el('p', {class:'trstory'}, T.story.sub(top, b)) : null, el('div', {class:'eq'}, text + ' = ?'), lv === 1 ? crossed() : null, el('p', {class:'sub'}, 'Tap the answer in ' + lang.name)),
       opts: trNumOpts(d, 4).map(x => trWordOpt(lang, x, x === d)), say: numWord(lang, d).w, after: text + ' = ' + d + ' = ' + numWord(lang, d).w, teach};
   },
   missing(lang, lv){
@@ -2420,11 +2571,11 @@ const TR_MAKE = {
     if (lv === 1){ do { a = rnd(1, 2); b = rnd(1, 5); } while (a * b > 10); }
     else if (lv === 2){ a = trPick([2, 5, 10]); b = rnd(2, 5); }
     else { a = trPick([3, 4]); b = rnd(2, 6); }
-    const ans = a * b, text = a + ' × ' + b;
+    const ans = a * b, text = a + ' × ' + b, T = trTheme();
     const teach = () => trTeachCard(a + ' groups of ' + b, el('div', {class:'trgroups'}, ...Array.from({length: a}, () => trDots(b))),
       el('p', {class:'sub'}, 'Count all the dots, or hop by ' + b + 's ' + a + ' times: ' + Array.from({length: a}, (_, i) => b * (i + 1)).join(', ')));
     const opts = ans <= 10 ? trNumOpts(ans, 4).map(x => trWordOpt(lang, x, x === ans)) : trDigitOpts(ans, b);
-    return {key: 't' + text, card: el('div', {class:'qcard'}, el('div', {class:'eq'}, text + ' = ?'), lv === 1 ? el('div', {class:'trgroups'}, ...Array.from({length: a}, () => trDots(b))) : null,
+    return {key: 't' + text, card: el('div', {class:'qcard'}, T ? el('p', {class:'trstory'}, T.story.times(a, b)) : null, el('div', {class:'eq'}, text + ' = ?'), lv === 1 ? el('div', {class:'trgroups'}, ...Array.from({length: a}, () => trDots(b))) : null,
       el('p', {class:'sub'}, ans <= 10 ? 'Tap the answer in ' + lang.name : 'Tap the answer')), opts, say: trSayNum(lang, ans), after: text + ' = ' + ans, teach};
   },
   beatcount(lang, lv){
@@ -2448,10 +2599,10 @@ const TR_MAKE = {
       el('p', {class:'sub'}, 'Tap the parts in order.' + (lv === 3 ? ' One part does not belong.' : ''))), build: {segs, tiles: shuffle(tiles)}, say: w.w, after: w.s + ' = ' + w.w, teach};
   },
   first(lang, lv){
-    const all = trFirstWords(lang); if (all.length < 4) return TR_MAKE.greet(lang, lv, TR_STOPS[1]);
-    const lim = lv === 1 ? 14 : all.length, pool = all.slice(0, lim);
+    const th = trThemeWords(lang), all = th.length >= 4 && Math.random() < 0.5 ? th : trFirstWords(lang); if (all.length < 4) return TR_MAKE.greet(lang, lv, TR_STOPS[1]);
+    const lim = lv === 1 && all !== th ? 14 : all.length, pool = all.slice(0, lim);
     const it = trPick(pool), others = shuffle(pool.filter(x => x.en !== it.en)).slice(0, lv === 1 ? 2 : 3), set = shuffle([it, ...others]);
-    const ety = (LEX_EN[TR_FW.idx[it.en]] || [])[3] || '';
+    const ety = (LEX_EN[it.ix] || [])[3] || it.h || '';
     const teach = () => trTeachCard(it.en + ' in ' + lang.name, el('div', {class:'pic'}, it.pic), nativeEl(lang, it.w), it.w.r ? el('div', {class:'roman'}, it.w.r) : null, trHear(lang, it.w.w), ety ? el('p', {class:'fact'}, ety) : null);
     if (lv < 3) return {key: 'f' + it.en, card: el('div', {class:'qcard'}, el('div', {class:'pic'}, it.pic), el('h2', {}, it.en)),
       opts: set.map(o => ({big: o.w.w, small: o.w.r || '', ok: o.en === it.en, lang: lang.id, cls:'nw'})), say: it.w.w, after: it.w.w + ' = ' + it.en + (ety ? '. ' + ety : ''), teach};
@@ -2478,14 +2629,15 @@ const TR_MAKE = {
       el('button', {class:'big primary', onclick: () => trPlayNotes(list)}, '🎵 Play')), opts, say: trSayNum(lang, ans), after, teach};
   },
   roots(lang, lv, stop){
-    const set = TR_ROOTS[stop.set], R = trPick(set), word = trPick(R.w), others = shuffle(set.filter(x => x !== R)).slice(0, 3);
-    const teach = () => trTeachCard('Latin ' + R.r + ' = ' + R.m, el('div', {class:'trroot'}, el('b', {lang:'la'}, R.r), el('span', {}, '"' + R.m + '"')),
+    const T = trTheme(), thm = !!T && Math.random() < 0.5, set = thm ? T.roots : TR_ROOTS[stop.set], R = trPick(set), word = trPick(R.w), others = shuffle(set.filter(x => x !== R)).slice(0, 3);
+    const L = R.g ? 'Greek' : 'Latin', rl = R.g ? 'el' : 'la';
+    const teach = () => trTeachCard(L + ' ' + R.r + ' = ' + R.m, el('div', {class:'trroot'}, el('b', {lang: rl}, R.r), el('span', {}, '"' + R.m + '"')),
       el('div', {class:'trwords'}, ...R.w.map(x => el('span', {}, x))), el('p', {class:'fact'}, R.k));
     const card = (h, big, sub) => el('div', {class:'qcard'}, el('div', {class:'trtag r'}, 'Word roots'), el('h2', {}, h), big ? el('div', {class:'trbigword'}, big) : null, sub ? el('p', {class:'sub'}, sub) : null);
-    const after = 'Latin ' + R.r + ' means "' + R.m + '": ' + R.w.join(', ') + '. ' + R.k;
-    if (lv === 1) return {key: 'r1' + word, card: card('Which Latin root is hiding in this word?', word), opts: shuffle([R, ...others]).map(o => ({big: o.r, small: o.m, ok: o === R, lang:'la', cls:'nw'})), after, teach};
-    if (lv === 2) return {key: 'r2' + R.r, card: card('Latin ' + R.r + ' means "' + R.m + '". Which word comes from it?'), opts: shuffle([{x: word, ok: true}, ...others.map(o => ({x: trPick(o.w), ok: false}))]).map(o => ({big: o.x, ok: o.ok, cls:'nw'})), after, teach};
-    return {key: 'r3' + R.r, card: card('What does this Latin root mean?', R.r, 'Clue: ' + R.w.slice(0, 2).join(', ')), opts: shuffle([R, ...others]).map(o => ({big: o.m, ok: o === R, cls:'nw'})), after, teach};
+    const after = L + ' ' + R.r + ' means "' + R.m + '": ' + R.w.join(', ') + '. ' + R.k;
+    if (lv === 1) return {key: 'r1' + word, card: card(thm ? 'Which old root is hiding in this word?' : 'Which Latin root is hiding in this word?', word), opts: shuffle([R, ...others]).map(o => ({big: o.r, small: o.m, ok: o === R, lang: o.g ? 'el' : 'la', cls:'nw'})), after, teach};
+    if (lv === 2) return {key: 'r2' + R.r, card: card(L + ' ' + R.r + ' means "' + R.m + '". Which word comes from it?'), opts: shuffle([{x: word, ok: true}, ...others.map(o => ({x: trPick(o.w), ok: false}))]).map(o => ({big: o.x, ok: o.ok, cls:'nw'})), after, teach};
+    return {key: 'r3' + R.r, card: card('What does this ' + L + ' root mean?', R.r, 'Clue: ' + R.w.slice(0, 2).join(', ')), opts: shuffle([R, ...others]).map(o => ({big: o.m, ok: o === R, cls:'nw'})), after, teach};
   }
 };
 
@@ -2528,7 +2680,7 @@ function trNextItem(){
     if (stop.k === 'tower'){ const s = trPick(trTowerPool(r.i)); it = TR_MAKE[s.k](lang, TR_LEVELS, s); it.from = s; }
     else it = TR_MAKE[stop.k](lang, trUnit(t, stop.id).lv, stop);
   } while (it.key === r.lastKey && g++ < 8);
-  r.lastKey = it.key; r.item = it; r.answered = false; r.first = true; r.shownAt = Date.now();
+  r.lastKey = it.key; r.item = it; r.answered = false; r.first = true; r.shownAt = Date.now(); r.card = null;
 }
 function trStart(i){ trRound = {lang: saved.lang, i, start: Date.now(), items: 0, right: 0, ups: 0, stamps: [], phase: 'item', msg: '', tq: 0, tr: 0}; trNextItem(); trView = 'round'; }
 function trTimeLeft(){ return trRound ? Math.max(0, TR_ROUND_MS - (Date.now() - trRound.start)) : 0; }
@@ -2544,7 +2696,7 @@ function trFinish(first){
   if (u.run >= TR_UP){
     u.run = 0;
     if (u.lv < TR_LEVELS){ u.lv++; r.ups++; r.msg = 'Level up! Now level ' + u.lv + ' of ' + TR_LEVELS + '.'; addStars(1); }
-    else if (!u.done){ u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); r.phase = 'stamp'; addStars(2); }
+    else if (!u.done){ u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); r.phase = 'stamp'; addStars(2); trAwardCard(r); }
   }
   if (u.miss >= TR_HELP){ u.miss = 0; u.help++; if (u.lv > 1){ u.lv--; } r.phase = 'teach'; r.teach = r.item.teach; }
   save();
@@ -2563,7 +2715,8 @@ function trGoNext(){
 }
 function trTowerResult(){
   const r = trRound, t = trState(r.lang), pass = r.tr >= TR_TOWER_PASS, stop = TR_STOPS[r.i];
-  if (pass && !trUnit(t, stop.id).done){ const u = trUnit(t, stop.id); u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); addStars(3); }
+  r.rank = '';
+  if (pass && !trUnit(t, stop.id).done){ const u = trUnit(t, stop.id); u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); addStars(3); const T = trTheme(); if (T) r.rank = trRank(T, t); }
   if (!pass){ const u = trUnit(t, stop.id); u.help++; }
   save(); return pass;
 }
@@ -2588,15 +2741,25 @@ function trMap(root, lang){
   const t = trState(lang.id), open = trOpenIdx(t);
   const done = TR_STOPS.filter(s => t.u[s.id] && t.u[s.id].done).length;
   let next = TR_STOPS.findIndex((s, i) => i <= open && !(t.u[s.id] && t.u[s.id].done)); if (next < 0) next = open;
-  const weak = trWeakest(lang, open + 1);
+  const weak = trWeakest(lang, open + 1), T = trTheme();
+  const pick = el('div', {class:'thpick', role:'group', 'aria-label':'Pick a theme'},
+    ...[['', '🧭', 'Classic']].concat(Object.entries(TR_THEMES).map(([k, x]) => [k, x.icon, x.name])).map(([k, ic, nm]) =>
+      el('button', {'aria-pressed': String((saved.theme || '') === k), onclick: () => { saved.theme = k; save(); render(); }}, ic + ' ' + nm)));
+  root.append(el('p', {class:'thlab'}, 'Pick your theme'), pick);
   root.append(el('div', {class:'qcard trhero'},
-    el('h2', {}, done === TR_STOPS.length ? 'Trail complete in ' + lang.name + '!' : 'Your ' + lang.name + ' trail'),
+    el('h2', {}, done === TR_STOPS.length ? 'Trail complete in ' + lang.name + '!' : 'Your ' + lang.name + ' ' + (T ? T.trail + ' ' + T.icon : 'trail')),
+    T && trRank(T, t) ? el('p', {class:'thrank'}, 'Rank: ' + trRank(T, t)) : null,
     el('p', {class:'sub'}, done + ' of ' + TR_STOPS.length + ' stops stamped. A round is 3 minutes. Get 3 right in a row to move up.'),
     el('div', {class:'trprog'}, el('i', {style:'width:' + (100 * done / TR_STOPS.length) + '%'})),
     el('div', {class:'row'}, el('button', {class:'big warm', onclick: () => { trStart(next); render(); }}, '▶ Start my 3-minute round'),
       !t.placed && done === 0 ? el('button', {class:'big', onclick: () => { trPlaceStart(); render(); }}, '🧭 Find my start') : null),
     !t.placed && done === 0 ? el('p', {class:'sub'}, 'Already know some ' + lang.name + '? Find my start is a short quiz that skips the stops you know.') : null));
   if (weak) root.append(el('p', {class:'fact'}, 'Good one to practice: ' + weak.icon + ' ' + weak.t + '. Tap it on the trail.'));
+  if (T){ const got = trCardsGot(saved.theme);
+    root.append(el('details', {class:'thbox'}, el('summary', {}, T.boxIcon + ' My ' + T.box + ': ' + got + ' of ' + T.cards.length + ' cards'),
+      el('p', {class:'sub'}, 'Every new stamp in any language adds a card. Light a Signal Tower to move up a rank: ' + T.ranks.join(', ') + '.'),
+      el('div', {class:'thgrid'}, ...T.cards.map((c, i) => i < got ? trCardEl(c) : el('div', {class:'thcard lock'}, el('div', {class:'pic', 'aria-hidden':'true'}, '❔'), el('b', {}, 'Card ' + (i + 1)), el('p', {}, 'Earn a stamp to unlock'))))));
+  }
   const map = el('ol', {class:'trmap', 'aria-label':'Trail stops'});
   TR_STOPS.forEach((s, i) => {
     const u = t.u[s.id], isDone = u && u.done, locked = i > open, cur = i === next;
@@ -2678,7 +2841,9 @@ function trRoundView(root, lang){
   if (r.phase === 'stamp'){
     const last = r.i + 1 < TR_STOPS.length ? TR_STOPS[r.i + 1] : null;
     root.append(el('div', {class:'qcard trwin'}, el('div', {class:'trstamp'}, stop.icon), el('h2', {}, stop.t + ' stamped!'),
-      el('p', {class:'sub'}, last ? 'Next stop is open: ' + last.icon + ' ' + last.t : 'You finished the whole trail in ' + lang.name + '!')),
+      el('p', {class:'sub'}, last ? 'Next stop is open: ' + last.icon + ' ' + last.t : 'You finished the whole trail in ' + lang.name + '!'),
+      r.card && trTheme() ? el('p', {class:'thlab'}, r.cardNew ? 'New card for your ' + trTheme().box + '!' : 'From your ' + trTheme().box) : null,
+      r.card && trTheme() ? trCardEl(r.card, 'new') : null),
       el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
         last ? el('button', {class:'big warm', onclick: nextStop}, 'Next stop ▶') : null));
     return;
@@ -2686,7 +2851,8 @@ function trRoundView(root, lang){
   if (r.phase === 'towerEnd'){
     const pass = r.pass, weak = trWeakest(lang, r.i);
     root.append(el('div', {class:'qcard' + (pass ? ' trwin' : '')}, el('div', {class:'trstamp'}, pass ? '🗼✨' : '🗼'), el('h2', {}, pass ? stop.t + ' is lit!' : r.tr + ' of ' + TR_TOWER_Q + ' this time'),
-      el('p', {class:'sub'}, pass ? 'Your signal is sending. The next part of the trail is open.' : 'A tower needs ' + TR_TOWER_PASS + ' right on the first try. ' + (weak ? 'Practice ' + weak.t + ', then come back.' : 'Try again soon!'))),
+      el('p', {class:'sub'}, pass ? 'Your signal is sending. The next part of the trail is open.' : 'A tower needs ' + TR_TOWER_PASS + ' right on the first try. ' + (weak ? 'Practice ' + weak.t + ', then come back.' : 'Try again soon!')),
+      pass && r.rank ? el('p', {class:'thrank'}, trTheme().icon + ' New rank: ' + r.rank + '!') : null),
       el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
         pass && r.i + 1 < TR_STOPS.length ? el('button', {class:'big warm', onclick: nextStop}, 'Next stop ▶') : el('button', {class:'big warm', onclick: () => { r.tq = 0; r.tr = 0; r.phase = 'item'; trNextItem(); render(); }}, 'Try the tower again')));
     return;
