@@ -622,6 +622,312 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
 </script>
 <!-- RE-CORE:END -->
 <script>
+/* ===== JetFX: my-own-jet takeoff (offline, no video files) ===== */
+(function(){
+  'use strict';
+  var PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="130" viewBox="0 0 320 130">' +
+    '<path d="M40 74 L18 30 L44 30 L86 66 Z" fill="#5b7fa6" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M30 80 C 60 60, 150 58, 230 60 C 268 61, 300 70, 308 78 C 300 86, 268 94, 230 95 C 150 97, 60 96, 30 84 Z" fill="#9fb8d6" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M196 62 C 212 44, 246 44, 262 62 Z" fill="#7fd0ff" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M214 58 C 222 50, 236 50, 244 58" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M110 86 L170 86 L132 120 L104 120 Z" fill="#5b7fa6" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/>' +
+    '<rect x="150" y="70" width="34" height="12" rx="6" fill="#5b7fa6" stroke="#1d2b45" stroke-width="3"/>' +
+    '<path d="M30 74 L18 72 L18 92 L30 88 Z" fill="#3a4a63" stroke="#1d2b45" stroke-width="3" stroke-linejoin="round"/>' +
+    '<circle cx="280" cy="78" r="3" fill="#1d2b45"/>' +
+    '</svg>');
+
+  var CSS = '.jfx{position:fixed;inset:0;z-index:9999;background:#0b1422;display:grid;grid-template-rows:1fr auto;color:#fff;font-family:var(--display,system-ui,sans-serif)}' +
+    '.jfx canvas{width:100%;height:100%;display:block;touch-action:none}' +
+    '.jfx .jfxbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#0b1422}' +
+    '.jfx .jfxbar button{font:inherit;font-weight:800;font-size:1.05rem;min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}' +
+    '.jfx .jfxbar button.go{background:#FFB703;border-color:#FFB703;color:#1d2b45}' +
+    '.jfx .jfxcap{position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top));text-align:center;font-weight:800;font-size:clamp(1.3rem,5vw,2.2rem);text-shadow:0 2px 0 rgba(0,0,0,.35);pointer-events:none;padding:0 12px}' +
+    '.jfx .jfxcap small{display:block;font-size:.55em;font-weight:700;opacity:.92;margin-top:4px}' +
+    '.jfxed{position:fixed;inset:0;z-index:9999;background:rgba(10,18,32,.72);display:grid;place-items:center;padding:16px}' +
+    '.jfxed .box{background:var(--paper,var(--surface,#fff));color:var(--ink,#18223B);border-radius:20px;padding:16px;max-width:420px;width:100%;display:grid;gap:12px;justify-items:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}' +
+    '.jfxed h2{margin:0;font-size:1.3rem;text-align:center}' +
+    '.jfxed p{margin:0;font-size:.92rem;color:var(--muted,#5A6684);text-align:center}' +
+    '.jfxed .prev{width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:repeating-conic-gradient(#e7edf6 0 25%,#fff 0 50%) 0 0/20px 20px}' +
+    '.jfxed label{display:flex;gap:10px;align-items:center;font-weight:700;min-height:44px;cursor:pointer}' +
+    '.jfxed label input{width:22px;height:22px}' +
+    '.jfxed .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}' +
+    '.jfxed button{font:inherit;font-weight:800;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--ink,#18223B);background:transparent;color:var(--ink,#18223B);cursor:pointer}' +
+    '.jfxed button.go{background:#FFB703;border-color:#FFB703;color:#1d2b45}' +
+    '.myjet{border:2px solid #FFB703;border-radius:16px;padding:12px;display:grid;gap:8px;justify-items:center;text-align:center;background:var(--paper,var(--surface,#fff));color:var(--ink,#18223B);margin:10px 0}' +
+    '.myjet img{max-width:220px;width:80%;max-height:120px;object-fit:contain}' +
+    '.myjet.lock img{filter:grayscale(1) brightness(.4);opacity:.7}' +
+    '.myjet b{font-family:var(--display,inherit);font-size:1.1rem}' +
+    '.myjet p{margin:0;font-size:.9rem;color:var(--muted,#5A6684)}' +
+    '.myjet .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}' +
+    '.myjet button{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line,#D5E0F2);background:var(--paper,var(--surface,#fff));color:var(--ink,#18223B);cursor:pointer}' +
+    '.myjet button.go{background:#FFB703;border-color:#FFB703;color:#1d2b45}';
+
+  function injectCss(){ if (document.getElementById('jfxcss')) return; var s = document.createElement('style'); s.id = 'jfxcss'; s.textContent = CSS; document.head.appendChild(s); }
+  function store(key){ return {
+    get: function(){ try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v && typeof v === 'object' ? v : {}; } catch(e){ return {}; } },
+    set: function(v){ try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch(e){ return false; } }
+  }; }
+  function reduced(){ try { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
+  function mk(tag, attrs, kids){ var n = document.createElement(tag); if (attrs) for (var k in attrs){ if (k === 'text') n.textContent = attrs[k]; else if (k.slice(0,2) === 'on') n.addEventListener(k.slice(2), attrs[k]); else n.setAttribute(k, attrs[k]); } (kids || []).forEach(function(c){ if (c) n.appendChild(c); }); return n; }
+
+  /* ---------- Jet roar (Web Audio) ---------- */
+  var shared = null;
+  function actx(){ var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    if (!shared){ try { shared = new AC(); } catch(e){ return null; } }
+    try { if (shared.resume) shared.resume(); } catch(e){} return shared; }
+  try { document.addEventListener('pointerdown', function(){ actx(); }, {once: true, capture: true}); } catch(e){}
+  function roar(total){
+    var ctx = actx(); if (!ctx) return null;
+    var t0 = ctx.currentTime + 0.05, sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr * 2, sr), d = buf.getChannelData(0), last = 0;
+    for (var i = 0; i < d.length; i++){ var w = Math.random() * 2 - 1; last = (last + 0.04 * w) / 1.04; d[i] = w * 0.6 + last * 2.2; }
+    var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+    var g = ctx.createGain(); g.gain.value = 0;
+    var master = ctx.createGain(); master.gain.value = 0.9;
+    src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(master); master.connect(ctx.destination);
+    bp.frequency.setValueAtTime(260, t0); bp.frequency.exponentialRampToValueAtTime(900, t0 + 2.4); bp.frequency.exponentialRampToValueAtTime(1500, t0 + 3.2); bp.frequency.exponentialRampToValueAtTime(420, t0 + total);
+    lp.frequency.setValueAtTime(1400, t0); lp.frequency.exponentialRampToValueAtTime(5200, t0 + 3); lp.frequency.exponentialRampToValueAtTime(900, t0 + total);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.7); g.gain.exponentialRampToValueAtTime(0.55, t0 + 2.6); g.gain.exponentialRampToValueAtTime(0.6, t0 + 3.2); g.gain.exponentialRampToValueAtTime(0.0001, t0 + total);
+    var o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(180, t0); o.frequency.exponentialRampToValueAtTime(820, t0 + 2.6); o.frequency.exponentialRampToValueAtTime(560, t0 + total);
+    og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.025, t0 + 1.2); og.gain.exponentialRampToValueAtTime(0.04, t0 + 2.6); og.gain.exponentialRampToValueAtTime(0.0001, t0 + total);
+    var olp = ctx.createBiquadFilter(); olp.type = 'lowpass'; olp.frequency.value = 2200;
+    o.connect(olp); olp.connect(og); og.connect(master);
+    var r = ctx.createOscillator(), rg = ctx.createGain(); r.type = 'sine'; r.frequency.setValueAtTime(48, t0); r.frequency.linearRampToValueAtTime(62, t0 + 3);
+    rg.gain.setValueAtTime(0.0001, t0); rg.gain.exponentialRampToValueAtTime(0.22, t0 + 2.4); rg.gain.exponentialRampToValueAtTime(0.0001, t0 + total - 0.5);
+    r.connect(rg); rg.connect(master);
+    src.start(t0); o.start(t0); r.start(t0); src.stop(t0 + total + 0.1); o.stop(t0 + total + 0.1); r.stop(t0 + total + 0.1);
+    return { stop: function(){ try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.15); setTimeout(function(){ try { master.disconnect(); src.stop(); o.stop(); r.stop(); } catch(e){} }, 300); } catch(e){} } };
+  }
+
+  /* ---------- Takeoff scene ---------- */
+  var DUR = 6.4;
+  function ease(t){ return t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t); }
+  function easeIn(t){ return t < 0 ? 0 : t > 1 ? 1 : t * t; }
+  function seeded(n){ var s = n; return function(){ s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+
+  function play(opts){
+    opts = opts || {}; injectCss();
+    if (play.cur) play.cur.close();
+    var prev = document.activeElement;
+    var cv = mk('canvas', {'aria-hidden':'true'});
+    var cap = mk('div', {'class':'jfxcap', 'aria-live':'polite'});
+    var again = mk('button', {type:'button', text:'▶ Fly again'});
+    var done = mk('button', {type:'button', 'class':'go', text:'Done'});
+    var wrap = mk('div', {'class':'jfx', role:'dialog', 'aria-modal':'true', 'aria-label': opts.title || 'Takeoff'}, [mk('div', {style:'position:relative;min-height:0'}, [cv, cap]), mk('div', {'class':'jfxbar'}, [again, done])]);
+    document.body.appendChild(wrap);
+    var img = new Image(), ready = false, raf = 0, t0 = 0, snd = null, closed = false;
+    var rm = reduced(), rand = seeded(7);
+    var clouds = []; for (var i = 0; i < 9; i++) clouds.push({x: rand(), y: 0.05 + rand() * 0.42, s: 0.5 + rand() * 0.9, d: 0.25 + rand() * 0.75});
+    var puffs = [], lastT = 0, scrollAcc = 0;
+    var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1;
+    if (!ctx){ wrap.remove(); return {close: function(){}}; }
+    function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); var r = cv.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function close(){ if (closed) return; closed = true; play.cur = null; cancelAnimationFrame(raf); if (snd) snd.stop(); window.removeEventListener('resize', size); document.removeEventListener('keydown', onKey); wrap.remove(); try { prev && prev.focus && prev.focus(); } catch(e){} if (opts.onClose) opts.onClose(); }
+    function onKey(e){ if (e.key === 'Escape'){ e.preventDefault(); close(); } else if (e.key === 'Tab'){ var f = [again, done], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } }
+    function start(){ puffs = []; lastT = 0; scrollAcc = 0; t0 = performance.now(); if (snd) snd.stop(); snd = (opts.sound !== false && !rm) ? roar(DUR) : null; cap.innerHTML = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    again.addEventListener('click', start); done.addEventListener('click', close);
+    document.addEventListener('keydown', onKey); window.addEventListener('resize', size);
+    img.onload = function(){ ready = true; }; img.onerror = function(){ if (img.src !== PLACEHOLDER) img.src = PLACEHOLDER; };
+    img.src = opts.img || PLACEHOLDER;
+    size(); done.focus(); start();
+
+    function setCap(main, sub){ var want = main + '|' + (sub || ''); if (cap.getAttribute('data-k') === want) return; cap.setAttribute('data-k', want); cap.textContent = main; if (sub){ var s = document.createElement('small'); s.textContent = sub; cap.appendChild(s); } }
+
+    function frame(now){
+      var t = rm ? 4.6 : (now - t0) / 1000;
+      draw(t);
+      if (t < 0.9) setCap(opts.lead || 'Cleared for takeoff!');
+      else if (t < 3.1) setCap('Full power!');
+      else if (t < 4.4) setCap('Wheels up! 🛫');
+      else setCap(opts.title || 'Your jet is flying!', opts.sub || '');
+      if (!rm && t < DUR + 0.2) raf = requestAnimationFrame(frame);
+    }
+
+    function draw(t){
+      var horizon = H * 0.62;
+      // motion profile
+      var roll = t < 0.6 ? 0 : t < 3.0 ? easeIn((t - 0.6) / 2.4) : 1;           // 0..1 acceleration on runway
+      var speed = t < 0.6 ? 0 : t < 3.0 ? roll : t < 5.0 ? 1 - 0.5 * ease((t - 3) / 2) : 0.5;
+      var lift = t < 2.9 ? 0 : ease((t - 2.9) / 2.6);                           // 0..1 climb
+      var away = t < 4.0 ? 0 : ease((t - 4.0) / 2.0);                           // flying off
+      var shake = (t > 2.2 && t < 3.6 && !rm) ? (1 - Math.abs(t - 2.9) / 0.7) * 3 : 0;
+      var dt = Math.max(0, Math.min(0.05, t - lastT)); lastT = t; scrollAcc += speed * W * 1.7 * dt; var scroll = scrollAcc;
+      ctx.save();
+      if (shake) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      // camera tilts up a little as the jet climbs
+      var camUp = lift * H * 0.18;
+      ctx.translate(0, camUp);
+      // sky
+      var sky = ctx.createLinearGradient(0, -camUp, 0, horizon);
+      sky.addColorStop(0, '#2f8fe8'); sky.addColorStop(1, '#bfe4ff');
+      ctx.fillStyle = sky; ctx.fillRect(-10, -camUp - 10, W + 20, horizon + camUp + 12);
+      // sun
+      var sx = W * 0.82, sy = H * 0.16 - camUp * 0.3, sg = ctx.createRadialGradient(sx, sy, 4, sx, sy, H * 0.16);
+      sg.addColorStop(0, 'rgba(255,248,214,1)'); sg.addColorStop(0.25, 'rgba(255,236,160,.9)'); sg.addColorStop(1, 'rgba(255,236,160,0)');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, H * 0.16, 0, 6.29); ctx.fill();
+      // clouds
+      clouds.forEach(function(c){ var x = ((c.x * (W + 300) - scroll * c.d * 0.12) % (W + 300) + (W + 300)) % (W + 300) - 150, y = c.y * horizon - camUp * (1 - c.d) * 0.6;
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.55 + c.d * 0.4) + ')'; var r = 22 * c.s * (0.6 + c.d);
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.arc(x + r * 0.9, y + r * 0.2, r * 0.8, 0, 6.29); ctx.arc(x - r * 0.9, y + r * 0.25, r * 0.7, 0, 6.29); ctx.arc(x + r * 0.2, y - r * 0.5, r * 0.75, 0, 6.29); ctx.fill(); });
+      // far mountains
+      ctx.fillStyle = '#93b6cf'; ctx.beginPath(); ctx.moveTo(-10, horizon);
+      for (var x = -10; x <= W + 10; x += 12){ var gx = x + scroll * 0.05; ctx.lineTo(x, horizon - 30 - 26 * Math.sin(gx / 90) - 14 * Math.sin(gx / 37)); }
+      ctx.lineTo(W + 10, horizon); ctx.fill();
+      ctx.fillStyle = '#7aa39a'; ctx.beginPath(); ctx.moveTo(-10, horizon);
+      for (x = -10; x <= W + 10; x += 12){ gx = x + scroll * 0.12; ctx.lineTo(x, horizon - 12 - 12 * Math.sin(gx / 60 + 1) - 6 * Math.sin(gx / 23)); }
+      ctx.lineTo(W + 10, horizon); ctx.fill();
+      // ground
+      ctx.fillStyle = '#5fae52'; ctx.fillRect(-10, horizon, W + 20, H - horizon + camUp + 10);
+      var rTop = horizon + (H - horizon) * 0.28, rBot = horizon + (H - horizon) * 0.78;
+      ctx.fillStyle = '#4b5563'; ctx.fillRect(-10, rTop, W + 20, rBot - rTop);
+      ctx.fillStyle = '#e5e7eb'; ctx.fillRect(-10, rTop + 3, W + 20, 3); ctx.fillRect(-10, rBot - 6, W + 20, 3);
+      // center dashes (blur into streaks at speed)
+      var dashW = 60 + speed * 90, gap = 70, mid = (rTop + rBot) / 2, off = scroll % (dashW + gap);
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.95 - speed * 0.35) + ')';
+      for (x = -off - dashW; x < W + dashW; x += dashW + gap) ctx.fillRect(x, mid - 2, dashW, 4);
+      // edge lights
+      off = scroll % 80;
+      for (x = -off; x < W + 20; x += 80){ ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(x, rTop - 4, 3, 0, 6.29); ctx.arc(x + 40, rBot + 4, 3, 0, 6.29); ctx.fill(); }
+      // grass tufts for speed feel
+      ctx.strokeStyle = 'rgba(40,110,50,.6)'; ctx.lineWidth = 2; off = scroll * 1.3 % 46;
+      for (x = -off; x < W + 20; x += 46){ ctx.beginPath(); ctx.moveTo(x, H - 18 + camUp * 0); ctx.lineTo(x + 4 + speed * 14, H - 26); ctx.stroke(); }
+
+      // jet geometry
+      var maxW = Math.min(W * 0.5, 380), iw = ready ? img.naturalWidth : 320, ih = ready ? img.naturalHeight : 130;
+      var jw = maxW * (1 - 0.55 * away), jh = jw * ih / iw;
+      var gearY = mid + 6;
+      var jx = Math.max(jw * 0.62, W * 0.24) + W * 0.16 * roll + away * W * 0.75;
+      var groundY = gearY - jh / 2;
+      var jy = groundY - lift * (H * 0.42) - away * H * 0.12;
+      var pitch = -(t < 2.6 ? 0 : t < 3.2 ? 0.2 * ease((t - 2.6) / 0.6) : 0.2 - 0.06 * ease((t - 3.2) / 1.5));
+      var bob = speed > 0 && lift < 0.05 ? Math.sin(t * 60) * 0.8 : 0;
+      // shadow
+      var sh = 1 - Math.min(1, lift * 1.4);
+      if (sh > 0){ ctx.fillStyle = 'rgba(0,0,0,' + (0.28 * sh) + ')'; ctx.beginPath(); ctx.ellipse(jx + lift * 40, gearY + 4, jw * 0.42 * (0.6 + 0.4 * sh), 7 * sh + 2, 0, 0, 6.29); ctx.fill(); }
+      // trail puffs
+      if (!rm && t > 0.7 && t < DUR){
+        var tailX = jx - jw * 0.48 * Math.cos(pitch), tailY = jy + jh * 0.05 - jw * 0.48 * Math.sin(pitch);
+        puffs.push({x: tailX, y: tailY, a: 1, r: 4 + speed * 6, vx: -(2 + speed * 9), vy: (Math.random() - 0.5) * 0.8, dust: lift < 0.05});
+        if (puffs.length > 140) puffs.shift();
+      }
+      puffs.forEach(function(p){ p.x += p.vx; p.y += p.vy; p.r += 0.35; p.a *= 0.965; ctx.fillStyle = p.dust ? 'rgba(210,200,180,' + (p.a * 0.35) + ')' : 'rgba(255,255,255,' + (p.a * 0.55) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill(); });
+      // jet + flame
+      ctx.save(); ctx.translate(jx, jy + bob); ctx.rotate(pitch);
+      var fl = t < 0.6 ? 0.25 : 0.4 + 0.6 * Math.min(1, roll * 1.2);
+      var flen = jw * (0.18 + 0.32 * fl) * (0.85 + Math.random() * 0.3), fx = -jw / 2 + 4, fy = jh * 0.05, fr = Math.max(6, jh * 0.12);
+      var fg = ctx.createLinearGradient(fx, 0, fx - flen, 0);
+      fg.addColorStop(0, 'rgba(255,255,240,1)'); fg.addColorStop(0.18, 'rgba(255,224,102,.95)'); fg.addColorStop(0.55, 'rgba(255,128,32,.75)'); fg.addColorStop(1, 'rgba(255,80,20,0)');
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(fx, fy - fr); ctx.quadraticCurveTo(fx - flen * 0.6, fy - fr * 0.8, fx - flen, fy); ctx.quadraticCurveTo(fx - flen * 0.6, fy + fr * 0.8, fx, fy + fr); ctx.closePath(); ctx.fill();
+      if (fl > 0.6){ ctx.fillStyle = 'rgba(255,255,255,.7)'; for (var k = 1; k <= 3; k++){ ctx.beginPath(); ctx.arc(fx - flen * 0.22 * k, fy, fr * (0.45 - k * 0.1), 0, 6.29); ctx.fill(); } }
+      if (ready) ctx.drawImage(img, -jw / 2, -jh / 2, jw, jh);
+      ctx.restore();
+      // speed lines
+      if (speed > 0.6 && lift < 0.6){ ctx.strokeStyle = 'rgba(255,255,255,' + ((speed - 0.6) * 1.2) + ')'; ctx.lineWidth = 2; var r2 = seeded(Math.floor(t * 12));
+        for (k = 0; k < 7; k++){ var ly = horizon * 0.3 + r2() * (H * 0.55), lx = r2() * W; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - 60 - r2() * 80, ly); ctx.stroke(); } }
+      ctx.restore();
+    }
+    play.cur = { close: close };
+    return play.cur;
+  }
+
+  /* ---------- Add a drawing: pick, cut out the paper, crop, flip ---------- */
+  function loadFile(file, cb){
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){ URL.revokeObjectURL(url); cb(im); };
+    im.onerror = function(){ URL.revokeObjectURL(url); cb(null); };
+    im.src = url;
+  }
+  function processImg(im, cut, flip){
+    var max = 640, sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+    var w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
+    var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d');
+    if (flip){ x.translate(w, 0); x.scale(-1, 1); }
+    x.drawImage(im, 0, 0, w, h); x.setTransform(1, 0, 0, 1, 0, 0);
+    var minX = 0, minY = 0, maxX = w - 1, maxY = h - 1;
+    if (cut){
+      var d = x.getImageData(0, 0, w, h), p = d.data, rs = [], gs = [], bs = [], i, j;
+      for (i = 0; i < w; i += 3){ [0, h - 1].forEach(function(yy){ var o = (yy * w + i) * 4; rs.push(p[o]); gs.push(p[o + 1]); bs.push(p[o + 2]); }); }
+      for (j = 0; j < h; j += 3){ [0, w - 1].forEach(function(xx){ var o = (j * w + xx) * 4; rs.push(p[o]); gs.push(p[o + 1]); bs.push(p[o + 2]); }); }
+      var med = function(a){ a.sort(function(m, n){ return m - n; }); return a[a.length >> 1]; };
+      var pr = med(rs), pg = med(gs), pb = med(bs), kept = 0;
+      minX = w; minY = h; maxX = -1; maxY = -1;
+      for (j = 0; j < h; j++) for (i = 0; i < w; i++){
+        var o = (j * w + i) * 4, dr = p[o] - pr, dg = p[o + 1] - pg, db = p[o + 2] - pb, dist = Math.sqrt(dr * dr + dg * dg + db * db);
+        var a = dist < 38 ? 0 : dist < 70 ? Math.round(255 * (dist - 38) / 32) : 255;
+        p[o + 3] = a; if (a > 40){ kept++; if (i < minX) minX = i; if (i > maxX) maxX = i; if (j < minY) minY = j; if (j > maxY) maxY = j; }
+      }
+      var share = kept / (w * h);
+      if (share < 0.01 || share > 0.92 || maxX < 0){ return processImg(im, false, flip); }
+      x.putImageData(d, 0, 0);
+      var pad = 6; minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad); maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
+    }
+    var cw = maxX - minX + 1, ch = maxY - minY + 1, out = document.createElement('canvas');
+    var sc2 = Math.min(1, 480 / Math.max(cw, ch)); out.width = Math.max(1, Math.round(cw * sc2)); out.height = Math.max(1, Math.round(ch * sc2));
+    out.getContext('2d').drawImage(c, minX, minY, cw, ch, 0, 0, out.width, out.height);
+    return out.toDataURL('image/png');
+  }
+  function addDrawing(opts){
+    opts = opts || {}; injectCss();
+    var inp = mk('input', {type:'file', accept:'image/*', style:'position:fixed;left:-9999px'});
+    document.body.appendChild(inp);
+    inp.addEventListener('change', function(){
+      var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+      loadFile(f, function(im){
+        if (!im){ alert('That picture would not open. Try a photo or a PNG or JPG file.'); return; }
+        var cut = true, flip = false, prev = document.activeElement;
+        var pic = mk('img', {'class':'prev', alt:'Your jet drawing'});
+        var cb1 = mk('input', {type:'checkbox'}); cb1.checked = true;
+        var cb2 = mk('input', {type:'checkbox'});
+        function redo(){ pic.src = processImg(im, cut, flip); }
+        cb1.addEventListener('change', function(){ cut = cb1.checked; redo(); });
+        cb2.addEventListener('change', function(){ flip = cb2.checked; redo(); });
+        var save = mk('button', {type:'button', 'class':'go', text:'Add to my ' + (opts.box || 'Hangar')});
+        var cancel = mk('button', {type:'button', text:'Cancel'});
+        var box = mk('div', {'class':'jfxed', role:'dialog', 'aria-modal':'true', 'aria-label':'Add a jet drawing'}, [mk('div', {'class':'box'}, [
+          mk('h2', {text:'Here is your jet'}), pic,
+          mk('label', {}, [cb1, document.createTextNode('Cut out the paper')]),
+          mk('label', {}, [cb2, document.createTextNode('Flip it so the nose points right ➡️')]),
+          mk('p', {text:'The picture stays on this device. It is not sent anywhere.'}),
+          mk('div', {'class':'row'}, [cancel, save])])]);
+        function shut(){ box.remove(); try { prev && prev.focus && prev.focus(); } catch(e){} }
+        cancel.addEventListener('click', shut);
+        box.addEventListener('keydown', function(e){ if (e.key === 'Escape') shut(); });
+        save.addEventListener('click', function(){ var src = pic.src; shut(); if (opts.onSave) opts.onSave(src); });
+        document.body.appendChild(box); redo(); save.focus();
+      });
+    });
+    inp.click();
+  }
+
+
+  /* ---------- Hangar card + win hook ---------- */
+  function card(o){
+    injectCss(); var s = o.store.get(), has = !!s.img, open = has && s.unlocked;
+    var im = mk('img', {src: has ? s.img : PLACEHOLDER, alt: has ? 'My own jet drawing' : 'Sample jet'});
+    var title = mk('b', {text: open ? '✈️ My own jet' : has ? '🔒 My own jet' : '✈️ Make your own jet card'});
+    var msg = mk('p', {text: open ? 'Ready for takeoff! It flies every time you ' + o.bigWin + '.' : has ? 'Your jet is waiting in the ' + o.box + '. ' + o.unlockText : 'Grown-ups: take a photo of a jet drawing. It becomes a card that takes off when you win. The photo stays on this device.'});
+    var row = mk('div', {'class':'row'});
+    function btn(txt, fn, go){ var b = mk('button', {type:'button', text: txt}); if (go) b.className = 'go'; b.addEventListener('click', fn); row.appendChild(b); }
+    var add = function(){ addDrawing({box: o.box, onSave: function(src){ var n = o.store.get(); n.img = src; n.unlocked = false; n.at = Date.now(); if (!o.store.set(n)) alert('This device is out of room for pictures. Try a smaller photo.'); o.onChange && o.onChange(); }}); };
+    if (open) btn('▶ Watch it take off', function(){ play({img: s.img, sound: o.sound ? o.sound() : true, title: 'Your jet is flying!'}); }, true);
+    if (!has){ btn('📷 Add a drawing', add, true); btn('▶ See a sample takeoff', function(){ play({sound: o.sound ? o.sound() : true, title: 'Add your own drawing to fly it!'}); }); }
+    else { btn('Change drawing', add); btn('Remove', function(){ if (confirm('Take this drawing out of the ' + o.box + '?')){ o.store.set({}); o.onChange && o.onChange(); } }); }
+    return mk('div', {'class':'myjet' + (has && !open ? ' lock' : '')}, [im, title, msg, row]);
+  }
+  function onWin(o){
+    var s = o.store.get(), unlock = !!(s.img && !s.unlocked);
+    if (unlock){ s.unlocked = true; o.store.set(s); }
+    if (!unlock && !o.force) return false;
+    setTimeout(function(){ play({img: s.img || null, sound: o.sound !== false, lead: unlock ? 'Your own jet is ready!' : 'Cleared for takeoff!', title: unlock ? 'Your jet is flying!' : (o.title || 'Wheels up!'), sub: unlock ? 'It is in your ' + o.box + ' now.' : (o.sub || '')}); }, o.delay == null ? 300 : o.delay);
+    return unlock ? 'unlock' : 'fly';
+  }
+  window.JetFX = { play: play, addDrawing: addDrawing, store: store, placeholder: PLACEHOLDER, injectCss: injectCss, card: card, onWin: onWin, _process: processImg };
+})();
+</script>
+<script>
 /* ===== Word data ===== */
 const PHRASES = [
   {id:'hi',     en:'Hi',        pic:'👋'},
@@ -2446,6 +2752,8 @@ const TR_THEMES = {
     ]}
 };
 const trTheme = () => (saved.theme && TR_THEMES[saved.theme]) || null;
+const MYJET = JetFX.store('wordPassport.myJet');
+const trFly = () => JetFX.play({img: MYJET.get().img || null, title: 'Your jet is flying!'});
 Object.values(TR_THEMES).forEach(T => { T.words = T.words.map(([en, type, pic, h]) => ({en, pic, h: h || '', ix: LEX_EN.findIndex(e => e[0] === en && e[1] === type)})).filter(x => x.ix >= 0); });
 function trThemeWords(lang){ const T = trTheme(); if (!T) return [];
   const seen = new Set(); return T.words.map(x => ({en: x.en, pic: x.pic, ix: x.ix, h: x.h, w: lexWord(lang, x.ix)})).filter(x => x.w && x.w.w && !seen.has(x.w.w) && seen.add(x.w.w)); }
@@ -2680,7 +2988,7 @@ function trNextItem(){
     if (stop.k === 'tower'){ const s = trPick(trTowerPool(r.i)); it = TR_MAKE[s.k](lang, TR_LEVELS, s); it.from = s; }
     else it = TR_MAKE[stop.k](lang, trUnit(t, stop.id).lv, stop);
   } while (it.key === r.lastKey && g++ < 8);
-  r.lastKey = it.key; r.item = it; r.answered = false; r.first = true; r.shownAt = Date.now(); r.card = null;
+  r.lastKey = it.key; r.item = it; r.answered = false; r.first = true; r.shownAt = Date.now(); r.card = null; r.jet = null;
 }
 function trStart(i){ trRound = {lang: saved.lang, i, start: Date.now(), items: 0, right: 0, ups: 0, stamps: [], phase: 'item', msg: '', tq: 0, tr: 0}; trNextItem(); trView = 'round'; }
 function trTimeLeft(){ return trRound ? Math.max(0, TR_ROUND_MS - (Date.now() - trRound.start)) : 0; }
@@ -2696,7 +3004,7 @@ function trFinish(first){
   if (u.run >= TR_UP){
     u.run = 0;
     if (u.lv < TR_LEVELS){ u.lv++; r.ups++; r.msg = 'Level up! Now level ' + u.lv + ' of ' + TR_LEVELS + '.'; addStars(1); }
-    else if (!u.done){ u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); r.phase = 'stamp'; addStars(2); trAwardCard(r); }
+    else if (!u.done){ u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); r.phase = 'stamp'; addStars(2); trAwardCard(r); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar'}); }
   }
   if (u.miss >= TR_HELP){ u.miss = 0; u.help++; if (u.lv > 1){ u.lv--; } r.phase = 'teach'; r.teach = r.item.teach; }
   save();
@@ -2716,7 +3024,7 @@ function trGoNext(){
 function trTowerResult(){
   const r = trRound, t = trState(r.lang), pass = r.tr >= TR_TOWER_PASS, stop = TR_STOPS[r.i];
   r.rank = '';
-  if (pass && !trUnit(t, stop.id).done){ const u = trUnit(t, stop.id); u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); addStars(3); const T = trTheme(); if (T) r.rank = trRank(T, t); }
+  if (pass && !trUnit(t, stop.id).done){ const u = trUnit(t, stop.id); u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); addStars(3); const T = trTheme(); if (T) r.rank = trRank(T, t); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); }
   if (!pass){ const u = trUnit(t, stop.id); u.help++; }
   save(); return pass;
 }
@@ -2756,6 +3064,7 @@ function trMap(root, lang){
     !t.placed && done === 0 ? el('p', {class:'sub'}, 'Already know some ' + lang.name + '? Find my start is a short quiz that skips the stops you know.') : null));
   if (weak) root.append(el('p', {class:'fact'}, 'Good one to practice: ' + weak.icon + ' ' + weak.t + '. Tap it on the trail.'));
   if (T){ const got = trCardsGot(saved.theme);
+    if (saved.theme === 'jets') root.append(JetFX.card({store: MYJET, box: 'Hangar', bigWin: 'light a Signal Tower', unlockText: 'Earn your next stamp to fly it!', onChange: render}));
     root.append(el('details', {class:'thbox'}, el('summary', {}, T.boxIcon + ' My ' + T.box + ': ' + got + ' of ' + T.cards.length + ' cards'),
       el('p', {class:'sub'}, 'Every new stamp in any language adds a card. Light a Signal Tower to move up a rank: ' + T.ranks.join(', ') + '.'),
       el('div', {class:'thgrid'}, ...T.cards.map((c, i) => i < got ? trCardEl(c) : el('div', {class:'thcard lock'}, el('div', {class:'pic', 'aria-hidden':'true'}, '❔'), el('b', {}, 'Card ' + (i + 1)), el('p', {}, 'Earn a stamp to unlock'))))));
@@ -2843,8 +3152,10 @@ function trRoundView(root, lang){
     root.append(el('div', {class:'qcard trwin'}, el('div', {class:'trstamp'}, stop.icon), el('h2', {}, stop.t + ' stamped!'),
       el('p', {class:'sub'}, last ? 'Next stop is open: ' + last.icon + ' ' + last.t : 'You finished the whole trail in ' + lang.name + '!'),
       r.card && trTheme() ? el('p', {class:'thlab'}, r.cardNew ? 'New card for your ' + trTheme().box + '!' : 'From your ' + trTheme().box) : null,
-      r.card && trTheme() ? trCardEl(r.card, 'new') : null),
+      r.card && trTheme() ? trCardEl(r.card, 'new') : null,
+      r.jet === 'unlock' ? el('p', {class:'thrank'}, '✈️ Your own jet just joined your Hangar!') : null),
       el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
+        saved.theme === 'jets' ? el('button', {class:'big', onclick: trFly}, '✈️ Fly my jet') : null,
         last ? el('button', {class:'big warm', onclick: nextStop}, 'Next stop ▶') : null));
     return;
   }
@@ -2854,6 +3165,7 @@ function trRoundView(root, lang){
       el('p', {class:'sub'}, pass ? 'Your signal is sending. The next part of the trail is open.' : 'A tower needs ' + TR_TOWER_PASS + ' right on the first try. ' + (weak ? 'Practice ' + weak.t + ', then come back.' : 'Try again soon!')),
       pass && r.rank ? el('p', {class:'thrank'}, trTheme().icon + ' New rank: ' + r.rank + '!') : null),
       el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
+        pass && saved.theme === 'jets' ? el('button', {class:'big', onclick: trFly}, '✈️ Fly it again') : null,
         pass && r.i + 1 < TR_STOPS.length ? el('button', {class:'big warm', onclick: nextStop}, 'Next stop ▶') : el('button', {class:'big warm', onclick: () => { r.tq = 0; r.tr = 0; r.phase = 'item'; trNextItem(); render(); }}, 'Try the tower again')));
     return;
   }
