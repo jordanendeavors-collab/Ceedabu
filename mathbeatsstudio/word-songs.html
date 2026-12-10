@@ -286,6 +286,80 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
 .feel{border:2px solid var(--line);border-radius:14px;padding:4px 12px;background:var(--paper)}
 .feel p{margin:8px 0}
 @media (max-width:420px){.tab{font-size:.8rem}.top h1{font-size:1.15rem}.numstrip{grid-template-columns:repeat(5,1fr)}}
+/* Trail: map, rounds, Teach me */
+.trhero{gap:8px}
+.trprog{width:100%;height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.trprog i{display:block;height:100%;background:var(--mint)}
+.trmap{list-style:none;margin:0;padding:6px 0;display:grid;gap:10px;position:relative}
+.trmap::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:4px dashed var(--line);transform:translateX(-50%)}
+.trmap li{display:flex;position:relative}
+.trmap li.l{justify-content:flex-start}.trmap li.r{justify-content:flex-end}
+.trstop{width:min(80%,360px);display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:20px;border:3px solid var(--line);background:var(--paper);min-height:64px}
+.trstop .trdot{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:1.45rem;background:color-mix(in srgb,var(--c) 18%,var(--paper));border:3px solid var(--c)}
+.trstop .trname{display:grid;min-width:0}
+.trstop b{font-family:var(--display)}
+.trstop small{color:var(--muted);font-size:.8rem}
+.trstop.done .trdot{background:var(--c);color:#fff}
+.trstop.cur{border-color:var(--ink);box-shadow:var(--shadow)}
+.trstop.cur .trdot{animation:trpulse 1.4s ease-in-out infinite}
+.trstop[aria-disabled="true"]{opacity:.55;cursor:default}
+.trstop.tower{border-style:dashed}
+@keyframes trpulse{50%{transform:scale(1.1)}}
+.trtop{display:flex;align-items:center;gap:10px;background:var(--paper);border:2px solid var(--line);border-left:8px solid var(--c);border-radius:16px;padding:8px 10px}
+.trtitle{flex:1;min-width:0;display:grid}.trtitle b{font-family:var(--display)}.trtitle small{color:var(--muted);font-size:.8rem}
+.trtime{width:96px;display:grid;gap:2px;justify-items:end}.trtime small{font-size:.72rem;color:var(--muted)}
+.trtimebar{width:100%;height:8px;border-radius:999px;background:var(--line);overflow:hidden}.trtimebar i{display:block;height:100%;background:var(--sun);transition:width 1s linear}
+.trdots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:260px}
+.trdots i{width:20px;height:20px;border-radius:50%;background:var(--sky);position:relative}
+.trdots.all i{background:var(--mint)}
+.trdots i.gone{background:none;border:3px solid var(--bad);opacity:.7}
+.trdots i.gone::after{content:"";position:absolute;inset:-3px;background:linear-gradient(45deg,transparent 44%,var(--bad) 44% 56%,transparent 56%)}
+.trdots i.hole{background:none;border:3px dashed var(--sky)}
+.trgroups{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.trgroups>.trdots{max-width:110px;padding:6px;border:2px dashed var(--line);border-radius:12px}
+.trgroups>b{font-size:1.6rem}
+.trtag{font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--sun);color:var(--sunInk);border-radius:999px;padding:3px 10px}
+.trtag.r{background:#B8892B;color:#fff}
+.trteach{border-color:var(--sun);box-shadow:0 6px 0 var(--sun)}
+.trwin{border-color:var(--good);box-shadow:0 6px 0 var(--good)}
+.trlist{display:grid;gap:8px;width:100%}
+.trline{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;text-align:left;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
+.trline .pic{font-size:1.6rem}
+.trline2{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;font-family:var(--display);font-weight:800}
+.trline2 span{min-width:40px;padding:6px 8px;border-radius:10px;border:2px solid var(--line);text-align:center}
+.trline2 span.end{border-color:var(--good);color:var(--good)}
+.trline2 i{font-style:normal;font-size:.8rem;color:var(--muted)}
+.trnotebox{display:inline-grid;color:var(--ink)}
+.trnote{width:38px;height:42px}
+.trnoterow{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.trnoterow.big .trnote{width:52px;height:58px}
+.trbar{border-left:4px solid var(--ink);border-right:4px solid var(--ink);padding:4px 14px;background:repeating-linear-gradient(to bottom,transparent 0 11px,var(--line) 11px 13px)}
+.trgap{font-family:var(--display);font-weight:800;font-size:1.8rem;color:var(--muted);min-width:40px}
+.trlegend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.trlegend span{display:grid;justify-items:center;font-size:.8rem;color:var(--muted)}
+.choice .trnoterow .trnote{width:34px;height:38px}
+.trroot{display:grid;justify-items:center}.trroot b{font-family:var(--display);font-size:2.4rem}
+.trwords{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.trwords span{padding:6px 12px;border-radius:999px;background:var(--bg);border:2px solid var(--line);font-weight:700}
+.trbigword{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,8vw,2.6rem);overflow-wrap:anywhere}
+.trbuild{display:grid;gap:14px;justify-items:center}
+.trslots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.trslot{min-width:64px;min-height:48px;border-bottom:4px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.2rem}
+.trslot.on{border-color:var(--good)}
+.trtiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.trtile{min-height:56px;min-width:64px;padding:8px 14px;border-radius:14px;border:3px solid var(--ink);background:var(--paper);font-family:var(--display);font-weight:800;font-size:1.15rem;box-shadow:var(--shadow)}
+.trtile.used{opacity:.3}
+.trtile.wrong{border-color:var(--bad);animation:trshake .3s}
+@keyframes trshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.trstamp{font-size:3.4rem}
+.trsum{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.trsum span{background:var(--bg);border-radius:14px;padding:10px;display:grid;font-size:.9rem;color:var(--muted)}
+.trsum b{font-family:var(--display);font-size:1.6rem;color:var(--ink)}
+.trtablewrap{overflow-x:auto}
+.trtable{width:100%;border-collapse:collapse;font-size:.9rem;background:var(--paper)}
+.trtable th,.trtable td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.trtable thead th{font-size:.78rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.trstop.cur .trdot,.trtile.wrong{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -702,7 +776,7 @@ const STARS_PER_BELT = 6;
 
 /* ===== Saved progress (per device only) ===== */
 const KEY = 'wordPassport.v1';
-let saved = {lang:'es', mode:'cards', stars:{}, stamps:{}, visa:{}, stampedOn:{}, towers:{}, songs:{}, theme:null};
+let saved = {lang:'es', mode:'trail', stars:{}, stamps:{}, visa:{}, stampedOn:{}, towers:{}, songs:{}, theme:null};
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) saved = Object.assign(saved, s); } catch(e) {}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e) {} }
 saved.visa = saved.visa || {}; saved.stampedOn = saved.stampedOn || {};
@@ -764,6 +838,7 @@ function updateStars(){ $('#totalStars').textContent = Object.values(saved.stars
    Each mode: {id, label, render(root, lang)}.
    A new game plugs in by adding one entry here. */
 const MODES = [
+  {id:'trail',    label:'Trail',    render: (r, l) => renderTrail(r, l)},
   {id:'cards',    label:'Cards',    render: renderCards},
   {id:'listen',   label:'Listen',   render: renderListen},
   {id:'quiz',     label:'Quiz',     render: renderQuiz},
@@ -2120,6 +2195,484 @@ function renderPatterns(root, lang){
     onclick: () => { saved.patLesson = L.id; save(); stopSong(); render(); }}, L.label))));
   PAT_RENDER[cur](root, lang);
   WSB.mount(root, cur);
+}
+
+const TR_FW = {"idx":{"dog":62,"cat":63,"bird":64,"fish":65,"horse":66,"cow":67,"pig":68,"duck":69,"rabbit":71,"mouse":72,"bear":73,"lion":74,"elephant":76,"monkey":77,"frog":78,"turtle":80,"bee":81,"butterfly":82,"apple":87,"banana":88,"bread":92,"milk":93,"water":94,"egg":96,"cake":100,"house":115,"ball":126,"book":128,"car":137,"bus":138,"train":139,"boat":141,"plane":142,"sun":147,"moon":148,"star":149,"rain":151,"snow":152,"tree":155,"flower":156},"em":{"dog":"🐶","cat":"🐱","bird":"🐦","fish":"🐟","horse":"🐴","cow":"🐮","pig":"🐷","duck":"🦆","rabbit":"🐰","mouse":"🐭","bear":"🐻","lion":"🦁","elephant":"🐘","monkey":"🐵","frog":"🐸","turtle":"🐢","bee":"🐝","butterfly":"🦋","apple":"🍎","banana":"🍌","bread":"🍞","milk":"🥛","water":"💧","egg":"🥚","cake":"🎂","house":"🏠","book":"📖","ball":"⚽","car":"🚗","bus":"🚌","train":"🚆","boat":"⛵","plane":"✈️","sun":"☀️","moon":"🌙","star":"⭐","tree":"🌳","flower":"🌸","rain":"🌧️","snow":"❄️"},"skip":{"ar":["bus"],"de":["rabbit"],"es":["banana","cake","car","bus"],"fr":[],"hi":["bread"],"it":[],"ja":["rain","flower"],"la":["banana","car","bus","train","plane"],"pt":["frog"],"ru":["rabbit"],"zh":[]}};
+
+/* ===== Trail: short adaptive rounds on a map =====
+   One trail per language. Words, math, Latin roots and Signal Towers.
+   3 right in a row moves a level up. 2 first-try misses in a row opens a Teach me card and steps one level down.
+   Everything is saved on this device only. */
+const TR_ROUND_MS = 180000, TR_UP = 3, TR_HELP = 2, TR_TOWER_Q = 8, TR_TOWER_PASS = 6;
+const TR_STRANDS = {w:['Words','var(--sky)'], m:['Math','var(--tomato)'], r:['Roots','#B8892B'], t:['Signal','var(--mint)']};
+const TR_STOPS = [
+  {id:'greet1',  icon:'👋', t:'Hello and bye',        k:'greet', s:'w', ids:['hi','bye']},
+  {id:'greet2',  icon:'🙏', t:'Please and thank you', k:'greet', s:'w', ids:['please','thanks','hi','bye']},
+  {id:'manners', icon:'💬', t:'Kind words',           k:'manners', s:'w'},
+  {id:'count5',  icon:'🖐️', t:'Count to 5',           k:'count', s:'m', max:5},
+  {id:'tower1',  icon:'🗼', t:'Signal Tower 1',       k:'tower', s:'t'},
+  {id:'beats',   icon:'🥁', t:'Count the beats',      k:'beatcount', s:'w'},
+  {id:'count10', icon:'🔟', t:'Count to 10',          k:'count', s:'m', max:10},
+  {id:'add',     icon:'➕', t:'Add it up',            k:'add', s:'m'},
+  {id:'roots1',  icon:'🏛️', t:'Roots of hello',       k:'roots', s:'r', set:'hello'},
+  {id:'tower2',  icon:'🗼', t:'Signal Tower 2',       k:'tower', s:'t'},
+  {id:'build',   icon:'🧩', t:'Build the word',       k:'build', s:'w'},
+  {id:'sub',     icon:'➖', t:'Take away',            k:'sub', s:'m'},
+  {id:'first',   icon:'🐶', t:'First words',          k:'first', s:'w'},
+  {id:'beatmath',icon:'🎵', t:'Beat math',            k:'beatmath', s:'m'},
+  {id:'tower3',  icon:'🗼', t:'Signal Tower 3',       k:'tower', s:'t'},
+  {id:'missing', icon:'❓', t:'Missing number',       k:'missing', s:'m'},
+  {id:'roots2',  icon:'🔢', t:'Number roots',         k:'roots', s:'r', set:'numbers'},
+  {id:'skip',    icon:'🦘', t:'Skip count',           k:'skip', s:'m'},
+  {id:'times',   icon:'✖️', t:'Times',                k:'times', s:'m'},
+  {id:'tower4',  icon:'🗼', t:'Signal Tower 4',       k:'tower', s:'t'},
+  {id:'roots3',  icon:'🌍', t:'Roots of the world',   k:'roots', s:'r', set:'world'},
+  {id:'roots4',  icon:'🚀', t:'Roots that move',      k:'roots', s:'r', set:'moving'},
+  {id:'tower5',  icon:'🏆', t:'Final Signal Tower',   k:'tower', s:'t'}
+];
+const TR_LEVELS = 3;
+
+/* Latin roots. r = root, m = meaning, w = English words from it, k = cousins in other languages */
+const TR_ROOTS = {
+  hello:[
+    {r:'salvē', m:'be well', w:['salute','safe','salvage'], k:'Romans said salvē for hi. It means "be well!"'},
+    {r:'valē', m:'be strong', w:['valid','value','valiant'], k:'Romans said valē for bye: "stay strong!"'},
+    {r:'placēre', m:'to please', w:['please','pleasant','placid'], k:'English please came through old French plaisir, from placēre.'},
+    {r:'grātia', m:'thanks, kindness', w:['grateful','gratitude','grace'], k:'Spanish gracias and Italian grazie grew from grātia too.'},
+    {r:'favor', m:'a kindness', w:['favor','favorite'], k:'Spanish por favor and Italian per favore mean "as a kindness."'},
+    {r:'vidēre', m:'to see', w:['video','vision','visit'], k:'French au revoir means "until we see again." Voir comes from vidēre.'}
+  ],
+  numbers:[
+    {r:'ūnus', m:'one', w:['unicorn','unit','unite'], k:'Spanish uno, French un, Italian uno.'},
+    {r:'duo', m:'two', w:['duet','dual','duo'], k:'Spanish dos, Portuguese dois, Italian due.'},
+    {r:'trēs', m:'three', w:['trio','triangle','triple'], k:'Spanish tres, French trois, Italian tre.'},
+    {r:'quattuor', m:'four', w:['quarter','quart','quadruple'], k:'Spanish cuatro, French quatre, Italian quattro.'},
+    {r:'octō', m:'eight', w:['October','octave'], k:'October was month 8 on the first Roman calendar.'},
+    {r:'decem', m:'ten', w:['December','decimal','dime'], k:'Spanish diez, French dix, Italian dieci.'},
+    {r:'centum', m:'a hundred', w:['cent','century','centipede'], k:'A cent is one hundredth of a dollar.'},
+    {r:'mīlle', m:'a thousand', w:['mile','million','millipede'], k:'A Roman mile was a thousand double steps.'}
+  ],
+  world:[
+    {r:'aqua', m:'water', w:['aquarium','aquatic','aqueduct'], k:'Spanish agua, Italian acqua, Portuguese água.'},
+    {r:'terra', m:'earth, land', w:['terrain','territory','terrace'], k:'Spanish tierra, French terre, Italian terra.'},
+    {r:'sōl', m:'sun', w:['solar','solstice','parasol'], k:'Spanish and Portuguese sol, Italian sole.'},
+    {r:'lūna', m:'moon', w:['lunar'], k:'Spanish and Italian luna, French lune.'},
+    {r:'mare', m:'sea', w:['marine','submarine','mariner'], k:'Spanish mar, French mer, Italian mare.'},
+    {r:'stella', m:'star', w:['stellar','constellation'], k:'Spanish estrella, Italian stella, French étoile.'},
+    {r:'sonus', m:'sound', w:['sonic','resonance','unison'], k:'French son, Spanish sonido. A unison is one sound sung together.'},
+    {r:'pēs, ped-', m:'foot', w:['pedal','pedestrian'], k:'A centipede has "a hundred feet" (it does not really).'},
+    {r:'manus', m:'hand', w:['manual','manicure'], k:'Spanish mano, French main, Italian mano.'}
+  ],
+  moving:[
+    {r:'portāre', m:'to carry', w:['portable','transport','export'], k:'Spanish portar and French porter mean to carry.'},
+    {r:'scrībere', m:'to write', w:['scribble','describe','script'], k:'Spanish escribir, French écrire, Italian scrivere.'},
+    {r:'audīre', m:'to hear', w:['audio','audience','audition'], k:'Your audience is the people who hear you.'},
+    {r:'dīcere', m:'to say', w:['dictionary','predict','dictate'], k:'Spanish decir, Italian dire, French dire.'},
+    {r:'movēre', m:'to move', w:['motor','motion','remove'], k:'Spanish mover, Italian muovere.'},
+    {r:'rumpere', m:'to break', w:['erupt','interrupt','rupture'], k:'A volcano erupts: it breaks out.'},
+    {r:'struere', m:'to build', w:['structure','construct','instruct'], k:'To instruct someone is to build up what they know.'},
+    {r:'trahere', m:'to pull', w:['tractor','attract','subtract'], k:'Subtract means "pull away from." That is taking away!'}
+  ]
+};
+
+/* Kind words: when to say each one */
+const TR_SCENES = [
+  ['hi','🏞️','You meet your friend at the park.'], ['hi','📞','Grandma calls you on the phone.'],
+  ['bye','🏫','School is over. You wave to your teacher.'], ['bye','🚗','Your cousins drive home after a visit.'],
+  ['please','🥤','You would like a cup of water.'], ['please','🖍️','You want to borrow a crayon.'],
+  ['thanks','🎁','Someone gives you a present.'], ['thanks','📚','A friend helps you pick up your books.'],
+  ['yes','🍦','Would you like some ice cream? You would!'], ['no','🔥','Do you want to touch the hot stove?']
+];
+const TR_WHEN = {hi:'when you meet someone', bye:'when you leave', please:'when you ask for something', thanks:'when someone gives or helps', yes:'when you agree', no:'when you do not want it'};
+
+/* Notes for Beat math: beats each note lasts */
+const TR_NOTES = {e:{b:0.5, n:'two eighth notes', b2:1}, q:{b:1, n:'quarter note'}, h:{b:2, n:'half note'}, w:{b:4, n:'whole note'}};
+function trNoteSvg(k){
+  const head = (x, fill) => '<ellipse cx="' + x + '" cy="40" rx="8" ry="6" transform="rotate(-20 ' + x + ' 40)" fill="' + (fill ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2.6"/>';
+  const stem = x => '<line x1="' + (x + 7) + '" y1="38" x2="' + (x + 7) + '" y2="8" stroke="currentColor" stroke-width="2.6"/>';
+  let s = '';
+  if (k === 'q') s = head(20, true) + stem(20);
+  else if (k === 'h') s = head(20, false) + stem(20);
+  else if (k === 'w') s = head(24, false);
+  else s = head(10, true) + stem(10) + head(32, true) + stem(32) + '<line x1="17" y1="9" x2="39" y2="9" stroke="currentColor" stroke-width="5"/>';
+  return '<svg class="trnote" viewBox="0 0 48 52" aria-hidden="true">' + s + '</svg>';
+}
+const trNoteEl = k => el('span', {class:'trnotebox', title: TR_NOTES[k].n, html: trNoteSvg(k)});
+function trPlayNotes(list){
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume && audioCtx.resume(); } catch(e) { audioCtx = null; }
+  if (!audioCtx) return;
+  let t = audioCtx.currentTime + 0.05; const beat = 0.5;
+  list.forEach(k => {
+    if (k === 'e'){ tone(392, t, beat * 0.45, 0.3); tone(392, t + beat / 2, beat * 0.45, 0.3); t += beat; }
+    else { const len = TR_NOTES[k].b * beat; tone(523.3, t, len * 0.9, 0.3); t += len; }
+  });
+}
+
+/* ===== Saved trail state ===== */
+function trState(langId){
+  saved.trail = saved.trail || {};
+  const t = saved.trail[langId] = saved.trail[langId] || {open:0, u:{}, ms:0, items:0, right:0};
+  return t;
+}
+function trUnit(t, id){ return t.u[id] = t.u[id] || {lv:1, run:0, miss:0, done:false, tries:0, right:0, help:0}; }
+function trOpenIdx(t){ return Math.min(TR_STOPS.length - 1, t.open || 0); }
+
+/* ===== Item helpers ===== */
+const trPick = a => a[Math.floor(Math.random() * a.length)];
+function trNumOpts(a, n, max){ const pool = []; for (let i = 1; i <= (max || 10); i++) if (i !== a) pool.push(i);
+  pool.sort((x, y) => Math.abs(x - a) - Math.abs(y - a)); return shuffle([a, ...shuffle(pool.slice(0, n + 1)).slice(0, n - 1)]); }
+function trWordOpt(lang, n, ok){ const nw = numWord(lang, n); return {big: nw.w, small: nw.r || '', ok, lang: lang.id, cls:'nw', key: 'n' + n}; }
+function trDigitOpts(a, spread){ const s = new Set([a]); let g = 0;
+  while (s.size < 4 && g++ < 50){ const d = a + trPick([-2, -1, 1, 2, spread, -spread].filter(Boolean)); if (d > 0) s.add(d); }
+  return shuffle([...s]).map(n => ({big: String(n), ok: n === a})); }
+function trDots(n, cls){ const d = el('div', {class:'trdots' + (cls ? ' ' + cls : '')}); for (let i = 0; i < n; i++) d.append(el('i', {})); return d; }
+function trHear(lang, text){ return el('button', {class:'big', html: SPEAKER + ' Hear it', onclick: () => speak(lang, text)}); }
+function trNumRow(lang, max){ const strip = el('div', {class:'numstrip'});
+  for (let n = 1; n <= max; n++){ const nw = numWord(lang, n);
+    strip.append(el('button', {class:'num', 'aria-label': n + ': ' + nw.w, onclick: () => speak(lang, nw.w)}, el('b', {}, numeral(lang, n)), el('span', {lang: lang.id}, nw.w), nw.r ? el('small', {}, nw.r) : null)); }
+  return strip; }
+function trSayNum(lang, n){ return n >= 1 && n <= 10 ? numWord(lang, n).w : ''; }
+function trFirstWords(lang){
+  const skip = TR_FW.skip[lang.id] || [];
+  return Object.keys(TR_FW.idx).filter(en => skip.indexOf(en) < 0).map(en => ({en, pic: TR_FW.em[en], w: lexWord(lang, TR_FW.idx[en])})).filter(x => x.w && x.w.w);
+}
+function trTeachCard(title, ...kids){ return el('div', {class:'qcard trteach'}, el('div', {class:'trtag'}, 'Teach me'), el('h2', {}, title), ...kids); }
+
+/* ===== Item makers: each returns {key, card, opts | build, say, after, teach} ===== */
+const TR_MAKE = {
+  greet(lang, lv, stop){
+    const ids = lv === 1 ? stop.ids : PHRASES.map(p => p.id);
+    const pid = trPick(stop.ids), p = PHRASES.find(x => x.id === pid), w = lang.words[p.id];
+    const others = shuffle(PHRASES.filter(x => x.id !== p.id && ids.indexOf(x.id) >= 0)).slice(0, lv === 1 ? 1 : 3);
+    const set = shuffle([p, ...others]);
+    const teach = () => trTeachCard(p.en + ' in ' + lang.name, el('div', {class:'pic'}, p.pic), nativeEl(lang, w), w.r ? el('div', {class:'roman'}, w.r) : null,
+      el('div', {class:'say'}, w.s), trHear(lang, w.w), el('p', {class:'sub'}, 'Say it out loud 3 times. Then try again.'));
+    if (lv < 3) return {key: 'g' + p.id, card: el('div', {class:'qcard'}, el('div', {class:'pic'}, p.pic), el('h2', {}, 'How do you say "' + p.en + '"?')),
+      opts: set.map(o => ({big: lang.words[o.id].w, small: lang.words[o.id].r || '', ok: o.id === p.id, lang: lang.id, cls:'nw'})), say: w.w, after: w.w + ' = ' + p.en, teach};
+    return {key: 'g3' + p.id, card: el('div', {class:'qcard'}, el('h2', {}, 'What does this mean?'), nativeEl(lang, w), w.r ? el('div', {class:'roman'}, w.r) : null, trHear(lang, w.w)),
+      opts: set.map(o => ({big: o.pic, small: o.en, ok: o.id === p.id})), say: w.w, after: w.w + ' = ' + p.en, teach};
+  },
+  manners(lang, lv){
+    const sc = trPick(TR_SCENES), p = PHRASES.find(x => x.id === sc[0]), w = lang.words[p.id];
+    const pool = lv === 1 ? ['hi','bye','please','thanks'] : PHRASES.map(x => x.id);
+    const set = shuffle([p.id, ...shuffle(pool.filter(id => id !== p.id)).slice(0, lv === 1 ? 2 : 3)]);
+    const teach = () => trTeachCard('Kind words and when to say them', el('div', {class:'trlist'}, ...['hi','bye','please','thanks'].map(id => {
+      const ww = lang.words[id], pp = PHRASES.find(x => x.id === id);
+      return el('button', {class:'trline', onclick: () => speak(lang, ww.w)}, el('span', {class:'pic'}, pp.pic), el('b', {lang: lang.id}, ww.w), el('span', {}, pp.en + ': ' + TR_WHEN[id]));
+    })));
+    return {key: 'm' + sc[2], card: el('div', {class:'qcard'}, el('div', {class:'pic'}, sc[1]), el('h2', {}, sc[2]), el('p', {class:'sub'}, 'What do you say in ' + lang.name + '?')),
+      opts: set.map(id => ({big: lang.words[id].w, small: lv === 1 ? PHRASES.find(x => x.id === id).en : (lang.words[id].r || ''), ok: id === p.id, lang: lang.id, cls:'nw'})),
+      say: w.w, after: 'We say ' + w.w + ' (' + p.en + ') ' + TR_WHEN[p.id] + '.', teach};
+  },
+  count(lang, lv, stop){
+    const max = stop.max || 10, n = rnd(1, max);
+    const teach = () => trTeachCard('Count with me', trNumRow(lang, max), el('p', {class:'sub'}, 'Tap each number and say it.'));
+    const dig = lang.id === 'la' || lang.id === 'ar' || lang.id === 'hi' ? numeral(lang, n) + '  (' + n + ')' : String(n);
+    if (lv < 3) return {key: 'c' + n, card: el('div', {class:'qcard'}, el('div', {class:'eq'}, dig), trDots(n), el('h2', {}, 'Which word is this number?')),
+      opts: trNumOpts(n, lv === 1 ? 3 : 4, max).map(x => trWordOpt(lang, x, x === n)), say: numWord(lang, n).w, after: n + ' = ' + numWord(lang, n).w, teach};
+    const nw = numWord(lang, n);
+    return {key: 'c3' + n, card: el('div', {class:'qcard'}, el('h2', {}, 'Which number is this?'), nativeEl(lang, nw), nw.r ? el('div', {class:'roman'}, nw.r) : null, trHear(lang, nw.w)),
+      opts: trNumOpts(n, 4, max).map(x => ({big: String(x), ok: x === n})), say: nw.w, after: nw.w + ' = ' + n, teach};
+  },
+  add(lang, lv){
+    let a, b, c = 0;
+    if (lv === 1){ const s = rnd(2, 5); a = rnd(1, s - 1); b = s - a; }
+    else if (lv === 2){ const s = rnd(4, 10); a = rnd(1, s - 1); b = s - a; }
+    else { const s = rnd(5, 10); a = rnd(1, s - 3); b = rnd(1, s - a - 1); c = s - a - b; }
+    const sum = a + b + c, text = c ? a + ' + ' + b + ' + ' + c : a + ' + ' + b;
+    const teach = () => trTeachCard('Put them together', el('div', {class:'trgroups'}, trDots(a), el('b', {}, '+'), trDots(b), c ? el('b', {}, '+') : null, c ? trDots(c) : null),
+      el('p', {class:'sub'}, 'Count every dot. Start at 1 and touch each one.'), trDots(sum, 'all'), el('p', {class:'sub'}, text + ' = ' + sum));
+    return {key: 'a' + text, card: el('div', {class:'qcard'}, el('div', {class:'eq'}, text + ' = ?'), lv === 1 ? el('div', {class:'trgroups'}, trDots(a), el('b', {}, '+'), trDots(b)) : null,
+      el('p', {class:'sub'}, 'Tap the answer in ' + lang.name)),
+      opts: trNumOpts(sum, 4).map(x => trWordOpt(lang, x, x === sum)), say: numWord(lang, sum).w, after: text + ' = ' + sum + ' = ' + numWord(lang, sum).w, teach};
+  },
+  sub(lang, lv){
+    const top = lv === 1 ? rnd(3, 5) : rnd(4, 10), b = rnd(1, top - 1), d = top - b;
+    const text = top + ' − ' + b;
+    const crossed = () => { const g = trDots(top); [...g.children].slice(d).forEach(i => i.classList.add('gone')); return g; };
+    const teach = () => trTeachCard('Take some away', crossed(), el('p', {class:'sub'}, 'Start with ' + top + '. Cross out ' + b + '. Count the ones left: ' + d + '.'));
+    return {key: 's' + text, card: el('div', {class:'qcard'}, el('div', {class:'eq'}, text + ' = ?'), lv === 1 ? crossed() : null, el('p', {class:'sub'}, 'Tap the answer in ' + lang.name)),
+      opts: trNumOpts(d, 4).map(x => trWordOpt(lang, x, x === d)), say: numWord(lang, d).w, after: text + ' = ' + d + ' = ' + numWord(lang, d).w, teach};
+  },
+  missing(lang, lv){
+    let text, ans, model;
+    if (lv < 3){ const c = lv === 1 ? rnd(3, 5) : rnd(4, 10), a = rnd(1, c - 1); ans = c - a; text = a + ' + ? = ' + c;
+      model = () => { const g = trDots(c); [...g.children].slice(a).forEach(i => i.classList.add('hole')); return g; }; }
+    else { const b = rnd(1, 5), c = rnd(1, 10 - b); ans = b + c; text = '? − ' + b + ' = ' + c;
+      model = () => el('div', {class:'trgroups'}, trDots(c), el('b', {}, '+'), trDots(b)); model.back = c + ' + ' + b + ' = ' + ans; }
+    const teach = () => trTeachCard('Find the hiding number', model(),
+      el('p', {class:'sub'}, lv < 3 ? 'The full dots are what you have. Count the empty ones: that is the missing number.' : 'Work backwards: add back what was taken away. ' + model.back),
+      el('p', {class:'sub'}, text.replace('?', '[' + ans + ']')));
+    return {key: 'x' + text, card: el('div', {class:'qcard'}, el('div', {class:'eq'}, text), lv === 1 ? model() : null, el('p', {class:'sub'}, 'What number is hiding? Answer in ' + lang.name)),
+      opts: trNumOpts(ans, 4).map(x => trWordOpt(lang, x, x === ans)), say: numWord(lang, ans).w, after: text.replace('?', ans) + ', so the hiding number is ' + numWord(lang, ans).w, teach};
+  },
+  skip(lang, lv){
+    const by = lv === 1 ? 2 : lv === 2 ? trPick([5, 10]) : trPick([3, 4]);
+    const start = by * rnd(1, lv === 1 ? 2 : 3), seq = [start, start + by, start + 2 * by], ans = start + 3 * by;
+    const teach = () => { const line = el('div', {class:'trline2'});
+      for (let i = 0; i <= 4; i++){ const v = start + (i - 1) * by; if (v < 0) continue; line.append(el('span', {class: i === 4 ? 'end' : ''}, String(v))); if (i < 4) line.append(el('i', {}, '+' + by)); }
+      return trTeachCard('Hop by ' + by + 's', line, el('p', {class:'sub'}, 'Each hop adds ' + by + '. One more hop after ' + seq[2] + ' lands on ' + ans + '.')); };
+    return {key: 'k' + seq.join(','), card: el('div', {class:'qcard'}, el('h2', {}, 'What comes next?'), el('div', {class:'eq'}, seq.join(', ') + ', ?'), el('p', {class:'sub'}, 'Hop by the same amount each time.')),
+      opts: trDigitOpts(ans, by), say: trSayNum(lang, ans), after: 'Hop by ' + by + ': ' + seq.join(', ') + ', ' + ans, teach};
+  },
+  times(lang, lv){
+    let a, b;
+    if (lv === 1){ do { a = rnd(1, 2); b = rnd(1, 5); } while (a * b > 10); }
+    else if (lv === 2){ a = trPick([2, 5, 10]); b = rnd(2, 5); }
+    else { a = trPick([3, 4]); b = rnd(2, 6); }
+    const ans = a * b, text = a + ' × ' + b;
+    const teach = () => trTeachCard(a + ' groups of ' + b, el('div', {class:'trgroups'}, ...Array.from({length: a}, () => trDots(b))),
+      el('p', {class:'sub'}, 'Count all the dots, or hop by ' + b + 's ' + a + ' times: ' + Array.from({length: a}, (_, i) => b * (i + 1)).join(', ')));
+    const opts = ans <= 10 ? trNumOpts(ans, 4).map(x => trWordOpt(lang, x, x === ans)) : trDigitOpts(ans, b);
+    return {key: 't' + text, card: el('div', {class:'qcard'}, el('div', {class:'eq'}, text + ' = ?'), lv === 1 ? el('div', {class:'trgroups'}, ...Array.from({length: a}, () => trDots(b))) : null,
+      el('p', {class:'sub'}, ans <= 10 ? 'Tap the answer in ' + lang.name : 'Tap the answer')), opts, say: trSayNum(lang, ans), after: text + ' = ' + ans, teach};
+  },
+  beatcount(lang, lv){
+    const pool = PHRASES.filter(p => lv > 1 || syllables(lang.words[p.id].s).length <= 3);
+    const p = trPick(pool.length ? pool : PHRASES), w = lang.words[p.id], segs = syllables(w.s);
+    const blocks = segs.map(sg => el('div', {class:'beat' + (sg.loud ? ' loud' : '')}, el('b', {}, lv === 1 ? sg.s : '•')));
+    const play = el('button', {class:'big primary', html: SPEAKER + ' Play the beat', onclick: () => playBeats(segs, blocks, () => speak(lang, w.w))});
+    const max = Math.max(4, segs.length + 1), opts = [];
+    for (let n = 1; n <= max; n++) opts.push({big: String(n), small: n === 1 ? 'beat' : 'beats', ok: n === segs.length});
+    const teach = () => trTeachCard('Clap each part', nativeEl(lang, w), beatStrip(lang, w), el('p', {class:'sub'}, 'Clap once for each block. ' + w.s + ' has ' + segs.length + (segs.length === 1 ? ' beat.' : ' beats.')));
+    return {key: 'b' + p.id, card: el('div', {class:'qcard'}, el('h2', {}, 'How many beats?'), nativeEl(lang, w), el('div', {class:'say'}, w.s), lv < 3 ? el('div', {class:'beats'}, ...blocks) : null, play),
+      opts, small5: max >= 5, say: w.w, after: w.s + ' = ' + segs.length + (segs.length === 1 ? ' beat' : ' beats'), teach};
+  },
+  build(lang, lv){
+    const pool = PHRASES.filter(p => { const n = syllables(lang.words[p.id].s).length; return lv === 1 ? n === 2 || n === 3 : n >= 2; });
+    const p = trPick(pool.length ? pool : PHRASES), w = lang.words[p.id], segs = syllables(w.s).map(s => s.s);
+    let tiles = segs.slice();
+    if (lv === 3){ const other = PHRASES.filter(x => x.id !== p.id).map(x => syllables(lang.words[x.id].s).map(s => s.s)).flat().filter(s => segs.indexOf(s) < 0); if (other.length) tiles.push(trPick(other)); }
+    const teach = () => trTeachCard('The parts in order', el('div', {class:'pic'}, p.pic), el('div', {class:'say'}, w.s), beatStrip(lang, w), el('p', {class:'sub'}, 'Say it slowly, one part per beat: ' + segs.join(' · ')));
+    return {key: 'u' + p.id, card: el('div', {class:'qcard'}, el('div', {class:'pic'}, p.pic), el('h2', {}, 'Build "' + p.en + '" in ' + lang.name), lv < 3 ? trHear(lang, w.w) : null,
+      el('p', {class:'sub'}, 'Tap the parts in order.' + (lv === 3 ? ' One part does not belong.' : ''))), build: {segs, tiles: shuffle(tiles)}, say: w.w, after: w.s + ' = ' + w.w, teach};
+  },
+  first(lang, lv){
+    const all = trFirstWords(lang); if (all.length < 4) return TR_MAKE.greet(lang, lv, TR_STOPS[1]);
+    const lim = lv === 1 ? 14 : all.length, pool = all.slice(0, lim);
+    const it = trPick(pool), others = shuffle(pool.filter(x => x.en !== it.en)).slice(0, lv === 1 ? 2 : 3), set = shuffle([it, ...others]);
+    const ety = (LEX_EN[TR_FW.idx[it.en]] || [])[3] || '';
+    const teach = () => trTeachCard(it.en + ' in ' + lang.name, el('div', {class:'pic'}, it.pic), nativeEl(lang, it.w), it.w.r ? el('div', {class:'roman'}, it.w.r) : null, trHear(lang, it.w.w), ety ? el('p', {class:'fact'}, ety) : null);
+    if (lv < 3) return {key: 'f' + it.en, card: el('div', {class:'qcard'}, el('div', {class:'pic'}, it.pic), el('h2', {}, it.en)),
+      opts: set.map(o => ({big: o.w.w, small: o.w.r || '', ok: o.en === it.en, lang: lang.id, cls:'nw'})), say: it.w.w, after: it.w.w + ' = ' + it.en + (ety ? '. ' + ety : ''), teach};
+    return {key: 'f3' + it.en, card: el('div', {class:'qcard'}, el('h2', {}, 'Which picture?'), nativeEl(lang, it.w), it.w.r ? el('div', {class:'roman'}, it.w.r) : null, trHear(lang, it.w.w)),
+      opts: set.map(o => ({big: o.pic, small: o.en, ok: o.en === it.en})), say: it.w.w, after: it.w.w + ' = ' + it.en + (ety ? '. ' + ety : ''), teach};
+  },
+  beatmath(lang, lv){
+    const legend = () => el('div', {class:'trlegend'}, ...['q','h','w'].concat(lv === 3 ? ['e'] : []).map(k => el('span', {}, trNoteEl(k), el('small', {}, k === 'e' ? '½ + ½ = 1' : TR_NOTES[k].b + (TR_NOTES[k].b === 1 ? ' beat' : ' beats')))));
+    let list, ans, opts, ask, after;
+    if (lv < 3){
+      const kinds = lv === 1 ? ['q','q','h'] : ['q','h','w','q'];
+      do { list = Array.from({length: rnd(2, lv === 1 ? 4 : 4)}, () => trPick(kinds)); ans = list.reduce((s, k) => s + TR_NOTES[k].b, 0); } while (ans > (lv === 1 ? 6 : 10) || ans < 2);
+      opts = trDigitOpts(ans, 2); ask = 'How many beats in all?'; after = list.map(k => TR_NOTES[k].b).join(' + ') + ' = ' + ans + ' beats';
+    } else {
+      do { list = Array.from({length: rnd(1, 3)}, () => trPick(['q','e','h'])); ans = 4 - list.reduce((s, k) => s + (k === 'e' ? 1 : TR_NOTES[k].b), 0); } while (ans < 1 || ans > 3);
+      const fill = {1:['q'], 2:['h'], 3:['h','q']};
+      opts = shuffle([1, 2, 3]).map(n => ({big: '', node: el('span', {class:'trnoterow'}, ...fill[n].map(trNoteEl)), small: n + (n === 1 ? ' beat' : ' beats'), ok: n === ans}));
+      ask = 'A bar holds 4 beats. Which notes fill the rest?'; after = 'The bar had ' + (4 - ans) + ', so ' + ans + ' more makes 4.';
+    }
+    const teach = () => trTeachCard('How long is each note?', legend(), el('p', {class:'sub'}, 'Add the beats of each note. Tap Play and count along.'),
+      el('button', {class:'big primary', onclick: () => trPlayNotes(list)}, '🎵 Play'));
+    const notes = el('div', {class:'trnoterow big'}, ...list.map(trNoteEl), lv === 3 ? el('span', {class:'trgap'}, '?') : null);
+    return {key: 'bm' + list.join(''), card: el('div', {class:'qcard'}, el('h2', {}, ask), lv === 3 ? el('div', {class:'trbar'}, notes) : notes, legend(),
+      el('button', {class:'big primary', onclick: () => trPlayNotes(list)}, '🎵 Play')), opts, say: trSayNum(lang, ans), after, teach};
+  },
+  roots(lang, lv, stop){
+    const set = TR_ROOTS[stop.set], R = trPick(set), word = trPick(R.w), others = shuffle(set.filter(x => x !== R)).slice(0, 3);
+    const teach = () => trTeachCard('Latin ' + R.r + ' = ' + R.m, el('div', {class:'trroot'}, el('b', {lang:'la'}, R.r), el('span', {}, '"' + R.m + '"')),
+      el('div', {class:'trwords'}, ...R.w.map(x => el('span', {}, x))), el('p', {class:'fact'}, R.k));
+    const card = (h, big, sub) => el('div', {class:'qcard'}, el('div', {class:'trtag r'}, 'Word roots'), el('h2', {}, h), big ? el('div', {class:'trbigword'}, big) : null, sub ? el('p', {class:'sub'}, sub) : null);
+    const after = 'Latin ' + R.r + ' means "' + R.m + '": ' + R.w.join(', ') + '. ' + R.k;
+    if (lv === 1) return {key: 'r1' + word, card: card('Which Latin root is hiding in this word?', word), opts: shuffle([R, ...others]).map(o => ({big: o.r, small: o.m, ok: o === R, lang:'la', cls:'nw'})), after, teach};
+    if (lv === 2) return {key: 'r2' + R.r, card: card('Latin ' + R.r + ' means "' + R.m + '". Which word comes from it?'), opts: shuffle([{x: word, ok: true}, ...others.map(o => ({x: trPick(o.w), ok: false}))]).map(o => ({big: o.x, ok: o.ok, cls:'nw'})), after, teach};
+    return {key: 'r3' + R.r, card: card('What does this Latin root mean?', R.r, 'Clue: ' + R.w.slice(0, 2).join(', ')), opts: shuffle([R, ...others]).map(o => ({big: o.m, ok: o === R, cls:'nw'})), after, teach};
+  }
+};
+
+/* ===== Round state ===== */
+let trRound = null, trTick = null, trView = 'map', trConfirm = false;
+function trStopIdx(id){ return TR_STOPS.findIndex(s => s.id === id); }
+function trTowerPool(i){ let a = i - 1; while (a > 0 && TR_STOPS[a - 1].k !== 'tower') a--; if (TR_STOPS[i].id === 'tower5') a = 0;
+  return TR_STOPS.slice(a, i).filter(s => s.k !== 'tower'); }
+function trNextItem(){
+  const r = trRound, stop = TR_STOPS[r.i], lang = curLang(), t = trState(lang.id);
+  let it, g = 0;
+  do {
+    if (stop.k === 'tower'){ const s = trPick(trTowerPool(r.i)); it = TR_MAKE[s.k](lang, TR_LEVELS, s); it.from = s; }
+    else it = TR_MAKE[stop.k](lang, trUnit(t, stop.id).lv, stop);
+  } while (it.key === r.lastKey && g++ < 8);
+  r.lastKey = it.key; r.item = it; r.answered = false; r.first = true; r.shownAt = Date.now();
+}
+function trStart(i){ trRound = {lang: saved.lang, i, start: Date.now(), items: 0, right: 0, ups: 0, stamps: [], phase: 'item', msg: '', tq: 0, tr: 0}; trNextItem(); trView = 'round'; }
+function trTimeLeft(){ return trRound ? Math.max(0, TR_ROUND_MS - (Date.now() - trRound.start)) : 0; }
+function trFinish(first){
+  const r = trRound, stop = TR_STOPS[r.i], t = trState(r.lang);
+  r.answered = true; r.items++; t.items++; if (first){ r.right++; t.right++; }
+  t.ms += Math.min(60000, Date.now() - r.shownAt);
+  r.msg = '';
+  if (stop.k === 'tower'){ r.tq++; if (first) r.tr++; save(); return; }
+  const u = trUnit(t, stop.id); u.tries++;
+  if (first){ u.right++; u.run++; u.miss = 0; } else { u.run = 0; u.miss++; }
+  if (u.run >= TR_UP){
+    u.run = 0;
+    if (u.lv < TR_LEVELS){ u.lv++; r.ups++; r.msg = 'Level up! Now level ' + u.lv + ' of ' + TR_LEVELS + '.'; addStars(1); }
+    else if (!u.done){ u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); r.phase = 'stamp'; addStars(2); }
+  }
+  if (u.miss >= TR_HELP){ u.miss = 0; u.help++; if (u.lv > 1){ u.lv--; } r.phase = 'teach'; r.teach = r.item.teach; }
+  save();
+}
+function trGoNext(){
+  const r = trRound;
+  if (r.phase === 'teach'){ r.phase = 'item'; trNextItem(); return; }
+  if (TR_STOPS[r.i].k === 'tower' && r.tq >= TR_TOWER_Q){ r.phase = 'towerEnd'; r.pass = trTowerResult(); return; }
+  if (trTimeLeft() <= 0){ r.phase = 'end'; return; }
+  r.phase = 'item'; trNextItem();
+}
+function trTowerResult(){
+  const r = trRound, t = trState(r.lang), pass = r.tr >= TR_TOWER_PASS, stop = TR_STOPS[r.i];
+  if (pass && !trUnit(t, stop.id).done){ const u = trUnit(t, stop.id); u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); addStars(3); }
+  if (!pass){ const u = trUnit(t, stop.id); u.help++; }
+  save(); return pass;
+}
+function trWeakest(lang, upTo){
+  const t = trState(lang.id); let best = null;
+  TR_STOPS.slice(0, upTo).forEach(s => { if (s.k === 'tower') return; const u = t.u[s.id]; if (!u || !u.tries) return;
+    const sc = u.help * 3 + (u.tries - u.right); if (!best || sc > best.sc) best = {s, sc}; });
+  return best && best.sc > 0 ? best.s : null;
+}
+
+/* ===== Views ===== */
+function trStartTick(){
+  if (trTick) return;
+  trTick = setInterval(() => {
+    const bar = document.getElementById('trTime');
+    if (!bar || !trRound){ clearInterval(trTick); trTick = null; return; }
+    const left = trTimeLeft(); bar.style.width = (100 * left / TR_ROUND_MS) + '%';
+    const lab = document.getElementById('trTimeLab'); if (lab) lab.textContent = left > 0 ? Math.ceil(left / 1000 / 60) + ' min left' : 'Last one!';
+  }, 1000);
+}
+function trMap(root, lang){
+  const t = trState(lang.id), open = trOpenIdx(t);
+  const done = TR_STOPS.filter(s => t.u[s.id] && t.u[s.id].done).length;
+  let next = TR_STOPS.findIndex((s, i) => i <= open && !(t.u[s.id] && t.u[s.id].done)); if (next < 0) next = open;
+  const weak = trWeakest(lang, open + 1);
+  root.append(el('div', {class:'qcard trhero'},
+    el('h2', {}, done === TR_STOPS.length ? 'Trail complete in ' + lang.name + '!' : 'Your ' + lang.name + ' trail'),
+    el('p', {class:'sub'}, done + ' of ' + TR_STOPS.length + ' stops stamped. A round is 3 minutes. Get 3 right in a row to move up.'),
+    el('div', {class:'trprog'}, el('i', {style:'width:' + (100 * done / TR_STOPS.length) + '%'})),
+    el('div', {class:'row'}, el('button', {class:'big warm', onclick: () => { trStart(next); render(); }}, '▶ Start my 3-minute round'))));
+  if (weak) root.append(el('p', {class:'fact'}, 'Good one to practice: ' + weak.icon + ' ' + weak.t + '. Tap it on the trail.'));
+  const map = el('ol', {class:'trmap', 'aria-label':'Trail stops'});
+  TR_STOPS.forEach((s, i) => {
+    const u = t.u[s.id], isDone = u && u.done, locked = i > open, cur = i === next;
+    const lvDots = s.k === 'tower' ? '' : Array.from({length: TR_LEVELS}, (_, j) => (isDone || (u && u.lv > j + 1)) ? '●' : (u && u.lv === j + 1 && !isDone) ? '◐' : '○').join('');
+    const b = el('button', {class:'trstop' + (isDone ? ' done' : '') + (cur ? ' cur' : '') + (s.k === 'tower' ? ' tower' : ''), style:'--c:' + TR_STRANDS[s.s][1],
+      'aria-label': s.t + (locked ? ', locked' : isDone ? ', stamped' : ''), onclick: () => { if (locked) return; trStart(i); render(); }},
+      el('span', {class:'trdot'}, locked ? '🔒' : isDone ? '✔' : s.icon),
+      el('span', {class:'trname'}, el('b', {}, (i + 1) + '. ' + s.t), el('small', {}, TR_STRANDS[s.s][0] + (lvDots ? ' · ' + lvDots : '') + (locked ? ' · locked' : ''))));
+    if (locked) b.setAttribute('aria-disabled', 'true');
+    map.append(el('li', {class: i % 2 ? 'r' : 'l'}, b));
+  });
+  root.append(map, el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trView = 'grown'; render(); }}, 'Grown-up view')));
+}
+function trGrown(root, lang){
+  const rows = LANGS.map(l => { const t = saved.trail && saved.trail[l.id]; if (!t || !t.items) return null;
+    const done = TR_STOPS.filter(s => t.u[s.id] && t.u[s.id].done).length, w = trWeakest(l, trOpenIdx(t) + 1);
+    return el('tr', {}, el('th', {}, l.name), el('td', {}, done + '/' + TR_STOPS.length), el('td', {}, String(t.items)), el('td', {}, Math.round(100 * t.right / t.items) + '%'),
+      el('td', {}, Math.round(t.ms / 60000) + ' min'), el('td', {}, w ? w.t : '—')); }).filter(Boolean);
+  root.append(el('h2', {class:'ask'}, 'Grown-up view'),
+    el('p', {class:'sub'}, 'How the trail is going on this device. Nothing is sent anywhere and no names are kept.'),
+    rows.length ? el('div', {class:'trtablewrap'}, el('table', {class:'trtable'}, el('thead', {}, el('tr', {}, ...['Language','Stops','Answers','Right first try','Time','Practice next'].map(h => el('th', {}, h)))), el('tbody', {}, ...rows)))
+      : el('p', {class:'fact'}, 'No trail rounds yet. Start one from the trail.'));
+  const t = trState(lang.id), list = TR_STOPS.filter(s => s.k !== 'tower' && t.u[s.id] && t.u[s.id].tries);
+  if (list.length) root.append(el('h2', {class:'ask'}, lang.name + ' stop by stop'), el('div', {class:'trtablewrap'}, el('table', {class:'trtable'},
+    el('thead', {}, el('tr', {}, ...['Stop','Level','Answers','Right','Teach me'].map(h => el('th', {}, h)))),
+    el('tbody', {}, ...list.map(s => { const u = t.u[s.id]; return el('tr', {}, el('th', {}, s.icon + ' ' + s.t), el('td', {}, u.done ? 'Stamped' : u.lv + ' of ' + TR_LEVELS),
+      el('td', {}, String(u.tries)), el('td', {}, Math.round(100 * u.right / u.tries) + '%'), el('td', {}, String(u.help))); })))));
+  root.append(el('p', {class:'fact'}, 'How it works: rounds are 3 minutes. Three right answers in a row move up a level; three in a row at level 3 stamps the stop and opens the next one. Two misses in a row open a Teach me card and step back one level. Signal Towers mix the stops before them: 6 of 8 right lights the tower.'));
+  const reset = el('button', {class:'big', onclick: () => { if (!trConfirm){ trConfirm = true; render(); return; } trConfirm = false; if (saved.trail) delete saved.trail[lang.id]; save(); trView = 'map'; render(); }},
+    trConfirm ? 'Tap again to clear the ' + lang.name + ' trail' : 'Start the ' + lang.name + ' trail over');
+  root.append(el('div', {class:'row'}, el('button', {class:'big primary', onclick: () => { trConfirm = false; trView = 'map'; render(); }}, '◀ Back to the trail'), reset));
+}
+function trTop(root, stop, u){
+  const lvTxt = stop.k === 'tower' ? 'Question ' + Math.min(trRound.tq + 1, TR_TOWER_Q) + ' of ' + TR_TOWER_Q : 'Level ' + u.lv + ' of ' + TR_LEVELS + (u.done ? ' · stamped' : '') + ' · ' + '●'.repeat(u.run) + '○'.repeat(TR_UP - u.run);
+  root.append(el('div', {class:'trtop', style:'--c:' + TR_STRANDS[stop.s][1]},
+    el('button', {class:'iconbtn', 'aria-label':'Back to the trail', onclick: () => { trRound = null; trView = 'map'; render(); }}, '◀'),
+    el('div', {class:'trtitle'}, el('b', {}, stop.icon + ' ' + stop.t), el('small', {}, lvTxt)),
+    el('div', {class:'trtime'}, el('div', {class:'trtimebar'}, el('i', {id:'trTime', style:'width:' + (100 * trTimeLeft() / TR_ROUND_MS) + '%'})), el('small', {id:'trTimeLab'}, Math.ceil(trTimeLeft() / 60000) + ' min left'))));
+}
+function trBuild(item, onDone){
+  const {segs, tiles} = item.build; let pos = 0, first = true;
+  const slots = segs.map(() => el('span', {class:'trslot'}, ' '));
+  const box = el('div', {class:'trtiles'});
+  tiles.forEach(tx => { const b = el('button', {class:'trtile'}, tx);
+    b.onclick = () => { if (pos >= segs.length) return;
+      if (tx === segs[pos]){ slots[pos].textContent = tx; slots[pos].classList.add('on'); b.disabled = true; b.classList.add('used'); pos++;
+        if (pos === segs.length){ if (first) addStars(1); onDone(first); } }
+      else { first = false; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 500); onDone(null); } };
+    box.append(b); });
+  return el('div', {class:'trbuild'}, el('div', {class:'trslots'}, ...slots), box);
+}
+function trRoundView(root, lang){
+  const r = trRound, stop = TR_STOPS[r.i], t = trState(lang.id), u = trUnit(t, stop.id);
+  trTop(root, stop, u); trStartTick();
+  const nextStop = () => { const t2 = trState(lang.id), n = Math.min(trOpenIdx(t2), r.i + 1); if (trTimeLeft() <= 0){ r.phase = 'end'; render(); return; } r.i = n; r.phase = 'item'; r.tq = 0; r.tr = 0; trNextItem(); render(); };
+  if (r.phase === 'teach'){
+    root.append(r.teach(), el('div', {class:'row'}, el('button', {class:'big warm', onclick: () => { trGoNext(); render(); }}, 'Got it, try again ▶')));
+    return;
+  }
+  if (r.phase === 'stamp'){
+    const last = r.i + 1 < TR_STOPS.length ? TR_STOPS[r.i + 1] : null;
+    root.append(el('div', {class:'qcard trwin'}, el('div', {class:'trstamp'}, stop.icon), el('h2', {}, stop.t + ' stamped!'),
+      el('p', {class:'sub'}, last ? 'Next stop is open: ' + last.icon + ' ' + last.t : 'You finished the whole trail in ' + lang.name + '!')),
+      el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
+        last ? el('button', {class:'big warm', onclick: nextStop}, 'Next stop ▶') : null));
+    return;
+  }
+  if (r.phase === 'towerEnd'){
+    const pass = r.pass, weak = trWeakest(lang, r.i);
+    root.append(el('div', {class:'qcard' + (pass ? ' trwin' : '')}, el('div', {class:'trstamp'}, pass ? '🗼✨' : '🗼'), el('h2', {}, pass ? stop.t + ' is lit!' : r.tr + ' of ' + TR_TOWER_Q + ' this time'),
+      el('p', {class:'sub'}, pass ? 'Your signal is sending. The next part of the trail is open.' : 'A tower needs ' + TR_TOWER_PASS + ' right on the first try. ' + (weak ? 'Practice ' + weak.t + ', then come back.' : 'Try again soon!'))),
+      el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
+        pass && r.i + 1 < TR_STOPS.length ? el('button', {class:'big warm', onclick: nextStop}, 'Next stop ▶') : el('button', {class:'big warm', onclick: () => { r.tq = 0; r.tr = 0; r.phase = 'item'; trNextItem(); render(); }}, 'Try the tower again')));
+    return;
+  }
+  if (r.phase === 'end'){
+    root.append(el('div', {class:'qcard trwin'}, el('div', {class:'trstamp'}, '⏱️'), el('h2', {}, 'Round done!'),
+      el('div', {class:'trsum'}, el('span', {}, el('b', {}, String(r.items)), ' answers'), el('span', {}, el('b', {}, String(r.right)), ' right first try'),
+        el('span', {}, el('b', {}, String(r.ups)), ' level ups'), el('span', {}, el('b', {}, String(r.stamps.length)), ' stops stamped'))),
+      el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
+        el('button', {class:'big warm', onclick: () => { const i = r.i; trStart(i); render(); }}, 'One more round ▶')));
+    return;
+  }
+  const it = r.item, fb = el('div', {class:'feedback', 'aria-live':'polite'});
+  const go = el('button', {class:'big warm', hidden:''}, 'Next ▶');
+  go.onclick = () => { if (r.phase !== 'teach' && r.phase !== 'stamp') trGoNext(); render(); };
+  const onSolve = first => {
+    if (r.answered) return;
+    trFinish(first);
+    if (it.say) speak(lang, it.say);
+    fb.className = 'feedback ok'; fb.textContent = (first ? '★ ' : 'Got it! ') + it.after + (r.msg ? '  ' + r.msg : '');
+    go.hidden = false;
+    if (r.phase === 'stamp' || r.phase === 'teach'){ go.textContent = r.phase === 'stamp' ? 'Stamp it! ▶' : 'Next ▶'; }
+  };
+  const onMiss = () => { r.first = false; fb.className = 'feedback no'; fb.textContent = 'Not that one. Look again and try another.'; };
+  root.append(it.card);
+  if (it.build) root.append(trBuild(it, f => { if (f === null) onMiss(); else onSolve(f); }));
+  else {
+    const grid = choiceGrid(it.opts.map(o => Object.assign({}, o)), {onRight: f => onSolve(f), onWrong: onMiss});
+    it.opts.forEach((o, i) => { if (o.node){ const b = grid.children[i]; b.querySelector('span').replaceWith(o.node); } });
+    if (it.small5) grid.classList.add('small5');
+    root.append(grid);
+  }
+  root.append(fb, el('div', {class:'row'}, go));
+  if (stop.k === 'tower') root.append(el('p', {class:'sub', style:'text-align:center'}, 'Signal check from ' + it.from.icon + ' ' + it.from.t + ' · ' + r.tr + ' right so far'));
+}
+function renderTrail(root, lang){
+  if (trRound && trRound.lang !== lang.id){ trRound = null; trView = 'map'; }
+  if (trView === 'grown') return trGrown(root, lang);
+  if (trView === 'round' && trRound) return trRoundView(root, lang);
+  trView = 'map'; trMap(root, lang);
 }
 
 function renderLangs(){
