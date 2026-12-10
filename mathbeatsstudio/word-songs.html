@@ -2657,7 +2657,7 @@ function trBuild(item, onDone){
   return el('div', {class:'trbuild'}, el('div', {class:'trslots'}, ...slots), box);
 }
 function trRoundView(root, lang){
-  const r = trRound, stop = TR_STOPS[r.i], t = trState(lang.id), u = trUnit(t, stop.id);
+  const r = trRound, stop = TR_STOPS[r.i], t = trState(lang.id), u = r.mode === 'place' ? null : trUnit(t, stop.id);
   trTop(root, stop, u); if (r.mode !== 'place') trStartTick();
   if (r.phase === 'placeEnd'){
     const at = TR_STOPS[r.place];
