@@ -2494,8 +2494,35 @@ let trRound = null, trTick = null, trView = 'map', trConfirm = false;
 function trStopIdx(id){ return TR_STOPS.findIndex(s => s.id === id); }
 function trTowerPool(i){ let a = i - 1; while (a > 0 && TR_STOPS[a - 1].k !== 'tower') a--; if (TR_STOPS[i].id === 'tower5') a = 0;
   return TR_STOPS.slice(a, i).filter(s => s.k !== 'tower'); }
+/* Starting quiz: one part per trail section (the stops up to and including each Signal Tower).
+   Each part asks up to 4 level-3 questions from that section; 3 right on the first try passes it.
+   The first part a kid does not pass is where their trail starts. It only ever opens stops, never closes them. */
+const TR_PLACE_Q = 4, TR_PLACE_PASS = 3;
+const TR_SECTIONS = (() => { const out = []; let cur = [];
+  TR_STOPS.forEach((s, i) => { if (s.k === 'tower'){ out.push({first: cur.length ? cur[0] : i, stops: cur, tower: i}); cur = []; } else cur.push(i); });
+  return out; })();
+function trPlaceStart(){
+  trRound = {mode:'place', lang: saved.lang, i: 0, sec: 0, sq: 0, sok: 0, start: Date.now(), items: 0, right: 0, ups: 0, stamps: [], phase: 'item', msg: '', tq: 0, tr: 0, passed: 0};
+  trNextItem(); trView = 'round';
+}
+function trPlaceApply(sec){
+  const r = trRound, t = trState(r.lang), last = TR_SECTIONS.length;
+  const at = sec < last ? TR_SECTIONS[sec].first : TR_SECTIONS[last - 1].tower;
+  let n = 0;
+  for (let i = 0; i < at; i++){ const u = trUnit(t, TR_STOPS[i].id); if (!u.done){ u.done = true; u.lv = TR_LEVELS; u.placed = true; n++; } }
+  t.open = Math.max(t.open || 0, at);
+  t.placed = {at, day: new Date().toLocaleDateString()};
+  r.place = at; r.placedN = n; r.passed = sec; r.phase = 'placeEnd';
+  save();
+}
 function trNextItem(){
   const r = trRound, stop = TR_STOPS[r.i], lang = curLang(), t = trState(lang.id);
+  if (r.mode === 'place'){
+    const sec = TR_SECTIONS[r.sec]; let it, g = 0;
+    do { r.i = trPick(sec.stops); const s = TR_STOPS[r.i]; it = TR_MAKE[s.k](lang, TR_LEVELS, s); it.from = s; } while ((it.key === r.lastKey || r.i === r.lastI) && sec.stops.length > 1 && g++ < 8);
+    r.lastKey = it.key; r.lastI = r.i; r.item = it; r.answered = false; r.first = true; r.shownAt = Date.now();
+    return;
+  }
   let it, g = 0;
   do {
     if (stop.k === 'tower'){ const s = trPick(trTowerPool(r.i)); it = TR_MAKE[s.k](lang, TR_LEVELS, s); it.from = s; }
@@ -2507,6 +2534,7 @@ function trStart(i){ trRound = {lang: saved.lang, i, start: Date.now(), items: 0
 function trTimeLeft(){ return trRound ? Math.max(0, TR_ROUND_MS - (Date.now() - trRound.start)) : 0; }
 function trFinish(first){
   const r = trRound, stop = TR_STOPS[r.i], t = trState(r.lang);
+  if (r.mode === 'place'){ r.answered = true; r.items++; r.sq++; if (first){ r.right++; r.sok++; } r.msg = ''; return; }
   r.answered = true; r.items++; t.items++; if (first){ r.right++; t.right++; }
   t.ms += Math.min(60000, Date.now() - r.shownAt);
   r.msg = '';
@@ -2523,6 +2551,11 @@ function trFinish(first){
 }
 function trGoNext(){
   const r = trRound;
+  if (r.mode === 'place'){
+    if (r.sok >= TR_PLACE_PASS){ r.sec++; r.sq = 0; r.sok = 0; if (r.sec >= TR_SECTIONS.length){ trPlaceApply(r.sec); return; } }
+    else if (r.sq - r.sok > TR_PLACE_Q - TR_PLACE_PASS){ trPlaceApply(r.sec); return; }
+    r.phase = 'item'; trNextItem(); return;
+  }
   if (r.phase === 'teach'){ r.phase = 'item'; trNextItem(); return; }
   if (TR_STOPS[r.i].k === 'tower' && r.tq >= TR_TOWER_Q){ r.phase = 'towerEnd'; r.pass = trTowerResult(); return; }
   if (trTimeLeft() <= 0){ r.phase = 'end'; return; }
@@ -2560,7 +2593,9 @@ function trMap(root, lang){
     el('h2', {}, done === TR_STOPS.length ? 'Trail complete in ' + lang.name + '!' : 'Your ' + lang.name + ' trail'),
     el('p', {class:'sub'}, done + ' of ' + TR_STOPS.length + ' stops stamped. A round is 3 minutes. Get 3 right in a row to move up.'),
     el('div', {class:'trprog'}, el('i', {style:'width:' + (100 * done / TR_STOPS.length) + '%'})),
-    el('div', {class:'row'}, el('button', {class:'big warm', onclick: () => { trStart(next); render(); }}, '▶ Start my 3-minute round'))));
+    el('div', {class:'row'}, el('button', {class:'big warm', onclick: () => { trStart(next); render(); }}, '▶ Start my 3-minute round'),
+      !t.placed && done === 0 ? el('button', {class:'big', onclick: () => { trPlaceStart(); render(); }}, '🧭 Find my start') : null),
+    !t.placed && done === 0 ? el('p', {class:'sub'}, 'Already know some ' + lang.name + '? Find my start is a short quiz that skips the stops you know.') : null));
   if (weak) root.append(el('p', {class:'fact'}, 'Good one to practice: ' + weak.icon + ' ' + weak.t + '. Tap it on the trail.'));
   const map = el('ol', {class:'trmap', 'aria-label':'Trail stops'});
   TR_STOPS.forEach((s, i) => {
@@ -2589,12 +2624,20 @@ function trGrown(root, lang){
     el('thead', {}, el('tr', {}, ...['Stop','Level','Answers','Right','Teach me'].map(h => el('th', {}, h)))),
     el('tbody', {}, ...list.map(s => { const u = t.u[s.id]; return el('tr', {}, el('th', {}, s.icon + ' ' + s.t), el('td', {}, u.done ? 'Stamped' : u.lv + ' of ' + TR_LEVELS),
       el('td', {}, String(u.tries)), el('td', {}, Math.round(100 * u.right / u.tries) + '%'), el('td', {}, String(u.help))); })))));
-  root.append(el('p', {class:'fact'}, 'How it works: rounds are 3 minutes. Three right answers in a row move up a level; three in a row at level 3 stamps the stop and opens the next one. Two misses in a row open a Teach me card and step back one level. Signal Towers mix the stops before them: 6 of 8 right lights the tower.'));
+  if (t.placed) root.append(el('p', {class:'fact'}, 'The starting quiz on ' + t.placed.day + ' opened the trail at ' + TR_STOPS[t.placed.at].icon + ' ' + TR_STOPS[t.placed.at].t + '. Stops it skipped show a check without any answers.'));
+  root.append(el('p', {class:'fact'}, 'How it works: rounds are 3 minutes. Three right answers in a row move up a level; three in a row at level 3 stamps the stop and opens the next one. Two misses in a row open a Teach me card and step back one level. Signal Towers mix the stops before them: 6 of 8 right lights the tower. The starting quiz checks one trail section at a time with up to 4 hard questions; 3 right on the first try skips that section. It only opens stops and never takes progress away.'));
   const reset = el('button', {class:'big', onclick: () => { if (!trConfirm){ trConfirm = true; render(); return; } trConfirm = false; if (saved.trail) delete saved.trail[lang.id]; save(); trView = 'map'; render(); }},
     trConfirm ? 'Tap again to clear the ' + lang.name + ' trail' : 'Start the ' + lang.name + ' trail over');
-  root.append(el('div', {class:'row'}, el('button', {class:'big primary', onclick: () => { trConfirm = false; trView = 'map'; render(); }}, '◀ Back to the trail'), reset));
+  root.append(el('div', {class:'row'}, el('button', {class:'big primary', onclick: () => { trConfirm = false; trView = 'map'; render(); }}, '◀ Back to the trail'),
+    el('button', {class:'big', onclick: () => { trConfirm = false; trPlaceStart(); render(); }}, '🧭 Run the starting quiz'), reset));
 }
 function trTop(root, stop, u){
+  if (trRound.mode === 'place'){
+    root.append(el('div', {class:'trtop', style:'--c:var(--sun)'},
+      el('button', {class:'iconbtn', 'aria-label':'Back to the trail', onclick: () => { trRound = null; trView = 'map'; render(); }}, '◀'),
+      el('div', {class:'trtitle'}, el('b', {}, '🧭 Find my start'), el('small', {}, 'Part ' + (trRound.sec + 1) + ' of ' + TR_SECTIONS.length + ' · ' + '●'.repeat(trRound.sok) + '○'.repeat(Math.max(0, TR_PLACE_PASS - trRound.sok))))));
+    return;
+  }
   const lvTxt = stop.k === 'tower' ? 'Question ' + Math.min(trRound.tq + 1, TR_TOWER_Q) + ' of ' + TR_TOWER_Q : 'Level ' + u.lv + ' of ' + TR_LEVELS + (u.done ? ' · stamped' : '') + ' · ' + '●'.repeat(u.run) + '○'.repeat(TR_UP - u.run);
   root.append(el('div', {class:'trtop', style:'--c:' + TR_STRANDS[stop.s][1]},
     el('button', {class:'iconbtn', 'aria-label':'Back to the trail', onclick: () => { trRound = null; trView = 'map'; render(); }}, '◀'),
@@ -2615,7 +2658,18 @@ function trBuild(item, onDone){
 }
 function trRoundView(root, lang){
   const r = trRound, stop = TR_STOPS[r.i], t = trState(lang.id), u = trUnit(t, stop.id);
-  trTop(root, stop, u); trStartTick();
+  trTop(root, stop, u); if (r.mode !== 'place') trStartTick();
+  if (r.phase === 'placeEnd'){
+    const at = TR_STOPS[r.place];
+    root.append(el('div', {class:'qcard trwin'}, el('div', {class:'trstamp'}, '🧭'),
+      el('h2', {}, r.place === 0 ? 'Start at the beginning!' : 'Your trail starts at ' + at.t),
+      el('p', {class:'sub'}, r.place === 0 ? 'Stop 1 is the perfect place to begin. Every stop after it opens as you go.'
+        : 'You already know ' + r.passed + ' of ' + TR_SECTIONS.length + ' parts, so ' + r.place + ' stops are checked off. You can still play any of them.'),
+      el('div', {class:'trsum'}, el('span', {}, el('b', {}, String(r.items)), ' questions'), el('span', {}, el('b', {}, String(r.right)), ' right first try'))),
+      el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
+        el('button', {class:'big warm', onclick: () => { trStart(r.place); render(); }}, '▶ Start at ' + at.icon + ' ' + at.t)));
+    return;
+  }
   const nextStop = () => { const t2 = trState(lang.id), n = Math.min(trOpenIdx(t2), r.i + 1); if (trTimeLeft() <= 0){ r.phase = 'end'; render(); return; } r.i = n; r.phase = 'item'; r.tq = 0; r.tr = 0; trNextItem(); render(); };
   if (r.phase === 'teach'){
     root.append(r.teach(), el('div', {class:'row'}, el('button', {class:'big warm', onclick: () => { trGoNext(); render(); }}, 'Got it, try again ▶')));
@@ -2666,7 +2720,8 @@ function trRoundView(root, lang){
     root.append(grid);
   }
   root.append(fb, el('div', {class:'row'}, go));
-  if (stop.k === 'tower') root.append(el('p', {class:'sub', style:'text-align:center'}, 'Signal check from ' + it.from.icon + ' ' + it.from.t + ' · ' + r.tr + ' right so far'));
+  if (r.mode === 'place') root.append(el('p', {class:'sub', style:'text-align:center'}, 'Checking ' + it.from.icon + ' ' + it.from.t + '. Just do your best, it is fine to guess.'));
+  else if (stop.k === 'tower') root.append(el('p', {class:'sub', style:'text-align:center'}, 'Signal check from ' + it.from.icon + ' ' + it.from.t + ' · ' + r.tr + ' right so far'));
 }
 function renderTrail(root, lang){
   if (trRound && trRound.lang !== lang.id){ trRound = null; trView = 'map'; }
