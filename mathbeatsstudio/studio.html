@@ -576,7 +576,8 @@ var VPAT={
  lead:{oct:3,vol:.38,A:P([0,3,6,8,11,14],[0,2,4,0,2,4])},
  pluck:{oct:3,vol:.45,A:P([0,3,6,10],[0,2,4,2])},
  sticks:{oct:3,vol:.5,A:P([0,4,8,12],[2,0,0,0])},
- bell:{oct:3,vol:.4,A:P([0,2,4,5,7,9,11],[2,0,0,2,0,0,0])}
+ bell:{oct:3,vol:.4,A:P([0,2,4,5,7,9,11],[2,0,0,2,0,0,0])},
+ brk:{oct:2,vol:.6,A:P([0,2,4,6,8,9,10,12,14,15],[0,3,2,3,1,0,3,2,3,1])}
 };
 function mkTrack(eq,voice,o){
  var tr={eq:eq,voice:voice,oct:o.oct,vol:o.vol,mute:false,solo:false,defDeg:0,clips:variants(o.A,o.sp),lvl:0,flash:0,
@@ -752,8 +753,23 @@ function vSticks(tr,t,f,m,deg){var hi=deg>=2,fr=hi?2350:1750,o=ac.createOscillat
  var n=ac.createBufferSource();n.buffer=noise();var bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=fr*1.8;bp.Q.value=4;var ng=ac.createGain();ng.gain.setValueAtTime(.3,t);ng.gain.exponentialRampToValueAtTime(.001,t+.02);n.connect(bp);bp.connect(ng);out(tr,ng,0);n.start(t);n.stop(t+.04);return fr}
 function vIronBell(tr,t,f,m,deg){var hi=deg>=2,fr=hi?880:620,bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=fr*2;bp.Q.value=1.2;var g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.12+.35*m);
  [1,2.76,5.4].forEach(function(r,j){var o=ac.createOscillator();o.type=j?"sine":"square";o.frequency.value=fr*r;var og=ac.createGain();og.gain.value=j?.35/j:.5;o.connect(og);og.connect(bp);o.start(t);o.stop(t+.6)});bp.connect(g);out(tr,g,hi?.3:-.1);return fr}
-var SMV={kick:vKick,clap:vClap,hat:vHat,perc:vPerc,sub:vSub,lead:vLead,pluck:vPluck,sticks:vSticks,bell:vIronBell};
-VOICES.sticks="Wood sticks";VOICES.bell="Iron bell";
+/* Break kit (added Dec 11, 2026): one track plays a whole chopped breakbeat for jungle, drum and bass and breaks.
+   Every sound is built here from noise and tones; no sampled break is used, so nothing needs clearing.
+   Step note: 0 kick, 1 ghost snare, 2 snare, 3 closed hat, 4 ride. Higher notes wrap around. */
+function vBreak(tr,t,f,m,deg){var d=((deg%5)+5)%5;
+ if(d===0){var o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(52,t+.07);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.95,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.16+.12*m);o.connect(g);out(tr,g,0);o.start(t);o.stop(t+.45);
+  var c=ac.createBufferSource();c.buffer=noise();var bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=3200;bp.Q.value=1;var cg=ac.createGain();cg.gain.setValueAtTime(.3,t);cg.gain.exponentialRampToValueAtTime(.001,t+.018);c.connect(bp);bp.connect(cg);out(tr,cg,0);c.start(t);c.stop(t+.04);return 52}
+ if(d===1||d===2){var hard=d===2,n=ac.createBufferSource();n.buffer=noise();var hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=hard?900:1400;var pk=ac.createBiquadFilter();pk.type="peaking";pk.frequency.value=hard?3800:4500;pk.gain.value=5;
+  var ng=ac.createGain(),lv=hard?.75:.22,len=hard?.15+.1*m:.05+.03*m;ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(lv,t+.002);ng.gain.exponentialRampToValueAtTime(.001,t+len);n.connect(hp);hp.connect(pk);pk.connect(ng);out(tr,ng,hard?0:.15);n.start(t);n.stop(t+len+.05);
+  var o2=ac.createOscillator(),og=ac.createGain();o2.type="triangle";o2.frequency.setValueAtTime(hard?240:280,t);o2.frequency.exponentialRampToValueAtTime(hard?175:210,t+.05);og.gain.setValueAtTime(hard?.4:.12,t);og.gain.exponentialRampToValueAtTime(.001,t+(hard?.09:.04));o2.connect(og);out(tr,og,0);o2.start(t);o2.stop(t+.12);return hard?240:280}
+ var open=d===4,h=ac.createBufferSource();h.buffer=noise();var hh=ac.createBiquadFilter();hh.type="highpass";hh.frequency.value=open?5200:7500+m*1500;var hg=ac.createGain();
+ hg.gain.setValueAtTime(0,t);hg.gain.linearRampToValueAtTime(open?.3:.4,t+.002);hg.gain.exponentialRampToValueAtTime(.001,t+(open?.32+.2*m:.035));h.connect(hh);hh.connect(hg);out(tr,hg,open?.25:-.25);h.start(t);h.stop(t+(open?.6:.08));
+ if(open){[1,1.48,2.13].forEach(function(r){var q=ac.createOscillator(),qg=ac.createGain();q.type="square";q.frequency.value=3100*r;qg.gain.setValueAtTime(.025,t);qg.gain.exponentialRampToValueAtTime(.001,t+.4);q.connect(qg);out(tr,qg,.25);q.start(t);q.stop(t+.45)})}
+ return open?5200:8000}
+var SMV={kick:vKick,clap:vClap,hat:vHat,perc:vPerc,sub:vSub,lead:vLead,pluck:vPluck,sticks:vSticks,bell:vIronBell,brk:vBreak};
+VOICES.sticks="Wood sticks";VOICES.bell="Iron bell";VOICES.brk="Break kit";
+VDESC.brk="a whole chopped breakbeat kit on one track for jungle, drum and bass and breaks, built from synth sounds (no sampled break): step note 0 kick, 1 ghost snare, 2 snare, 3 closed hat, 4 ride; the equation sets how long each hit rings";
 VDESC.sticks="dry wooden click like two sticks struck together; step note 2 or higher plays the higher stick";
 VDESC.bell="iron bell or metal clapper: a few out-of-tune partials; step note 2 or higher plays the high bell, the equation sets the ring";
 
@@ -1500,7 +1516,7 @@ function brainNote(tr,i,n,step){
  lit("bs",.2,"relaying the sound up from the ear and locking onto its wave","E",i);
  if(v==="bass"||(v==="eq"&&(e==="kdv"||e==="burg"||e==="gs"))){lit("bg",.32,"feeling the beat the "+nm+" lays down","E",i);lit("sma",.22,"keeping the pulse for the next hit","E",i);if(step%2)lit("cb",.18,"timing a hit that falls between the counts","S",i)}
  if(v==="stars"||v==="guitar"||v==="trom"||v==="lyrics"||v==="dna"||v==="zeta"||v==="chain"||v==="chladni"||(v==="eq"&&(e==="wave"||e==="schr")))lit("pfc",.16,"guessing where the "+nm+" tune goes next","S",i);
- if(v==="kick"||v==="clap"||v==="hat"||v==="perc"||v==="sub"){lit("bg",.3,"feeling the beat the "+nm+" lays down","E",i);lit("sma",.2,"keeping the pulse for the next hit","E",i);lit("motor",.14,"wanting to move with the "+nm,"S",i)}
+ if(v==="kick"||v==="clap"||v==="hat"||v==="perc"||v==="brk"||v==="sub"){lit("bg",.3,"feeling the beat the "+nm+" lays down","E",i);lit("sma",.2,"keeping the pulse for the next hit","E",i);lit("motor",.14,"wanting to move with the "+nm,"S",i)}
  if(v==="lead"||v==="pluck")lit("pfc",.16,"guessing where the "+nm+" tune goes next","S",i);
  if(v==="hum"||(v==="eq"&&(e==="heat"||e==="flow")))lit("nac",.1,"a warm held sound to settle into","S",i);
  if(v==="eq"&&e==="burg")lit("amy",.16,"the buzz as the Burgers wave breaks into a shock","S",i);

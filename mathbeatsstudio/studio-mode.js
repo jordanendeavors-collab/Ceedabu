@@ -56,10 +56,10 @@ var G={
   kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H16],bass:["sub","..0...0...0...0."],lead:["lead","0.2.4.2.0.2.5.4."],map:M(32,16,32,32,16,32,32)},
  psy:{f:"Trance",n:"Psytrance",bpm:142,lo:138,hi:145,tun:MINP,prog:PDRONE,d:"Rolling bass on the three 16ths after each kick, acid reed lead, one clap per bar.",
   kick:[FOUR],clap:["........x......."],hat:["..o...o...o...o.",H16],bass:["sub",".000.000.000.000"],lead:["eq","0..1..2.0..3..2.","burg"],map:M(32,16,32,16,16,32,32)},
- jungle:{f:"Drum and bass",n:"Jungle",bpm:165,lo:160,hi:175,tun:MINP,prog:PONE,d:"Chopped break with ghost snares, heavy reggae-style sub at half speed. Don't use a sampled Amen break for release without clearing it.",
-  kick:["x.........x.x..."],clap:["....o..x.x..o..x"],hat:["x.x.x.x.x.x.x.x.",H16],perc:["...1.....1...1.."],bass:["sub","0.......0...2..."],lead:["pluck","..0.....0..2...."],map:M(32,8,32,16,8,32,16)},
- dnb:{f:"Drum and bass",n:"Drum and bass",bpm:174,lo:160,hi:180,tun:MIN7,prog:PMIN,d:"Fast two-step: kick on 1, snares on 2 and 4, rolling hats, long reese-style bass notes.",
-  kick:["x.........x....."],clap:[SN],hat:["x.x.x.x.x.x.x.x.",H16],bass:["sub","0.......2......."],lead:["lead","0...2...4...2..."],map:M(32,8,32,16,8,32,32)},
+ jungle:{f:"Drum and bass",n:"Jungle",bpm:165,lo:160,hi:175,tun:MINP,prog:PONE,d:"Chopped break with ghost snares, heavy reggae-style sub at half speed. The Break kit track plays the chopped break from synth sounds, so there is no sample to clear. Don't drop in a sampled Amen break for release without clearing it.",
+  kick:["x.........x.x..."],clap:["....o..x.x..o..x"],hat:["x.x.x.x.x.x.x.x.",H16],perc:["...1.....1...1.."],brk:["x.3.o.3.1x3.o.31","x.1.o.x.1.x.o.4."],bass:["sub","0.......0...2..."],lead:["pluck","..0.....0..2...."],map:M(32,8,32,16,8,32,16)},
+ dnb:{f:"Drum and bass",n:"Drum and bass",bpm:174,lo:160,hi:180,tun:MIN7,prog:PMIN,d:"Fast two-step: kick on 1, snares on 2 and 4, rolling hats, long reese-style bass notes. The Break kit track carries the drums in the build and drop.",
+  kick:["x.........x....."],clap:[SN],hat:["x.x.x.x.x.x.x.x.",H16],brk:["x.3.o.3.3.x.o.31","x.3.o.31..x3o.4."],bass:["sub","0.......2......."],lead:["lead","0...2...4...2..."],map:M(32,8,32,16,8,32,32)},
  liquid:{f:"Drum and bass",n:"Liquid drum and bass",bpm:174,lo:170,hi:176,tun:MAJ7,prog:PMAJ,d:"Smooth and melodic: busy soft hats, warm pads, a singing sub.",
   kick:["x.........x....."],clap:[SN],hat:["x.xxx.x.x.xxx.x.",H16],bass:["sub","0.......4.....2."],lead:["eq","0...2...4.2.0...","wave"],map:M(32,16,32,16,16,32,32)},
  dubstep:{f:"Bass music",n:"Dubstep",bpm:140,lo:138,hi:142,tun:MIN7,prog:PONE,d:"Half-time: kick on 1, big snare on 3, growling wobble bass in the drop.",
@@ -79,7 +79,7 @@ var G={
  garage:{f:"UK and breaks",n:"UK garage / 2-step",bpm:132,lo:130,hi:138,tun:MIN7,prog:PMIN,d:"Skippy 2-step kick, shuffled hats, bouncy bass, chopped vocal phrases. Plays with a light swing.",feel:"swing",
   kick:["x.........x....."],clap:[BACK],hat:["x.xx.x.xx.xx.x.x",H8],bass:["sub","0......0..2....."],lead:["pluck","..0..2..0...4..."],map:M(16,8,32,16,8,32,16)},
  breaks:{f:"UK and breaks",n:"Breakbeat",bpm:130,lo:125,hi:135,tun:MINP,prog:PONE,d:"Broken kick pattern instead of four on the floor, reese-style bass, analog pads.",
-  kick:["x.....x...x....."],clap:[SN],hat:["x.x.x.x.x.x.x.x.",H16],bass:["sub","0.....0...2....."],lead:["pluck","0...2.....0.4..."],map:M(16,8,32,16,8,32,16)},
+  kick:["x.....x...x....."],clap:[SN],hat:["x.x.x.x.x.x.x.x.",H16],brk:["x..1o..x..x.o.1.","x.3.o.3x.3x.o.4."],bass:["sub","0.....0...2....."],lead:["pluck","0...2.....0.4..."],map:M(16,8,32,16,8,32,16)},
  moomba:{f:"Downtempo",n:"Moombahton",bpm:108,lo:105,hi:112,tun:MINP,prog:PONE,d:"Reggaeton-style snare pattern at a slow tempo, electro bass, brass stabs.",
   kick:[FOUR],clap:["...o..o....o..o."],hat:["..o...o...o...o.",H8],bass:["sub","0..0..0.0..0..0."],lead:["trom","0.....2...0....."],map:M(16,8,16,16,8,16,8)},
  synthwave:{f:"Downtempo",n:"Synthwave",bpm:100,lo:80,hi:118,tun:MIN7,prog:PMIN,d:"80s feel: big snare on 2 and 4, arpeggiated bass, guitar and string arps. Built as verse and chorus.",
@@ -155,6 +155,7 @@ function setupFor(k){
  add("kick",track("kick","kdv",0,.9,four(g.kick[0],g.kick[1]||g.kick[0])));
  add("clap",track("clap","burg",2,.55,four(g.clap[0],ROLL)));
  add("hat",track("hat","gs",4,.32,four(g.hat[0],g.hat[1]||H16)));
+ if(g.brk)add("break",track("brk","wave",2,.6,four(g.brk[0],g.brk[1]||g.brk[0])));
  if(g.perc)add("perc",track("perc","wave",2,.42,four(g.perc[0],g.perc[1]||g.perc[0])));
  if(g.bass)add("bass",track(g.bass[0],g.bass[2]||"kdv",g.bass[0]==="sub"?0:1,g.bass[0]==="sub"?.7:.55,four(g.bass[1])));
  var lv=g.lead[0]==="lead"?.34:.45;
@@ -167,6 +168,8 @@ function setupFor(k){
   {kick:0,clap:1,hat:1,pad:0,lead:1},
   {kick:0,clap:0,hat:0,perc:0,bass:0,lead:0,pad:0},
   {hat:2,pad:0,lead:1,vocal:0}];
+ /* break genres: the Break kit carries the drums in the build and drop; kick and clap stay on their tracks to switch on if you want them */
+ if(g.brk){want[1]={"break":1,pad:0,lead:1};want[2]={"break":0,hat:0,perc:0,bass:0,lead:0,pad:0}}
  var scenes=want.map(function(w){var row=T.map(function(){return{c:0,on:false}});Object.keys(w).forEach(function(n){if(ix[n]!==undefined)row[ix[n]]={c:w[n],on:true}});return row});
  var song=g.map.map(function(s){return{sc:s[1],len:s[2]}});
  var o={feel:g.feel||"straight",rootHz:55,tun:g.tun,shiftI:0,prog:g.prog.slice(),bpm:g.bpm,bars:8,song:song,songOn:true,scene:0,eightD:false,body:false,tracks:T,scenes:scenes};
