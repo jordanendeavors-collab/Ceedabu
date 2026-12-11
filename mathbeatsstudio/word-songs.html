@@ -622,7 +622,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
 </script>
 <!-- RE-CORE:END -->
 <script>
-/* ===== JetFX: my-own-jet takeoff (offline, no video files) ===== */
+/* ===== JetFX: my-own-jet takeoff and my-own-rocket launch (offline, no video files) ===== */
 (function(){
   'use strict';
   var PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -636,6 +636,22 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     '<path d="M30 74 L18 72 L18 92 L30 88 Z" fill="#3a4a63" stroke="#1d2b45" stroke-width="3" stroke-linejoin="round"/>' +
     '<circle cx="280" cy="78" r="3" fill="#1d2b45"/>' +
     '</svg>');
+  var ROCKET_PH = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="130" height="270" viewBox="0 0 130 270">' +
+    '<path d="M30 168 L6 220 L6 254 L30 226 Z" fill="#e63946" stroke="#1d2b45" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M100 168 L124 220 L124 254 L100 226 Z" fill="#e63946" stroke="#1d2b45" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M42 224 L88 224 L96 262 L34 262 Z" fill="#3a4a63" stroke="#1d2b45" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M65 8 C 92 36, 100 80, 100 130 L 100 226 L 30 226 L 30 130 C 30 80, 38 36, 65 8 Z" fill="#eef2f7" stroke="#1d2b45" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M65 8 C 84 28, 93 52, 96 72 L 34 72 C 37 52, 46 28, 65 8 Z" fill="#e63946" stroke="#1d2b45" stroke-width="5" stroke-linejoin="round"/>' +
+    '<circle cx="65" cy="118" r="19" fill="#7fd0ff" stroke="#1d2b45" stroke-width="5"/>' +
+    '<path d="M55 112 C 58 105, 66 103, 72 106" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' +
+    '<rect x="30" y="178" width="70" height="12" fill="#e63946" stroke="#1d2b45" stroke-width="4"/>' +
+    '</svg>');
+  var KINDS = {
+    jet: {noun:'jet', icon:'✈️', ph: PLACEHOLDER, label:'Takeoff', again:'▶ Fly again', make:'Make your own jet card', mine:'My own jet', ready:'Ready for takeoff!', verb:'flies', winVerb:'takes off', watch:'▶ Watch it take off', sample:'▶ See a sample takeoff', flying:'Your jet is flying!', sampleTitle:'Add your own drawing to fly it!', readyLead:'Your own jet is ready!', lead:'Cleared for takeoff!', defTitle:'Wheels up!', here:'Here is your jet'},
+    rocket: {noun:'rocket', icon:'🚀', ph: ROCKET_PH, label:'Launch', again:'▶ Launch again', make:'Make your own rocket card', mine:'My own rocket', ready:'Ready for launch!', verb:'blasts off', winVerb:'blasts off', watch:'▶ Watch it launch', sample:'▶ See a sample launch', flying:'Your rocket is in space!', sampleTitle:'Add your own drawing to launch it!', readyLead:'Your own rocket is ready!', lead:'Countdown!', defTitle:'Liftoff!', here:'Here is your rocket'}
+  };
+  function K(k){ return KINDS[k] || KINDS.jet; }
 
   var CSS = '.jfx{position:fixed;inset:0;z-index:9999;background:#0b1422;display:grid;grid-template-rows:1fr auto;color:#fff;font-family:var(--display,system-ui,sans-serif)}' +
     '.jfx canvas{width:100%;height:100%;display:block;touch-action:none}' +
@@ -702,8 +718,38 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     return { stop: function(){ try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.15); setTimeout(function(){ try { master.disconnect(); src.stop(); o.stop(); r.stop(); } catch(e){} }, 300); } catch(e){} } };
   }
 
+  /* ---------- Rocket rumble: countdown beeps, ignition, roar (Web Audio) ---------- */
+  function rumble(total){
+    var ctx = actx(); if (!ctx) return null;
+    var t0 = ctx.currentTime + 0.05, sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr * 2, sr), d = buf.getChannelData(0), last = 0;
+    for (var i = 0; i < d.length; i++){ var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = w * 0.35 + last * 3.2; }
+    var master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+    var nodes = [];
+    [0, 0.9, 1.8].forEach(function(at, n){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(0.22, t0 + at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.18);
+      o.connect(g); g.connect(master); o.start(t0 + at); o.stop(t0 + at + 0.25); nodes.push(o); });
+    var ig = 2.7;
+    var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+    var g = ctx.createGain(); g.gain.value = 0;
+    src.connect(lp); lp.connect(g); g.connect(master);
+    lp.frequency.setValueAtTime(220, t0 + ig); lp.frequency.exponentialRampToValueAtTime(1100, t0 + ig + 0.8); lp.frequency.exponentialRampToValueAtTime(700, t0 + 5.2); lp.frequency.exponentialRampToValueAtTime(260, t0 + total);
+    g.gain.setValueAtTime(0.0001, t0 + ig); g.gain.exponentialRampToValueAtTime(0.75, t0 + ig + 0.7); g.gain.setValueAtTime(0.75, t0 + 4.6); g.gain.exponentialRampToValueAtTime(0.0001, t0 + total);
+    var hs = ctx.createBufferSource(); hs.buffer = buf; hs.loop = true; hs.playbackRate.value = 1.7;
+    var hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 2400; hp.Q.value = 0.6;
+    var hg = ctx.createGain(); hg.gain.setValueAtTime(0.0001, t0 + ig); hg.gain.exponentialRampToValueAtTime(0.12, t0 + ig + 0.4); hg.gain.exponentialRampToValueAtTime(0.0001, t0 + 6);
+    hs.connect(hp); hp.connect(hg); hg.connect(master);
+    var r = ctx.createOscillator(), rg = ctx.createGain(); r.type = 'sine'; r.frequency.setValueAtTime(38, t0 + ig); r.frequency.linearRampToValueAtTime(55, t0 + 5);
+    rg.gain.setValueAtTime(0.0001, t0 + ig); rg.gain.exponentialRampToValueAtTime(0.3, t0 + ig + 0.6); rg.gain.exponentialRampToValueAtTime(0.0001, t0 + total - 0.4);
+    r.connect(rg); rg.connect(master);
+    src.start(t0 + ig); hs.start(t0 + ig); r.start(t0 + ig); src.stop(t0 + total + 0.1); hs.stop(t0 + total + 0.1); r.stop(t0 + total + 0.1);
+    nodes.push(src, hs, r);
+    return { stop: function(){ try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.15); setTimeout(function(){ try { master.disconnect(); nodes.forEach(function(n){ try { n.stop(); } catch(e){} }); } catch(e){} }, 300); } catch(e){} } };
+  }
+  function mix(a, b, f){ var p = function(h, i){ return parseInt(h.substr(1 + i * 2, 2), 16); }, o = '#'; for (var i = 0; i < 3; i++){ var v = Math.round(p(a, i) + (p(b, i) - p(a, i)) * f); o += (v < 16 ? '0' : '') + v.toString(16); } return o; }
+
   /* ---------- Takeoff scene ---------- */
-  var DUR = 6.4;
+  var DUR = 6.4, DUR_R = 8.2;
   function ease(t){ return t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t); }
   function easeIn(t){ return t < 0 ? 0 : t > 1 ? 1 : t * t; }
   function seeded(n){ var s = n; return function(){ s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
@@ -711,39 +757,54 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
   function play(opts){
     opts = opts || {}; injectCss();
     if (play.cur) play.cur.close();
+    var kd = K(opts.kind), rocket = kd === KINDS.rocket, dur = rocket ? DUR_R : DUR;
     var prev = document.activeElement;
     var cv = mk('canvas', {'aria-hidden':'true'});
     var cap = mk('div', {'class':'jfxcap', 'aria-live':'polite'});
-    var again = mk('button', {type:'button', text:'▶ Fly again'});
+    var again = mk('button', {type:'button', text: kd.again});
     var done = mk('button', {type:'button', 'class':'go', text:'Done'});
-    var wrap = mk('div', {'class':'jfx', role:'dialog', 'aria-modal':'true', 'aria-label': opts.title || 'Takeoff'}, [mk('div', {style:'position:relative;min-height:0'}, [cv, cap]), mk('div', {'class':'jfxbar'}, [again, done])]);
+    var wrap = mk('div', {'class':'jfx', role:'dialog', 'aria-modal':'true', 'aria-label': opts.title || kd.label}, [mk('div', {style:'position:relative;min-height:0'}, [cv, cap]), mk('div', {'class':'jfxbar'}, [again, done])]);
     document.body.appendChild(wrap);
     var img = new Image(), ready = false, raf = 0, t0 = 0, snd = null, closed = false;
     var rm = reduced(), rand = seeded(7);
     var clouds = []; for (var i = 0; i < 9; i++) clouds.push({x: rand(), y: 0.05 + rand() * 0.42, s: 0.5 + rand() * 0.9, d: 0.25 + rand() * 0.75});
     var puffs = [], lastT = 0, scrollAcc = 0;
+    var stars = [], rclouds = [], smoke = [];
+    for (i = 0; i < 140; i++) stars.push({x: rand(), y: rand(), d: 0.3 + rand() * 0.7, r: 0.6 + rand() * 1.5, p: rand() * 6.28});
+    for (i = 0; i < 7; i++) rclouds.push({x: rand(), a: 0.55 + i * 0.32 + rand() * 0.2, s: 0.7 + rand() * 0.8});
     var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1;
     if (!ctx){ wrap.remove(); return {close: function(){}}; }
     function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); var r = cv.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     function close(){ if (closed) return; closed = true; play.cur = null; cancelAnimationFrame(raf); if (snd) snd.stop(); window.removeEventListener('resize', size); document.removeEventListener('keydown', onKey); wrap.remove(); try { prev && prev.focus && prev.focus(); } catch(e){} if (opts.onClose) opts.onClose(); }
     function onKey(e){ if (e.key === 'Escape'){ e.preventDefault(); close(); } else if (e.key === 'Tab'){ var f = [again, done], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } }
-    function start(){ puffs = []; lastT = 0; scrollAcc = 0; t0 = performance.now(); if (snd) snd.stop(); snd = (opts.sound !== false && !rm) ? roar(DUR) : null; cap.innerHTML = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    function start(){ puffs = []; lastT = 0; scrollAcc = 0; t0 = performance.now(); if (snd) snd.stop(); smoke = []; snd = (opts.sound !== false && !rm) ? (rocket ? rumble(DUR_R) : roar(DUR)) : null; cap.innerHTML = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
     again.addEventListener('click', start); done.addEventListener('click', close);
     document.addEventListener('keydown', onKey); window.addEventListener('resize', size);
-    img.onload = function(){ ready = true; }; img.onerror = function(){ if (img.src !== PLACEHOLDER) img.src = PLACEHOLDER; };
-    img.src = opts.img || PLACEHOLDER;
+    img.onload = function(){ ready = true; }; img.onerror = function(){ if (img.src !== kd.ph) img.src = kd.ph; };
+    img.src = opts.img || kd.ph;
     size(); done.focus(); start();
 
     function setCap(main, sub){ var want = main + '|' + (sub || ''); if (cap.getAttribute('data-k') === want) return; cap.setAttribute('data-k', want); cap.textContent = main; if (sub){ var s = document.createElement('small'); s.textContent = sub; cap.appendChild(s); } }
 
     function frame(now){
-      var t = rm ? 4.6 : (now - t0) / 1000;
-      draw(t);
-      if (t < 0.9) setCap(opts.lead || 'Cleared for takeoff!');
-      else if (t < 3.1) setCap('Full power!');
-      else if (t < 4.4) setCap('Wheels up! 🛫');
-      else setCap(opts.title || 'Your jet is flying!', opts.sub || '');
-      if (!rm && t < DUR + 0.2) raf = requestAnimationFrame(frame);
+      var t = rm ? (rocket ? 6.6 : 4.6) : (now - t0) / 1000;
+      if (rocket){
+        drawRocket(t);
+        if (t < 0.9) setCap('3', opts.lead || kd.lead);
+        else if (t < 1.8) setCap('2', opts.lead || kd.lead);
+        else if (t < 2.7) setCap('1', opts.lead || kd.lead);
+        else if (t < 3.3) setCap('Ignition! 🔥');
+        else if (t < 4.8) setCap('Liftoff! 🚀');
+        else if (t < 6.3) setCap('Into space! ✨');
+        else setCap(opts.title || kd.flying, opts.sub || '');
+      } else {
+        draw(t);
+        if (t < 0.9) setCap(opts.lead || kd.lead);
+        else if (t < 3.1) setCap('Full power!');
+        else if (t < 4.4) setCap('Wheels up! 🛫');
+        else setCap(opts.title || kd.flying, opts.sub || '');
+      }
+      if (!rm && t < dur + 0.2) raf = requestAnimationFrame(frame);
     }
 
     function draw(t){
@@ -829,6 +890,89 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
         for (k = 0; k < 7; k++){ var ly = horizon * 0.3 + r2() * (H * 0.55), lx = r2() * W; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - 60 - r2() * 80, ly); ctx.stroke(); } }
       ctx.restore();
     }
+
+    function drawRocket(t){
+      var groundY = H * 0.86, lift0 = 3.2;
+      var alt = t < lift0 ? 0 : 0.5 * H * 0.75 * (t - lift0) * (t - lift0);
+      var sp = Math.min(1, alt / (H * 3.5));
+      var away = ease((t - 5.6) / 2.2);
+      var cam = Math.max(0, alt - H * 0.3) - away * H * 0.22; if (cam < 0) cam = 0;
+      var dt = Math.max(0, Math.min(0.05, t - lastT)); lastT = t; var st = dt * 60;
+      var shake = (!rm && t > 2.75 && t < 4.6) ? (1 - Math.abs(t - 3.4) / 1.2) * 5 : 0;
+      ctx.save();
+      if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      // sky: dusk to deep space
+      var sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, mix('#3d6fc4', '#02030a', sp)); sky.addColorStop(0.65, mix('#8fb4e8', '#070b1f', sp)); sky.addColorStop(1, mix('#ffc59a', '#0d1838', sp));
+      ctx.fillStyle = sky; ctx.fillRect(-10, -10, W + 20, H + 20);
+      // stars
+      var sa = 0.12 + sp * 0.88;
+      stars.forEach(function(s){ var y = ((s.y * H + cam * 0.06 * s.d) % H + H) % H; ctx.fillStyle = 'rgba(255,255,255,' + (sa * (0.55 + 0.45 * Math.sin(t * 3 + s.p))) + ')'; ctx.beginPath(); ctx.arc(s.x * W, y, s.r, 0, 6.29); ctx.fill(); });
+      // planet edge once high up
+      var pe = ease((sp - 0.55) / 0.45);
+      if (pe > 0){ var R = Math.max(W, H) * 1.7, cy = H + R - pe * H * 0.2, pg = ctx.createRadialGradient(W * 0.35, cy - R * 0.9, R * 0.2, W / 2, cy, R);
+        pg.addColorStop(0, '#5fb0ff'); pg.addColorStop(0.7, '#2867c9'); pg.addColorStop(1, '#173c86');
+        ctx.fillStyle = 'rgba(140,200,255,' + (0.35 * pe) + ')'; ctx.beginPath(); ctx.arc(W / 2, cy, R + 10, 0, 6.29); ctx.fill();
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(W / 2, cy, R, 0, 6.29); ctx.fill();
+        ctx.fillStyle = 'rgba(95,190,110,.55)'; ctx.beginPath(); ctx.ellipse(W * 0.3, cy - R + 26, W * 0.18, 12, -0.05, 0, 6.29); ctx.ellipse(W * 0.78, cy - R + 18, W * 0.12, 8, 0.05, 0, 6.29); ctx.fill(); }
+      // clouds the rocket passes
+      rclouds.forEach(function(c){ var y = groundY - c.a * H + cam, x = c.x * W; if (y < -80 || y > H + 80) return;
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.8 * (1 - sp)) + ')'; var r = 26 * c.s;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.arc(x + r * 1.1, y + r * 0.2, r * 0.85, 0, 6.29); ctx.arc(x - r * 1.1, y + r * 0.25, r * 0.75, 0, 6.29); ctx.arc(x + r * 0.2, y - r * 0.5, r * 0.8, 0, 6.29); ctx.fill(); });
+      // ground, hills, pad
+      var gy = groundY + cam;
+      if (gy < H + 200){
+        ctx.fillStyle = '#6a7ea8'; ctx.beginPath(); ctx.moveTo(-10, gy);
+        for (var x = -10; x <= W + 10; x += 12) ctx.lineTo(x, gy - 26 - 20 * Math.sin(x / 70) - 10 * Math.sin(x / 29));
+        ctx.lineTo(W + 10, gy); ctx.fill();
+        ctx.fillStyle = '#c9a77a'; ctx.fillRect(-10, gy, W + 20, H);
+        ctx.fillStyle = '#9aa3b2'; ctx.fillRect(W / 2 - 90, gy - 14, 180, 14);
+        ctx.fillStyle = '#5c6575'; ctx.fillRect(W / 2 - 90, gy - 4, 180, 4);
+      }
+      // rocket size
+      var iw = ready ? img.naturalWidth : 130, ih = ready ? img.naturalHeight : 270;
+      var rh = Math.min(H * 0.46, 320), rw = rh * iw / ih, mw = Math.min(W * 0.42, 260);
+      if (rw > mw){ rw = mw; rh = rw * ih / iw; }
+      var rs = 1 - 0.72 * away; rw *= rs; rh *= rs;
+      var wob = (!rm && t > lift0 && t < 4.6) ? Math.sin(t * 40) * 1.2 : 0;
+      var rx = W / 2 + wob, bottom = gy - 14 - alt;
+      // launch tower and service arm
+      if (gy < H + 400){
+        var th = Math.min(H * 0.46, 320) * 1.15, tx = W / 2 - Math.min(W * 0.42, 260) * 0.5 - 46, ty = gy - 14 - th;
+        ctx.strokeStyle = '#d64545'; ctx.lineWidth = 3; ctx.strokeRect(tx, ty, 26, th);
+        ctx.lineWidth = 2; for (var yy = ty; yy < gy - 30; yy += 26){ ctx.beginPath(); ctx.moveTo(tx, yy); ctx.lineTo(tx + 26, yy + 26); ctx.moveTo(tx + 26, yy); ctx.lineTo(tx, yy + 26); ctx.stroke(); }
+        ctx.fillStyle = (Math.floor(t * 2) % 2) ? '#ff4d4d' : '#7a1f1f'; ctx.beginPath(); ctx.arc(tx + 13, ty - 6, 5, 0, 6.29); ctx.fill();
+        var swing = ease((t - 2.0) / 0.8) * 1.2, ay = ty + th * 0.3;
+        ctx.save(); ctx.translate(tx + 26, ay); ctx.rotate(-swing); ctx.fillStyle = '#9aa3b2'; ctx.fillRect(0, -4, Math.max(10, rx - rw / 2 - tx - 26), 8); ctx.restore();
+      }
+      // venting before ignition, smoke and exhaust after
+      if (!rm){
+        if (t < 2.7 && Math.random() < 0.4) smoke.push({x: rx + (Math.random() < 0.5 ? -1 : 1) * rw * 0.4, w: alt + rh * 0.3, vx: (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random()), vw: 0.4, r: 3, a: 0.45, g: 245, gr: 0.18, fd: 0.95});
+        if (t >= 2.7 && t < dur){
+          var power = Math.min(1, (t - 2.7) / 0.5);
+          for (var k = 0; k < 3; k++) smoke.push({x: rx + (Math.random() - 0.5) * rw * 0.3, w: alt - rh * 0.05, vx: (Math.random() - 0.5) * 1.5, vw: -1 - Math.random() * 2, r: 6 + Math.random() * 6, a: 0.75 * power, g: 200 + Math.floor(Math.random() * 50)});
+          if (alt < H * 0.35) for (k = 0; k < 3; k++){ var dir = Math.random() < 0.5 ? -1 : 1; smoke.push({x: rx + dir * rw * 0.2, w: 4 + Math.random() * 10, vx: dir * (3 + Math.random() * 6), vw: 0.2 + Math.random() * 0.5, r: 10 + Math.random() * 10, a: 0.85 * power, g: 215 + Math.floor(Math.random() * 35)}); }
+        }
+        if (smoke.length > 320) smoke.splice(0, smoke.length - 320);
+      }
+      smoke.forEach(function(p){ p.x += p.vx * st; p.w += p.vw * st; p.vx *= Math.pow(0.985, st); p.r += (p.gr || 0.45) * st; p.a *= Math.pow(p.fd || 0.986, st);
+        var y = gy - p.w; if (y < -p.r || y > H + p.r) return; ctx.fillStyle = 'rgba(' + p.g + ',' + p.g + ',' + p.g + ',' + (p.a * (1 - sp * 0.6)) + ')'; ctx.beginPath(); ctx.arc(p.x, y, p.r * rs, 0, 6.29); ctx.fill(); });
+      // flame
+      if (t >= 2.7){
+        var fp = Math.min(1, (t - 2.7) / 0.5), fl = rh * (0.3 + 0.35 * fp) * (0.85 + Math.random() * 0.3), fw = rw * 0.34;
+        var fg = ctx.createLinearGradient(0, bottom - 4, 0, bottom + fl);
+        fg.addColorStop(0, 'rgba(255,255,240,1)'); fg.addColorStop(0.2, 'rgba(255,224,102,.95)'); fg.addColorStop(0.6, 'rgba(255,128,32,.75)'); fg.addColorStop(1, 'rgba(255,80,20,0)');
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(rx - fw / 2, bottom - 4); ctx.quadraticCurveTo(rx - fw * 0.4, bottom + fl * 0.6, rx, bottom + fl); ctx.quadraticCurveTo(rx + fw * 0.4, bottom + fl * 0.6, rx + fw / 2, bottom - 4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.7)'; for (k = 1; k <= 3; k++){ ctx.beginPath(); ctx.arc(rx, bottom + fl * 0.18 * k, fw * (0.28 - k * 0.06), 0, 6.29); ctx.fill(); }
+        var glow = ctx.createRadialGradient(rx, bottom + fl * 0.3, 2, rx, bottom + fl * 0.3, fl); glow.addColorStop(0, 'rgba(255,190,90,' + (0.35 * fp) + ')'); glow.addColorStop(1, 'rgba(255,190,90,0)');
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(rx, bottom + fl * 0.3, fl, 0, 6.29); ctx.fill();
+      }
+      if (ready) ctx.drawImage(img, rx - rw / 2, bottom - rh, rw, rh);
+      // speed streaks while climbing through the air
+      if (alt > H * 0.3 && sp < 0.9){ ctx.strokeStyle = 'rgba(255,255,255,' + (0.5 * (1 - sp)) + ')'; ctx.lineWidth = 2; var r2 = seeded(Math.floor(t * 14));
+        for (k = 0; k < 8; k++){ var lx = r2() * W, ly = r2() * H; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 50 + r2() * 70); ctx.stroke(); } }
+      ctx.restore();
+    }
     play.cur = { close: close };
     return play.cur;
   }
@@ -840,12 +984,14 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     im.onerror = function(){ URL.revokeObjectURL(url); cb(null); };
     im.src = url;
   }
-  function processImg(im, cut, flip){
+  function processImg(im, cut, flip, rot){
+    rot = ((rot || 0) % 360 + 360) % 360;
     var max = 640, sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
-    var w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
+    var iw = Math.max(1, Math.round(im.naturalWidth * sc)), ih = Math.max(1, Math.round(im.naturalHeight * sc));
+    var side = rot === 90 || rot === 270, w = side ? ih : iw, h = side ? iw : ih;
     var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d');
-    if (flip){ x.translate(w, 0); x.scale(-1, 1); }
-    x.drawImage(im, 0, 0, w, h); x.setTransform(1, 0, 0, 1, 0, 0);
+    x.translate(w / 2, h / 2); if (rot) x.rotate(rot * Math.PI / 180); if (flip) x.scale(-1, 1);
+    x.drawImage(im, -iw / 2, -ih / 2, iw, ih); x.setTransform(1, 0, 0, 1, 0, 0);
     var minX = 0, minY = 0, maxX = w - 1, maxY = h - 1;
     if (cut){
       var d = x.getImageData(0, 0, w, h), p = d.data, rs = [], gs = [], bs = [], i, j;
@@ -860,7 +1006,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
         p[o + 3] = a; if (a > 40){ kept++; if (i < minX) minX = i; if (i > maxX) maxX = i; if (j < minY) minY = j; if (j > maxY) maxY = j; }
       }
       var share = kept / (w * h);
-      if (share < 0.01 || share > 0.92 || maxX < 0){ return processImg(im, false, flip); }
+      if (share < 0.01 || share > 0.92 || maxX < 0){ return processImg(im, false, flip, rot); }
       x.putImageData(d, 0, 0);
       var pad = 6; minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad); maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
     }
@@ -877,19 +1023,21 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
       var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
       loadFile(f, function(im){
         if (!im){ alert('That picture would not open. Try a photo or a PNG or JPG file.'); return; }
-        var cut = true, flip = false, prev = document.activeElement;
-        var pic = mk('img', {'class':'prev', alt:'Your jet drawing'});
+        var kd = K(opts.kind), rocket = kd === KINDS.rocket;
+        var cut = true, flip = false, rot = 0, prev = document.activeElement;
+        var pic = mk('img', {'class':'prev', alt:'Your ' + kd.noun + ' drawing'});
         var cb1 = mk('input', {type:'checkbox'}); cb1.checked = true;
         var cb2 = mk('input', {type:'checkbox'});
-        function redo(){ pic.src = processImg(im, cut, flip); }
+        function redo(){ pic.src = processImg(im, cut, flip, rot); }
         cb1.addEventListener('change', function(){ cut = cb1.checked; redo(); });
         cb2.addEventListener('change', function(){ flip = cb2.checked; redo(); });
         var save = mk('button', {type:'button', 'class':'go', text:'Add to my ' + (opts.box || 'Hangar')});
         var cancel = mk('button', {type:'button', text:'Cancel'});
-        var box = mk('div', {'class':'jfxed', role:'dialog', 'aria-modal':'true', 'aria-label':'Add a jet drawing'}, [mk('div', {'class':'box'}, [
-          mk('h2', {text:'Here is your jet'}), pic,
+        var turn = mk('button', {type:'button', text:'↻ Turn it'}); turn.addEventListener('click', function(){ rot = (rot + 90) % 360; redo(); });
+        var box = mk('div', {'class':'jfxed', role:'dialog', 'aria-modal':'true', 'aria-label':'Add a ' + kd.noun + ' drawing'}, [mk('div', {'class':'box'}, [
+          mk('h2', {text: kd.here}), pic,
           mk('label', {}, [cb1, document.createTextNode('Cut out the paper')]),
-          mk('label', {}, [cb2, document.createTextNode('Flip it so the nose points right ➡️')]),
+          rocket ? mk('div', {'class':'row'}, [turn, mk('p', {text:'Turn it until the nose points up ⬆️'})]) : mk('label', {}, [cb2, document.createTextNode('Flip it so the nose points right ➡️')]),
           mk('p', {text:'The picture stays on this device. It is not sent anywhere.'}),
           mk('div', {'class':'row'}, [cancel, save])])]);
         function shut(){ box.remove(); try { prev && prev.focus && prev.focus(); } catch(e){} }
@@ -905,15 +1053,15 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
 
   /* ---------- Hangar card + win hook ---------- */
   function card(o){
-    injectCss(); var s = o.store.get(), has = !!s.img, open = has && s.unlocked;
-    var im = mk('img', {src: has ? s.img : PLACEHOLDER, alt: has ? 'My own jet drawing' : 'Sample jet'});
-    var title = mk('b', {text: open ? '✈️ My own jet' : has ? '🔒 My own jet' : '✈️ Make your own jet card'});
-    var msg = mk('p', {text: open ? 'Ready for takeoff! It flies every time you ' + o.bigWin + '.' : has ? 'Your jet is waiting in the ' + o.box + '. ' + o.unlockText : 'Grown-ups: take a photo of a jet drawing. It becomes a card that takes off when you win. The photo stays on this device.'});
+    injectCss(); var kd = K(o.kind), s = o.store.get(), has = !!s.img, open = has && s.unlocked;
+    var im = mk('img', {src: has ? s.img : kd.ph, alt: has ? 'My own ' + kd.noun + ' drawing' : 'Sample ' + kd.noun});
+    var title = mk('b', {text: open ? kd.icon + ' ' + kd.mine : has ? '🔒 ' + kd.mine : kd.icon + ' ' + kd.make});
+    var msg = mk('p', {text: open ? kd.ready + ' It ' + kd.verb + ' every time you ' + o.bigWin + '.' : has ? 'Your ' + kd.noun + ' is waiting in the ' + o.box + '. ' + o.unlockText : 'Grown-ups: take a photo of a ' + kd.noun + ' drawing. It becomes a card that ' + kd.winVerb + ' when you win. The photo stays on this device.'});
     var row = mk('div', {'class':'row'});
     function btn(txt, fn, go){ var b = mk('button', {type:'button', text: txt}); if (go) b.className = 'go'; b.addEventListener('click', fn); row.appendChild(b); }
-    var add = function(){ addDrawing({box: o.box, onSave: function(src){ var n = o.store.get(); n.img = src; n.unlocked = false; n.at = Date.now(); if (!o.store.set(n)) alert('This device is out of room for pictures. Try a smaller photo.'); o.onChange && o.onChange(); }}); };
-    if (open) btn('▶ Watch it take off', function(){ play({img: s.img, sound: o.sound ? o.sound() : true, title: 'Your jet is flying!'}); }, true);
-    if (!has){ btn('📷 Add a drawing', add, true); btn('▶ See a sample takeoff', function(){ play({sound: o.sound ? o.sound() : true, title: 'Add your own drawing to fly it!'}); }); }
+    var add = function(){ addDrawing({kind: o.kind, box: o.box, onSave: function(src){ var n = o.store.get(); n.img = src; n.unlocked = false; n.at = Date.now(); if (!o.store.set(n)) alert('This device is out of room for pictures. Try a smaller photo.'); o.onChange && o.onChange(); }}); };
+    if (open) btn(kd.watch, function(){ play({kind: o.kind, img: s.img, sound: o.sound ? o.sound() : true, title: kd.flying}); }, true);
+    if (!has){ btn('📷 Add a drawing', add, true); btn(kd.sample, function(){ play({kind: o.kind, sound: o.sound ? o.sound() : true, title: kd.sampleTitle}); }); }
     else { btn('Change drawing', add); btn('Remove', function(){ if (confirm('Take this drawing out of the ' + o.box + '?')){ o.store.set({}); o.onChange && o.onChange(); } }); }
     return mk('div', {'class':'myjet' + (has && !open ? ' lock' : '')}, [im, title, msg, row]);
   }
@@ -921,10 +1069,11 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     var s = o.store.get(), unlock = !!(s.img && !s.unlocked);
     if (unlock){ s.unlocked = true; o.store.set(s); }
     if (!unlock && !o.force) return false;
-    setTimeout(function(){ play({img: s.img || null, sound: o.sound !== false, lead: unlock ? 'Your own jet is ready!' : 'Cleared for takeoff!', title: unlock ? 'Your jet is flying!' : (o.title || 'Wheels up!'), sub: unlock ? 'It is in your ' + o.box + ' now.' : (o.sub || '')}); }, o.delay == null ? 300 : o.delay);
+    var kd = K(o.kind);
+    setTimeout(function(){ play({kind: o.kind, img: s.img || null, sound: o.sound !== false, lead: unlock ? kd.readyLead : kd.lead, title: unlock ? kd.flying : (o.title || kd.defTitle), sub: unlock ? 'It is in your ' + o.box + ' now.' : (o.sub || '')}); }, o.delay == null ? 300 : o.delay);
     return unlock ? 'unlock' : 'fly';
   }
-  window.JetFX = { play: play, addDrawing: addDrawing, store: store, placeholder: PLACEHOLDER, injectCss: injectCss, card: card, onWin: onWin, _process: processImg };
+  window.JetFX = { play: play, addDrawing: addDrawing, store: store, placeholder: PLACEHOLDER, rocketPlaceholder: ROCKET_PH, kinds: KINDS, injectCss: injectCss, card: card, onWin: onWin, _process: processImg };
 })();
 </script>
 <script>
@@ -2754,6 +2903,8 @@ const TR_THEMES = {
 const trTheme = () => (saved.theme && TR_THEMES[saved.theme]) || null;
 const MYJET = JetFX.store('wordPassport.myJet');
 const trFly = () => JetFX.play({img: MYJET.get().img || null, title: 'Your jet is flying!'});
+const MYROCKET = JetFX.store('wordPassport.myRocket');
+const trLaunch = () => JetFX.play({kind: 'rocket', img: MYROCKET.get().img || null, title: 'Your rocket is in space!'});
 Object.values(TR_THEMES).forEach(T => { T.words = T.words.map(([en, type, pic, h]) => ({en, pic, h: h || '', ix: LEX_EN.findIndex(e => e[0] === en && e[1] === type)})).filter(x => x.ix >= 0); });
 function trThemeWords(lang){ const T = trTheme(); if (!T) return [];
   const seen = new Set(); return T.words.map(x => ({en: x.en, pic: x.pic, ix: x.ix, h: x.h, w: lexWord(lang, x.ix)})).filter(x => x.w && x.w.w && !seen.has(x.w.w) && seen.add(x.w.w)); }
@@ -3004,7 +3155,7 @@ function trFinish(first){
   if (u.run >= TR_UP){
     u.run = 0;
     if (u.lv < TR_LEVELS){ u.lv++; r.ups++; r.msg = 'Level up! Now level ' + u.lv + ' of ' + TR_LEVELS + '.'; addStars(1); }
-    else if (!u.done){ u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); r.phase = 'stamp'; addStars(2); trAwardCard(r); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar'}); }
+    else if (!u.done){ u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); r.phase = 'stamp'; addStars(2); trAwardCard(r); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar'}); else if (saved.theme === 'space') r.jet = JetFX.onWin({kind: 'rocket', store: MYROCKET, box: 'Star Log'}); }
   }
   if (u.miss >= TR_HELP){ u.miss = 0; u.help++; if (u.lv > 1){ u.lv--; } r.phase = 'teach'; r.teach = r.item.teach; }
   save();
@@ -3024,7 +3175,7 @@ function trGoNext(){
 function trTowerResult(){
   const r = trRound, t = trState(r.lang), pass = r.tr >= TR_TOWER_PASS, stop = TR_STOPS[r.i];
   r.rank = '';
-  if (pass && !trUnit(t, stop.id).done){ const u = trUnit(t, stop.id); u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); addStars(3); const T = trTheme(); if (T) r.rank = trRank(T, t); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); }
+  if (pass && !trUnit(t, stop.id).done){ const u = trUnit(t, stop.id); u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); addStars(3); const T = trTheme(); if (T) r.rank = trRank(T, t); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); else if (saved.theme === 'space') r.jet = JetFX.onWin({kind: 'rocket', store: MYROCKET, box: 'Star Log', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); }
   if (!pass){ const u = trUnit(t, stop.id); u.help++; }
   save(); return pass;
 }
@@ -3065,6 +3216,7 @@ function trMap(root, lang){
   if (weak) root.append(el('p', {class:'fact'}, 'Good one to practice: ' + weak.icon + ' ' + weak.t + '. Tap it on the trail.'));
   if (T){ const got = trCardsGot(saved.theme);
     if (saved.theme === 'jets') root.append(JetFX.card({store: MYJET, box: 'Hangar', bigWin: 'light a Signal Tower', unlockText: 'Earn your next stamp to fly it!', onChange: render}));
+    if (saved.theme === 'space') root.append(JetFX.card({kind: 'rocket', store: MYROCKET, box: 'Star Log', bigWin: 'light a Signal Tower', unlockText: 'Earn your next stamp to launch it!', onChange: render}));
     root.append(el('details', {class:'thbox'}, el('summary', {}, T.boxIcon + ' My ' + T.box + ': ' + got + ' of ' + T.cards.length + ' cards'),
       el('p', {class:'sub'}, 'Every new stamp in any language adds a card. Light a Signal Tower to move up a rank: ' + T.ranks.join(', ') + '.'),
       el('div', {class:'thgrid'}, ...T.cards.map((c, i) => i < got ? trCardEl(c) : el('div', {class:'thcard lock'}, el('div', {class:'pic', 'aria-hidden':'true'}, '❔'), el('b', {}, 'Card ' + (i + 1)), el('p', {}, 'Earn a stamp to unlock'))))));
@@ -3153,9 +3305,10 @@ function trRoundView(root, lang){
       el('p', {class:'sub'}, last ? 'Next stop is open: ' + last.icon + ' ' + last.t : 'You finished the whole trail in ' + lang.name + '!'),
       r.card && trTheme() ? el('p', {class:'thlab'}, r.cardNew ? 'New card for your ' + trTheme().box + '!' : 'From your ' + trTheme().box) : null,
       r.card && trTheme() ? trCardEl(r.card, 'new') : null,
-      r.jet === 'unlock' ? el('p', {class:'thrank'}, '✈️ Your own jet just joined your Hangar!') : null),
+      r.jet === 'unlock' ? el('p', {class:'thrank'}, saved.theme === 'space' ? '🚀 Your own rocket just joined your Star Log!' : '✈️ Your own jet just joined your Hangar!') : null),
       el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
         saved.theme === 'jets' ? el('button', {class:'big', onclick: trFly}, '✈️ Fly my jet') : null,
+        saved.theme === 'space' ? el('button', {class:'big', onclick: trLaunch}, '🚀 Launch my rocket') : null,
         last ? el('button', {class:'big warm', onclick: nextStop}, 'Next stop ▶') : null));
     return;
   }
@@ -3166,6 +3319,7 @@ function trRoundView(root, lang){
       pass && r.rank ? el('p', {class:'thrank'}, trTheme().icon + ' New rank: ' + r.rank + '!') : null),
       el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
         pass && saved.theme === 'jets' ? el('button', {class:'big', onclick: trFly}, '✈️ Fly it again') : null,
+        pass && saved.theme === 'space' ? el('button', {class:'big', onclick: trLaunch}, '🚀 Launch it again') : null,
         pass && r.i + 1 < TR_STOPS.length ? el('button', {class:'big warm', onclick: nextStop}, 'Next stop ▶') : el('button', {class:'big warm', onclick: () => { r.tq = 0; r.tr = 0; r.phase = 'item'; trNextItem(); render(); }}, 'Try the tower again')));
     return;
   }
