@@ -622,7 +622,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
 </script>
 <!-- RE-CORE:END -->
 <script>
-/* ===== JetFX: my-own-jet takeoff and my-own-rocket launch (offline, no video files) ===== */
+/* ===== JetFX: my-own-jet takeoff, my-own-rocket launch and my-own-submarine dive (offline, no video files) ===== */
 (function(){
   'use strict';
   var PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -647,9 +647,22 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     '<path d="M55 112 C 58 105, 66 103, 72 106" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' +
     '<rect x="30" y="178" width="70" height="12" fill="#e63946" stroke="#1d2b45" stroke-width="4"/>' +
     '</svg>');
+  var SUB_PH = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="150" viewBox="0 0 320 150">' +
+    '<path d="M150 58 L150 30 C 150 22, 156 18, 164 18 L 206 18 C 214 18, 220 22, 220 30 L 220 58 Z" fill="#f2b632" stroke="#1d2b45" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M196 18 L196 4 L 214 4" fill="none" stroke="#1d2b45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M40 96 C 40 66, 80 56, 160 56 L 240 56 C 286 56, 306 76, 306 96 C 306 116, 286 136, 240 136 L 80 136 C 54 136, 40 120, 40 96 Z" fill="#ffc53d" stroke="#1d2b45" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M40 96 L 14 74 L 14 118 Z" fill="#e85d3f" stroke="#1d2b45" stroke-width="5" stroke-linejoin="round"/>' +
+    '<circle cx="150" cy="96" r="15" fill="#7fd0ff" stroke="#1d2b45" stroke-width="5"/>' +
+    '<circle cx="196" cy="96" r="15" fill="#7fd0ff" stroke="#1d2b45" stroke-width="5"/>' +
+    '<circle cx="242" cy="96" r="15" fill="#7fd0ff" stroke="#1d2b45" stroke-width="5"/>' +
+    '<path d="M143 90 C 146 86, 152 85, 156 87 M189 90 C 192 86, 198 85, 202 87 M235 90 C 238 86, 244 85, 248 87" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M70 126 L 60 146 L 96 146 L 100 134" fill="#e85d3f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/>' +
+    '</svg>');
   var KINDS = {
     jet: {noun:'jet', icon:'✈️', ph: PLACEHOLDER, label:'Takeoff', again:'▶ Fly again', make:'Make your own jet card', mine:'My own jet', ready:'Ready for takeoff!', verb:'flies', winVerb:'takes off', watch:'▶ Watch it take off', sample:'▶ See a sample takeoff', flying:'Your jet is flying!', sampleTitle:'Add your own drawing to fly it!', readyLead:'Your own jet is ready!', lead:'Cleared for takeoff!', defTitle:'Wheels up!', here:'Here is your jet'},
-    rocket: {noun:'rocket', icon:'🚀', ph: ROCKET_PH, label:'Launch', again:'▶ Launch again', make:'Make your own rocket card', mine:'My own rocket', ready:'Ready for launch!', verb:'blasts off', winVerb:'blasts off', watch:'▶ Watch it launch', sample:'▶ See a sample launch', flying:'Your rocket is in space!', sampleTitle:'Add your own drawing to launch it!', readyLead:'Your own rocket is ready!', lead:'Countdown!', defTitle:'Liftoff!', here:'Here is your rocket'}
+    rocket: {noun:'rocket', icon:'🚀', ph: ROCKET_PH, label:'Launch', again:'▶ Launch again', make:'Make your own rocket card', mine:'My own rocket', ready:'Ready for launch!', verb:'blasts off', winVerb:'blasts off', watch:'▶ Watch it launch', sample:'▶ See a sample launch', flying:'Your rocket is in space!', sampleTitle:'Add your own drawing to launch it!', readyLead:'Your own rocket is ready!', lead:'Countdown!', defTitle:'Liftoff!', here:'Here is your rocket'},
+    sub: {noun:'submarine', icon:'🌊', ph: SUB_PH, label:'Dive', again:'▶ Dive again', make:'Make your own submarine card', mine:'My own submarine', ready:'Ready to dive!', verb:'dives', winVerb:'dives into the deep', watch:'▶ Watch it dive', sample:'▶ See a sample dive', flying:'Your submarine is exploring the deep!', sampleTitle:'Add your own drawing to dive with it!', readyLead:'Your own submarine is ready!', lead:'Dive stations!', defTitle:'Down to the deep!', here:'Here is your submarine', flipText:'Flip it so the front points right ➡️'}
   };
   function K(k){ return KINDS[k] || KINDS.jet; }
 
@@ -746,10 +759,42 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     nodes.push(src, hs, r);
     return { stop: function(){ try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.15); setTimeout(function(){ try { master.disconnect(); nodes.forEach(function(n){ try { n.stop(); } catch(e){} }); } catch(e){} }, 300); } catch(e){} } };
   }
+  /* ---------- Submarine dive: sonar ping, dive horn, bubbles, deep hum (Web Audio) ---------- */
+  function diveSound(total){
+    var ctx = actx(); if (!ctx) return null;
+    var t0 = ctx.currentTime + 0.05, sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr * 2, sr), d = buf.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    var master = ctx.createGain(); master.gain.value = 0.85; master.connect(ctx.destination);
+    var nodes = [];
+    function ping(at, vol){ [0, 0.45].forEach(function(e, n){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = 1180;
+      var v = vol * (n ? 0.3 : 1); g.gain.setValueAtTime(0.0001, t0 + at + e); g.gain.exponentialRampToValueAtTime(v, t0 + at + e + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + e + 1.1);
+      o.connect(g); g.connect(master); o.start(t0 + at + e); o.stop(t0 + at + e + 1.2); nodes.push(o); }); }
+    ping(0.15, 0.22); ping(4.7, 0.16); ping(6.4, 0.12);
+    [0.75, 1.25].forEach(function(at){ var o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(260, t0 + at); o.frequency.exponentialRampToValueAtTime(520, t0 + at + 0.32);
+      lp.type = 'lowpass'; lp.frequency.value = 1400;
+      g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(0.13, t0 + at + 0.05); g.gain.setValueAtTime(0.13, t0 + at + 0.28); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.4);
+      o.connect(lp); lp.connect(g); g.connect(master); o.start(t0 + at); o.stop(t0 + at + 0.45); nodes.push(o); });
+    var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.8;
+    var g = ctx.createGain(); g.gain.value = 0;
+    src.connect(bp); bp.connect(g); g.connect(master);
+    bp.frequency.setValueAtTime(900, t0 + 1.7); bp.frequency.exponentialRampToValueAtTime(260, t0 + 4.5); bp.frequency.exponentialRampToValueAtTime(160, t0 + total);
+    g.gain.setValueAtTime(0.0001, t0 + 1.7); g.gain.exponentialRampToValueAtTime(0.4, t0 + 2.0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 4.2); g.gain.exponentialRampToValueAtTime(0.0001, t0 + total);
+    var h = ctx.createOscillator(), hg = ctx.createGain(); h.type = 'sine'; h.frequency.setValueAtTime(70, t0 + 1.7); h.frequency.linearRampToValueAtTime(48, t0 + 5);
+    hg.gain.setValueAtTime(0.0001, t0 + 1.7); hg.gain.exponentialRampToValueAtTime(0.22, t0 + 2.6); hg.gain.exponentialRampToValueAtTime(0.0001, t0 + total - 0.3);
+    h.connect(hg); hg.connect(master);
+    for (var k = 0; k < 22; k++){ var at = 1.75 + Math.random() * 2.6, b = ctx.createOscillator(), bg = ctx.createGain(); b.type = 'sine';
+      var f0 = 300 + Math.random() * 400; b.frequency.setValueAtTime(f0, t0 + at); b.frequency.exponentialRampToValueAtTime(f0 * 2.6, t0 + at + 0.06);
+      bg.gain.setValueAtTime(0.0001, t0 + at); bg.gain.exponentialRampToValueAtTime(0.08, t0 + at + 0.01); bg.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.08);
+      b.connect(bg); bg.connect(master); b.start(t0 + at); b.stop(t0 + at + 0.1); nodes.push(b); }
+    src.start(t0 + 1.7); h.start(t0 + 1.7); src.stop(t0 + total + 0.1); h.stop(t0 + total + 0.1); nodes.push(src, h);
+    return { stop: function(){ try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.15); setTimeout(function(){ try { master.disconnect(); nodes.forEach(function(n){ try { n.stop(); } catch(e){} }); } catch(e){} }, 300); } catch(e){} } };
+  }
   function mix(a, b, f){ var p = function(h, i){ return parseInt(h.substr(1 + i * 2, 2), 16); }, o = '#'; for (var i = 0; i < 3; i++){ var v = Math.round(p(a, i) + (p(b, i) - p(a, i)) * f); o += (v < 16 ? '0' : '') + v.toString(16); } return o; }
 
   /* ---------- Takeoff scene ---------- */
-  var DUR = 6.4, DUR_R = 8.2;
+  var DUR = 6.4, DUR_R = 8.2, DUR_S = 8.0;
   function ease(t){ return t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t); }
   function easeIn(t){ return t < 0 ? 0 : t > 1 ? 1 : t * t; }
   function seeded(n){ var s = n; return function(){ s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
@@ -757,7 +802,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
   function play(opts){
     opts = opts || {}; injectCss();
     if (play.cur) play.cur.close();
-    var kd = K(opts.kind), rocket = kd === KINDS.rocket, dur = rocket ? DUR_R : DUR;
+    var kd = K(opts.kind), rocket = kd === KINDS.rocket, sub = kd === KINDS.sub, dur = rocket ? DUR_R : sub ? DUR_S : DUR;
     var prev = document.activeElement;
     var cv = mk('canvas', {'aria-hidden':'true'});
     var cap = mk('div', {'class':'jfxcap', 'aria-live':'polite'});
@@ -772,12 +817,16 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     var stars = [], rclouds = [], smoke = [];
     for (i = 0; i < 140; i++) stars.push({x: rand(), y: rand(), d: 0.3 + rand() * 0.7, r: 0.6 + rand() * 1.5, p: rand() * 6.28});
     for (i = 0; i < 7; i++) rclouds.push({x: rand(), a: 0.55 + i * 0.32 + rand() * 0.2, s: 0.7 + rand() * 0.8});
+    var fish = [], jellies = [], kelp = [], FISHC = ['#ff8c42', '#ffd23f', '#3bceac', '#ee4266', '#7c83fd', '#f7f7ff'];
+    for (i = 0; i < 16; i++) fish.push({x: rand(), d: 0.35 + rand() * 2.4, s: 0.6 + rand() * 0.8, v: (rand() < 0.5 ? -1 : 1) * (0.03 + rand() * 0.05), c: FISHC[Math.floor(rand() * FISHC.length)], n: 1 + Math.floor(rand() * 3), p: rand() * 6.28});
+    for (i = 0; i < 5; i++) jellies.push({x: 0.1 + rand() * 0.8, d: 2.0 + rand() * 1.3, s: 0.7 + rand() * 0.6, p: rand() * 6.28, h: rand() < 0.5 ? '255,120,200' : '150,140,255'});
+    for (i = 0; i < 9; i++) kelp.push({x: rand(), h: 0.25 + rand() * 0.3, p: rand() * 6.28});
     var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1;
     if (!ctx){ wrap.remove(); return {close: function(){}}; }
     function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); var r = cv.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     function close(){ if (closed) return; closed = true; play.cur = null; cancelAnimationFrame(raf); if (snd) snd.stop(); window.removeEventListener('resize', size); document.removeEventListener('keydown', onKey); wrap.remove(); try { prev && prev.focus && prev.focus(); } catch(e){} if (opts.onClose) opts.onClose(); }
     function onKey(e){ if (e.key === 'Escape'){ e.preventDefault(); close(); } else if (e.key === 'Tab'){ var f = [again, done], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } }
-    function start(){ puffs = []; lastT = 0; scrollAcc = 0; t0 = performance.now(); if (snd) snd.stop(); smoke = []; snd = (opts.sound !== false && !rm) ? (rocket ? rumble(DUR_R) : roar(DUR)) : null; cap.innerHTML = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    function start(){ puffs = []; lastT = 0; scrollAcc = 0; t0 = performance.now(); if (snd) snd.stop(); smoke = []; snd = (opts.sound !== false && !rm) ? (rocket ? rumble(DUR_R) : sub ? diveSound(DUR_S) : roar(DUR)) : null; cap.innerHTML = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
     again.addEventListener('click', start); done.addEventListener('click', close);
     document.addEventListener('keydown', onKey); window.addEventListener('resize', size);
     img.onload = function(){ ready = true; }; img.onerror = function(){ if (img.src !== kd.ph) img.src = kd.ph; };
@@ -787,8 +836,15 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     function setCap(main, sub){ var want = main + '|' + (sub || ''); if (cap.getAttribute('data-k') === want) return; cap.setAttribute('data-k', want); cap.textContent = main; if (sub){ var s = document.createElement('small'); s.textContent = sub; cap.appendChild(s); } }
 
     function frame(now){
-      var t = rm ? (rocket ? 6.6 : 4.6) : (now - t0) / 1000;
-      if (rocket){
+      var t = rm ? (rocket ? 6.6 : sub ? 7.0 : 4.6) : (now - t0) / 1000;
+      if (sub){
+        drawSub(t);
+        if (t < 1.4) setCap(opts.lead || kd.lead);
+        else if (t < 2.8) setCap('Dive, dive! 🌊');
+        else if (t < 4.6) setCap('Going deeper! 🐠');
+        else if (t < 6.2) setCap('Lights on! 🔦');
+        else setCap(opts.title || kd.flying, opts.sub || '');
+      } else if (rocket){
         drawRocket(t);
         if (t < 0.9) setCap('3', opts.lead || kd.lead);
         else if (t < 1.8) setCap('2', opts.lead || kd.lead);
@@ -889,6 +945,94 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
       if (speed > 0.6 && lift < 0.6){ ctx.strokeStyle = 'rgba(255,255,255,' + ((speed - 0.6) * 1.2) + ')'; ctx.lineWidth = 2; var r2 = seeded(Math.floor(t * 12));
         for (k = 0; k < 7; k++){ var ly = horizon * 0.3 + r2() * (H * 0.55), lx = r2() * W; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - 60 - r2() * 80, ly); ctx.stroke(); } }
       ctx.restore();
+    }
+
+    function drawSub(t){
+      var surf = H * 0.34, D = H * 3.1;
+      var depth = t < 1.6 ? 0 : D * ease((t - 1.6) / 4.6);
+      var cam = Math.max(0, surf + depth - H * 0.48);
+      var f = Math.min(1, cam / (H * 2.7));
+      var dt = Math.max(0, Math.min(0.05, t - lastT)); lastT = t; var st = dt * 60;
+      var sy = surf - cam;
+      // water
+      var wg = ctx.createLinearGradient(0, Math.max(0, sy), 0, H);
+      wg.addColorStop(0, mix('#3ccfe0', '#05224a', f)); wg.addColorStop(1, mix('#157fb8', '#010818', f));
+      ctx.fillStyle = wg; ctx.fillRect(-10, Math.max(-10, sy), W + 20, H + 20);
+      // sky and waves while the surface is in view
+      if (sy > -20){
+        var sk = ctx.createLinearGradient(0, 0, 0, sy); sk.addColorStop(0, '#5aa9ec'); sk.addColorStop(1, '#bfe5ff');
+        ctx.fillStyle = sk; ctx.fillRect(-10, -10, W + 20, sy + 10);
+        clouds.slice(0, 4).forEach(function(c){ var x = c.x * W, y = sy * (0.2 + c.y), r = 18 * c.s; if (y > sy - 10) return; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.arc(x + r, y + 4, r * 0.8, 0, 6.29); ctx.arc(x - r, y + 5, r * 0.7, 0, 6.29); ctx.fill(); });
+        ctx.fillStyle = mix('#3ccfe0', '#05224a', f); ctx.beginPath(); ctx.moveTo(-10, H);
+        for (var x = -10; x <= W + 10; x += 10) ctx.lineTo(x, sy + 5 * Math.sin(x / 30 + t * 3) + 3 * Math.sin(x / 13 - t * 2));
+        ctx.lineTo(W + 10, H); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3; ctx.beginPath();
+        for (x = -10; x <= W + 10; x += 10){ var wy = sy + 5 * Math.sin(x / 30 + t * 3) + 3 * Math.sin(x / 13 - t * 2); if (x === -10) ctx.moveTo(x, wy); else ctx.lineTo(x, wy); }
+        ctx.stroke();
+      }
+      // sun rays fading as it gets deeper
+      if (f < 0.7){ var ra = 0.16 * (1 - f / 0.7); ctx.fillStyle = 'rgba(255,255,255,' + ra + ')';
+        for (var k = 0; k < 5; k++){ var rx0 = W * (0.1 + k * 0.22) + Math.sin(t * 0.6 + k) * 20, top = Math.max(sy, 0); ctx.beginPath(); ctx.moveTo(rx0, top); ctx.lineTo(rx0 + 30, top); ctx.lineTo(rx0 + 140, H); ctx.lineTo(rx0 + 60, H); ctx.closePath(); ctx.fill(); } }
+      // floor, kelp, coral and a treasure chest at the bottom
+      var fy = surf + D + H * 0.36 - cam;
+      if (fy < H + 40){
+        kelp.forEach(function(k){ var kx = k.x * W, kh = k.h * H; ctx.strokeStyle = '#2e8b57'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(kx, fy + 6);
+          for (var j = 1; j <= 6; j++) ctx.lineTo(kx + Math.sin(t * 1.6 + k.p + j * 0.7) * 10 * j / 6, fy - kh * j / 6); ctx.stroke(); });
+        ctx.fillStyle = '#c9a86a'; ctx.beginPath(); ctx.moveTo(-10, H + 10); for (x = -10; x <= W + 10; x += 14) ctx.lineTo(x, fy + 6 * Math.sin(x / 45)); ctx.lineTo(W + 10, H + 10); ctx.fill();
+        [[0.14, '#ff6f91', 34], [0.72, '#ff9671', 40], [0.86, '#d65db1', 28]].forEach(function(c){ var cx = c[0] * W; ctx.fillStyle = c[1];
+          for (var j = -2; j <= 2; j++){ ctx.beginPath(); ctx.ellipse(cx + j * 9, fy - c[2] * (1 - Math.abs(j) * 0.25) / 2, 5, c[2] * (1 - Math.abs(j) * 0.25) / 2, j * 0.25, 0, 6.29); ctx.fill(); } });
+        var cx = W * 0.58, cw = Math.min(70, W * 0.12), ch = cw * 0.6;
+        ctx.fillStyle = '#8b5a2b'; ctx.strokeStyle = '#3b2412'; ctx.lineWidth = 3; ctx.fillRect(cx, fy - ch, cw, ch); ctx.strokeRect(cx, fy - ch, cw, ch);
+        ctx.save(); ctx.translate(cx, fy - ch); ctx.rotate(-0.5); ctx.fillStyle = '#a0692f'; ctx.fillRect(0, -ch * 0.45, cw, ch * 0.45); ctx.strokeRect(0, -ch * 0.45, cw, ch * 0.45); ctx.restore();
+        ctx.fillStyle = 'rgba(255,215,0,' + (0.6 + 0.4 * Math.sin(t * 5)) + ')'; ctx.beginPath(); ctx.arc(cx + cw * 0.5, fy - ch - 4, 6, 0, 6.29); ctx.arc(cx + cw * 0.32, fy - ch - 2, 5, 0, 6.29); ctx.arc(cx + cw * 0.68, fy - ch - 1, 5, 0, 6.29); ctx.fill();
+      }
+      // fish
+      fish.forEach(function(q){ var y = surf + q.d * H - cam; if (y < Math.max(sy, 0) - 20 || y > H + 20) return;
+        var x = ((q.x * W + q.v * W * t * 3) % (W + 120) + W + 120) % (W + 120) - 60, dir = q.v > 0 ? 1 : -1, r = 9 * q.s;
+        for (var j = 0; j < q.n; j++){ var fx = x - dir * j * r * 2.6, fyy = y + (j % 2 ? r * 1.6 : 0) + Math.sin(t * 4 + q.p + j) * 3;
+          ctx.fillStyle = q.c; ctx.beginPath(); ctx.ellipse(fx, fyy, r * 1.5, r, 0, 0, 6.29); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx - dir * r * 1.3, fyy); ctx.lineTo(fx - dir * r * 2.4, fyy - r * 0.8); ctx.lineTo(fx - dir * r * 2.4, fyy + r * 0.8); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#10203a'; ctx.beginPath(); ctx.arc(fx + dir * r * 0.8, fyy - r * 0.2, r * 0.22, 0, 6.29); ctx.fill(); } });
+      // glowing jellyfish down deep
+      jellies.forEach(function(j){ var y = surf + j.d * H - cam + Math.sin(t * 1.5 + j.p) * 12; if (y < -60 || y > H + 60) return;
+        var x = j.x * W, r = 16 * j.s, pulse = 1 + 0.12 * Math.sin(t * 3 + j.p), ga = 0.25 + 0.6 * f;
+        var gl = ctx.createRadialGradient(x, y, 2, x, y, r * 3); gl.addColorStop(0, 'rgba(' + j.h + ',' + (0.45 * ga) + ')'); gl.addColorStop(1, 'rgba(' + j.h + ',0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, 6.29); ctx.fill();
+        ctx.fillStyle = 'rgba(' + j.h + ',' + (0.85 * ga) + ')'; ctx.beginPath(); ctx.ellipse(x, y, r * pulse, r * 0.8, 0, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = 'rgba(' + j.h + ',' + (0.6 * ga) + ')'; ctx.lineWidth = 2;
+        for (var k = -2; k <= 2; k++){ ctx.beginPath(); ctx.moveTo(x + k * r * 0.35, y); ctx.quadraticCurveTo(x + k * r * 0.35 + Math.sin(t * 3 + k) * 6, y + r, x + k * r * 0.35, y + r * 2); ctx.stroke(); } });
+      // submarine size and pose
+      var iw = ready ? img.naturalWidth : 320, ih = ready ? img.naturalHeight : 150;
+      var sw = Math.min(W * 0.5, 330), sh = sw * ih / iw, mh = H * 0.3;
+      if (sh > mh){ sh = mh; sw = sh * iw / ih; }
+      var tilt = t < 1.6 ? 0 : t < 2.4 ? 0.26 * ease((t - 1.6) / 0.8) : t < 4.8 ? 0.26 : 0.26 * (1 - ease((t - 4.8) / 1.2));
+      var bob = t < 1.8 ? Math.sin(t * 3) * 4 : Math.sin(t * 1.4) * 3;
+      var drift = ease((t - 5.6) / 2.4) * W * 0.08;
+      var cxs = W * 0.46 + drift, cys = surf + depth - cam + bob + (t < 1.6 ? sh * 0.12 : 0);
+      // bubbles
+      if (!rm){
+        if (t > 1.5 && t < 2.6) for (k = 0; k < 4; k++) smoke.push({x: cxs + (Math.random() - 0.3) * sw * 0.8, w: cam + cys - sh * 0.1, vx: (Math.random() - 0.5) * 0.6, vw: -1.5 - Math.random() * 2.5, r: 3 + Math.random() * 6, a: 0.8});
+        if (t > 1.6 && t < dur && Math.random() < 0.55) smoke.push({x: cxs - sw * 0.5, w: cam + cys + Math.random() * sh * 0.2, vx: -0.8 - Math.random(), vw: -0.8 - Math.random() * 1.2, r: 2 + Math.random() * 4, a: 0.7});
+        if (smoke.length > 260) smoke.splice(0, smoke.length - 260);
+      }
+      smoke.forEach(function(p){ p.x += p.vx * st + Math.sin(t * 6 + p.r) * 0.3 * st; p.w += p.vw * st; p.vx *= Math.pow(0.97, st); p.a *= Math.pow(0.992, st);
+        var y = p.w - cam; if (y < Math.max(sy, 0) - p.r || y > H + p.r) return;
+        ctx.strokeStyle = 'rgba(255,255,255,' + p.a + ')'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p.x, y, p.r, 0, 6.29); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,' + (p.a * 0.25) + ')'; ctx.fill(); });
+      // splash as it goes under
+      if (!rm && t > 1.6 && t < 2.3 && sy > 0){ var sa = 1 - (t - 1.6) / 0.7; ctx.fillStyle = 'rgba(255,255,255,' + (0.8 * sa) + ')';
+        for (k = 0; k < 9; k++){ var a = -2.6 + k * 0.4; ctx.beginPath(); ctx.arc(cxs + Math.cos(a) * sw * 0.45 * (1.2 - sa * 0.4), sy + Math.sin(a) * 30 * (1.2 - sa), 5 + 4 * sa, 0, 6.29); ctx.fill(); } }
+      ctx.save(); ctx.translate(cxs, cys); ctx.rotate(tilt);
+      // headlight beam
+      var lb = ease((t - 4.6) / 0.6) * (rm ? 1 : 0.85 + 0.15 * Math.sin(t * 9));
+      if (lb > 0){ var bl = W * 0.7, bg2 = ctx.createLinearGradient(sw * 0.48, 0, sw * 0.48 + bl, 0); bg2.addColorStop(0, 'rgba(255,245,180,' + (0.5 * lb) + ')'); bg2.addColorStop(1, 'rgba(255,245,180,0)');
+        ctx.fillStyle = bg2; ctx.beginPath(); ctx.moveTo(sw * 0.46, -sh * 0.06); ctx.lineTo(sw * 0.48 + bl, -bl * 0.32); ctx.lineTo(sw * 0.48 + bl, bl * 0.32); ctx.lineTo(sw * 0.46, sh * 0.12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,250,210,' + lb + ')'; ctx.beginPath(); ctx.arc(sw * 0.47, sh * 0.03, 6, 0, 6.29); ctx.fill(); }
+      if (ready){ ctx.drawImage(img, -sw / 2, -sh / 2, sw, sh);
+        if (sy > 0 && t < 2.4){ ctx.fillStyle = 'rgba(60,207,224,.18)'; ctx.fillRect(-sw * 0.6, sy - cys + 4, sw * 1.2, sh); } }
+      ctx.restore();
+      // darkness vignette down deep
+      if (f > 0.3){ var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, 'rgba(0,0,10,0)'); vg.addColorStop(1, 'rgba(0,0,10,' + (0.5 * (f - 0.3)) + ')'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); }
     }
 
     function drawRocket(t){
@@ -1037,7 +1181,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
         var box = mk('div', {'class':'jfxed', role:'dialog', 'aria-modal':'true', 'aria-label':'Add a ' + kd.noun + ' drawing'}, [mk('div', {'class':'box'}, [
           mk('h2', {text: kd.here}), pic,
           mk('label', {}, [cb1, document.createTextNode('Cut out the paper')]),
-          rocket ? mk('div', {'class':'row'}, [turn, mk('p', {text:'Turn it until the nose points up ⬆️'})]) : mk('label', {}, [cb2, document.createTextNode('Flip it so the nose points right ➡️')]),
+          rocket ? mk('div', {'class':'row'}, [turn, mk('p', {text:'Turn it until the nose points up ⬆️'})]) : mk('label', {}, [cb2, document.createTextNode(kd.flipText || 'Flip it so the nose points right ➡️')]),
           mk('p', {text:'The picture stays on this device. It is not sent anywhere.'}),
           mk('div', {'class':'row'}, [cancel, save])])]);
         function shut(){ box.remove(); try { prev && prev.focus && prev.focus(); } catch(e){} }
@@ -1073,7 +1217,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     setTimeout(function(){ play({kind: o.kind, img: s.img || null, sound: o.sound !== false, lead: unlock ? kd.readyLead : kd.lead, title: unlock ? kd.flying : (o.title || kd.defTitle), sub: unlock ? 'It is in your ' + o.box + ' now.' : (o.sub || '')}); }, o.delay == null ? 300 : o.delay);
     return unlock ? 'unlock' : 'fly';
   }
-  window.JetFX = { play: play, addDrawing: addDrawing, store: store, placeholder: PLACEHOLDER, rocketPlaceholder: ROCKET_PH, kinds: KINDS, injectCss: injectCss, card: card, onWin: onWin, _process: processImg };
+  window.JetFX = { play: play, addDrawing: addDrawing, store: store, placeholder: PLACEHOLDER, rocketPlaceholder: ROCKET_PH, subPlaceholder: SUB_PH, kinds: KINDS, injectCss: injectCss, card: card, onWin: onWin, _process: processImg };
 })();
 </script>
 <script>
@@ -2905,6 +3049,8 @@ const MYJET = JetFX.store('wordPassport.myJet');
 const trFly = () => JetFX.play({img: MYJET.get().img || null, title: 'Your jet is flying!'});
 const MYROCKET = JetFX.store('wordPassport.myRocket');
 const trLaunch = () => JetFX.play({kind: 'rocket', img: MYROCKET.get().img || null, title: 'Your rocket is in space!'});
+const MYSUB = JetFX.store('wordPassport.mySub');
+const trDive = () => JetFX.play({kind: 'sub', img: MYSUB.get().img || null, title: 'Your submarine is exploring the deep!'});
 Object.values(TR_THEMES).forEach(T => { T.words = T.words.map(([en, type, pic, h]) => ({en, pic, h: h || '', ix: LEX_EN.findIndex(e => e[0] === en && e[1] === type)})).filter(x => x.ix >= 0); });
 function trThemeWords(lang){ const T = trTheme(); if (!T) return [];
   const seen = new Set(); return T.words.map(x => ({en: x.en, pic: x.pic, ix: x.ix, h: x.h, w: lexWord(lang, x.ix)})).filter(x => x.w && x.w.w && !seen.has(x.w.w) && seen.add(x.w.w)); }
@@ -3155,7 +3301,7 @@ function trFinish(first){
   if (u.run >= TR_UP){
     u.run = 0;
     if (u.lv < TR_LEVELS){ u.lv++; r.ups++; r.msg = 'Level up! Now level ' + u.lv + ' of ' + TR_LEVELS + '.'; addStars(1); }
-    else if (!u.done){ u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); r.phase = 'stamp'; addStars(2); trAwardCard(r); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar'}); else if (saved.theme === 'space') r.jet = JetFX.onWin({kind: 'rocket', store: MYROCKET, box: 'Star Log'}); }
+    else if (!u.done){ u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); r.phase = 'stamp'; addStars(2); trAwardCard(r); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar'}); else if (saved.theme === 'space') r.jet = JetFX.onWin({kind: 'rocket', store: MYROCKET, box: 'Star Log'}); else if (saved.theme === 'ocean') r.jet = JetFX.onWin({kind: 'sub', store: MYSUB, box: 'Reef'}); }
   }
   if (u.miss >= TR_HELP){ u.miss = 0; u.help++; if (u.lv > 1){ u.lv--; } r.phase = 'teach'; r.teach = r.item.teach; }
   save();
@@ -3175,7 +3321,7 @@ function trGoNext(){
 function trTowerResult(){
   const r = trRound, t = trState(r.lang), pass = r.tr >= TR_TOWER_PASS, stop = TR_STOPS[r.i];
   r.rank = '';
-  if (pass && !trUnit(t, stop.id).done){ const u = trUnit(t, stop.id); u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); addStars(3); const T = trTheme(); if (T) r.rank = trRank(T, t); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); else if (saved.theme === 'space') r.jet = JetFX.onWin({kind: 'rocket', store: MYROCKET, box: 'Star Log', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); }
+  if (pass && !trUnit(t, stop.id).done){ const u = trUnit(t, stop.id); u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); addStars(3); const T = trTheme(); if (T) r.rank = trRank(T, t); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); else if (saved.theme === 'space') r.jet = JetFX.onWin({kind: 'rocket', store: MYROCKET, box: 'Star Log', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); else if (saved.theme === 'ocean') r.jet = JetFX.onWin({kind: 'sub', store: MYSUB, box: 'Reef', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); }
   if (!pass){ const u = trUnit(t, stop.id); u.help++; }
   save(); return pass;
 }
@@ -3217,6 +3363,7 @@ function trMap(root, lang){
   if (T){ const got = trCardsGot(saved.theme);
     if (saved.theme === 'jets') root.append(JetFX.card({store: MYJET, box: 'Hangar', bigWin: 'light a Signal Tower', unlockText: 'Earn your next stamp to fly it!', onChange: render}));
     if (saved.theme === 'space') root.append(JetFX.card({kind: 'rocket', store: MYROCKET, box: 'Star Log', bigWin: 'light a Signal Tower', unlockText: 'Earn your next stamp to launch it!', onChange: render}));
+    if (saved.theme === 'ocean') root.append(JetFX.card({kind: 'sub', store: MYSUB, box: 'Reef', bigWin: 'light a Signal Tower', unlockText: 'Earn your next stamp to dive with it!', onChange: render}));
     root.append(el('details', {class:'thbox'}, el('summary', {}, T.boxIcon + ' My ' + T.box + ': ' + got + ' of ' + T.cards.length + ' cards'),
       el('p', {class:'sub'}, 'Every new stamp in any language adds a card. Light a Signal Tower to move up a rank: ' + T.ranks.join(', ') + '.'),
       el('div', {class:'thgrid'}, ...T.cards.map((c, i) => i < got ? trCardEl(c) : el('div', {class:'thcard lock'}, el('div', {class:'pic', 'aria-hidden':'true'}, '❔'), el('b', {}, 'Card ' + (i + 1)), el('p', {}, 'Earn a stamp to unlock'))))));
@@ -3305,10 +3452,11 @@ function trRoundView(root, lang){
       el('p', {class:'sub'}, last ? 'Next stop is open: ' + last.icon + ' ' + last.t : 'You finished the whole trail in ' + lang.name + '!'),
       r.card && trTheme() ? el('p', {class:'thlab'}, r.cardNew ? 'New card for your ' + trTheme().box + '!' : 'From your ' + trTheme().box) : null,
       r.card && trTheme() ? trCardEl(r.card, 'new') : null,
-      r.jet === 'unlock' ? el('p', {class:'thrank'}, saved.theme === 'space' ? '🚀 Your own rocket just joined your Star Log!' : '✈️ Your own jet just joined your Hangar!') : null),
+      r.jet === 'unlock' ? el('p', {class:'thrank'}, saved.theme === 'space' ? '🚀 Your own rocket just joined your Star Log!' : saved.theme === 'ocean' ? '🌊 Your own submarine just joined your Reef!' : '✈️ Your own jet just joined your Hangar!') : null),
       el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
         saved.theme === 'jets' ? el('button', {class:'big', onclick: trFly}, '✈️ Fly my jet') : null,
         saved.theme === 'space' ? el('button', {class:'big', onclick: trLaunch}, '🚀 Launch my rocket') : null,
+        saved.theme === 'ocean' ? el('button', {class:'big', onclick: trDive}, '🌊 Dive my submarine') : null,
         last ? el('button', {class:'big warm', onclick: nextStop}, 'Next stop ▶') : null));
     return;
   }
@@ -3320,6 +3468,7 @@ function trRoundView(root, lang){
       el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
         pass && saved.theme === 'jets' ? el('button', {class:'big', onclick: trFly}, '✈️ Fly it again') : null,
         pass && saved.theme === 'space' ? el('button', {class:'big', onclick: trLaunch}, '🚀 Launch it again') : null,
+        pass && saved.theme === 'ocean' ? el('button', {class:'big', onclick: trDive}, '🌊 Dive again') : null,
         pass && r.i + 1 < TR_STOPS.length ? el('button', {class:'big warm', onclick: nextStop}, 'Next stop ▶') : el('button', {class:'big warm', onclick: () => { r.tq = 0; r.tr = 0; r.phase = 'item'; trNextItem(); render(); }}, 'Try the tower again')));
     return;
   }
