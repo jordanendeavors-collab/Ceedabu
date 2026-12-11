@@ -767,24 +767,27 @@ function vBreak(tr,t,f,m,deg){var d=((deg%5)+5)%5;
  hg.gain.setValueAtTime(0,t);hg.gain.linearRampToValueAtTime(open?.3:.4,t+.002);hg.gain.exponentialRampToValueAtTime(.001,t+(open?.32+.2*m:.035));h.connect(hh);hh.connect(hg);out(tr,hg,open?.25:-.25);h.start(t);h.stop(t+(open?.6:.08));
  if(open){[1,1.48,2.13].forEach(function(r){var q=ac.createOscillator(),qg=ac.createGain();q.type="square";q.frequency.value=3100*r;qg.gain.setValueAtTime(.025,t);qg.gain.exponentialRampToValueAtTime(.001,t+.4);q.connect(qg);out(tr,qg,.25);q.start(t);q.stop(t+.45)})}
  return open?5200:8000}
-/* Piano (added Dec 11, 2026): additive synthesis, no samples. Each note is a stack of partials (overtones) whose
-   frequencies are slightly stretched like a real string (f_n = n*f*sqrt(1+B*n*n)); high partials fade faster,
-   a short felt-hammer thump starts the note, and a damper ends it when the key is let go. vel 0..1, dur = key held (s). */
+/* Piano (added Dec 11, 2026): built from overtones, no samples. One wave holds the string's overtones (each one
+   quieter than the last), a second copy a hair out of tune makes the two-string shimmer, a filter closes as the note
+   fades (high overtones die first, like a real string), a short felt-hammer thump starts the note and a damper
+   ends it when the key is let go. Kept to a few audio nodes per note so phones and long saves keep up.
+   vel 0..1, dur = how long the key is held (seconds). */
+var pianoW={ac:null,w:null};
+function pianoWave(){if(pianoW.ac===ac&&pianoW.w)return pianoW.w;var N=14,re=new Float32Array(N+1),im=new Float32Array(N+1);
+ for(var n=1;n<=N;n++){im[n]=Math.pow(n,-1.3)*(n===2?.85:1)*(n%7===0?.4:1)}
+ pianoW={ac:ac,w:ac.createPeriodicWave(re,im)};return pianoW.w}
 function vPiano(tr,t,f,vel,dur,pan){
  vel=Math.max(.05,Math.min(1,vel||.6));dur=Math.max(.08,dur||.5);
- var B=.00038,T=Math.max(.7,Math.min(7,4.2*Math.sqrt(261.6/f))),rel=t+dur,end=Math.min(t+T*1.15,rel+.35);
- var lp=ac.createBiquadFilter();lp.type="lowpass";lp.Q.value=.5;lp.frequency.setValueAtTime(Math.min(16000,1400+vel*5200+f*2.2),t);lp.frequency.setTargetAtTime(Math.min(9000,700+vel*1800+f*1.6),t+.01,T*.25);
+ var T=Math.max(.7,Math.min(7,4.2*Math.sqrt(261.6/f))),rel=t+dur,end=Math.min(t+T*1.1,rel+.3),pw=pianoWave();
+ var lp=ac.createBiquadFilter();lp.type="lowpass";lp.Q.value=.4;lp.frequency.setValueAtTime(Math.min(15000,f*(3+7*vel)+600),t);lp.frequency.setTargetAtTime(Math.min(8000,f*(1.4+1.6*vel)+300),t+.01,T*.22);
+ var g=ac.createGain(),pk=.2*vel;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.003);g.gain.setTargetAtTime(pk*.33,t+.005,T*.05);g.gain.setTargetAtTime(0,t+.005+T*.16,T*.28);
+ g.gain.setValueAtTime(0,end);
  var dm=ac.createGain();dm.gain.setValueAtTime(1,t);dm.gain.setValueAtTime(1,rel);dm.gain.setTargetAtTime(0,rel,.07);
- var amps=[],sum=0,N=0;for(var n=1;n<=10;n++){if(n*f>9000)break;var a=Math.pow(n,-1.25)*Math.pow(.55+.45*vel,n-1)*(n===2?.85:1);amps.push(a);sum+=a;N++}
- var pk=.34*vel/Math.max(1,sum);
- for(var k=0;k<N;k++){var nn=k+1,fn=f*nn*Math.sqrt(1+B*nn*nn),Tn=T/(1+.55*k),g=ac.createGain(),a0=pk*amps[k];
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a0,t+.003+.002*k);g.gain.setTargetAtTime(a0*.32,t+.006,Tn*.06);g.gain.setTargetAtTime(0,t+.006+Tn*.18,Tn*.3);
-  var o=ac.createOscillator();o.type="sine";o.frequency.value=fn;o.connect(g);
-  if(k<3){var o2=ac.createOscillator();o2.type="sine";o2.frequency.value=fn;o2.detune.value=k===0?1.6:-1.2;var g2=ac.createGain();g2.gain.value=.5;o2.connect(g2);g2.connect(g);o2.start(t);o2.stop(end)}
-  g.connect(lp);o.start(t);o.stop(end)}
+ var o=ac.createOscillator();o.setPeriodicWave(pw);o.frequency.value=f;o.connect(g);
+ var o2=ac.createOscillator();o2.setPeriodicWave(pw);o2.frequency.value=f;o2.detune.value=2.2;var g2=ac.createGain();g2.gain.value=.45;o2.connect(g2);g2.connect(g);
  var hn=ac.createBufferSource();hn.buffer=noise();var hb=ac.createBiquadFilter();hb.type="bandpass";hb.frequency.value=Math.min(4200,Math.max(900,f*3));hb.Q.value=1.4;var hg=ac.createGain();
- hg.gain.setValueAtTime(.05*vel,t);hg.gain.exponentialRampToValueAtTime(.0005,t+.025);hn.connect(hb);hb.connect(hg);hg.connect(lp);hn.start(t);hn.stop(t+.04);
- lp.connect(dm);out(tr,dm,pan||0);return f}
+ hg.gain.setValueAtTime(.045*vel,t);hg.gain.exponentialRampToValueAtTime(.0005,t+.025);hn.connect(hb);hb.connect(hg);hg.connect(lp);
+ g.connect(lp);lp.connect(dm);out(tr,dm,pan||0);o.start(t);o2.start(t);o.stop(end);o2.stop(end);hn.start(t);hn.stop(t+.035);return f}
 var SMV={kick:vKick,clap:vClap,hat:vHat,perc:vPerc,sub:vSub,lead:vLead,pluck:vPluck,sticks:vSticks,bell:vIronBell,brk:vBreak,piano:function(tr,t,f,m,deg,sd){return vPiano(tr,t,f,.42+.45*m,sd*4)}};
 VOICES.piano="Piano";
 VDESC.piano="a grand-piano-style tone built from overtones (no recordings): stretched string partials, a soft hammer thump, and a damper when the note ends; the equation sets how hard each key is struck";
@@ -923,23 +926,31 @@ function renderAudio(sec,opt){
   try{if(XM.h)xmStop(true)}catch(e){}
   var sr=44100,tail=opt.tail==null?3:opt.tail,oc;
   try{oc=new OAC(2,Math.ceil((sec+tail)*sr),sr)}catch(e){rej(new Error("Not enough memory for a track this long here. Try a shorter length."));return}
-  var sv={ac:ac,master:master,comp:comp,noiseBuf:noiseBuf,ksCache:ksCache,ksN:ksN,run:{scene:run.scene,pending:run.pending},
-   nodes:S.tracks.map(function(tr){return{gain:tr.gain,dry:tr.dry,wet:tr.wet,pn:tr.pn,an:tr.an,si:tr.si}})};
-  var err=null;
+  /* Long songs: schedule a few seconds ahead at a time (the offline context pauses every 2 s) instead of creating
+     every note up front, so render time grows in step with the song length. Browsers without pause fall back. */
+  function grab(){return{ac:ac,master:master,comp:comp,noiseBuf:noiseBuf,ksCache:ksCache,ksN:ksN,run:{scene:run.scene,pending:run.pending},
+   nodes:S.tracks.map(function(tr){return{gain:tr.gain,dry:tr.dry,wet:tr.wet,pn:tr.pn,an:tr.an,si:tr.si}})}}
+  function use(st){ac=st.ac;master=st.master;comp=st.comp;noiseBuf=st.noiseBuf;ksCache=st.ksCache;ksN=st.ksN;run.scene=st.run.scene;run.pending=st.run.pending;
+   S.tracks.forEach(function(tr,i){var n=st.nodes[i]||{};tr.gain=n.gain||null;tr.dry=n.dry||null;tr.wet=n.wet||null;tr.pn=n.pn||null;tr.an=n.an||null;tr.si=n.si||0})}
+  var sv=grab(),off=null,err=null,CH=2,LEAD=4,t=.05,step=0,g=0,end=sec+.05;
+  function sched(limit){
+   while(t<Math.min(limit,end)&&g++<400000){
+    if(feelSkip(step)){step+=16-step%16;continue}
+    if(S.eightD&&step%4===0)S.tracks.forEach(function(tr,i){var o=orbit(i,t);try{if(tr.pn.positionX){tr.pn.positionX.setValueAtTime(o.x,t);tr.pn.positionY.setValueAtTime(o.y,t);tr.pn.positionZ.setValueAtTime(o.z,t)}}catch(e){}});
+    if(opt.onStep)opt.onStep(step,t);schedule(step,t);t+=stepDur(step);step++}}
+  var prog=typeof oc.suspend==="function"&&end>LEAD+CH;
+  if(prog){try{for(var T=CH;T<end;T+=CH)(function(T){oc.suspend(T).then(function(){var live=grab();use(off);try{sched(T+LEAD)}catch(e){}off=grab();use(live);oc.resume()})})(T)}catch(e){prog=false}}
   try{
    ac=oc;noiseBuf=null;ksCache={};ksN=0;
    master=oc.createGain();master.gain.value=.8;comp=oc.createDynamicsCompressor();master.connect(comp);comp.connect(oc.destination);
    S.tracks.forEach(function(tr){tr.gain=tr.dry=tr.wet=tr.pn=tr.an=null;tr.si=0;wire(tr)});
    run.scene=S.songOn?0:S.scene;run.pending=null;gsReset();
-   var t=.05,step=0,g=0,lastB=-1;
-   while(t<sec+.05&&g++<400000){
-    if(feelSkip(step)){step+=16-step%16;continue}
-    if(S.eightD&&step%4===0)S.tracks.forEach(function(tr,i){var o=orbit(i,t);try{if(tr.pn.positionX){tr.pn.positionX.setValueAtTime(o.x,t);tr.pn.positionY.setValueAtTime(o.y,t);tr.pn.positionZ.setValueAtTime(o.z,t)}}catch(e){}});
-    if(opt.onStep)opt.onStep(step,t);schedule(step,t);t+=stepDur(step);step++}
+   sched(prog?LEAD:end);
   }catch(e){err=e}
+  off=grab();
   /* put the live sound back before anything else runs */
-  ac=sv.ac;master=sv.master;comp=sv.comp;noiseBuf=sv.noiseBuf;ksCache=sv.ksCache;ksN=sv.ksN;run.scene=sv.run.scene;run.pending=sv.run.pending;queue=[];
-  S.tracks.forEach(function(tr,i){var n=sv.nodes[i]||{};tr.gain=n.gain||null;tr.dry=n.dry||null;tr.wet=n.wet||null;tr.pn=n.pn||null;tr.an=n.an||null;tr.si=n.si||0;if(ac&&!tr.gain)wire(tr)});
+  use(sv);queue=[];
+  S.tracks.forEach(function(tr){if(ac&&!tr.gain)wire(tr)});
   if(err){rej(err);return}
   function finish(buf){try{res(finishBuf(buf,sec,opt))}catch(e){rej(e)}}
   var p=null;try{p=oc.startRendering()}catch(e){}

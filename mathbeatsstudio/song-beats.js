@@ -18,7 +18,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
    beat: beats in a bar. bpm: a natural speed. pick: pickup beats before the first full bar.
    chordBar: the bass line moves inside a bar (root, fifth), so chords change once per bar. */
 var OWN={
- amazing:{id:"amazing",name:"Amazing Grace",by:"Tune New Britain, American, early 1800s (Southern Harmony, 1835). Words John Newton, 1779",bpm:84,beat:3,pick:1,
+ amazing:{id:"amazing",name:"Amazing Grace",by:"Tune New Britain, American, early 1800s (Southern Harmony, 1835). Words John Newton",bpm:84,beat:3,pick:1,
   parts:[{v:"v1",at:0,n:"D4:1 G4:2 B4:.5 G4:.5 B4:2 A4:1 G4:2 E4:1 D4:2 D4:1 G4:2 B4:.5 G4:.5 B4:2 A4:1 D5:3 D5:2 B4:1 D5:2 B4:.5 G4:.5 B4:2 A4:1 G4:2 E4:1 D4:2 D4:1 G4:2 B4:.5 G4:.5 B4:2 A4:1 G4:2"},
    {v:"bass",at:1,n:"G2:3 G2:3 C3:3 G2:3 G2:3 D3:3 D3:3 D3:3 G2:3 G2:3 C3:3 G2:3 G2:3 D3:3 G2:2"}]},
  ode:{id:"ode",name:"Ode to Joy",by:"Ludwig van Beethoven, Symphony No. 9, 1824",bpm:120,beat:4,pick:0,
