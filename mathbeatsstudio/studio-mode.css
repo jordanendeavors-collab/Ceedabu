@@ -67,3 +67,6 @@ body.sm canvas.mini{width:120px;height:48px}
 #smDock #smPlay{min-width:96px}
 #smRec.live{background:var(--acc);color:#fff;border-color:var(--acc)}
 body.sm .stagebox.fs~#smDock,body.sm:has(.stagebox.fs) #smDock{display:none}
+
+/* 12-pulse feels (12/8, 3/4): steps 13 to 16 are skipped, so dim them */
+body.feel12 .cell[data-k="12"],body.feel12 .cell[data-k="13"],body.feel12 .cell[data-k="14"],body.feel12 .cell[data-k="15"]{opacity:.22}

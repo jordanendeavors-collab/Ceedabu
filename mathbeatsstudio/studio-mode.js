@@ -29,10 +29,14 @@ var MAP_SONG=[["Intro",0,8],["Verse",3,16],["Build",1,8],["Drop",2,16],["Verse",
 var MIN7="Just minor scale (7 stations)",MAJ7="Just major scale (7 stations)",MINP="Just minor pentatonic",MAJP="Just major pentatonic",TETP="12-TET minor pentatonic",HARM="Harmonics 8 to 15 (string modes)";
 var PMIN=[0,6,2,8],PMAJ=[0,5,7,4],PONE=[0,0,4,5],PDRONE=[0,0,0,0];
 var SN="....o.......o...",HALF="........o.......";
+var W="World rhythms (inspired by)",SCN_W=["Opening","Groove","Full","Quiet"];
+var MAP_W=[["Opening",0,8],["Groove",1,16],["Full",2,16],["Quiet",3,8],["Full 2",2,16],["Closing",0,8]];
+function K(n,v,eq,oct,vol,a,b,c){return{n:n,v:v,eq:eq||"wave",oct:oct,vol:vol,a:a,b:b,c:c}}
+function V(a,b){return K("vocal","lyrics","wave",3,.5,a,b)}
 var G={
  house:{f:"House",n:"Classic house",bpm:124,lo:118,hi:128,tun:MIN7,prog:PMIN,d:"Four on the floor, claps on 2 and 4, open hats on the off-beats, a bass that bounces between kicks.",
   kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H8],bass:["sub","..0...0...2...0."],lead:["pluck","0..2..4...2..0.."],map:M(16,8,32,16,8,32,16)},
- deep:{f:"House",n:"Deep house",bpm:122,lo:118,hi:124,tun:MIN7,prog:PMIN,d:"Warm and smooth: light swing, jazzy pad chords, a round bass. Swing is not in the studio yet.",
+ deep:{f:"House",n:"Deep house",bpm:122,lo:118,hi:124,tun:MIN7,prog:PMIN,d:"Warm and smooth: light swing, jazzy pad chords, a round bass. Plays with a light swing.",feel:"swing",
   kick:[FOUR],clap:[BACK],hat:["..x...x...x.x.x.",H8],perc:["......2.......2."],bass:["sub","x..0..0...2..0.."],lead:["pluck","..0..2....0..4.."],map:M(16,8,32,16,8,32,16)},
  tech:{f:"House",n:"Tech house",bpm:125,lo:124,hi:128,tun:MINP,prog:PONE,d:"Groove first: busy off-beat hats and a short bass riff that is the hook. Spoken one-liners fit.",
   kick:[FOUR],clap:[BACK],hat:["x.o.x.o.x.o.x.o.",H16],perc:["...1....2..1...."],bass:["sub","..00..0...00..0."],lead:["pluck","0.......0..2...."],map:M(32,8,32,16,8,32,32)},
@@ -72,7 +76,7 @@ var G={
   kick:["o...o...o...o..."],clap:[BACK],hat:["..o...o...o...o.",H16],bass:["sub","..0...0...0...0."],lead:["lead","0.0.2.0.4.2.0.0."],map:M(32,16,32,32,16,32,16)},
  happy:{f:"Hard dance",n:"Happy hardcore",bpm:170,lo:165,hi:180,tun:MAJP,prog:PMAJ,d:"Very fast, bright and bouncy: off-beat bass stabs, piano-style hooks. A good fit for the kids version.",
   kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H16],bass:["sub","..0...0...0...0."],lead:["pluck","0.2.4.2.0.2.4.3."],map:M(16,16,32,16,16,32,16)},
- garage:{f:"UK and breaks",n:"UK garage / 2-step",bpm:132,lo:130,hi:138,tun:MIN7,prog:PMIN,d:"Skippy 2-step kick, shuffled hats, bouncy bass, chopped vocal phrases. Swing is not in the studio yet.",
+ garage:{f:"UK and breaks",n:"UK garage / 2-step",bpm:132,lo:130,hi:138,tun:MIN7,prog:PMIN,d:"Skippy 2-step kick, shuffled hats, bouncy bass, chopped vocal phrases. Plays with a light swing.",feel:"swing",
   kick:["x.........x....."],clap:[BACK],hat:["x.xx.x.xx.xx.x.x",H8],bass:["sub","0......0..2....."],lead:["pluck","..0..2..0...4..."],map:M(16,8,32,16,8,32,16)},
  breaks:{f:"UK and breaks",n:"Breakbeat",bpm:130,lo:125,hi:135,tun:MINP,prog:PONE,d:"Broken kick pattern instead of four on the floor, reese-style bass, analog pads.",
   kick:["x.....x...x....."],clap:[SN],hat:["x.x.x.x.x.x.x.x.",H16],bass:["sub","0.....0...2....."],lead:["pluck","0...2.....0.4..."],map:M(16,8,32,16,8,32,16)},
@@ -83,7 +87,60 @@ var G={
  chill:{f:"Downtempo",n:"Downtempo / chillout",bpm:95,lo:70,hi:110,tun:HARM,prog:PDRONE,d:"Lots of space: soft sub, slow pads, twinkling stars and a gentle hum.",
   kick:["x.......x......."],clap:[BACK],hat:["..x...x...x...x.",H8],bass:["sub","0.......0......."],lead:["eq","0.......2...4...","wave"],map:M(16,16,16,16,8,16,16)},
  worship:{f:"Christian EDM",n:"Worship anthem",bpm:128,lo:124,hi:132,tun:MAJ7,prog:PMAJ,d:"Progressive-house worship feel: uplifting major key, a big singable hook, verses and a breakdown built for your lyrics. Any genre here can carry worship lyrics.",
-  kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H8],bass:["sub","..0...0...0...0."],lead:["lead","0.2.4...2.0.1.2."],map:MAP_SONG,lyr:"Lift your eyes, the light is rising. Every heart is called to sing."}
+  kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H8],bass:["sub","..0...0...0...0."],lead:["lead","0.2.4...2.0.1.2."],map:MAP_SONG,lyr:"Lift your eyes, the light is rising. Every heart is called to sing."},
+ /* ---------- World rhythms (inspired by), added Dec 11, 2026 ----------
+    New patterns built from how each tradition's rhythm is described in published sources (see the World Rhythms
+    Research doc). Nothing here is a recording, a sample, a traditional song, a sacred or ceremonial piece, or a
+    chant text. Track lists and scenes are set per style; feel "tri" = 12 pulses a bar (12/8), "three" = 3/4. */
+ sticks:{f:W,n:"Clapsticks and drone",from:"Aboriginal Australian song (wangga, northwest Australia)",bpm:120,lo:46,hi:146,feel:"straight",tun:HARM,prog:PDRONE,scn:SCN_W,
+  d:"Even clapstick beating over a low drone, then an uneven mode of three beats and a rest, then doubled beating. Beat modes and tempo bands follow published wangga research. No didjeridu sample, no song or ceremony is copied.",
+  kit:[K("sticks","sticks","",3,.55,"x...x...x...x...","x...x...x.......","x.x.x.x.x.x.x.x."),K("drone","eq","heat",1,.55,"0...............","0.......0......."),
+   K("over","eq","flow",2,.22,"........2.......","2..............."),V("0...2...0.......","0.2.0...........")],
+  want:[{drone:0},{drone:0,sticks:0},{drone:0,sticks:2,over:0,vocal:0},{drone:1,sticks:1}],map:MAP_W},
+ poi:{f:W,n:"Poi pulse",from:"Māori poi (Aotearoa New Zealand)",bpm:104,lo:80,hi:130,feel:"straight",tun:MAJP,prog:PONE,scn:SCN_W,
+  d:"Soft poi strikes on the beat with quick doubles, a low pulse and a strummed part. Inspired by the rhythmic thrum of poi. No haka, chant, words or Ka Mate material.",
+  kit:[K("poi","hat","heat",3,.3,"x...x.x.x...x.x.","x.x.x.x.x.x.x.xx"),K("low","perc","",2,.5,"0.......0.......","0...0...0...0..."),
+   K("strum","guitar","",3,.4,"0.2.4.2.0.2.4.2.","0...2...4...2..."),K("pad","eq","heat",2,.4,"0.......0......."),V("0.2.4...2.0.....","4.2.0...2.......")],
+  want:[{poi:0,pad:0},{poi:0,low:0,pad:0},{poi:1,low:1,strum:0,pad:0,vocal:0},{poi:0,strum:1}],map:MAP_W},
+ gnawa:{f:W,n:"Iron castanet trance",from:"Gnawa music (Morocco)",bpm:100,lo:80,hi:140,feel:"tri",tun:MINP,prog:PDRONE,scn:SCN_W,
+  d:"Iron castanets in a long-short triplet pattern, a low plucked bass phrase that repeats and repeats, a deep drum and hand claps. Inspired by Gnawa's mix of triple and duple feel. Not a lila ritual piece.",
+  kit:[K("krakeb","bell","",3,.3,"x.xx.xx.xx.x","o.xo.xo.xo.x"),K("bass","bass","",1,.65,"0..0.20..2.0","0.20..0.24.2"),
+   K("drum","perc","",2,.5,"0.....0..2..","0..0..0..2.."),K("clap","clap","burg",2,.35,"...x.....x..","...x..x..x.x"),V("0..2..4..2..","4..2..0.....")],
+  want:[{krakeb:0},{krakeb:0,bass:0},{krakeb:1,bass:1,drum:0,clap:0,vocal:0},{krakeb:0,bass:0,drum:1}],map:MAP_W},
+ bell12:{f:W,n:"12-pulse bell groove",from:"West African bell pattern (Ewe music of Ghana and Togo, and others)",bpm:112,lo:90,hi:140,feel:"tri",tun:MAJP,prog:PONE,scn:SCN_W,
+  d:"The widely taught 12-pulse bell pattern (x.x.xx.x.x.x) over a shaker, a low drum on the four main beats and tuned toms that answer.",
+  kit:[K("bell","bell","",3,.32,"x.x.xx.x.x.x","o.x.xo.x.x.x"),K("shaker","hat","gs",4,.2,"xxxxxxxxxxxx","o.xo.xo.xo.x"),
+   K("low","kick","kdv",0,.7,"x..x..x..x..","x.....x....."),K("toms","perc","",2,.45,"0..1..2..1..","..0.10..21.0"),V("0..2..4.2...","2..0........")],
+  want:[{bell:0},{bell:0,shaker:0,low:1},{bell:1,shaker:1,low:0,toms:1,vocal:0},{bell:0,toms:0}],map:MAP_W},
+ mbira:{f:W,n:"Interlocking plucks",from:"Shona mbira music (Zimbabwe)",bpm:112,lo:90,hi:140,feel:"tri",tun:MAJ7,prog:PONE,scn:SCN_W,
+  d:"Two plucked parts that interlock one pulse apart, a shaker playing two hits and a rest in each group of three, and a low part that pulls three against four. Inspired by published mbira analysis. No traditional mbira song is copied.",
+  kit:[K("lead","pluck","gs",3,.4,"0.2.4.2.0.4.","0.2.4.5.4.2."),K("answer","pluck","gs",3,.32,".4.2.0.4.2.0",".2.4.5.4.2.0"),
+   K("hosho","hat","gs",4,.26,"xx.xx.xx.xx.","ox.ox.ox.ox."),K("low","bass","",1,.55,"0...2...4...","0...0...2..."),V("0..2..4..2..","2..4..2..0..")],
+  want:[{lead:0},{lead:0,answer:0,hosho:0},{lead:1,answer:1,hosho:1,low:0,vocal:0},{lead:0,answer:0}],map:MAP_W},
+ landler:{f:W,n:"Ländler and slap dance",from:"Alpine Austrian and Bavarian folk dance (Ländler, Schuhplattler)",bpm:120,lo:90,hi:150,feel:"three",tun:MAJ7,prog:[0,5,0,4],scn:SCN_W,
+  d:"Three-beat dance: bass on one, chords on two and three, a lilting melody, then Schuhplattler-style shoe and thigh slaps and stamps.",
+  kit:[K("oom","bass","",1,.6,"0...........","0.......4..."),K("pah","pluck","wave",2,.36,"....2...2...","....2.4.2..."),
+   K("melody","eq","flow",3,.4,"0...2...4...","4.2.0...2..."),K("slap","clap","burg",2,.45,"x.x.x...x.x.","x.xxx.x.x.x."),K("stamp","kick","kdv",0,.6,"x.......x...","x...x...x..."),V("0...2...4...","4...2...0...")],
+  want:[{oom:0,pah:0},{oom:0,pah:0,melody:0},{oom:1,pah:1,melody:1,slap:0,stamp:0,vocal:0},{melody:0,oom:0}],map:MAP_W},
+ polska:{f:W,n:"Polska and springar lilt",from:"Swedish polska and Norwegian springar (Nordic fiddle dance)",bpm:108,lo:90,hi:130,feel:"three",tun:MIN7,prog:[0,0,5,0],scn:SCN_W,
+  d:"Three beats with an uneven lilt: a short first beat and a longer second, as described for the springar. A fiddle-like lead in running notes, a held drone and foot stamps.",
+  kit:[K("stamp","kick","kdv",0,.55,"x..x....x...","x..x....x..."),K("fiddle","eq","wave",3,.4,"0.2.4.2.4.2.","4.2.0.2.1.0."),
+   K("drone","eq","heat",1,.4,"0...........","0.......4..."),K("pluck","pluck","wave",2,.3,"...2....2...","...2.4..2..."),V("0.2.4...2...","4.2.0...2...")],
+  want:[{drone:0,fiddle:0},{drone:0,fiddle:0,stamp:0},{drone:0,fiddle:1,stamp:0,pluck:0,vocal:0},{fiddle:0,drone:1}],map:MAP_W},
+ rimur:{f:W,n:"Chant in fifths",from:"Icelandic rímur chant and tvísöngur (two-voice singing)",bpm:66,lo:50,hi:90,feel:"straight",tun:MAJ7,prog:PDRONE,scn:SCN_W,
+  d:"Slow chanted melody in long-short pairs, a second voice moving in parallel fifths, and a held bowed-string drone like a langspil. No drums. The melodies are new, not taken from any folk song collection.",
+  kit:[K("chant","hum","",2,.55,"0...0.1.2...1.0.","2...2.3.4...2.1."),K("fifth","hum","",2,.4,"4...4.5.6...5.4.","6...6.7.8...6.5."),
+   K("drone","eq","wave",1,.4,"0...............","0.......4......."),V("0...0.1.2...1.0.","2...2.3.4...2.1.")],
+  want:[{drone:0},{drone:0,chant:0},{drone:0,chant:0,fifth:0,vocal:0},{chant:1,fifth:1}],map:MAP_W},
+ joik:{f:W,n:"Circling pentatonic hum",from:"Sámi joik (Sápmi: northern Norway, Sweden, Finland and Russia)",bpm:84,lo:60,hi:110,feel:"straight",tun:MAJP,prog:PDRONE,scn:SCN_W,
+  d:"One voice circling short pentatonic phrases that repeat with no clear ending, a cappella. Inspired only by how joik is described in general. It is not a joik, which belongs to Sámi tradition. No drum, because the Sámi drum is a sacred object.",
+  kit:[K("voice","hum","",2,.6,"0.2.4...4.2.0...","2.4...4.2.0.2..."),K("low","hum","",1,.25,"0...............","0.......2......."),V("0.2.4...4.2.0...","2.4...4.2.0.2...")],
+  want:[{voice:0},{voice:0,low:0},{voice:1,low:1,vocal:0},{voice:0}],map:MAP_W},
+ amish:{f:W,n:"Slow unison hymn hum",from:"Amish congregational singing (Ausbund tradition)",bpm:52,lo:40,hi:70,feel:"straight",tun:MAJ7,prog:PDRONE,scn:SCN_W,
+  d:"Very slow and unaccompanied, everyone on one line with no harmony. A leader holds the first note of each line, then the group joins on long drawn-out notes. No drums, and no Ausbund text or tune is copied.",
+  kit:[K("leader","hum","",2,.5,"0...............","2..............."),K("group","hum","",2,.55,"....0...1...2...","....2...1...0..."),
+   K("low","hum","",1,.32,"....0...1...2...","....2...1...0..."),V("....0...1...2...","....2...1...0...")],
+  want:[{leader:0},{leader:0,group:0},{leader:1,group:1,low:1,vocal:0},{leader:0,group:0,low:0}],map:MAP_W}
 };
 var GK=Object.keys(G);
 
@@ -92,6 +149,9 @@ function four(a,b){var A=p(a),B=b?p(b):A.slice(),C=A.map(function(v,i){return i=
 function setupFor(k){
  var g=G[k],T=[],ix={};
  function add(name,t){ix[name]=T.length;T.push(t)}
+ if(g.kit){g.kit.forEach(function(q){var cl=four(q.a,q.b);if(q.c)cl[2]=p(q.c);add(q.n,track(q.v,q.eq,q.oct,q.vol,cl))});
+  var ws=g.want.map(function(w){var row=T.map(function(){return{c:0,on:false}});Object.keys(w).forEach(function(n){if(ix[n]!==undefined)row[ix[n]]={c:w[n],on:true}});return row});
+  return{feel:g.feel||"straight",rootHz:55,tun:g.tun,shiftI:0,prog:g.prog.slice(),bpm:g.bpm,bars:8,song:g.map.map(function(s){return{sc:s[1],len:s[2]}}),songOn:true,scene:0,eightD:false,body:false,tracks:T,scenes:ws}}
  add("kick",track("kick","kdv",0,.9,four(g.kick[0],g.kick[1]||g.kick[0])));
  add("clap",track("clap","burg",2,.55,four(g.clap[0],ROLL)));
  add("hat",track("hat","gs",4,.32,four(g.hat[0],g.hat[1]||H16)));
@@ -109,7 +169,7 @@ function setupFor(k){
   {hat:2,pad:0,lead:1,vocal:0}];
  var scenes=want.map(function(w){var row=T.map(function(){return{c:0,on:false}});Object.keys(w).forEach(function(n){if(ix[n]!==undefined)row[ix[n]]={c:w[n],on:true}});return row});
  var song=g.map.map(function(s){return{sc:s[1],len:s[2]}});
- var o={rootHz:55,tun:g.tun,shiftI:0,prog:g.prog.slice(),bpm:g.bpm,bars:8,song:song,songOn:true,scene:0,eightD:false,body:false,tracks:T,scenes:scenes};
+ var o={feel:g.feel||"straight",rootHz:55,tun:g.tun,shiftI:0,prog:g.prog.slice(),bpm:g.bpm,bars:8,song:song,songOn:true,scene:0,eightD:false,body:false,tracks:T,scenes:scenes};
  var def="Every star is a note, every line is a path. Look up!";
  if(g.lyr&&(!S.lyrText||S.lyrText===def))o.lyrText=g.lyr;
  return o}
@@ -153,7 +213,8 @@ function build(){
  var top=document.createElement("section");top.id="smTop";top.className="smOnly";top.setAttribute("aria-label","Studio mode: song arrangement");
  top.innerHTML='<div class="smHead"><b class="smBrand">Studio</b>'+
   '<label class="smk">Genre<select id="smGenre">'+(function(){var h='',f='';GK.forEach(function(k){if(G[k].f!==f){if(f)h+='</optgroup>';f=G[k].f;h+='<optgroup label="'+esc(f)+'">'}h+='<option value="'+k+'">'+esc(G[k].n)+' · '+G[k].bpm+'</option>'});return h+'</optgroup>'})()+'</select></label>'+
-  '<button id="smLoad" class="pri" type="button">Load genre</button><button id="smRestore" type="button">Restore my setup</button>'+
+  '<button id="smLoad" class="pri" type="button">Load genre</button>'+
+  '<label class="smk">Feel<select id="smFeel"><option value="straight">Straight 4/4</option><option value="swing">Swing</option><option value="tri">12/8 triplets</option><option value="three">3/4 waltz</option></select></label><button id="smRestore" type="button">Restore my setup</button>'+
   '<label class="smk">View<select id="smView"><option value="join">Stage and brain joined</option><option value="split">Stage and brain split</option><option value="stage">Stage only</option></select></label></div>'+
   '<div class="smInfo" id="smInfo"></div>'+
   '<div class="smArrWrap"><div class="smRuler" id="smRuler"></div><div class="smArr" id="smArr" role="listbox" aria-multiselectable="true" aria-label="Song sections"></div></div>'+
@@ -184,6 +245,8 @@ function build(){
 
  tg.onclick=function(){setOn(!SM.on)};
  $("#smGenre").value=SM.genre;$("#smView").value=SM.view;
+ $("#smFeel").value=S.feel||"straight";
+ $("#smFeel").onchange=function(){S.feel=this.value;try{MB.save()}catch(e){}say(FEELS[S.feel])};
  $("#smGenre").onchange=function(){SM.genre=this.value;persist();info()};
  $("#smView").onchange=function(){SM.view=this.value;persist();view()};
  $("#smLoad").onclick=loadGenre;
@@ -213,7 +276,8 @@ function setOn(v){SM.on=v;document.body.classList.toggle("sm",v);var tg=$("#smTo
  if(v){if(!inSync())fromSong();if(!S.songOn){S.songOn=true;try{MB.paintScenes();MB.save()}catch(e){}}}
  persist();view();info();paint()}
 function view(){document.body.classList.remove("smJoin","smSplit","smStage");document.body.classList.add(SM.view==="split"?"smSplit":SM.view==="stage"?"smStage":"smJoin")}
-function info(){var g=G[SM.genre];$("#smInfo").innerHTML='<b>'+esc(g.n)+'</b> · '+g.bpm+' BPM (usual '+g.lo+' to '+g.hi+') · '+esc(g.d)+' <span class="smDim">Load genre swaps in its drums, bass, lead, pad and vocal tracks and a full song map. Your current setup is kept, and Restore my setup brings it back.</span>'}
+function info(){var g=G[SM.genre];$("#smInfo").innerHTML='<b>'+esc(g.n)+'</b> · '+g.bpm+' BPM (usual '+g.lo+' to '+g.hi+')'+(g.from?' · Inspired by '+esc(g.from):'')+(g.feel&&g.feel!=="straight"?' · '+esc(FEELS[g.feel].split(":")[0]):'')+' · '+esc(g.d)+' <span class="smDim">Load genre swaps in its drums, bass, lead, pad and vocal tracks and a full song map. Your current setup is kept, and Restore my setup brings it back.</span>'}
+var FEELS={straight:"Straight: 16 even steps a bar.",swing:"Swing: every second 16th lands a little late.",tri:"12/8 triplets: each beat splits in three, so a bar uses the first 12 steps.",three:"3/4 waltz: three beats a bar, so a bar uses the first 12 steps."};
 var SH=[210,38,0,275];
 function paint(){
  if(!SM.secs)fromSong();
@@ -237,8 +301,8 @@ function paint(){
 function loadGenre(){var k=$("#smGenre").value;SM.genre=k;
  try{MB.backup()}catch(e){}
  var o=setupFor(k);MB.applySetup(o);
- SM.names=SCN.slice();SM.secs=G[k].map.map(function(s){return{n:s[0],sc:s[1],len:s[2]}});SM.sel=[0];
- persist();paint();say(G[k].n+" loaded: "+SM.secs.length+" sections, "+total()+" bars. Press Play. Every pattern is yours to change below.");
+ SM.names=(G[k].scn||SCN).slice();SM.secs=G[k].map.map(function(s){return{n:s[0],sc:s[1],len:s[2]}});SM.sel=[0];
+ try{$("#smFeel").value=S.feel}catch(e){}persist();paint();say(G[k].n+" loaded: "+SM.secs.length+" sections, "+total()+" bars. Press Play. Every pattern is yours to change below.");
  try{$("#play").click()}catch(e){}}
 
 /* ---------- playhead ---------- */
@@ -249,13 +313,14 @@ function loop(){
   var rec=$("#rec"),sr=$("#smRec");if(rec&&sr){var live=rec.classList.contains("live");sr.classList.toggle("live",live);sr.textContent=live?"■ Stop rec":"● Rec"}
   var hl=$("#smHeadLine"),tot=total(),sec=-1,inBar=0,bar=0;
   if(playing&&S.songOn&&tot>0){bar=Math.floor(MB.step()/16)%tot;var acc=0;for(var i=0;i<SM.secs.length;i++){if(bar<acc+SM.secs[i].len){sec=i;inBar=bar-acc;break}acc+=SM.secs[i].len}
-   var frac=(MB.step()%16)/16;if(hl){hl.style.display="block";hl.style.left=((bar+frac)/tot*100)+"%"}}
+   var frac=(MB.step()%16)/((S.feel==="tri"||S.feel==="three")?12:16);if(hl){hl.style.display="block";hl.style.left=((bar+frac)/tot*100)+"%"}}
   else if(hl)hl.style.display="none";
   if(sec!==lastSec){lastSec=sec;var els=document.querySelectorAll("#smArr .smSec");for(var q=0;q<els.length;q++)els[q].classList.toggle("live",q===sec)}
   var ov=$("#smOv"),name=sec>=0?SM.secs[sec].n:"";
   if(sec>=0){$("#smSec").textContent=name+" · bar "+(inBar+1)+" of "+SM.secs[sec].len;if(ov){ov.textContent=name.toUpperCase()+"  "+(inBar+1)+"/"+SM.secs[sec].len;ov.style.display="block"}}
   else{$("#smSec").textContent=playing?(S.songOn?"Playing":"Looping one scene"):"Ready";if(ov)ov.style.display="none"}
  }
+ document.body.classList.toggle("feel12",S.feel==="tri"||S.feel==="three");
  requestAnimationFrame(loop)}
 
 build();setOn(SM.on||/[?&#]studio\b|#studio-mode/.test(location.search+location.hash));info();loop();
