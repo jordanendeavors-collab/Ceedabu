@@ -23,7 +23,7 @@ w.addEventListener("pageshow",wake);})();
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Math Beats Kids: tap big boxes to make a beat and a bell song, watch the lights dance, and play the Copy Me game. No sign-in, nothing leaves your device.">
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--ink:#14233f;--mute:#5d6b88;--line:#d6dce8;--red:#c62828;--navy:#14305a;--gold:#b07d10;--off:#e9edf5;--ring:#14305a}
+:root{--bg:#f6f7fb;--card:#fff;--ink:#14233f;--mute:#5d6b88;--line:#d6dce8;--red:#c62828;--navy:#14305a;--gold:#8a5f00;--off:#e9edf5;--ring:#14305a}
 body.dark{--bg:#0a1424;--card:#111e36;--ink:#e8eef9;--mute:#9aa8c6;--line:#25375b;--red:#ff6b6b;--navy:#e0b04a;--gold:#e0b04a;--off:#1a2a48;--ring:#e8eef9}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -79,7 +79,8 @@ body.dark .count span.now{color:#0a1424}
 footer{text-align:center;font-size:15px;color:var(--mute);margin-top:18px}
 footer a{color:var(--gold);font-weight:700}
 .side{display:none}
-@media (max-width:420px){.w{padding:10px 8px 34px}.card{padding:10px 8px}.board,.count{grid-template-columns:40px repeat(8,1fr);gap:3px}.lab b{font-size:22px}.lab{font-size:0}.lab b,.lab i{font-size:22px}.lab i{font-size:10px}.pad{border-radius:9px;min-height:0}.speed button{padding:8px 9px;font-size:16px}.loops button{font-size:15px}.side{display:block}}
+@media (max-width:480px){.w{padding:10px 6px 34px}.card{padding:10px 8px}.board,.count{grid-template-columns:30px repeat(8,1fr);gap:3px;margin-left:-4px;margin-right:-4px}.lab .nm,.lab i{display:none}.lab b{font-size:20px}.lab.bell b{display:none}.lab.bell .nm{display:block;font:700 22px/1.1 Cambria,Georgia,serif;color:var(--ink);border-bottom:4px solid var(--c);border-radius:2px;margin:0 3px}.pad{border-radius:9px;min-height:0}.speed button{padding:8px 9px;font-size:16px}.loops button{font-size:15px}.side{display:block}.stage canvas{height:140px}}
+@media (orientation:landscape) and (max-height:500px){.board,.count{max-width:600px;margin-left:auto;margin-right:auto}}
 @media (prefers-reduced-motion:reduce){.pad{transition:none}.pad.hit{transform:none}}
 </style></head><body><div class="w">
 <header><div class="logo">Math Beats Kids<small>Boxes, beats and lights</small></div>
@@ -88,7 +89,7 @@ footer a{color:var(--gold);font-weight:700}
 <h1>Tap a box. Make a beat.</h1>
 <p class="lead">Light up boxes, press Play, and watch the lights dance to your music.</p>
 
-<div class="stage"><canvas id="cv" width="820" height="170" aria-label="Lights that flash when your music plays, decorative"></canvas></div>
+<div class="stage"><canvas id="cv" width="820" height="170" aria-hidden="true"></canvas></div>
 
 <div class="bar">
  <button class="btn" id="play" type="button" aria-pressed="false">&#9654; Play</button>
@@ -203,9 +204,9 @@ function bell(hz,t){if(!ac)return;[1,2.01].forEach(function(m,i){var o=ac.create
 
 /* ---------- boards ---------- */
 var pads={beat:[],bells:[]};
-function label(e,n,sub){return'<div class="lab" aria-hidden="true"><b>'+e+'</b>'+n+(sub?'<i>'+sub+'</i>':'')+'</div>'}
+function label(e,n,sub,c){return'<div class="lab'+(c?' bell':'')+'"'+(c?' style="--c:'+c+'"':'')+' aria-hidden="true"><b>'+e+'</b><span class="nm">'+n+'</span>'+(sub?'<i>'+sub+'</i>':'')+'</div>'}
 function build(el,key,rows){var h="";rows.forEach(function(r,ri){
-  h+=label(r.e||"🔔",r.n,r.hz?Math.round(r.hz)+" Hz":"");
+  h+=label(r.e||"🔔",r.n,r.hz?Math.round(r.hz)+" Hz":"",r.hz?r.c:"");
   for(var i=0;i<STEPS;i++)h+='<button class="pad" type="button" style="--c:'+r.c+'" data-k="'+key+'" data-r="'+ri+'" data-i="'+i+'" aria-label="'+r.n+(r.hz?" bell":"")+', box '+(i+1)+'" aria-pressed="false"></button>'});
  el.innerHTML=h;pads[key]=[];rows.forEach(function(r,ri){pads[key][ri]=[].slice.call(el.querySelectorAll('[data-r="'+ri+'"]'))})}
 build($("beat"),"beat",BEAT);build($("bells"),"bells",NOTES);
@@ -252,17 +253,20 @@ function mark(s){if(s===lastMark)return;lastMark=s;
 d.addEventListener("visibilitychange",function(){if(d.hidden&&playing)stop()});
 
 /* ---------- lights ---------- */
-var cv=$("cv"),cx=cv.getContext("2d"),W=cv.width,H=cv.height,sparks=[];
-function burst(col,row,color){if(RM){sparks.push({x:W*(col+.5)/STEPS,y:H*(row+.5)/8,r:18,a:1,c:color||"#e0b04a",still:1});return}
- sparks.push({x:W*(col+.5)/STEPS,y:H*(row+.5)/8,r:4,a:1,c:color||"#e0b04a"});if(sparks.length>80)sparks.shift()}
+var cv=$("cv"),cx=cv.getContext("2d"),W=cv.width,H=cv.height,S=1,sparks=[];
+/* match the canvas to its size on screen so lights stay round and sharp on phones */
+function fit(){var r=cv.getBoundingClientRect();if(!r.width)return;var dpr=Math.min(w.devicePixelRatio||1,2),nw=Math.round(r.width*dpr),nh=Math.round(r.height*dpr);if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh;sparks=[]}W=cv.width;H=cv.height;S=dpr}
+fit();w.addEventListener("resize",fit);w.addEventListener("orientationchange",function(){setTimeout(fit,200)});
+function burst(col,row,color){if(RM){sparks.push({x:W*(col+.5)/STEPS,y:H*(row+.5)/8,r:18*S,a:1,c:color||"#e0b04a",still:1});return}
+ sparks.push({x:W*(col+.5)/STEPS,y:H*(row+.5)/8,r:4*S,a:1,c:color||"#e0b04a"});if(sparks.length>80)sparks.shift()}
 function frame(t){
  if(ac&&playing){while(shown.length&&shown[0].t<=ac.currentTime){mark(shown[0].s);shown.shift()}}
  cx.globalCompositeOperation="source-over";cx.fillStyle="rgba(2,5,14,"+(RM?1:.25)+")";cx.fillRect(0,0,W,H);cx.globalCompositeOperation="lighter";
  var tt=t*.001,lv=playing?1:.45;
- if(!RM)for(var j=0;j<7;j++){var hue=(j*50+tt*25)%360;cx.beginPath();for(var k=0;k<=40;k++){var s=k/40,y=H/2+Math.sin(s*8+tt*(playing?2:.8)+j)*H*.22*lv+Math.sin(s*3-tt+j*.7)*H*.1;k?cx.lineTo(W*s,y):cx.moveTo(W*s,y)}cx.strokeStyle="hsla("+hue+",95%,60%,.2)";cx.lineWidth=3;cx.stroke()}
- for(var i=sparks.length-1;i>=0;i--){var p=sparks[i];cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.strokeStyle=p.c;cx.globalAlpha=p.a;cx.lineWidth=4;cx.stroke();
+ if(!RM)for(var j=0;j<7;j++){var hue=(j*50+tt*25)%360;cx.beginPath();for(var k=0;k<=40;k++){var s=k/40,y=H/2+Math.sin(s*8+tt*(playing?2:.8)+j)*H*.22*lv+Math.sin(s*3-tt+j*.7)*H*.1;k?cx.lineTo(W*s,y):cx.moveTo(W*s,y)}cx.strokeStyle="hsla("+hue+",95%,60%,.2)";cx.lineWidth=3*S;cx.stroke()}
+ for(var i=sparks.length-1;i>=0;i--){var p=sparks[i];cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.strokeStyle=p.c;cx.globalAlpha=p.a;cx.lineWidth=4*S;cx.stroke();
   cx.beginPath();cx.arc(p.x,p.y,p.r*.35,0,6.283);cx.fillStyle=p.c;cx.fill();cx.globalAlpha=1;
-  p.r+=RM?0:2.2;p.a-=RM?.08:.035;if(p.a<=0)sparks.splice(i,1)}
+  p.r+=RM?0:2.2*S;p.a-=RM?.08:.035;if(p.a<=0)sparks.splice(i,1)}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
