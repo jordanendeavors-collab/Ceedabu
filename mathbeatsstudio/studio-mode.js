@@ -18,44 +18,72 @@ function p(str){var a=[];for(var i=0;i<16;i++){var ch=str.charAt(i);a.push(ch===
 var ROLL="x.x.x.x.xxxxxxxx",H16="xxxxxxxxxxxxxxxx",H8="x.x.x.x.x.x.x.x.",OFF="..o...o...o...o.",FOUR="x...x...x...x...",BACK="....x.......x...";
 
 /* ---------- genre templates ----------
-   Tempos and structures are common starting points for each style, not rules.
+   Lined up Dec 11, 2026 with the EDM Genre Table (26 genres): typical tempo, usual range, kick, snare/clap and hat
+   patterns and the 7-part song map (intro, build, drop, breakdown, build 2, drop 2, outro) come from that table.
+   Bass, lead and percussion lines are starting points to change, not rules.
    Track order: kick, clap or snare, hats, percussion, bass, lead, pad, vocal (your lyrics). */
 var SCN=["Intro","Build","Drop","Breakdown"];
-var MAP_STD=[["Intro",0,16],["Build",1,8],["Drop",2,16],["Breakdown",3,16],["Build",1,8],["Drop",2,16],["Outro",0,8]];
-var MAP_SHORT=[["Intro",0,8],["Build",1,8],["Drop",2,16],["Breakdown",3,8],["Build",1,8],["Drop",2,16],["Outro",0,8]];
-var MAP_DNB=[["Intro",0,16],["Build",1,8],["Drop",2,32],["Breakdown",3,16],["Build",1,8],["Drop",2,32],["Outro",0,16]];
+function M(a,b,c,d,e,f,g,v){var n=v?["Intro","Verse","Chorus","Bridge","Verse 2","Chorus 2","Outro"]:["Intro","Build","Drop","Breakdown","Build 2","Drop 2","Outro"];
+ return[[n[0],0,a],[n[1],1,b],[n[2],2,c],[n[3],3,d],[n[4],1,e],[n[5],2,f],[n[6],0,g]]}
 var MAP_SONG=[["Intro",0,8],["Verse",3,16],["Build",1,8],["Drop",2,16],["Verse",3,16],["Build",1,8],["Drop",2,16],["Outro",0,8]];
+var MIN7="Just minor scale (7 stations)",MAJ7="Just major scale (7 stations)",MINP="Just minor pentatonic",MAJP="Just major pentatonic",TETP="12-TET minor pentatonic",HARM="Harmonics 8 to 15 (string modes)";
+var PMIN=[0,6,2,8],PMAJ=[0,5,7,4],PONE=[0,0,4,5],PDRONE=[0,0,0,0];
+var SN="....o.......o...",HALF="........o.......";
 var G={
- house:{n:"House",bpm:124,tun:"Just minor pentatonic",prog:[0,0,4,5],d:"Four-on-the-floor kick, claps on 2 and 4, open hats on the off-beats, off-beat bass.",
-  kick:[FOUR],clap:[BACK],hat:[OFF,H8],perc:null,bass:["sub","..0...0...2...0."],lead:["pluck","0..2..4...2..0.."],map:MAP_STD},
- deep:{n:"Deep house",bpm:122,tun:"Just minor scale (7 stations)",prog:[0,6,2,8],d:"Warm and smooth: soft kick, rim-style clap, swung hats, rich chords and a round bass.",
-  kick:[FOUR],clap:[BACK],hat:["..x...xx..x...x.",H8],perc:["......2.......2."],bass:["sub","x..0..0...2..0.."],lead:["pluck","..0..2....0..4.."],map:MAP_STD},
- tech:{n:"Tech house",bpm:126,tun:"Just minor pentatonic",prog:[0,0,0,4],d:"Groove first: tight drums, busy hats, a bouncing bass line, few chords.",
-  kick:[FOUR],clap:[BACK],hat:["x.oxx.oxx.oxx.ox",H16],perc:["...1....2..1...."],bass:["sub","..00..0...00..0."],lead:["pluck","0.......0..2...."],map:MAP_STD},
- tribal:{n:"Tribal house",bpm:126,tun:"Just minor pentatonic",prog:[0,0,4,0],d:"House beat with toms and congas carrying the groove, chants over a light pad.",
-  kick:[FOUR],clap:[BACK],hat:[OFF,H8],perc:["0..2..1.0.2..1..","0.20.21.0.20.213"],bass:["sub","..0.....0.0....."],lead:["pluck","0.....2.....0..."],map:MAP_STD},
- prog:{n:"Progressive house",bpm:128,tun:"Just minor scale (7 stations)",prog:[0,6,2,8],d:"Long builds and rolling arps that change slowly, big emotional breakdowns.",
-  kick:[FOUR],clap:[BACK],hat:[OFF,H8],perc:null,bass:["sub","..0...0...0...0."],lead:["lead","0.2.4.0.2.4.0.2."],map:MAP_STD},
- bigroom:{n:"Big room",bpm:128,tun:"Just minor pentatonic",prog:[0,0,6,5],d:"Festival style: huge kick, snare-roll builds, simple stabbing lead drop.",
-  kick:["o...o...o...o..."],clap:[BACK],hat:[OFF,H16],perc:null,bass:["sub","..0...0...0...0."],lead:["lead","0...0...0..0.0.."],map:MAP_SHORT},
- trance:{n:"Trance",bpm:138,tun:"Just minor scale (7 stations)",prog:[0,6,2,8],d:"Rolling off-beat bass, supersaw leads, long breakdowns that lift into the drop.",
-  kick:[FOUR],clap:[BACK],hat:[OFF,H16],perc:null,bass:["sub",".000.000.000.000"],lead:["lead","0.2.4.2.0.2.5.4."],map:MAP_STD},
- techno:{n:"Techno",bpm:130,tun:"Just minor pentatonic",prog:[0,0,0,0],d:"Driving and hypnotic: steady kick, rumbling bass, percussion that repeats and slowly changes.",
-  kick:[FOUR],clap:["............x..."],hat:[OFF,H16],perc:["..1..1....1..1..","..1.21..1.1.21.1"],bass:["sub",".00.0.00.00.0.00"],lead:["pluck","0.......0......."],map:MAP_STD},
- garage:{n:"UK garage / 2-step",bpm:132,tun:"Just minor scale (7 stations)",prog:[0,6,2,8],d:"Skippy 2-step kick that skips beats, shuffled hats, chopped vocal phrases.",
-  kick:["x......x..x....."],clap:[BACK],hat:["..x.x..x..x.x..x",H8],perc:null,bass:["sub","0......0..2....."],lead:["pluck","..0..2..0...4..."],map:MAP_SONG},
- dubstep:{n:"Dubstep",bpm:140,tun:"Just minor pentatonic",prog:[0,0,6,5],d:"Half-time: kick on 1, big snare on 3, growling wobble bass in the drop.",
-  kick:["x......x..x....."],clap:["........o......."],hat:[H8,H16],perc:null,bass:["bass","0.0.000.0.0.0.00","burg"],lead:["lead","0.......3...2..."],map:MAP_SHORT},
- future:{n:"Future bass",bpm:150,tun:"Just major scale (7 stations)",prog:[0,5,7,4],d:"Half-time beat, wide bright chords that pump with the kick, sweet lead hooks.",
-  kick:["x.........x.x..."],clap:["........o......."],hat:[H8,H16],perc:null,bass:["sub","0.........0.2..."],lead:["lead","0..0..0...0.0..."],map:MAP_SONG},
- hardstyle:{n:"Hardstyle",bpm:150,tun:"Just minor pentatonic",prog:[0,6,5,4],d:"Hard, distorted kick on every beat, screeching leads, big melodic breaks.",
-  kick:["o...o...o...o..."],clap:[BACK],hat:[OFF,H16],perc:null,bass:null,lead:["lead","0.0.2.0.4.2.0.0."],map:MAP_SHORT},
- jungle:{n:"Jungle",bpm:165,tun:"Just minor pentatonic",prog:[0,0,6,5],d:"Chopped breakbeats with ghost snares, deep sub bass, reggae-style chops.",
-  kick:["x.x.......xx...."],clap:["....o..x.x..o..x"],hat:[H8,H16],perc:["...1.....1...1.."],bass:["sub","0.......0...2..."],lead:["pluck","..0.....0..2...."],map:MAP_DNB},
- dnb:{n:"Drum and bass",bpm:174,tun:"Just minor scale (7 stations)",prog:[0,6,2,8],d:"Fast two-step beat: kick on 1, snares on 2 and 4, rolling hats, long reese-style bass notes.",
-  kick:["x.........x....."],clap:["....o.......o..."],hat:["x.xxx.x.x.xxx.x.",H16],perc:null,bass:["sub","0.......2......."],lead:["lead","0...2...4...2..."],map:MAP_DNB},
- worship:{n:"Worship anthem (progressive house)",bpm:126,tun:"Just major pentatonic",prog:[0,5,7,4],d:"Uplifting major key, a big singable hook, a breakdown built for your lyrics. Christian EDM is mostly about the words; any style here can carry them.",
-  kick:[FOUR],clap:[BACK],hat:[OFF,H8],perc:null,bass:["sub","..0...0...0...0."],lead:["lead","0.2.4...2.0.1.2."],map:MAP_SONG,lyr:"Lift your eyes, the light is rising. Every heart is called to sing."}
+ house:{f:"House",n:"Classic house",bpm:124,lo:118,hi:128,tun:MIN7,prog:PMIN,d:"Four on the floor, claps on 2 and 4, open hats on the off-beats, a bass that bounces between kicks.",
+  kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H8],bass:["sub","..0...0...2...0."],lead:["pluck","0..2..4...2..0.."],map:M(16,8,32,16,8,32,16)},
+ deep:{f:"House",n:"Deep house",bpm:122,lo:118,hi:124,tun:MIN7,prog:PMIN,d:"Warm and smooth: light swing, jazzy pad chords, a round bass. Swing is not in the studio yet.",
+  kick:[FOUR],clap:[BACK],hat:["..x...x...x.x.x.",H8],perc:["......2.......2."],bass:["sub","x..0..0...2..0.."],lead:["pluck","..0..2....0..4.."],map:M(16,8,32,16,8,32,16)},
+ tech:{f:"House",n:"Tech house",bpm:125,lo:124,hi:128,tun:MINP,prog:PONE,d:"Groove first: busy off-beat hats and a short bass riff that is the hook. Spoken one-liners fit.",
+  kick:[FOUR],clap:[BACK],hat:["x.o.x.o.x.o.x.o.",H16],perc:["...1....2..1...."],bass:["sub","..00..0...00..0."],lead:["pluck","0.......0..2...."],map:M(32,8,32,16,8,32,32)},
+ tribal:{f:"House",n:"Tribal house",bpm:125,lo:122,hi:128,tun:MINP,prog:[0,0,4,0],d:"House beat with toms and congas carrying the groove, light bass, chants over a pad.",
+  kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H8],perc:[".0..2.1...0..2.1","0.20.21.0.20.213"],bass:["sub","..0.....0.0....."],lead:["pluck","0.....2.....0..."],map:M(32,8,32,16,8,32,32)},
+ afro:{f:"House",n:"Afro house",bpm:122,lo:118,hi:124,tun:MINP,prog:PONE,d:"Rolling conga line, kalimba-like plucks, a deep bass under the kick, choir-style hooks.",
+  kick:[FOUR],clap:[BACK],hat:["..x...x...x...x.",H8],perc:["0..1..2...0.1...","0.11..2.0.0.1.2."],bass:["sub","...0..0....0..0."],lead:["pluck","0.2...4.2...0..."],map:M(32,16,32,32,16,32,32)},
+ prog:{f:"House",n:"Progressive house",bpm:126,lo:124,hi:128,tun:MAJ7,prog:PMAJ,d:"Long builds, wide lead, rolling arps that change slowly, big emotional breakdowns.",
+  kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H8],bass:["sub","..0...0...0...0."],lead:["eq","0.2.4.0.2.4.0.2.","schr"],map:M(32,16,32,32,16,32,32)},
+ bigroom:{f:"House",n:"Big room / electro house",bpm:128,lo:126,hi:130,tun:MIN7,prog:PMIN,d:"Festival style: huge kick, snare-roll builds, a simple brass-stab lead drop.",
+  kick:["o...o...o...o..."],clap:[BACK],hat:["..o...o...o...o.",H16],bass:["sub","..0...0...0...0."],lead:["trom","0...0...0..0.0.."],map:M(16,16,16,16,16,16,16)},
+ techno:{f:"Techno",n:"Techno",bpm:130,lo:125,hi:140,tun:TETP,prog:PDRONE,d:"Driving and hypnotic: steady kick, pulsing bass locked to it, 8th hats, percussion that slowly changes.",
+  kick:[FOUR],clap:[BACK],hat:["x.x.x.x.x.x.x.x.",H16],perc:["..1..1....1..1..","..1.21..1.1.21.1"],bass:["sub",".00.0.00.00.0.00"],lead:["pluck","0.......0......."],map:M(32,16,32,16,16,32,32)},
+ melotech:{f:"Techno",n:"Melodic techno",bpm:124,lo:120,hi:126,tun:MIN7,prog:PMIN,d:"Arpeggiated bass, slow filter moves, string arps and a dark pad.",
+  kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H8],bass:["sub","0.0.2.0.0.0.4.0."],lead:["eq","0.2.4.2.0.2.4.2.","wave"],map:M(32,16,32,32,16,32,32)},
+ trance:{f:"Trance",n:"Trance / uplifting",bpm:138,lo:135,hi:140,tun:MAJ7,prog:PMAJ,d:"Short off-beat bass notes, supersaw-style lead, long breakdowns that lift into the drop.",
+  kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H16],bass:["sub","..0...0...0...0."],lead:["lead","0.2.4.2.0.2.5.4."],map:M(32,16,32,32,16,32,32)},
+ psy:{f:"Trance",n:"Psytrance",bpm:142,lo:138,hi:145,tun:MINP,prog:PDRONE,d:"Rolling bass on the three 16ths after each kick, acid reed lead, one clap per bar.",
+  kick:[FOUR],clap:["........x......."],hat:["..o...o...o...o.",H16],bass:["sub",".000.000.000.000"],lead:["eq","0..1..2.0..3..2.","burg"],map:M(32,16,32,16,16,32,32)},
+ jungle:{f:"Drum and bass",n:"Jungle",bpm:165,lo:160,hi:175,tun:MINP,prog:PONE,d:"Chopped break with ghost snares, heavy reggae-style sub at half speed. Don't use a sampled Amen break for release without clearing it.",
+  kick:["x.........x.x..."],clap:["....o..x.x..o..x"],hat:["x.x.x.x.x.x.x.x.",H16],perc:["...1.....1...1.."],bass:["sub","0.......0...2..."],lead:["pluck","..0.....0..2...."],map:M(32,8,32,16,8,32,16)},
+ dnb:{f:"Drum and bass",n:"Drum and bass",bpm:174,lo:160,hi:180,tun:MIN7,prog:PMIN,d:"Fast two-step: kick on 1, snares on 2 and 4, rolling hats, long reese-style bass notes.",
+  kick:["x.........x....."],clap:[SN],hat:["x.x.x.x.x.x.x.x.",H16],bass:["sub","0.......2......."],lead:["lead","0...2...4...2..."],map:M(32,8,32,16,8,32,32)},
+ liquid:{f:"Drum and bass",n:"Liquid drum and bass",bpm:174,lo:170,hi:176,tun:MAJ7,prog:PMAJ,d:"Smooth and melodic: busy soft hats, warm pads, a singing sub.",
+  kick:["x.........x....."],clap:[SN],hat:["x.xxx.x.x.xxx.x.",H16],bass:["sub","0.......4.....2."],lead:["eq","0...2...4.2.0...","wave"],map:M(32,16,32,16,16,32,32)},
+ dubstep:{f:"Bass music",n:"Dubstep",bpm:140,lo:138,hi:142,tun:MIN7,prog:PONE,d:"Half-time: kick on 1, big snare on 3, growling wobble bass in the drop.",
+  kick:["x.........x....."],clap:[HALF],hat:["x.x.x.x.x.x.x.x.",H16],bass:["bass","0.0.000.0.0.0.00","burg"],lead:["lead","0.......3...2..."],map:M(16,16,16,16,8,16,16)},
+ riddim:{f:"Bass music",n:"Riddim / brostep",bpm:140,lo:140,hi:150,tun:MINP,prog:PDRONE,d:"Sparse and heavy: a repeating, distorted bass figure carries the whole drop.",
+  kick:["x.........x....."],clap:[HALF],hat:["x...x...x...x...",H8],bass:["bass","0..0..0.0..0..0.","burg"],lead:["pluck","0..............."],map:M(16,16,16,16,8,16,16)},
+ melodub:{f:"Bass music",n:"Melodic dubstep",bpm:140,lo:140,hi:150,tun:MAJ7,prog:PMAJ,d:"Half-time drop with big chords over the sub; emotional, singable.",
+  kick:["x.........x....."],clap:[HALF],hat:["x.x.x.x.x.x.x.x.",H16],bass:["sub","0.......0...2..."],lead:["eq","0..2..4...4.2...","schr"],map:M(16,16,16,16,8,16,16)},
+ future:{f:"Bass music",n:"Future bass",bpm:150,lo:140,hi:160,tun:MAJ7,prog:PMAJ,d:"Half-time beat, wide bright chords that swell, sweet chopped vocal hooks.",
+  kick:["x......x..x....."],clap:[HALF],hat:["x.x.x.x.xxx.x.x.",H16],bass:["sub","0.........0.2..."],lead:["lead","0..0..0...0.0..."],map:M(16,16,16,16,8,16,16)},
+ trap:{f:"Bass music",n:"EDM trap",bpm:140,lo:130,hi:150,tun:MINP,prog:PONE,d:"Booming 808-style sub, fast hat rolls, a bell melody. Real 32nd-note rolls need a finer grid.",
+  kick:["x......x..x....."],clap:[HALF],hat:["xxx.x.x.xxx.x.xx",H16],bass:["sub","0......0..0....."],lead:["eq","0...2...0..3....","gs"],map:M(16,16,16,16,8,16,16)},
+ hardstyle:{f:"Hard dance",n:"Hardstyle",bpm:150,lo:145,hi:155,tun:MINP,prog:[0,6,5,4],d:"Hard kick on every beat is the bass, reverse bass on the off-beats, screeching lead, big melodic breaks.",
+  kick:["o...o...o...o..."],clap:[BACK],hat:["..o...o...o...o.",H16],bass:["sub","..0...0...0...0."],lead:["lead","0.0.2.0.4.2.0.0."],map:M(32,16,32,32,16,32,16)},
+ happy:{f:"Hard dance",n:"Happy hardcore",bpm:170,lo:165,hi:180,tun:MAJP,prog:PMAJ,d:"Very fast, bright and bouncy: off-beat bass stabs, piano-style hooks. A good fit for the kids version.",
+  kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H16],bass:["sub","..0...0...0...0."],lead:["pluck","0.2.4.2.0.2.4.3."],map:M(16,16,32,16,16,32,16)},
+ garage:{f:"UK and breaks",n:"UK garage / 2-step",bpm:132,lo:130,hi:138,tun:MIN7,prog:PMIN,d:"Skippy 2-step kick, shuffled hats, bouncy bass, chopped vocal phrases. Swing is not in the studio yet.",
+  kick:["x.........x....."],clap:[BACK],hat:["x.xx.x.xx.xx.x.x",H8],bass:["sub","0......0..2....."],lead:["pluck","..0..2..0...4..."],map:M(16,8,32,16,8,32,16)},
+ breaks:{f:"UK and breaks",n:"Breakbeat",bpm:130,lo:125,hi:135,tun:MINP,prog:PONE,d:"Broken kick pattern instead of four on the floor, reese-style bass, analog pads.",
+  kick:["x.....x...x....."],clap:[SN],hat:["x.x.x.x.x.x.x.x.",H16],bass:["sub","0.....0...2....."],lead:["pluck","0...2.....0.4..."],map:M(16,8,32,16,8,32,16)},
+ moomba:{f:"Downtempo",n:"Moombahton",bpm:108,lo:105,hi:112,tun:MINP,prog:PONE,d:"Reggaeton-style snare pattern at a slow tempo, electro bass, brass stabs.",
+  kick:[FOUR],clap:["...o..o....o..o."],hat:["..o...o...o...o.",H8],bass:["sub","0..0..0.0..0..0."],lead:["trom","0.....2...0....."],map:M(16,8,16,16,8,16,8)},
+ synthwave:{f:"Downtempo",n:"Synthwave",bpm:100,lo:80,hi:118,tun:MIN7,prog:PMIN,d:"80s feel: big snare on 2 and 4, arpeggiated bass, guitar and string arps. Built as verse and chorus.",
+  kick:["x.......x......."],clap:[SN],hat:["x.x.x.x.x.x.x.x.",H16],bass:["sub","0.0.0.0.2.2.2.2."],lead:["guitar","0...2...4..2...."],map:M(8,16,16,16,8,16,16,true)},
+ chill:{f:"Downtempo",n:"Downtempo / chillout",bpm:95,lo:70,hi:110,tun:HARM,prog:PDRONE,d:"Lots of space: soft sub, slow pads, twinkling stars and a gentle hum.",
+  kick:["x.......x......."],clap:[BACK],hat:["..x...x...x...x.",H8],bass:["sub","0.......0......."],lead:["eq","0.......2...4...","wave"],map:M(16,16,16,16,8,16,16)},
+ worship:{f:"Christian EDM",n:"Worship anthem",bpm:128,lo:124,hi:132,tun:MAJ7,prog:PMAJ,d:"Progressive-house worship feel: uplifting major key, a big singable hook, verses and a breakdown built for your lyrics. Any genre here can carry worship lyrics.",
+  kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H8],bass:["sub","..0...0...0...0."],lead:["lead","0.2.4...2.0.1.2."],map:MAP_SONG,lyr:"Lift your eyes, the light is rising. Every heart is called to sing."}
 };
 var GK=Object.keys(G);
 
@@ -70,7 +98,7 @@ function setupFor(k){
  if(g.perc)add("perc",track("perc","wave",2,.42,four(g.perc[0],g.perc[1]||g.perc[0])));
  if(g.bass)add("bass",track(g.bass[0],g.bass[2]||"kdv",g.bass[0]==="sub"?0:1,g.bass[0]==="sub"?.7:.55,four(g.bass[1])));
  var lv=g.lead[0]==="lead"?.34:.45;
- add("lead",track(g.lead[0],"wave",3,lv,four(g.lead[1],g.lead[1].replace(/[0-9]/g,function(d,i){return i%4===0?d:"."}))));
+ add("lead",track(g.lead[0],g.lead[2]||"wave",g.lead[0]==="trom"||g.lead[0]==="guitar"?2:3,lv,four(g.lead[1],g.lead[1].replace(/[0-9]/g,function(d,i){return i%4===0?d:"."}))));
  add("pad",track("eq","heat",2,.5,four("0.......0.......")));
  add("vocal",track("lyrics","wave",3,.6,four("0.2.4.2.0...2.4.")));
  /* scenes: which clip each track plays (-1 = off). 0 intro/outro, 1 build, 2 drop, 3 breakdown */
@@ -124,7 +152,7 @@ function act(t){
 function build(){
  var top=document.createElement("section");top.id="smTop";top.className="smOnly";top.setAttribute("aria-label","Studio mode: song arrangement");
  top.innerHTML='<div class="smHead"><b class="smBrand">Studio</b>'+
-  '<label class="smk">Genre<select id="smGenre">'+GK.map(function(k){return'<option value="'+k+'">'+esc(G[k].n)+' · '+G[k].bpm+'</option>'}).join("")+'</select></label>'+
+  '<label class="smk">Genre<select id="smGenre">'+(function(){var h='',f='';GK.forEach(function(k){if(G[k].f!==f){if(f)h+='</optgroup>';f=G[k].f;h+='<optgroup label="'+esc(f)+'">'}h+='<option value="'+k+'">'+esc(G[k].n)+' · '+G[k].bpm+'</option>'});return h+'</optgroup>'})()+'</select></label>'+
   '<button id="smLoad" class="pri" type="button">Load genre</button><button id="smRestore" type="button">Restore my setup</button>'+
   '<label class="smk">View<select id="smView"><option value="join">Stage and brain joined</option><option value="split">Stage and brain split</option><option value="stage">Stage only</option></select></label></div>'+
   '<div class="smInfo" id="smInfo"></div>'+
@@ -185,7 +213,7 @@ function setOn(v){SM.on=v;document.body.classList.toggle("sm",v);var tg=$("#smTo
  if(v){if(!inSync())fromSong();if(!S.songOn){S.songOn=true;try{MB.paintScenes();MB.save()}catch(e){}}}
  persist();view();info();paint()}
 function view(){document.body.classList.remove("smJoin","smSplit","smStage");document.body.classList.add(SM.view==="split"?"smSplit":SM.view==="stage"?"smStage":"smJoin")}
-function info(){var g=G[SM.genre];$("#smInfo").innerHTML='<b>'+esc(g.n)+'</b> · '+g.bpm+' BPM · '+esc(g.d)+' <span class="smDim">Load genre swaps in its drums, bass, lead, pad and vocal tracks and a full song map. Your current setup is kept, and Restore my setup brings it back.</span>'}
+function info(){var g=G[SM.genre];$("#smInfo").innerHTML='<b>'+esc(g.n)+'</b> · '+g.bpm+' BPM (usual '+g.lo+' to '+g.hi+') · '+esc(g.d)+' <span class="smDim">Load genre swaps in its drums, bass, lead, pad and vocal tracks and a full song map. Your current setup is kept, and Restore my setup brings it back.</span>'}
 var SH=[210,38,0,275];
 function paint(){
  if(!SM.secs)fromSong();
