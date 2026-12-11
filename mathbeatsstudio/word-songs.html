@@ -622,7 +622,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
 </script>
 <!-- RE-CORE:END -->
 <script>
-/* ===== JetFX: my-own-jet takeoff, my-own-rocket launch and my-own-submarine dive (offline, no video files) ===== */
+/* ===== JetFX: my-own-jet takeoff, my-own-rocket launch, my-own-submarine dive and my-own-instrument stage show (offline, no video files) ===== */
 (function(){
   'use strict';
   var PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -659,10 +659,26 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     '<path d="M143 90 C 146 86, 152 85, 156 87 M189 90 C 192 86, 198 85, 202 87 M235 90 C 238 86, 244 85, 248 87" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' +
     '<path d="M70 126 L 60 146 L 96 146 L 100 134" fill="#e85d3f" stroke="#1d2b45" stroke-width="4" stroke-linejoin="round"/>' +
     '</svg>');
+  var BAND_PH = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="130" height="300" viewBox="0 0 130 300">' +
+    '<path d="M52 42 L48 8 L82 8 L78 42 Z" fill="#6b3f1d" stroke="#1d2b45" stroke-width="5" stroke-linejoin="round"/>' +
+    '<circle cx="42" cy="18" r="6" fill="#f2c94c" stroke="#1d2b45" stroke-width="3"/><circle cx="42" cy="33" r="6" fill="#f2c94c" stroke="#1d2b45" stroke-width="3"/>' +
+    '<circle cx="88" cy="18" r="6" fill="#f2c94c" stroke="#1d2b45" stroke-width="3"/><circle cx="88" cy="33" r="6" fill="#f2c94c" stroke="#1d2b45" stroke-width="3"/>' +
+    '<rect x="55" y="40" width="20" height="120" fill="#8b5a2b" stroke="#1d2b45" stroke-width="5"/>' +
+    '<path d="M56 62 H74 M56 82 H74 M56 102 H74 M56 122 H74 M56 142 H74" stroke="#e8d3a8" stroke-width="3"/>' +
+    '<circle cx="65" cy="178" r="40" fill="#f28c28" stroke="#1d2b45" stroke-width="5"/>' +
+    '<circle cx="65" cy="240" r="54" fill="#f28c28" stroke="#1d2b45" stroke-width="5"/>' +
+    '<circle cx="65" cy="178" r="37.4" fill="#f28c28"/><circle cx="65" cy="240" r="51.4" fill="#f28c28"/>' +
+    '<circle cx="65" cy="200" r="15" fill="#3b2412" stroke="#1d2b45" stroke-width="4"/>' +
+    '<rect x="43" y="252" width="44" height="10" rx="3" fill="#6b3f1d" stroke="#1d2b45" stroke-width="3"/>' +
+    '<path d="M60 12 V257 M65 12 V257 M70 12 V257" stroke="#fff" stroke-width="1.6"/>' +
+    '<path d="M24 232 C 22 212, 30 200, 40 196" fill="none" stroke="#ffd29a" stroke-width="5" stroke-linecap="round"/>' +
+    '</svg>');
   var KINDS = {
     jet: {noun:'jet', icon:'✈️', ph: PLACEHOLDER, label:'Takeoff', again:'▶ Fly again', make:'Make your own jet card', mine:'My own jet', ready:'Ready for takeoff!', verb:'flies', winVerb:'takes off', watch:'▶ Watch it take off', sample:'▶ See a sample takeoff', flying:'Your jet is flying!', sampleTitle:'Add your own drawing to fly it!', readyLead:'Your own jet is ready!', lead:'Cleared for takeoff!', defTitle:'Wheels up!', here:'Here is your jet'},
-    rocket: {noun:'rocket', icon:'🚀', ph: ROCKET_PH, label:'Launch', again:'▶ Launch again', make:'Make your own rocket card', mine:'My own rocket', ready:'Ready for launch!', verb:'blasts off', winVerb:'blasts off', watch:'▶ Watch it launch', sample:'▶ See a sample launch', flying:'Your rocket is in space!', sampleTitle:'Add your own drawing to launch it!', readyLead:'Your own rocket is ready!', lead:'Countdown!', defTitle:'Liftoff!', here:'Here is your rocket'},
-    sub: {noun:'submarine', icon:'🌊', ph: SUB_PH, label:'Dive', again:'▶ Dive again', make:'Make your own submarine card', mine:'My own submarine', ready:'Ready to dive!', verb:'dives', winVerb:'dives into the deep', watch:'▶ Watch it dive', sample:'▶ See a sample dive', flying:'Your submarine is exploring the deep!', sampleTitle:'Add your own drawing to dive with it!', readyLead:'Your own submarine is ready!', lead:'Dive stations!', defTitle:'Down to the deep!', here:'Here is your submarine', flipText:'Flip it so the front points right ➡️'}
+    rocket: {noun:'rocket', icon:'🚀', ph: ROCKET_PH, label:'Launch', again:'▶ Launch again', make:'Make your own rocket card', mine:'My own rocket', ready:'Ready for launch!', verb:'blasts off', winVerb:'blasts off', watch:'▶ Watch it launch', sample:'▶ See a sample launch', flying:'Your rocket is in space!', sampleTitle:'Add your own drawing to launch it!', turnText:'Turn it until the nose points up ⬆️', readyLead:'Your own rocket is ready!', lead:'Countdown!', defTitle:'Liftoff!', here:'Here is your rocket'},
+    sub: {noun:'submarine', icon:'🌊', ph: SUB_PH, label:'Dive', again:'▶ Dive again', make:'Make your own submarine card', mine:'My own submarine', ready:'Ready to dive!', verb:'dives', winVerb:'dives into the deep', watch:'▶ Watch it dive', sample:'▶ See a sample dive', flying:'Your submarine is exploring the deep!', sampleTitle:'Add your own drawing to dive with it!', readyLead:'Your own submarine is ready!', lead:'Dive stations!', defTitle:'Down to the deep!', here:'Here is your submarine', flipText:'Flip it so the front points right ➡️'},
+    band: {noun:'instrument', icon:'🎸', ph: BAND_PH, label:'Show', again:'▶ Play again', make:'Make your own instrument card', mine:'My own instrument', ready:'Ready to rock!', verb:'plays a show', winVerb:'plays a show', watch:'▶ Watch it play', sample:'▶ See a sample show', flying:'Your instrument rocked the stage!', sampleTitle:'Add your own drawing to play it!', readyLead:'Your own instrument is ready!', lead:'The show is starting!', defTitle:'What a show!', here:'Here is your instrument', turnText:'Turn it until it stands up the right way ⬆️'}
   };
   function K(k){ return KINDS[k] || KINDS.jet; }
 
@@ -791,10 +807,45 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     src.start(t0 + 1.7); h.start(t0 + 1.7); src.stop(t0 + total + 0.1); h.stop(t0 + total + 0.1); nodes.push(src, h);
     return { stop: function(){ try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.15); setTimeout(function(){ try { master.disconnect(); nodes.forEach(function(n){ try { n.stop(); } catch(e){} }); } catch(e){} }, 300); } catch(e){} } };
   }
+  /* ---------- Stage show: drum roll, crash, a happy tune, then the crowd cheers (Web Audio) ---------- */
+  function bandSound(total){
+    var ctx = actx(); if (!ctx) return null;
+    var t0 = ctx.currentTime + 0.05, sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr * 2, sr), d = buf.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    var master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination);
+    var nodes = [];
+    function hz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+    function noise(at, len, type, freq, q, vol, attack){ var n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = buf; n.loop = true;
+      f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7;
+      g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(vol, t0 + at + (attack || 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
+      n.connect(f); f.connect(g); g.connect(master); n.start(t0 + at, Math.random()); n.stop(t0 + at + len + 0.05); nodes.push(n); return g; }
+    function tone(at, len, m, type, vol, lp){ var o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(); o.type = type; o.frequency.value = hz(m);
+      f.type = 'lowpass'; f.frequency.value = lp || 3000;
+      g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(vol, t0 + at + 0.015); g.gain.setValueAtTime(vol, t0 + at + len * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
+      o.connect(f); f.connect(g); g.connect(master); o.start(t0 + at); o.stop(t0 + at + len + 0.05); nodes.push(o); }
+    function kick(at){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, t0 + at); o.frequency.exponentialRampToValueAtTime(45, t0 + at + 0.16);
+      g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(0.5, t0 + at + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.22);
+      o.connect(g); g.connect(master); o.start(t0 + at); o.stop(t0 + at + 0.25); nodes.push(o); }
+    // drum roll that grows while the curtains open
+    for (var r = 0.15; r < 1.45; r += 0.055) noise(r, 0.05, 'bandpass', 1800, 0.9, 0.04 + 0.16 * (r / 1.45));
+    noise(1.5, 1.4, 'highpass', 5000, 0.5, 0.22); kick(1.5);
+    // the tune: two bars at 120 beats a minute, eighth notes are 0.25 s
+    var mel = [[72,1],[76,1],[79,1],[76,1],[72,1],[76,1],[79,2],[81,1],[79,1],[77,1],[76,1],[74,2],[72,2]], at = 2.0;
+    mel.forEach(function(n){ var len = n[1] * 0.25; tone(at, len * 0.95, n[0], 'square', 0.07, 2400); tone(at, len * 0.95, n[0] + 12, 'triangle', 0.035); at += len; });
+    var bass = [48, 48, 55, 48, 53, 53, 55, 48];
+    for (var b = 0; b < 8; b++){ var bt = 2.0 + b * 0.5; kick(bt); tone(bt, 0.42, bass[b] - 12, 'sawtooth', 0.09, 600); noise(bt + 0.25, 0.06, 'highpass', 7000, 0.5, 0.09); if (b % 2) noise(bt, 0.14, 'bandpass', 1900, 0.8, 0.18); }
+    // big ending chord, crash and the crowd
+    [60, 64, 67, 72].forEach(function(m){ tone(6.0, 1.8, m, 'triangle', 0.09); tone(6.0, 1.6, m, 'square', 0.025, 1800); });
+    noise(6.0, 1.6, 'highpass', 5000, 0.5, 0.2); kick(6.0);
+    var cheer = noise(5.9, total - 5.9, 'bandpass', 1300, 0.6, 0.0001);
+    cheer.gain.cancelScheduledValues(t0); cheer.gain.setValueAtTime(0.0001, t0 + 5.9); cheer.gain.exponentialRampToValueAtTime(0.22, t0 + 6.6); cheer.gain.setValueAtTime(0.22, t0 + 7.2); cheer.gain.exponentialRampToValueAtTime(0.0001, t0 + total);
+    for (var c = 0; c < 46; c++) noise(6.0 + Math.random() * (total - 6.4), 0.03, 'bandpass', 1500 + Math.random() * 1500, 1.2, 0.05 + Math.random() * 0.06);
+    return { stop: function(){ try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.15); setTimeout(function(){ try { master.disconnect(); nodes.forEach(function(n){ try { n.stop(); } catch(e){} }); } catch(e){} }, 250); } catch(e){} } };
+  }
   function mix(a, b, f){ var p = function(h, i){ return parseInt(h.substr(1 + i * 2, 2), 16); }, o = '#'; for (var i = 0; i < 3; i++){ var v = Math.round(p(a, i) + (p(b, i) - p(a, i)) * f); o += (v < 16 ? '0' : '') + v.toString(16); } return o; }
 
   /* ---------- Takeoff scene ---------- */
-  var DUR = 6.4, DUR_R = 8.2, DUR_S = 8.0;
+  var DUR = 6.4, DUR_R = 8.2, DUR_S = 8.0, DUR_B = 8.0;
   function ease(t){ return t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t); }
   function easeIn(t){ return t < 0 ? 0 : t > 1 ? 1 : t * t; }
   function seeded(n){ var s = n; return function(){ s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
@@ -802,7 +853,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
   function play(opts){
     opts = opts || {}; injectCss();
     if (play.cur) play.cur.close();
-    var kd = K(opts.kind), rocket = kd === KINDS.rocket, sub = kd === KINDS.sub, dur = rocket ? DUR_R : sub ? DUR_S : DUR;
+    var kd = K(opts.kind), rocket = kd === KINDS.rocket, sub = kd === KINDS.sub, band = kd === KINDS.band, dur = rocket ? DUR_R : sub ? DUR_S : band ? DUR_B : DUR;
     var prev = document.activeElement;
     var cv = mk('canvas', {'aria-hidden':'true'});
     var cap = mk('div', {'class':'jfxcap', 'aria-live':'polite'});
@@ -826,7 +877,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); var r = cv.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     function close(){ if (closed) return; closed = true; play.cur = null; cancelAnimationFrame(raf); if (snd) snd.stop(); window.removeEventListener('resize', size); document.removeEventListener('keydown', onKey); wrap.remove(); try { prev && prev.focus && prev.focus(); } catch(e){} if (opts.onClose) opts.onClose(); }
     function onKey(e){ if (e.key === 'Escape'){ e.preventDefault(); close(); } else if (e.key === 'Tab'){ var f = [again, done], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } }
-    function start(){ puffs = []; lastT = 0; scrollAcc = 0; t0 = performance.now(); if (snd) snd.stop(); smoke = []; snd = (opts.sound !== false && !rm) ? (rocket ? rumble(DUR_R) : sub ? diveSound(DUR_S) : roar(DUR)) : null; cap.innerHTML = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    function start(){ puffs = []; lastT = 0; scrollAcc = 0; t0 = performance.now(); if (snd) snd.stop(); smoke = []; snd = (opts.sound !== false && !rm) ? (rocket ? rumble(DUR_R) : sub ? diveSound(DUR_S) : band ? bandSound(DUR_B) : roar(DUR)) : null; cap.innerHTML = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
     again.addEventListener('click', start); done.addEventListener('click', close);
     document.addEventListener('keydown', onKey); window.addEventListener('resize', size);
     img.onload = function(){ ready = true; }; img.onerror = function(){ if (img.src !== kd.ph) img.src = kd.ph; };
@@ -836,8 +887,15 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     function setCap(main, sub){ var want = main + '|' + (sub || ''); if (cap.getAttribute('data-k') === want) return; cap.setAttribute('data-k', want); cap.textContent = main; if (sub){ var s = document.createElement('small'); s.textContent = sub; cap.appendChild(s); } }
 
     function frame(now){
-      var t = rm ? (rocket ? 6.6 : sub ? 7.0 : 4.6) : (now - t0) / 1000;
-      if (sub){
+      var t = rm ? (rocket ? 6.6 : sub ? 7.0 : band ? 6.7 : 4.6) : (now - t0) / 1000;
+      if (band){
+        drawBand(t);
+        if (t < 1.4) setCap(opts.lead || kd.lead);
+        else if (t < 2.8) setCap('Curtains up! 🎭');
+        else if (t < 4.4) setCap('Play it loud! 🎶');
+        else if (t < 6.0) setCap('Rock and roll! 🤘');
+        else setCap(opts.title || kd.flying, opts.sub || '');
+      } else if (sub){
         drawSub(t);
         if (t < 1.4) setCap(opts.lead || kd.lead);
         else if (t < 2.8) setCap('Dive, dive! 🌊');
@@ -945,6 +1003,90 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
       if (speed > 0.6 && lift < 0.6){ ctx.strokeStyle = 'rgba(255,255,255,' + ((speed - 0.6) * 1.2) + ')'; ctx.lineWidth = 2; var r2 = seeded(Math.floor(t * 12));
         for (k = 0; k < 7; k++){ var ly = horizon * 0.3 + r2() * (H * 0.55), lx = r2() * W; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - 60 - r2() * 80, ly); ctx.stroke(); } }
       ctx.restore();
+    }
+
+    var crowd = []; for (i = 0; i < 26; i++) crowd.push({x: (i + 0.5) / 26 + (rand() - 0.5) * 0.02, r: 0.8 + rand() * 0.45, row: i % 2, p: rand() * 6.28, c: ['#2a1f45', '#33264f', '#241a3b'][i % 3]});
+    var notes = []; for (i = 0; i < 22; i++) notes.push({b: 2.1 + i * 0.19, s: rand() * 2 - 1, w: rand() * 6.28, c: ['#ffd23f', '#ff6fb5', '#5ce1e6', '#b388ff', '#7cff8a'][i % 5], two: rand() < 0.4});
+    var confetti = []; for (i = 0; i < 90; i++) confetti.push({x: rand(), b: 5.9 + rand() * 0.6, v: 0.18 + rand() * 0.22, w: rand() * 6.28, c: ['#ffd23f', '#ff6fb5', '#5ce1e6', '#b388ff', '#7cff8a', '#ff8c42'][i % 6]});
+    function drawNote(x, y, sc, c, two, a){ ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(sc, sc); ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.ellipse(0, 0, 8, 6, -0.4, 0, 6.29); ctx.fill(); ctx.beginPath(); ctx.moveTo(7, -2); ctx.lineTo(7, -30);
+      if (two){ ctx.lineTo(29, -34); ctx.lineTo(29, -8); ctx.stroke(); ctx.beginPath(); ctx.ellipse(22, -6, 8, 6, -0.4, 0, 6.29); ctx.fill(); }
+      else { ctx.stroke(); ctx.beginPath(); ctx.moveTo(7, -30); ctx.quadraticCurveTo(20, -24, 16, -12); ctx.stroke(); }
+      ctx.restore(); }
+    function drawBand(t){
+      var floor = H * 0.7, edge = H * 0.78;
+      var open = ease((t - 1.3) / 1.3), lit = ease((t - 1.2) / 0.8), show = t > 2.0 && t < 6.0, beat = (t - 2.0) / 0.5, ph = beat - Math.floor(beat), kickA = show ? Math.exp(-ph * 5) : 0;
+      // back wall
+      var bg = ctx.createLinearGradient(0, 0, 0, floor);
+      bg.addColorStop(0, mix('#0b0718', '#1a0f3a', lit)); bg.addColorStop(1, mix('#140c28', '#3a1f6b', lit));
+      ctx.fillStyle = bg; ctx.fillRect(-10, -10, W + 20, floor + 10);
+      // twinkly lights on the back wall
+      for (var k = 0; k < 40; k++){ var bx = ((k * 97) % 100) / 100 * W, by = ((k * 53) % 100) / 100 * floor * 0.8 + 20, tw = 0.25 + 0.35 * lit * (0.5 + 0.5 * Math.sin(t * 4 + k));
+        ctx.fillStyle = 'rgba(255,230,160,' + tw + ')'; ctx.beginPath(); ctx.arc(bx, by, 1.6, 0, 6.29); ctx.fill(); }
+      // stage floor
+      var fg = ctx.createLinearGradient(0, floor, 0, edge); fg.addColorStop(0, mix('#3b2412', '#8b5a2b', lit)); fg.addColorStop(1, mix('#2a190c', '#5e3a1a', lit));
+      ctx.fillStyle = fg; ctx.fillRect(-10, floor, W + 20, edge - floor);
+      ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 2; for (k = 1; k < 12; k++){ var fx = W * k / 12; ctx.beginPath(); ctx.moveTo(fx, floor); ctx.lineTo(W / 2 + (fx - W / 2) * 1.25, edge); ctx.stroke(); }
+      ctx.fillStyle = '#1a0f08'; ctx.fillRect(-10, edge, W + 20, 10);
+      // colored beams that sweep with the music
+      if (t > 2.4){ var ba = Math.min(1, (t - 2.4) / 0.6) * (rm ? 0.8 : 1);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        [['255,80,170', 0.08, 1.3], ['80,220,255', 0.92, 1.7], ['255,210,60', 0.5, 1.1]].forEach(function(L, n){ var sx = L[1] * W, ang = Math.sin(t * L[2] + n * 2) * 0.55, len = H * 1.1;
+          var tx = sx + Math.sin(ang) * len, half = W * 0.09;
+          var gg = ctx.createLinearGradient(sx, 0, tx, len); gg.addColorStop(0, 'rgba(' + L[0] + ',' + (0.4 * ba) + ')'); gg.addColorStop(1, 'rgba(' + L[0] + ',0)');
+          ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(sx - 6, 0); ctx.lineTo(sx + 6, 0); ctx.lineTo(tx + half, len); ctx.lineTo(tx - half, len); ctx.closePath(); ctx.fill(); });
+        ctx.restore(); }
+      // instrument size and pose
+      var iw = ready ? img.naturalWidth : 130, ih = ready ? img.naturalHeight : 300;
+      var sw = Math.min(W * 0.42, 300), sh = sw * ih / iw, mh = H * 0.42;
+      if (sh > mh){ sh = mh; sw = sh * iw / ih; }
+      var hop = show ? -kickA * H * 0.025 : t >= 6.0 ? -Math.abs(Math.sin((t - 6.0) * 6)) * H * 0.02 * Math.max(0, 1 - (t - 6.0) / 1.6) : 0;
+      var rock = show ? Math.sin(beat * Math.PI) * 0.09 : t >= 6.0 ? Math.sin((t - 6.0) * 9) * 0.05 * Math.max(0, 1 - (t - 6.0) / 1.2) : 0;
+      var pop = 1 + kickA * 0.06;
+      var cx = W / 2, cy = floor + 4 - sh / 2 + hop;
+      // spotlight finds it
+      var spot = ease((t - 1.5) / 0.4), sx2 = cx - (1 - ease((t - 1.6) / 1.1)) * W * 0.32 + Math.sin(t * 2.2) * W * 0.04 * (1 - ease((t - 1.6) / 1.1));
+      if (spot > 0){ ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        var sg = ctx.createLinearGradient(W / 2, 0, sx2, floor); sg.addColorStop(0, 'rgba(255,250,220,' + (0.05 * spot) + ')'); sg.addColorStop(1, 'rgba(255,250,220,' + (0.28 * spot) + ')');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(W / 2 - 14, -10); ctx.lineTo(W / 2 + 14, -10); ctx.lineTo(sx2 + sw * 0.85, floor + 10); ctx.lineTo(sx2 - sw * 0.85, floor + 10); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,250,220,' + (0.35 * spot) + ')'; ctx.beginPath(); ctx.ellipse(sx2, floor + 8, sw * 0.85, H * 0.035, 0, 0, 6.29); ctx.fill(); ctx.restore(); }
+      // shadow, then the instrument
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx, floor + 8, sw * 0.45 * (1 + hop / H), H * 0.012, 0, 0, 6.29); ctx.fill();
+      if (ready){ ctx.save(); ctx.translate(cx, floor + 4 + hop); ctx.rotate(rock); ctx.scale(pop, pop); ctx.globalAlpha = 0.35 + 0.65 * lit; ctx.drawImage(img, -sw / 2, -sh, sw, sh); ctx.restore(); }
+      // music notes float up from it
+      if (t > 2.0) notes.forEach(function(n){ var age = t - n.b; if (age < 0 || age > 2.0 || n.b > 6.2) return;
+        var x = cx + n.s * sw * 0.7 + Math.sin(age * 3 + n.w) * 16, y = cy - sh * 0.35 - age * H * 0.2, a = Math.min(1, age * 4) * (1 - age / 2.0);
+        drawNote(x, y, Math.min(W, H) / 520 + 0.35, n.c, n.two, a); });
+      // footlights blink on the beat
+      for (k = 0; k < 9; k++){ var lx = W * (k + 0.5) / 9, on = t < 1.3 ? 0.25 : show ? ((Math.floor(beat) + k) % 2 ? 0.45 : 1) : 0.8;
+        var lg = ctx.createRadialGradient(lx, edge - 2, 1, lx, edge - 2, 22); lg.addColorStop(0, 'rgba(255,220,120,' + on + ')'); lg.addColorStop(1, 'rgba(255,220,120,0)');
+        ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, edge - 2, 22, 0, 6.29); ctx.fill(); }
+      // curtains
+      var cw = W * 0.52 * (1 - open * 0.84), top = H * 0.1;
+      [[0, 1], [W, -1]].forEach(function(side){ var x0 = side[0], dir = side[1];
+        var cg = ctx.createLinearGradient(x0, 0, x0 + dir * cw, 0); cg.addColorStop(0, '#5a0a14'); cg.addColorStop(1, '#a3142a');
+        ctx.fillStyle = cg; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + dir * cw, 0);
+        ctx.quadraticCurveTo(x0 + dir * cw * (1 - open * 0.25), H * 0.5, x0 + dir * cw * (1 - open * 0.5), edge); ctx.lineTo(x0, edge); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 3;
+        for (var f2 = 1; f2 < 6; f2++){ var fx2 = x0 + dir * cw * f2 / 6; ctx.beginPath(); ctx.moveTo(fx2, 0); ctx.quadraticCurveTo(fx2 - dir * cw * open * 0.04 * f2, H * 0.5, x0 + dir * cw * (1 - open * 0.5) * f2 / 6, edge); ctx.stroke(); } });
+      ctx.fillStyle = '#8f1023'; ctx.fillRect(-10, -10, W + 20, top + 10);
+      ctx.fillStyle = '#e0b84a'; for (k = 0; k <= W; k += 16){ ctx.beginPath(); ctx.moveTo(k, top); ctx.lineTo(k + 8, top + 12); ctx.lineTo(k + 16, top); ctx.fill(); }
+      // the crowd
+      var crowdTop = edge + 8;
+      ctx.fillStyle = '#0b0718'; ctx.fillRect(-10, edge + 10, W + 20, H - edge);
+      crowd.forEach(function(p){ var x = p.x * W, base = H + 6 - p.row * H * 0.03, r = Math.min(W, H) * 0.035 * p.r;
+        var jump = show ? Math.max(0, Math.sin(beat * Math.PI * 2 + p.p)) * r * 0.5 : t >= 6.0 ? Math.abs(Math.sin(t * 7 + p.p)) * r * 0.9 : 0;
+        var y = Math.min(base - r * 2.2, crowdTop + r * 1.4 + p.row * H * 0.03) - jump;
+        ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x, y + r * 2.1, r * 1.5, r * 1.3, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(x - r * 1.5, y + r * 2.1, r * 3, H);
+        if (t >= 5.9){ ctx.strokeStyle = p.c; ctx.lineWidth = r * 0.55; ctx.lineCap = 'round'; var wave = Math.sin(t * 8 + p.p) * 0.3;
+          ctx.beginPath(); ctx.moveTo(x - r * 1.1, y + r * 1.4); ctx.lineTo(x - r * 1.7 + wave * r, y - r * 1.4); ctx.moveTo(x + r * 1.1, y + r * 1.4); ctx.lineTo(x + r * 1.7 + wave * r, y - r * 1.4); ctx.stroke(); }
+        ctx.fillStyle = 'rgba(255,240,200,' + (0.25 * lit) + ')'; ctx.beginPath(); ctx.arc(x, y, r, Math.PI * 1.1, Math.PI * 1.9); ctx.fill(); });
+      // confetti at the big finish
+      if (t > 5.9) confetti.forEach(function(q){ var age = t - q.b; if (age < 0) return; var x = q.x * W + Math.sin(age * 3 + q.w) * 20, y = -10 + age * q.v * H * 1.4;
+        if (y > H + 10) return; ctx.save(); ctx.translate(x, y); ctx.rotate(age * 5 + q.w); ctx.fillStyle = q.c; ctx.fillRect(-4, -2.5, 8, 5); ctx.restore(); });
+      // dark before the show starts
+      if (lit < 1){ ctx.fillStyle = 'rgba(5,3,12,' + (0.55 * (1 - lit)) + ')'; ctx.fillRect(-10, -10, W + 20, H + 20); }
     }
 
     function drawSub(t){
@@ -1167,7 +1309,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
       var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
       loadFile(f, function(im){
         if (!im){ alert('That picture would not open. Try a photo or a PNG or JPG file.'); return; }
-        var kd = K(opts.kind), rocket = kd === KINDS.rocket;
+        var kd = K(opts.kind);
         var cut = true, flip = false, rot = 0, prev = document.activeElement;
         var pic = mk('img', {'class':'prev', alt:'Your ' + kd.noun + ' drawing'});
         var cb1 = mk('input', {type:'checkbox'}); cb1.checked = true;
@@ -1178,10 +1320,10 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
         var save = mk('button', {type:'button', 'class':'go', text:'Add to my ' + (opts.box || 'Hangar')});
         var cancel = mk('button', {type:'button', text:'Cancel'});
         var turn = mk('button', {type:'button', text:'↻ Turn it'}); turn.addEventListener('click', function(){ rot = (rot + 90) % 360; redo(); });
-        var box = mk('div', {'class':'jfxed', role:'dialog', 'aria-modal':'true', 'aria-label':'Add a ' + kd.noun + ' drawing'}, [mk('div', {'class':'box'}, [
+        var box = mk('div', {'class':'jfxed', role:'dialog', 'aria-modal':'true', 'aria-label':'Add ' + (/^[aeiou]/.test(kd.noun) ? 'an ' : 'a ') + kd.noun + ' drawing'}, [mk('div', {'class':'box'}, [
           mk('h2', {text: kd.here}), pic,
           mk('label', {}, [cb1, document.createTextNode('Cut out the paper')]),
-          rocket ? mk('div', {'class':'row'}, [turn, mk('p', {text:'Turn it until the nose points up ⬆️'})]) : mk('label', {}, [cb2, document.createTextNode(kd.flipText || 'Flip it so the nose points right ➡️')]),
+          kd.turnText ? mk('div', {'class':'row'}, [turn, mk('p', {text: kd.turnText})]) : mk('label', {}, [cb2, document.createTextNode(kd.flipText || 'Flip it so the nose points right ➡️')]),
           mk('p', {text:'The picture stays on this device. It is not sent anywhere.'}),
           mk('div', {'class':'row'}, [cancel, save])])]);
         function shut(){ box.remove(); try { prev && prev.focus && prev.focus(); } catch(e){} }
@@ -1200,7 +1342,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     injectCss(); var kd = K(o.kind), s = o.store.get(), has = !!s.img, open = has && s.unlocked;
     var im = mk('img', {src: has ? s.img : kd.ph, alt: has ? 'My own ' + kd.noun + ' drawing' : 'Sample ' + kd.noun});
     var title = mk('b', {text: open ? kd.icon + ' ' + kd.mine : has ? '🔒 ' + kd.mine : kd.icon + ' ' + kd.make});
-    var msg = mk('p', {text: open ? kd.ready + ' It ' + kd.verb + ' every time you ' + o.bigWin + '.' : has ? 'Your ' + kd.noun + ' is waiting in the ' + o.box + '. ' + o.unlockText : 'Grown-ups: take a photo of a ' + kd.noun + ' drawing. It becomes a card that ' + kd.winVerb + ' when you win. The photo stays on this device.'});
+    var msg = mk('p', {text: open ? kd.ready + ' It ' + kd.verb + ' every time you ' + o.bigWin + '.' : has ? 'Your ' + kd.noun + ' is waiting in the ' + o.box + '. ' + o.unlockText : 'Grown-ups: take a photo of ' + (/^[aeiou]/.test(kd.noun) ? 'an ' : 'a ') + kd.noun + ' drawing. It becomes a card that ' + kd.winVerb + ' when you win. The photo stays on this device.'});
     var row = mk('div', {'class':'row'});
     function btn(txt, fn, go){ var b = mk('button', {type:'button', text: txt}); if (go) b.className = 'go'; b.addEventListener('click', fn); row.appendChild(b); }
     var add = function(){ addDrawing({kind: o.kind, box: o.box, onSave: function(src){ var n = o.store.get(); n.img = src; n.unlocked = false; n.at = Date.now(); if (!o.store.set(n)) alert('This device is out of room for pictures. Try a smaller photo.'); o.onChange && o.onChange(); }}); };
@@ -1217,7 +1359,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     setTimeout(function(){ play({kind: o.kind, img: s.img || null, sound: o.sound !== false, lead: unlock ? kd.readyLead : kd.lead, title: unlock ? kd.flying : (o.title || kd.defTitle), sub: unlock ? 'It is in your ' + o.box + ' now.' : (o.sub || '')}); }, o.delay == null ? 300 : o.delay);
     return unlock ? 'unlock' : 'fly';
   }
-  window.JetFX = { play: play, addDrawing: addDrawing, store: store, placeholder: PLACEHOLDER, rocketPlaceholder: ROCKET_PH, subPlaceholder: SUB_PH, kinds: KINDS, injectCss: injectCss, card: card, onWin: onWin, _process: processImg };
+  window.JetFX = { play: play, addDrawing: addDrawing, store: store, placeholder: PLACEHOLDER, rocketPlaceholder: ROCKET_PH, subPlaceholder: SUB_PH, bandPlaceholder: BAND_PH, kinds: KINDS, injectCss: injectCss, card: card, onWin: onWin, _process: processImg };
 })();
 </script>
 <script>
@@ -3051,6 +3193,8 @@ const MYROCKET = JetFX.store('wordPassport.myRocket');
 const trLaunch = () => JetFX.play({kind: 'rocket', img: MYROCKET.get().img || null, title: 'Your rocket is in space!'});
 const MYSUB = JetFX.store('wordPassport.mySub');
 const trDive = () => JetFX.play({kind: 'sub', img: MYSUB.get().img || null, title: 'Your submarine is exploring the deep!'});
+const MYBAND = JetFX.store('wordPassport.myBand');
+const trShow = () => JetFX.play({kind: 'band', img: MYBAND.get().img || null, title: 'Your instrument rocked the stage!'});
 Object.values(TR_THEMES).forEach(T => { T.words = T.words.map(([en, type, pic, h]) => ({en, pic, h: h || '', ix: LEX_EN.findIndex(e => e[0] === en && e[1] === type)})).filter(x => x.ix >= 0); });
 function trThemeWords(lang){ const T = trTheme(); if (!T) return [];
   const seen = new Set(); return T.words.map(x => ({en: x.en, pic: x.pic, ix: x.ix, h: x.h, w: lexWord(lang, x.ix)})).filter(x => x.w && x.w.w && !seen.has(x.w.w) && seen.add(x.w.w)); }
@@ -3301,7 +3445,7 @@ function trFinish(first){
   if (u.run >= TR_UP){
     u.run = 0;
     if (u.lv < TR_LEVELS){ u.lv++; r.ups++; r.msg = 'Level up! Now level ' + u.lv + ' of ' + TR_LEVELS + '.'; addStars(1); }
-    else if (!u.done){ u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); r.phase = 'stamp'; addStars(2); trAwardCard(r); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar'}); else if (saved.theme === 'space') r.jet = JetFX.onWin({kind: 'rocket', store: MYROCKET, box: 'Star Log'}); else if (saved.theme === 'ocean') r.jet = JetFX.onWin({kind: 'sub', store: MYSUB, box: 'Reef'}); }
+    else if (!u.done){ u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); r.phase = 'stamp'; addStars(2); trAwardCard(r); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar'}); else if (saved.theme === 'space') r.jet = JetFX.onWin({kind: 'rocket', store: MYROCKET, box: 'Star Log'}); else if (saved.theme === 'ocean') r.jet = JetFX.onWin({kind: 'sub', store: MYSUB, box: 'Reef'}); else if (saved.theme === 'music') r.jet = JetFX.onWin({kind: 'band', store: MYBAND, box: 'Band Room'}); }
   }
   if (u.miss >= TR_HELP){ u.miss = 0; u.help++; if (u.lv > 1){ u.lv--; } r.phase = 'teach'; r.teach = r.item.teach; }
   save();
@@ -3321,7 +3465,7 @@ function trGoNext(){
 function trTowerResult(){
   const r = trRound, t = trState(r.lang), pass = r.tr >= TR_TOWER_PASS, stop = TR_STOPS[r.i];
   r.rank = '';
-  if (pass && !trUnit(t, stop.id).done){ const u = trUnit(t, stop.id); u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); addStars(3); const T = trTheme(); if (T) r.rank = trRank(T, t); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); else if (saved.theme === 'space') r.jet = JetFX.onWin({kind: 'rocket', store: MYROCKET, box: 'Star Log', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); else if (saved.theme === 'ocean') r.jet = JetFX.onWin({kind: 'sub', store: MYSUB, box: 'Reef', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); }
+  if (pass && !trUnit(t, stop.id).done){ const u = trUnit(t, stop.id); u.done = true; r.stamps.push(stop.id); t.open = Math.max(t.open || 0, r.i + 1); addStars(3); const T = trTheme(); if (T) r.rank = trRank(T, t); if (saved.theme === 'jets') r.jet = JetFX.onWin({store: MYJET, box: 'Hangar', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); else if (saved.theme === 'space') r.jet = JetFX.onWin({kind: 'rocket', store: MYROCKET, box: 'Star Log', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); else if (saved.theme === 'ocean') r.jet = JetFX.onWin({kind: 'sub', store: MYSUB, box: 'Reef', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); else if (saved.theme === 'music') r.jet = JetFX.onWin({kind: 'band', store: MYBAND, box: 'Band Room', force: true, title: stop.t + ' is lit!', sub: r.rank ? 'New rank: ' + r.rank : ''}); }
   if (!pass){ const u = trUnit(t, stop.id); u.help++; }
   save(); return pass;
 }
@@ -3364,6 +3508,7 @@ function trMap(root, lang){
     if (saved.theme === 'jets') root.append(JetFX.card({store: MYJET, box: 'Hangar', bigWin: 'light a Signal Tower', unlockText: 'Earn your next stamp to fly it!', onChange: render}));
     if (saved.theme === 'space') root.append(JetFX.card({kind: 'rocket', store: MYROCKET, box: 'Star Log', bigWin: 'light a Signal Tower', unlockText: 'Earn your next stamp to launch it!', onChange: render}));
     if (saved.theme === 'ocean') root.append(JetFX.card({kind: 'sub', store: MYSUB, box: 'Reef', bigWin: 'light a Signal Tower', unlockText: 'Earn your next stamp to dive with it!', onChange: render}));
+    if (saved.theme === 'music') root.append(JetFX.card({kind: 'band', store: MYBAND, box: 'Band Room', bigWin: 'light a Signal Tower', unlockText: 'Earn your next stamp to play it!', onChange: render}));
     root.append(el('details', {class:'thbox'}, el('summary', {}, T.boxIcon + ' My ' + T.box + ': ' + got + ' of ' + T.cards.length + ' cards'),
       el('p', {class:'sub'}, 'Every new stamp in any language adds a card. Light a Signal Tower to move up a rank: ' + T.ranks.join(', ') + '.'),
       el('div', {class:'thgrid'}, ...T.cards.map((c, i) => i < got ? trCardEl(c) : el('div', {class:'thcard lock'}, el('div', {class:'pic', 'aria-hidden':'true'}, '❔'), el('b', {}, 'Card ' + (i + 1)), el('p', {}, 'Earn a stamp to unlock'))))));
@@ -3452,11 +3597,12 @@ function trRoundView(root, lang){
       el('p', {class:'sub'}, last ? 'Next stop is open: ' + last.icon + ' ' + last.t : 'You finished the whole trail in ' + lang.name + '!'),
       r.card && trTheme() ? el('p', {class:'thlab'}, r.cardNew ? 'New card for your ' + trTheme().box + '!' : 'From your ' + trTheme().box) : null,
       r.card && trTheme() ? trCardEl(r.card, 'new') : null,
-      r.jet === 'unlock' ? el('p', {class:'thrank'}, saved.theme === 'space' ? '🚀 Your own rocket just joined your Star Log!' : saved.theme === 'ocean' ? '🌊 Your own submarine just joined your Reef!' : '✈️ Your own jet just joined your Hangar!') : null),
+      r.jet === 'unlock' ? el('p', {class:'thrank'}, saved.theme === 'space' ? '🚀 Your own rocket just joined your Star Log!' : saved.theme === 'ocean' ? '🌊 Your own submarine just joined your Reef!' : saved.theme === 'music' ? '🎸 Your own instrument just joined your Band Room!' : '✈️ Your own jet just joined your Hangar!') : null),
       el('div', {class:'row'}, el('button', {class:'big', onclick: () => { trRound = null; trView = 'map'; render(); }}, 'See the trail'),
         saved.theme === 'jets' ? el('button', {class:'big', onclick: trFly}, '✈️ Fly my jet') : null,
         saved.theme === 'space' ? el('button', {class:'big', onclick: trLaunch}, '🚀 Launch my rocket') : null,
         saved.theme === 'ocean' ? el('button', {class:'big', onclick: trDive}, '🌊 Dive my submarine') : null,
+        saved.theme === 'music' ? el('button', {class:'big', onclick: trShow}, '🎸 Play my instrument') : null,
         last ? el('button', {class:'big warm', onclick: nextStop}, 'Next stop ▶') : null));
     return;
   }
@@ -3469,6 +3615,7 @@ function trRoundView(root, lang){
         pass && saved.theme === 'jets' ? el('button', {class:'big', onclick: trFly}, '✈️ Fly it again') : null,
         pass && saved.theme === 'space' ? el('button', {class:'big', onclick: trLaunch}, '🚀 Launch it again') : null,
         pass && saved.theme === 'ocean' ? el('button', {class:'big', onclick: trDive}, '🌊 Dive again') : null,
+        pass && saved.theme === 'music' ? el('button', {class:'big', onclick: trShow}, '🎸 Play it again') : null,
         pass && r.i + 1 < TR_STOPS.length ? el('button', {class:'big warm', onclick: nextStop}, 'Next stop ▶') : el('button', {class:'big warm', onclick: () => { r.tq = 0; r.tr = 0; r.phase = 'item'; trNextItem(); render(); }}, 'Try the tower again')));
     return;
   }
