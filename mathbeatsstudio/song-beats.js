@@ -121,8 +121,8 @@ function buildSetup(songId,genre,speed){
  var drumBpm=o.bpm,k=autoK(sg,drumBpm);if(speed==="slow")k*=2;else if(speed==="fast")k/=2;
  var bp=feel==="three"?3:4,Lb=Math.max(1,Math.ceil((X.len(sg.src)-sg.pick)*k/bp-1e-6)),passSec=Lb*bp*60/drumBpm;
  /* the tune plays 3 times (verse, build, drop); a long slow tune plays fewer times so a song stays under about 6 minutes */
- var passes=passSec*3<=330?3:passSec*2<=360?2:1,form={intro:4,passes:passes},secs=[["Intro",0,4]];
- (passes===3?[["Verse",3],["Build",1],["Drop",2]]:passes===2?[["Verse",3],["Drop",2]]:[["Drop",2]]).forEach(function(q){secs.push([q[0],q[1],Lb])});secs.push(["Outro",0,4]);
+ var passes=passSec*3<=330?3:passSec*2<=360?2:1;if(passes===3&&passSec*3<75)passes=Math.min(8,Math.ceil(75/passSec));var form={intro:4,passes:passes},secs=[["Intro",0,4]],pl=passes>=3?[["Verse",3],["Build",1],["Drop",2]]:passes===2?[["Verse",3],["Drop",2]]:[["Drop",2]];for(var xi=3;xi<passes;xi++)pl.push(xi%2?["Verse 2",3]:["Drop 2",2]);
+ pl.forEach(function(q){secs.push([q[0],q[1],Lb])});secs.push(["Outro",0,4]);
  o.tracks=tracks;o.scenes=scenes;o.feel=feel;delete o.lyrText;
  o.song=secs.map(function(q){return{sc:q[1],len:q[2]}});o.songOn=true;o.scene=0;
  return{o:o,ix:ix,k:k,form:form,rhythm:bassRh,Lb:Lb,sg:sg,secs:secs}}
@@ -143,7 +143,7 @@ function load(songId,genre,speed,noPlay){
 /* ---------- card ---------- */
 function speedName(v){return v==="slow"?"slow (half speed)":v==="fast"?"fast (double speed)":"fit to the beat"}
 function paintInfo(){var el=$("#sbInfo");if(!el)return;var sg=songById(SB.song),G=ST.genres[SB.genre];
- if(SB.on&&valid()){var c=prep(),f=SB.form||{passes:3};el.innerHTML="<b>"+esc(sg.name)+"</b> over <b>"+esc(G?G.n:SB.genre)+"</b>, "+S.bpm+" BPM, tune "+esc(speedName(SB.speed))+". Intro, then the tune "+(f.passes===3?"3 times (verse, build, drop)":f.passes===2?"twice (verse, drop)":"once")+", then an outro: "+(8+f.passes*c.Lb)+" bars. <span class='smDim'>"+esc(sg.by)+".</span>"}
+ if(SB.on&&valid()){var c=prep(),f=SB.form||{passes:3};el.innerHTML="<b>"+esc(sg.name)+"</b> over <b>"+esc(G?G.n:SB.genre)+"</b>, "+S.bpm+" BPM, tune "+esc(speedName(SB.speed))+". Intro, then the tune "+(f.passes>3?f.passes+" times (verse, build, drops)":f.passes===3?"3 times (verse, build, drop)":f.passes===2?"twice (verse, drop)":"once")+", then an outro: "+(8+f.passes*c.Lb)+" bars. <span class='smDim'>"+esc(sg.by)+".</span>"}
  else el.innerHTML="Pick a song and a genre, then press <b>Load song beat</b>. Change the genre or speed any time and load again. The tempo slider slows the whole beat. <span class='smDim'>Songs here are old enough to be public domain, written out by hand for this site.</span>"}
 function card(){
  var d=document.createElement("section");d.id="sbCard";d.className="sbCard";d.setAttribute("aria-label","Song beats");
