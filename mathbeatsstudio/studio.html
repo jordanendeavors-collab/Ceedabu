@@ -750,9 +750,9 @@ function vPluck(tr,t,f,m,deg,sd){var lp=ac.createBiquadFilter();lp.type="lowpass
 function vSticks(tr,t,f,m,deg){var hi=deg>=2,fr=hi?2350:1750,o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.setValueAtTime(fr*1.25,t);o.frequency.exponentialRampToValueAtTime(fr,t+.012);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(hi?.7:.55,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.045+.05*m);o.connect(g);out(tr,g,hi?.2:-.2);o.start(t);o.stop(t+.15);
  var n=ac.createBufferSource();n.buffer=noise();var bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=fr*1.8;bp.Q.value=4;var ng=ac.createGain();ng.gain.setValueAtTime(.3,t);ng.gain.exponentialRampToValueAtTime(.001,t+.02);n.connect(bp);bp.connect(ng);out(tr,ng,0);n.start(t);n.stop(t+.04);return fr}
-function vBell(tr,t,f,m,deg){var hi=deg>=2,fr=hi?880:620,bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=fr*2;bp.Q.value=1.2;var g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.12+.35*m);
+function vIronBell(tr,t,f,m,deg){var hi=deg>=2,fr=hi?880:620,bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=fr*2;bp.Q.value=1.2;var g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.12+.35*m);
  [1,2.76,5.4].forEach(function(r,j){var o=ac.createOscillator();o.type=j?"sine":"square";o.frequency.value=fr*r;var og=ac.createGain();og.gain.value=j?.35/j:.5;o.connect(og);og.connect(bp);o.start(t);o.stop(t+.6)});bp.connect(g);out(tr,g,hi?.3:-.1);return fr}
-var SMV={kick:vKick,clap:vClap,hat:vHat,perc:vPerc,sub:vSub,lead:vLead,pluck:vPluck,sticks:vSticks,bell:vBell};
+var SMV={kick:vKick,clap:vClap,hat:vHat,perc:vPerc,sub:vSub,lead:vLead,pluck:vPluck,sticks:vSticks,bell:vIronBell};
 VOICES.sticks="Wood sticks";VOICES.bell="Iron bell";
 VDESC.sticks="dry wooden click like two sticks struck together; step note 2 or higher plays the higher stick";
 VDESC.bell="iron bell or metal clapper: a few out-of-tune partials; step note 2 or higher plays the high bell, the equation sets the ring";
@@ -897,7 +897,7 @@ function renderAudio(sec,opt){
    while(t<sec+.05&&g++<400000){
     if(feelSkip(step)){step+=16-step%16;continue}
     if(S.eightD&&step%4===0)S.tracks.forEach(function(tr,i){var o=orbit(i,t);try{if(tr.pn.positionX){tr.pn.positionX.setValueAtTime(o.x,t);tr.pn.positionY.setValueAtTime(o.y,t);tr.pn.positionZ.setValueAtTime(o.z,t)}}catch(e){}});
-    schedule(step,t);t+=stepDur(step);step++}
+    if(opt.onStep)opt.onStep(step,t);schedule(step,t);t+=stepDur(step);step++}
   }catch(e){err=e}
   /* put the live sound back before anything else runs */
   ac=sv.ac;master=sv.master;comp=sv.comp;noiseBuf=sv.noiseBuf;ksCache=sv.ksCache;ksN=sv.ksN;run.scene=sv.run.scene;run.pending=sv.run.pending;queue=[];
@@ -1813,7 +1813,7 @@ window.__mb.applySetup=applySetup;window.__mb.seekBar=seekBar;window.__mb.build=
 $("#xpWav").onclick=function(){exportAudio("wav")};$("#xpMp3").onclick=function(){exportAudio("mp3")};
 ["pointerdown","focus"].forEach(function(t){$("#xpLen").addEventListener(t,xpLenLabel)});xpLenLabel();
 window.__mb.renderAudio=renderAudio;window.__mb.wavBlob=wavBlob;window.__mb.mp3Blob=mp3Blob;window.__mb.songSeconds=function(){return barsToSec(songBars())};window.__mb.exportAudio=exportAudio;
-window.__mb.playing=function(){return playing};window.__mb.step=function(){return uiStep};window.__mb.backup=function(){save();var cur=lsGet("mbstudio2");if(!lsGet("mbbackup"))lsSet("mbbackup",cur||"none")};
+window.__mb.xmas=XMAS;window.__mb.voices={trom:vTrom,bell:vBell};window.__mb.playing=function(){return playing};window.__mb.step=function(){return uiStep};window.__mb.backup=function(){save();var cur=lsGet("mbstudio2");if(!lsGet("mbbackup"))lsSet("mbbackup",cur||"none")};
 function gotoHash(){var h=(location.hash||"").slice(1),m={demo:"#demoCard",pitch:"#rootHz",scenes:"#scenes",voices:".track",lights:"#stagebox",dna:"#dnaBox",body:"#stagebox",stars:"#conBox",song:"#songCard",christmas:"#xmCard",brain:"#brainBox",lyrics:"#lyrBox"},q=m[h];if(!q)return;
  if(h==="dna")$("#dnaBox").open=true;
  if(h==="stars")$("#conBox").open=true;
