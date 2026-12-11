@@ -169,6 +169,13 @@ details.song summary{cursor:pointer;font-weight:700;color:var(--gold)}
   <label class="k">Volume <input type="range" id="vol" min="0" max="100" value="70"></label>
   <button id="theme">Light / Dark</button>
 </div>
+<div class="bar" id="xpBar" aria-label="Save as audio">
+  <b class="k">Save as audio</b>
+  <label class="k">Length<select id="xpLen"><option value="song">Whole song</option><option value="60">1 min</option><option value="120">2 min</option><option value="180" selected>3 min</option><option value="240">4 min</option><option value="300">5 min</option></select></label>
+  <label class="k">Name<input type="text" id="xpName" maxlength="60" value="My track" autocomplete="off" style="width:150px"></label>
+  <button class="pri" id="xpWav" title="44.1 kHz 16-bit stereo WAV, the file music stores ask for">⬇ WAV for stores</button>
+  <button id="xpMp3" title="320 kbps MP3 for your phone and car">⬇ MP3 for phone and car</button>
+</div>
 
 <div class="bar">
   <label class="k">Root frequency (Hz)
@@ -859,6 +866,91 @@ function toggleRec(){
   $("#rec").classList.remove("live");$("#rec").textContent="● Record video";msg("Recording saved to the box below.")};
  mr.start(500);recording=true;$("#rec").classList.add("live");$("#rec").textContent="■ Stop and save";
  if(S.recLen>0)recTimer=setTimeout(function(){if(mr&&mr.state==="recording")mr.stop()},S.recLen*1000)}
+
+/* ================= save as audio: WAV and MP3 (renders faster than real time, no outside files) =================
+   Added Dec 11, 2026. Builds the song again in an OfflineAudioContext with the same voices, then saves
+   44.1 kHz 16-bit stereo WAV (what music stores ask for) or a 320 kbps MP3 (lame.min.js, loaded only when asked). */
+var XP={busy:false};
+function feelSkip(step){return(S.feel==="tri"||S.feel==="three")&&step%16>=12}
+function songBars(){if(!S.songOn)return 8;var tot=0;S.song.forEach(function(e){if(e.sc>=0)tot+=e.len});return tot>0?tot:8}
+function barsToSec(bars){var t=0;for(var st=0;st<bars*16;st++){if(feelSkip(st))continue;t+=stepDur(st)}return t}
+function xpSeconds(v){return v==="song"?barsToSec(songBars()):Math.max(5,Math.min(600,+v||180))}
+function xpName(){var n=String(($("#xpName")&&$("#xpName").value)||"").replace(/[\\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim();return n||"Math Beats Studio track"}
+function renderAudio(sec,opt){
+ opt=opt||{};
+ return new Promise(function(res,rej){
+  var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!OAC){rej(new Error("This browser can't render audio. Use Chrome, Edge or a current Safari."));return}
+  if(playing)stop();
+  try{if(XM.h)xmStop(true)}catch(e){}
+  var sr=44100,tail=opt.tail==null?3:opt.tail,oc;
+  try{oc=new OAC(2,Math.ceil((sec+tail)*sr),sr)}catch(e){rej(new Error("Not enough memory for a track this long here. Try a shorter length."));return}
+  var sv={ac:ac,master:master,comp:comp,noiseBuf:noiseBuf,ksCache:ksCache,ksN:ksN,run:{scene:run.scene,pending:run.pending},
+   nodes:S.tracks.map(function(tr){return{gain:tr.gain,dry:tr.dry,wet:tr.wet,pn:tr.pn,an:tr.an,si:tr.si}})};
+  var err=null;
+  try{
+   ac=oc;noiseBuf=null;ksCache={};ksN=0;
+   master=oc.createGain();master.gain.value=.8;comp=oc.createDynamicsCompressor();master.connect(comp);comp.connect(oc.destination);
+   S.tracks.forEach(function(tr){tr.gain=tr.dry=tr.wet=tr.pn=tr.an=null;tr.si=0;wire(tr)});
+   run.scene=S.songOn?0:S.scene;run.pending=null;gsReset();
+   var t=.05,step=0,g=0,lastB=-1;
+   while(t<sec+.05&&g++<400000){
+    if(feelSkip(step)){step+=16-step%16;continue}
+    if(S.eightD&&step%4===0)S.tracks.forEach(function(tr,i){var o=orbit(i,t);try{if(tr.pn.positionX){tr.pn.positionX.setValueAtTime(o.x,t);tr.pn.positionY.setValueAtTime(o.y,t);tr.pn.positionZ.setValueAtTime(o.z,t)}}catch(e){}});
+    schedule(step,t);t+=stepDur(step);step++}
+  }catch(e){err=e}
+  /* put the live sound back before anything else runs */
+  ac=sv.ac;master=sv.master;comp=sv.comp;noiseBuf=sv.noiseBuf;ksCache=sv.ksCache;ksN=sv.ksN;run.scene=sv.run.scene;run.pending=sv.run.pending;queue=[];
+  S.tracks.forEach(function(tr,i){var n=sv.nodes[i]||{};tr.gain=n.gain||null;tr.dry=n.dry||null;tr.wet=n.wet||null;tr.pn=n.pn||null;tr.an=n.an||null;tr.si=n.si||0;if(ac&&!tr.gain)wire(tr)});
+  if(err){rej(err);return}
+  function finish(buf){try{res(finishBuf(buf,sec,opt))}catch(e){rej(e)}}
+  var p=null;try{p=oc.startRendering()}catch(e){}
+  if(p&&p.then)p.then(finish,rej);else oc.oncomplete=function(e){finish(e.renderedBuffer)}})}
+/* trim the silent end, fade a cut-off end, set the loudest peak to about -1 dB */
+function finishBuf(buf,sec,opt){
+ var sr=buf.sampleRate,L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L,n=L.length,end=n,pk=0,i;
+ for(i=0;i<n;i++){var a=Math.abs(L[i]),b=Math.abs(R[i]);if(a>pk)pk=a;if(b>pk)pk=b}
+ var floor=Math.max(pk*.001,1e-5);while(end>Math.floor(sec*sr)&&Math.abs(L[end-1])<floor&&Math.abs(R[end-1])<floor)end--;
+ end=Math.min(n,end+Math.floor(sr*.25));
+ var fade=Math.floor(sr*(opt.fade==null?(opt.cut?4:1.5):opt.fade)),g=pk>0?Math.min(8,.891/pk):1;
+ var outL=new Float32Array(end),outR=new Float32Array(end);
+ for(i=0;i<end;i++){var f=i>end-fade?Math.max(0,(end-i)/fade):1;f=f*f*g;outL[i]=L[i]*f;outR[i]=R[i]*f}
+ var fi=Math.min(end,Math.floor(sr*.005));for(i=0;i<fi;i++){outL[i]*=i/fi;outR[i]*=i/fi}
+ return{sr:sr,L:outL,R:outR,sec:end/sr,peak:pk}}
+function wavBlob(a){
+ var n=a.L.length,buf=new ArrayBuffer(44+n*4),v=new DataView(buf),o=0;
+ function s(t){for(var k=0;k<t.length;k++)v.setUint8(o++,t.charCodeAt(k))}function u32(x){v.setUint32(o,x,true);o+=4}function u16(x){v.setUint16(o,x,true);o+=2}
+ s("RIFF");u32(36+n*4);s("WAVE");s("fmt ");u32(16);u16(1);u16(2);u32(a.sr);u32(a.sr*4);u16(4);u16(16);s("data");u32(n*4);
+ for(var i=0;i<n;i++){var l=a.L[i]+(Math.random()-Math.random())/32768,r=a.R[i]+(Math.random()-Math.random())/32768;
+  l=l<-1?-1:l>1?1:l;r=r<-1?-1:r>1?1:r;v.setInt16(o,l<0?l*32768:l*32767,true);o+=2;v.setInt16(o,r<0?r*32768:r*32767,true);o+=2}
+ return new Blob([buf],{type:"audio/wav"})}
+function to16(x){var n=x.length,o=new Int16Array(n);for(var i=0;i<n;i++){var s=x[i];s=s<-1?-1:s>1?1:s;o[i]=s<0?s*32768:s*32767}return o}
+function lameReady(){return new Promise(function(res,rej){if(window.lamejs){res(window.lamejs);return}
+ var sc=document.createElement("script");sc.src="lame.min.js";sc.onload=function(){window.lamejs?res(window.lamejs):rej(new Error("MP3 maker did not load."))};sc.onerror=function(){rej(new Error("MP3 maker did not load. Check your connection and try again."))};document.head.appendChild(sc)})}
+function mp3Blob(a,prog){
+ return lameReady().then(function(lj){return new Promise(function(res){
+  var enc=new lj.Mp3Encoder(2,a.sr,320),L=to16(a.L),R=to16(a.R),n=L.length,i=0,blk=1152*40,parts=[];
+  function step(){var stop=Math.min(n,i+blk*20);for(;i<stop;i+=blk){var b=enc.encodeBuffer(L.subarray(i,Math.min(n,i+blk)),R.subarray(i,Math.min(n,i+blk)));if(b.length)parts.push(new Uint8Array(b))}
+   if(prog)prog(i/n);if(i<n)setTimeout(step,0);else{var e=enc.flush();if(e.length)parts.push(new Uint8Array(e));res(new Blob(parts,{type:"audio/mpeg"}))}}
+  step()})})}
+function fmtLen(s){var m=Math.floor(s/60),x=Math.round(s%60);if(x===60){m++;x=0}return m+":"+(x<10?"0":"")+x}
+function saveBlob(b,name,label){
+ var url=URL.createObjectURL(b),box=$("#recbox");box.style.display="block";
+ box.innerHTML='<b>'+label+'</b> ('+(b.size/1048576).toFixed(1)+' MB)<br><audio controls src="'+url+'" style="width:100%;max-width:520px"></audio><br><a href="'+url+'" download="'+name.replace(/"/g,"")+'"><button class="pri">Save '+name.replace(/[<>&"]/g,"")+'</button></a> <span class="msg">On a phone, if nothing downloads, tap Save again or press and hold the player.</span>';
+ try{var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}catch(e){}}
+function exportAudio(kind){
+ if(XP.busy)return;var v=$("#xpLen").value,sec=xpSeconds(v),name=xpName(),bw=$("#xpWav"),bm=$("#xpMp3");
+ if(v==="song"&&!S.songOn)msg("Song mode is off, so this saves 8 bars of the scene you picked.");
+ XP.busy=true;bw.disabled=bm.disabled=true;var t0=Date.now();
+ msg("Building "+fmtLen(sec)+" of audio...");
+ setTimeout(function(){
+  renderAudio(sec,{cut:v!=="song"}).then(function(a){
+   msg("Built "+fmtLen(a.sec)+" in "+((Date.now()-t0)/1000).toFixed(1)+" s. "+(kind==="mp3"?"Making the MP3...":"Saving the WAV..."));
+   if(kind==="wav"){saveBlob(wavBlob(a),name+".wav","WAV, 44.1 kHz 16-bit stereo, "+fmtLen(a.sec));return}
+   return mp3Blob(a,function(f){msg("Making the MP3... "+Math.round(f*100)+"%")}).then(function(b){saveBlob(b,name+".mp3","MP3, 320 kbps, "+fmtLen(a.sec))})
+  }).then(function(){msg("Saved "+name+"."+kind+". It's in the box below too.")},function(e){msg("Could not save audio: "+(e&&e.message||e))})
+  .then(function(){XP.busy=false;bw.disabled=bm.disabled=false})},30)}
+function xpLenLabel(){var o=$("#xpLen")&&$("#xpLen").querySelector('option[value="song"]');if(o)o.textContent=S.songOn?"Whole song ("+songBars()+" bars, "+fmtLen(barsToSec(songBars()))+")":"8 bars of this scene"}
 
 /* ================= UI: tracks ================= */
 function trName(tr){var n=tr.voice==="eq"?EQ[tr.eq].n:tr.voice==="dna"?"DNA bells":tr.voice==="chain"?"Circle chain":tr.voice==="chladni"?"Chladni plate":tr.voice==="zeta"?"Riemann zeros":tr.voice==="stars"?"Constellation · "+conOf(tr).n:tr.voice==="lyrics"?"Lyrics · "+lyrShort():VOICES[tr.voice]+" · "+EQ[tr.eq].s;return n+((S.body&&tr.station>=0)?" · "+BODY[tr.station].n+" ("+BODY[tr.station].e+")":"")}
@@ -1718,6 +1810,9 @@ function applySetup(o){
  syncGlobal();buildSong();build();paintScenes();save()}
 function seekBar(b){if(!playing)return;stepIdx=Math.max(0,b)*16;msg("Jumped to bar "+(b+1)+".")}
 window.__mb.applySetup=applySetup;window.__mb.seekBar=seekBar;window.__mb.build=build;window.__mb.buildSong=buildSong;window.__mb.refresh=refresh;window.__mb.save=save;window.__mb.paintScenes=paintScenes;window.__mb.msg=msg;
+$("#xpWav").onclick=function(){exportAudio("wav")};$("#xpMp3").onclick=function(){exportAudio("mp3")};
+["pointerdown","focus"].forEach(function(t){$("#xpLen").addEventListener(t,xpLenLabel)});xpLenLabel();
+window.__mb.renderAudio=renderAudio;window.__mb.wavBlob=wavBlob;window.__mb.mp3Blob=mp3Blob;window.__mb.songSeconds=function(){return barsToSec(songBars())};window.__mb.exportAudio=exportAudio;
 window.__mb.playing=function(){return playing};window.__mb.step=function(){return uiStep};window.__mb.backup=function(){save();var cur=lsGet("mbstudio2");if(!lsGet("mbbackup"))lsSet("mbbackup",cur||"none")};
 function gotoHash(){var h=(location.hash||"").slice(1),m={demo:"#demoCard",pitch:"#rootHz",scenes:"#scenes",voices:".track",lights:"#stagebox",dna:"#dnaBox",body:"#stagebox",stars:"#conBox",song:"#songCard",christmas:"#xmCard",brain:"#brainBox",lyrics:"#lyrBox"},q=m[h];if(!q)return;
  if(h==="dna")$("#dnaBox").open=true;
