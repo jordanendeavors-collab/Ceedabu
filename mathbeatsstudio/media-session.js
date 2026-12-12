@@ -45,18 +45,22 @@ function handlers(){if(!ms)return;var H={};
   H.play=function(){var p=a.play();if(p&&p.catch)p.catch(function(){})};H.pause=function(){a.pause()};H.stop=function(){a.pause();try{a.currentTime=0}catch(e){}};
   H.nexttrack=function(){var i=m.cur()+1;if(i<m.tracks.length)m.play(i)};
   H.previoustrack=function(){if(a.currentTime>3){a.currentTime=0;return}var i=m.cur()-1;m.play(i<0?0:i)};
-  H.seekto=function(d){if(d&&isFinite(d.seekTime))a.currentTime=d.seekTime}}
+  H.seekto=function(d){if(d&&isFinite(d.seekTime)){if(m.seek)m.seek(m.cur(),d.seekTime);else a.currentTime=d.seekTime}};
+  H.seekbackward=function(d){m.skip?m.skip(-((d&&d.seekOffset)||10)):(a.currentTime=Math.max(0,a.currentTime-10))};
+  H.seekforward=function(d){m.skip?m.skip((d&&d.seekOffset)||10):(a.currentTime+=10)}}
  else{H.play=function(){try{MB.start()}catch(e){}};H.pause=function(){try{MB.stop()}catch(e){}};H.stop=H.pause;
-  H.nexttrack=function(){songStep(1)};H.previoustrack=function(){songStep(-1)};H.seekto=null}
- ["play","pause","stop","nexttrack","previoustrack","seekto"].forEach(function(k){try{ms.setActionHandler(k,H[k]||null)}catch(e){}})}
-function pos(){var a=musicEl();if(!ms||!ms.setPositionState||active!=="music"||!a||!isFinite(a.duration))return;try{ms.setPositionState({duration:a.duration,position:Math.min(a.currentTime,a.duration),playbackRate:a.playbackRate||1})}catch(e){}}
+  H.nexttrack=function(){songStep(1)};H.previoustrack=function(){songStep(-1)};
+  var SK=window.__mbSeek;if(SK){H.seekto=function(d){if(d&&isFinite(d.seekTime))SK.toSec(d.seekTime)};H.seekbackward=function(d){SK.skip(-((d&&d.seekOffset)||10))};H.seekforward=function(d){SK.skip((d&&d.seekOffset)||10)}}}
+ ["play","pause","stop","nexttrack","previoustrack","seekto","seekbackward","seekforward"].forEach(function(k){try{ms.setActionHandler(k,H[k]||null)}catch(e){}})}
+function pos(){if(ms&&ms.setPositionState&&active==="studio"&&window.__mbSeek&&studioOn()){var p=window.__mbSeek.where();if(p&&p.dur>0)try{ms.setPositionState({duration:p.dur,position:Math.min(p.at,p.dur),playbackRate:1})}catch(e){}return}
+ var a=musicEl();if(!ms||!ms.setPositionState||active!=="music"||!a||!isFinite(a.duration))return;try{ms.setPositionState({duration:a.duration,position:Math.min(a.currentTime,a.duration),playbackRate:a.playbackRate||1})}catch(e){}}
 
 /* follow what is playing: the most recent thing started wins */
 var wasStudio=false,wasMusic=false;
 function check(){var s=studioOn(),m=musicOn();
  if(s&&!wasStudio)active="studio";if(m&&!wasMusic)active="music";wasStudio=s;wasMusic=m;
  if(active==="studio"&&!s&&m)active="music";if(active==="music"&&!m&&s)active="studio";
- if(active==="studio"){if(s)keepOn();else keepOff();set("s|"+JSON.stringify(studioMeta()),studioMeta(),s?"playing":"paused")}
+ if(active==="studio"){if(s)keepOn();else keepOff();set("s|"+JSON.stringify(studioMeta()),studioMeta(),s?"playing":"paused");pos()}
  else if(active==="music"){keepOff();var mm=musicMeta();set("m|"+mm.t+"|"+MM().cur(),mm,m?"playing":"paused");pos()}
  else keepOff();
  if(active!==handlers.last){handlers.last=active;handlers()}}
