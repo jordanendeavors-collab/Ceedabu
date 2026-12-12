@@ -45,8 +45,15 @@ var LIST=[
  {id:"jingle",x:"jingle",pick:0,chordBar:true},
  {id:"deck",x:"deck",pick:0,chordBar:true}
 ];
+/* more tunes (Dec 12, 2026) come from song-beats-tunes.js, sorted into groups for the menu */
+var MORE=window.__mbMoreTunes||{tunes:[],groups:[],oldGroups:{}};
+MORE.tunes.forEach(function(t){OWN[t.id]=t;LIST.push({id:t.id,pick:t.pick,chordBar:!!t.chordBar,group:t.group})});
 var SONGS=LIST.map(function(e){var s=e.x?X.byId(e.x):OWN[e.id];
- return{id:e.id,src:s,name:s.name,by:s.by,bpm:s.bpm,beat:s.beat,pick:e.pick!==undefined?e.pick:(s.pick||0),chordBar:e.chordBar!==undefined?!!e.chordBar:false}});
+ return{id:e.id,src:s,name:s.name,by:s.by,bpm:s.bpm,beat:s.beat,pick:e.pick!==undefined?e.pick:(s.pick||0),chordBar:e.chordBar!==undefined?!!e.chordBar:false,group:e.group||(MORE.oldGroups||{})[e.id]||""}});
+function songOptions(){var gs=(MORE.groups||[]).slice(),h="";SONGS.forEach(function(s){if(s.group&&gs.indexOf(s.group)<0)gs.push(s.group)});
+ if(!gs.length)return SONGS.map(function(s){return'<option value="'+s.id+'">'+esc(s.name)+"</option>"}).join("");
+ gs.forEach(function(g){var a=SONGS.filter(function(s){return s.group===g});if(!a.length)return;h+='<optgroup label="'+esc(g)+'">'+a.map(function(s){return'<option value="'+s.id+'">'+esc(s.name)+"</option>"}).join("")+"</optgroup>"});
+ SONGS.forEach(function(s){if(!s.group)h+='<option value="'+s.id+'">'+esc(s.name)+"</option>"});return h}
 function songById(id){for(var i=0;i<SONGS.length;i++)if(SONGS[i].id===id)return SONGS[i];return SONGS[0]}
 
 /* ---------- state ---------- */
@@ -180,12 +187,12 @@ function mixLine(){if(!SB.plan||!S.songOn)return"piano comes back a few times";v
  return SB.plan.map(function(v,i){return(nm[i]&&nm[i].n?nm[i].n:"part "+(i+1))+" "+leadName(v).toLowerCase()}).join(", ")}
 function paintInfo(){var el=$("#sbInfo");if(!el)return;var sg=songById(SB.song),G=ST.genres[SB.genre];
  if(SB.on&&valid()){var c=prep(),f=SB.form||{passes:3};el.innerHTML="<b>"+esc(sg.name)+"</b> over <b>"+esc(G?G.n:SB.genre)+"</b>, "+S.bpm+" BPM, tune "+esc(speedName(SB.speed))+". Intro, then the tune "+(f.passes>3?f.passes+" times (verse, build, drops)":f.passes===3?"3 times (verse, build, drop)":f.passes===2?"twice (verse, drop)":"once")+", then an outro: "+(8+f.passes*c.Lb)+" bars. Lead: "+(SB.lead==="mix"?"mix it up ("+mixLine()+")":esc(leadName(SB.lead)))+". <span class='smDim'>"+esc(sg.by)+".</span>"}
- else el.innerHTML="Pick a song and a genre, then press <b>Load song beat</b>. Change the genre or speed any time and load again. The tempo slider slows the whole beat. <span class='smDim'>Songs here are old enough to be public domain, written out by hand for this site.</span>"}
+ else el.innerHTML="Pick a song and a genre, then press <b>Load song beat</b>. Change the genre or speed any time and load again. The tempo slider slows the whole beat. <span class='smDim'>Songs here are old enough to be public domain, or new originals made for this site, all written out by hand.</span>"}
 function card(){
  var d=document.createElement("section");d.id="sbCard";d.className="sbCard";d.setAttribute("aria-label","Song beats");
  var gk=Object.keys(ST.genres),gh="",fam="";gk.forEach(function(k){var g=ST.genres[k];if(g.f!==fam){if(fam)gh+="</optgroup>";fam=g.f;gh+='<optgroup label="'+esc(fam)+'">'}gh+='<option value="'+k+'">'+esc(g.n)+" · "+g.bpm+"</option>"});gh+="</optgroup>";
  d.innerHTML='<div class="sbHead"><b class="sbBrand">Song beats</b>'+
-  '<label class="sbk">Song<select id="sbSong">'+SONGS.map(function(s){return'<option value="'+s.id+'">'+esc(s.name)+"</option>"}).join("")+'</select></label>'+
+  '<label class="sbk">Song<select id="sbSong">'+songOptions()+'</select></label>'+
   '<label class="sbk">Genre<select id="sbGenre">'+gh+'</select></label>'+
   '<label class="sbk">Tune speed<select id="sbSpeed"><option value="auto">Fit to the beat</option><option value="slow">Slow (half speed)</option><option value="fast">Fast (double speed)</option></select></label>'+
   '<label class="sbk">Lead<select id="sbLead"><option value="mix">Mix it up</option>'+Object.keys(K).map(function(k){return'<option value="'+k+'">'+esc(K[k].n)+"</option>"}).join("")+'</select></label>'+
