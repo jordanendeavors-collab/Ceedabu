@@ -91,7 +91,7 @@ function autoKeep(why){
  if(S.lyr)return null; /* Starlight Equation is playing: that is the demo song, not your beat */
  var d=snapshot();if(!okStudio(d.studio))return null;
  var list=read(),hit=dupOf(d,list);if(hit)return hit;
- var x={id:uid(),name:"Auto-save, "+when(Date.now()),t:Date.now(),auto:true,why:why||"",d:d};
+ var x={id:uid(),name:uniqueName("Auto-save, "+when(Date.now()),list),t:Date.now(),auto:true,why:why||"",d:d};
  list.unshift(x);list=trimAuto(list);
  if(!commit(list)){full();return null}
  paint();return x}
@@ -174,7 +174,7 @@ css.textContent=
  '.mbTx{flex:1 1 180px;min-width:0}'+
  '.mbTx b{display:block;font-size:15px;color:var(--ink);overflow-wrap:anywhere}'+
  '.mbTx span{display:block;font-size:12px;color:var(--mute)}'+
- '.mbTag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;color:var(--mute);font-weight:400;vertical-align:middle}'+
+ '.mbTx .mbTag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;color:var(--mute);font-weight:400;vertical-align:middle}'+
  '.mbBtns{display:flex;flex-wrap:wrap;gap:6px}'+
  '.mbBtns button{min-height:38px;padding:6px 10px}'+
  '.mbBtns button.del{color:var(--red)}'+
@@ -217,7 +217,7 @@ function paint(hi){
  if(!list.length){ul.innerHTML='<li class="mbEmpty">No saved beats yet. Name your beat above and press Save beat.</li>';return}
  var bytes=0;try{bytes=(lsGet(KEY)||"").length*2}catch(e){}
  ul.innerHTML=list.map(function(x){
-  var meta=when(x.t)+(x.why?" · "+x.why:"");
+  var meta=x.auto&&x.why?x.why:when(x.t)+(x.why?" · "+x.why:"");
   var main=renaming===x.id?
    '<div class="mbRen"><input type="text" maxlength="60" value="'+esc(x.name)+'" data-ren="'+esc(x.id)+'" aria-label="New name"><button class="pri" data-a="renok" type="button">Save name</button><button data-a="rencancel" type="button">Cancel</button></div>':
    '<div class="mbTx"><b>'+esc(x.name)+(x.auto?'<span class="mbTag">auto</span>':'')+'</b><span>'+esc(meta)+'</span></div>';
@@ -240,7 +240,7 @@ card.addEventListener("click",function(e){
  else if(a==="rencancel"){renaming=null;paint()}
  else if(a==="dl")download(id);
  else if(a==="share")share(id);
- else if(a==="del"){if(sure[id]){delete sure[id];deleteSlot(id)}else{sure={};sure[id]=1;paint(id);setTimeout(function(){if(sure[id]){delete sure[id];paint()}},4000)}}});
+ else if(a==="del"){if(sure[id]){delete sure[id];deleteSlot(id)}else{sure={};sure[id]=1;paint(id);setTimeout(function(){if(sure[id]){delete sure[id];paint()}},8000)}}});
 card.addEventListener("keydown",function(e){
  if(e.key==="Escape"&&renaming){renaming=null;paint();return}
  if(e.key!=="Enter")return;
