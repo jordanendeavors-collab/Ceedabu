@@ -3,6 +3,7 @@
    1. Public domain: published before 1931 (US public domain as of 2026). Source and year are in each "by" line.
       The notes were written out by hand for this site from the old tunes, not copied from anyone's arrangement
       or recording. Modern words and arrangements (for example the 1936 English "Carol of the Bells") are not used.
+      Ma'oz Tzur is a Hanukkah hymn. It is kept gentle, at hymn pace, and labeled as a hymn.
    2. Originals: new tunes written for Math Beats Studio, inspired by a season or a celebration. They are not
       traditional songs of that culture, and no prayer or sacred melody is used.
    Each tune: melody (mel), bass chords one per bar ("G") or two per bar ("G.D"), beats per bar (beat),
@@ -60,6 +61,43 @@ var TUNES=[
   mel:rep(shOst,8)+" "+rep(shUp,4)+" "+rep(shOst,4),
   chords:rep("G G D# D",4)}),
 
+/* ---------- public domain, added Dec 12, 2026 (second batch) ---------- */
+ T({id:"godrest",group:"Christmas",name:"God Rest You Merry, Gentlemen",by:"English traditional carol, printed in Christmas Carols New and Old (Bramley and Stainer), 1871",bpm:100,beat:4,pick:1,chordBar:true,
+  mel:"E4:1 E4:1 B4:1 B4:1 A4:1 G4:1 F#4:1 E4:1 D4:1 E4:1 F#4:1 G4:1 A4:1 B4:3 E4:1 E4:1 B4:1 B4:1 A4:1 G4:1 F#4:1 E4:1 D4:1 E4:1 F#4:1 G4:1 A4:1 B4:2 r:1 B4:1 "+
+   "C5:1 A4:1 B4:1 C5:1 D5:1 E5:1 B4:1 A4:1 G4:1 E4:1 F#4:1 G4:1 A4:2 G4:1 A4:1 B4:2 C5:1 B4:1 B4:1 A4:1 G4:1 F#4:1 E4:2 G4:.5 F#4:.5 E4:1 A4:2 G4:1 A4:1 B4:1 C5:1 D5:1 E5:1 B4:1 A4:1 G4:1 F#4:1 E4:3",
+  chords:"E.B E.C C.A B E.B E.C C.A B.E A.E G E.B D.E G.C G.B E D.B E.C G.B E"}),
+ T({id:"manger",group:"Christmas",name:"Away in a Manger",by:"James R. Murray, 1887 (the tune called Mueller)",bpm:84,beat:3,pick:1,chordBar:true,
+  mel:"C5:1 C5:1.5 A#4:.5 A4:1 A4:1 G4:1 F4:1 F4:1 E4:1 D4:1 C4:2 C4:1 C4:1.5 D4:.5 C4:1 C4:1 G4:1 E4:1 D4:1 C4:1 F4:1 A4:2 C5:1 "+
+   "C5:1.5 A#4:.5 A4:1 A4:1 G4:1 F4:1 F4:1 E4:1 D4:1 C4:2 C4:1 A#4:1.5 A4:.5 G4:1 A4:1 G4:1 F4:1 G4:1 D4:1 E4:1 F4:2",
+  chords:"F F A#.C F C C A#.F F F F A#.C F C F A#.C F"}),
+ T({id:"jollynick",group:"Christmas",name:"Jolly Old Saint Nicholas",by:"American traditional, words first printed 1874 (Emily Huntington Miller)",bpm:108,beat:4,pick:0,chordBar:true,
+  mel:"D5:.5 D5:.5 D5:.5 D5:.5 C5:.5 C5:.5 C5:1 A#4:.5 A#4:.5 A#4:.5 A#4:.5 D5:2 G4:.5 G4:.5 G4:.5 G4:.5 F4:.5 F4:.5 A#4:1 A4:.5 A#4:.5 C5:.5 D5:.5 C5:2 "+
+   "D5:.5 D5:.5 D5:.5 D5:.5 C5:.5 C5:.5 C5:1 A#4:.5 A#4:.5 A#4:.5 A#4:.5 D5:2 G4:.5 G4:.5 G4:.5 G4:.5 F4:.5 F4:.5 A#4:1 C5:.5 A#4:.5 C5:.5 D5:.5 A#4:2",
+  chords:"Bb.F G.D Eb.Bb F Bb.F G.D Eb.Bb F.Bb"}),
+ T({id:"hollyivy",group:"Christmas",name:"The Holly and the Ivy",by:"English traditional carol, tune collected by Cecil Sharp, printed 1911",bpm:96,beat:3,pick:1,chordBar:true,
+  mel:"G4:1 G4:.5 G4:.5 G4:1 E5:1 D5:1 B4:1.5 G4:.5 G4:.5 G4:.5 G4:.5 G4:.5 E5:.5 E5:.5 D5:2 D5:.5 C5:.5 B4:.5 A4:.5 G4:1 B4:.5 B4:.5 E4:.5 E4:.5 D4:1 G4:.5 A4:.5 B4:.5 C5:.5 B4:1 A4:.5 A4:.5 G4:2 r:.5 G4:.5 "+
+   "G4:.5 G4:.5 G4:1 E5:1 D5:1 B4:1 G4:.5 G4:.5 G4:.5 G4:.5 G4:1 E5:1 D5:2 D5:.5 C5:.5 B4:.5 A4:.5 G4:1 B4:1 E4:.5 E4:.5 D4:1 G4:.5 A4:.5 B4:.5 C5:.5 B4:1 A4:1 G4:2",
+  chords:"C G C D G C.G G.D G C G C D G C.G G.D G"}),
+ T({id:"housetop",group:"Christmas",name:"Up on the Housetop",by:"Benjamin R. Hanby, 1864",bpm:120,beat:4,pick:0,chordBar:true,
+  mel:"G4:1 G4:.5 A4:.5 G4:1 E4:.5 D4:.5 C4:1 E4:1 G4:2 A4:1 A4:1 G4:1 E4:1 D4:1 G4:1 G4:2 G4:1 G4:.5 A4:.5 G4:1 E4:.5 D4:.5 C4:1 E4:1 G4:2 A4:1 A4:.5 A4:.5 G4:.5 G4:.5 E4:1 D4:1 G4:1 C4:2 "+
+   "F4:1 F4:1 A4:2 G4:1 G4:.5 G4:.5 E4:2 D4:1 F4:1 F4:2 E4:1 G4:.5 G4:.5 C4:1 E4:1 G4:1 G4:.5 A4:.5 G4:1 E4:1 F4:1 G4:1 A4:2 G4:1 G4:.5 A4:.5 G4:1 E4:.5 E4:.5 D4:1 G4:1 C4:2",
+  chords:"C C F.C G C C F.C G.C F C G C C F C G.C"}),
+ T({id:"sugarplum",group:"Christmas",name:"Dance of the Sugar Plum Fairy",by:"Pyotr Ilyich Tchaikovsky, The Nutcracker, 1892",bpm:104,beat:4,pick:1,chordBar:true,
+  mel:"C5:.5 A4:.5 C5:1 B4:1 G#4:1 A4:1 G4:.5 G4:.5 G4:1 F#4:.5 F#4:.5 F#4:1 F4:.5 F4:.5 F4:1 E4:.5 A4:.5 F4:.5 A4:.5 E4:1 r:1 r:1 C4:.5 A3:.5 C4:1 B3:1 F4:1 E4:1 "+
+   "C5:.5 C5:.5 C5:1 B4:.5 B4:.5 B4:1 A4:.5 A4:.5 A4:1 G#4:.5 B4:.5 A4:.5 B4:.5 G#4:1 r:1 r:1 A4:.5 F#4:.5 A4:1 G#4:1 r:1 G4:.5 E4:.5 G4:1 F#4:1 r:1 F4:.5 D4:.5 F4:1 E4:1 r:1 E4:.25 G#4:.25 B4:.25 E5:.25 A4:2",
+  chords:"A.E A.D E.A A A B.E B.E E.A A D D.E A"}),
+ T({id:"maoztzur",group:"Hanukkah",name:"Ma'oz Tzur (Rock of Ages)",by:"Hanukkah hymn, sung after the candles are lit. Traditional Ashkenazi melody, about the 15th century. Played gently, at hymn pace",bpm:84,beat:4,pick:0,chordBar:true,
+  mel:(function(){var A="D4:1 A3:1 D4:1 G4:1 F#4:1 E4:1 D4:2 A4:1 B4:1 E4:1 F#4:.5 G4:.5 F#4:1 E4:1 D4:2",C="F#4:1.5 G4:.5 A4:2 E4:1.5 F#4:.5 G4:2 F#4:1 E4:1 D4:1 G4:1";
+   return A+" "+A+" A4:1 A4:1 B4:1 C#5:1 D5:2 A4:2 D5:1 C#5:1 B4:1 A4:1 A4:.5 G4:.5 F#4:.5 G4:.5 E4:2 "+C+" F#4:1 G4:1 A4:2 "+C+" F#4:1 E4:1 D4:2"})(),
+  chords:"D.G A.D D.A A.D D.G A.D D.A A.D D.A D D.G A D A D.G A D A D.G A.D"}),
+ T({id:"oychanukah",group:"Hanukkah",name:"Oy Chanukah",by:"Yiddish Hanukkah song, words Mordkhe Rivesman, printed 1912 (Kiselgof's song collection)",bpm:132,beat:4,pick:1,chordBar:true,
+  mel:(function(){var A="F#4:1 F#4:1 F#4:1 F#4:1 B4:1 F#4:1 F#4:1 F#4:1 F#4:2 E4:1 D4:1 E4:2 D4:2 F#4:2 F#4:1 F#4:1 B4:2 F#4:1 F#4:1 F#4:2 E4:1 D4:1 E4:2 D4:2",
+   B="D4:1 E4:1 F#4:1 E4:1 D4:2 D4:1 D4:1 E4:2 D4:1 C#4:1 D4:4 D4:1 E4:1 F#4:1 E4:1 D4:2 D4:1 D4:1 E4:2 D4:1 C#4:1 B3:3 B3:1",
+   C="F#4:2 F#4:2 F#4:2 B3:2 F#4:2 F#4:2 F#4:2 B3:2 F#4:2 F#4:1 F#4:1 E4:2 G4:2 F#4:4 F#4:4",
+   D="F#4:2 F#4:1 F#4:1 G4:2 F#4:1 E4:1 F#4:2 F#4:1 F#4:1 G4:2 F#4:1 E4:1 D4:2 D4:1 D4:1";
+   return "B3:1 "+A+" "+B+" "+C+" "+D+" E4:2 D4:1 E4:1 F#4:4 F#4:4 "+D+" E4:2 D4:1 C#4:1 B3:4"})(),
+  chords:"B B E.B F#.B B B E.B F#.B D D A D D B E.F# B B B B B B E B F# B E B E G A D F# B E B E G F# B"}),
+
 /* ---------- originals (new tunes, inspired by a season; not traditional songs) ---------- */
  T({id:"reindeer",group:"Originals (inspired by)",name:"Reindeer Run (original)",by:"Original by Math Beats Studio, 2026: a reindeer romp. Not Rudolph the Red-Nosed Reindeer, which is under copyright",bpm:128,beat:4,pick:0,chordBar:true,
   mel:(function(){var A="E5:.5 G5:.5 E5:.5 C5:.5 D5:1 G4:1 A4:.5 C5:.5 E5:.5 D5:.5 C5:2 E5:.5 G5:.5 E5:.5 C5:.5 D5:1 G5:1 F5:.5 E5:.5 D5:.5 B4:.5 G4:2 A4:.5 B4:.5 C5:.5 E5:.5 A5:1 G5:1 F5:.5 E5:.5 D5:.5 F5:.5 E5:2 D5:.5 E5:.5 F5:.5 D5:.5 G5:1 G4:1 C5:3 r:1";
@@ -83,7 +121,7 @@ var TUNES=[
   chords:"C A C G F.C A.G C.G C F C.G C G F.C C.G F.G C C A C G F.C A.G C.G C"})
 ];
 window.__mbMoreTunes={tunes:TUNES,
- groups:["Christmas","New Year","Around the world","Classics","Originals (inspired by)"],
+ groups:["Christmas","Hanukkah","New Year","Around the world","Classics","Originals (inspired by)"],
  /* the songs that were already on the card, sorted into the same groups */
  oldGroups:{canon:"Classics",silent:"Christmas",amazing:"Classics",ode:"Classics",joy:"Christmas",green:"Classics",elise:"Classics",jingle:"Christmas",deck:"Christmas"}};
 })();
