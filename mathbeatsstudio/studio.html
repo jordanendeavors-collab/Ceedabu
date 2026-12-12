@@ -634,19 +634,38 @@ function wire(tr){
  if(tr.gain)return;
  tr.gain=ac.createGain();tr.gain.gain.value=tr.vol;
  tr.dry=ac.createGain();tr.wet=ac.createGain();
- tr.pn=ac.createPanner();tr.pn.panningModel="HRTF";tr.pn.distanceModel="inverse";tr.pn.refDistance=3;tr.pn.rolloffFactor=0;
+ tr.pn=ac.createPanner();tr.pn.panningModel=S.eightD?"HRTF":"equalpower";tr.pn.distanceModel="inverse";tr.pn.refDistance=3;tr.pn.rolloffFactor=0;
  tr.an=ac.createAnalyser();tr.an.fftSize=256;
  tr.gain.connect(tr.dry);tr.dry.connect(master);
  tr.gain.connect(tr.pn);tr.pn.connect(tr.wet);tr.wet.connect(master);
  tr.gain.connect(tr.an);
  apply8d(tr)}
-function apply8d(tr){if(!tr.dry)return;var t=ac.currentTime;tr.dry.gain.setTargetAtTime(S.eightD?0:1,t,.05);tr.wet.gain.setTargetAtTime(S.eightD?1.25:0,t,.05)}
+function apply8d(tr){if(!tr.dry)return;var t=ac.currentTime;try{tr.pn.panningModel=S.eightD?"HRTF":"equalpower"}catch(e){}tr.dry.gain.setTargetAtTime(S.eightD?0:1,t,.05);tr.wet.gain.setTargetAtTime(S.eightD?1.25:0,t,.05)}
+/* Playing on (added Dec 12, 2026): phone speakers can't move air below about 100 Hz. Sub bass sent to them only
+   shakes the speaker and comes out as crackle, so Phone mode filters it out and lifts the low-mids a touch so the
+   beat still feels full. Car and Headphones keep the full bass. A browser doesn't say where the sound is going,
+   so Auto guesses Phone on a touch screen and Headphones elsewhere; the pick is remembered on this device.
+   After the compressor a soft ceiling rounds off any peak above about -3 dB instead of letting it clip, and the
+   per-track 3D panner only uses the heavy HRTF mode while 8D is on, which keeps phones from stuttering. */
+var OUTK="mbout",outPick=lsGet(OUTK)||"auto",outEq=null,outCeil=null;
+function outGuess(){try{if(window.matchMedia&&matchMedia("(pointer:coarse)").matches)return"phone"}catch(e){}return"phones"}
+function outMode(){return outPick==="phone"||outPick==="car"||outPick==="phones"?outPick:outGuess()}
+var OUTSET={phone:{hp:110,sh:0,pk:2.5},car:{hp:25,sh:2,pk:0},phones:{hp:20,sh:0,pk:0}};
+function mkOutEq(c){var hp=c.createBiquadFilter();hp.type="highpass";hp.Q.value=.707;var sh=c.createBiquadFilter();sh.type="lowshelf";sh.frequency.value=80;
+ var pk=c.createBiquadFilter();pk.type="peaking";pk.frequency.value=200;pk.Q.value=1;hp.connect(sh);sh.connect(pk);return{hp:hp,sh:sh,pk:pk,input:hp,output:pk}}
+function setOutEq(q,mode,now){var o=OUTSET[mode]||OUTSET.phones,t=ac?ac.currentTime:0,k=now?.001:.15;
+ q.hp.frequency.setTargetAtTime(o.hp,t,k);q.sh.gain.setTargetAtTime(o.sh,t,k);q.pk.gain.setTargetAtTime(o.pk,t,k)}
+function mkCeiling(c){var pre=c.createGain();pre.gain.value=.5;var ws=c.createWaveShaper(),N=4096,cv=new Float32Array(N);
+ for(var i=0;i<N;i++){var v=(i/(N-1)*2-1)*2,a=Math.abs(v),y=a<=.7?a:.7+.28*Math.tanh((a-.7)/.28);cv[i]=v<0?-y:y}
+ ws.curve=cv;try{ws.oversample="2x"}catch(e){}pre.connect(ws);return{input:pre,output:ws}}
 function ensureAudio(){
  if(ac)return;
- var C=window.AudioContext||window.webkitAudioContext;ac=new C();
- master=ac.createGain();comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);
- masterAn=ac.createAnalyser();masterAn.fftSize=512;comp.connect(masterAn);
- try{recDest=ac.createMediaStreamDestination();comp.connect(recDest)}catch(e){recDest=null}
+ var C=window.AudioContext||window.webkitAudioContext;
+ try{ac=new C(outGuess()==="phone"?{latencyHint:"playback"}:{latencyHint:"interactive"})}catch(e){ac=new C()}
+ master=ac.createGain();comp=ac.createDynamicsCompressor();outEq=mkOutEq(ac);setOutEq(outEq,outMode(),true);outCeil=mkCeiling(ac);
+ master.connect(outEq.input);outEq.output.connect(comp);comp.connect(outCeil.input);outCeil.output.connect(ac.destination);
+ masterAn=ac.createAnalyser();masterAn.fftSize=512;outCeil.output.connect(masterAn);
+ try{recDest=ac.createMediaStreamDestination();outCeil.output.connect(recDest)}catch(e){recDest=null}
  master.gain.value=$("#vol").value/100;
  S.tracks.forEach(wire)}
 
@@ -1183,6 +1202,15 @@ $("#play").onclick=function(){playing?stop():start()};
 $("#rec").onclick=toggleRec;
 $("#bpm").oninput=function(){S.bpm=+this.value;$("#bpmv").textContent=this.value+" BPM"};$("#bpm").onchange=save;
 $("#vol").oninput=function(){if(master)master.gain.value=this.value/100};
+(function(){var v=$("#vol");if(!v||$("#outMode"))return;var lab=document.createElement("label");lab.className="k";lab.title="Phone trims the deep bass a phone speaker can't play (that's what crackles). Car and Headphones keep the full bass.";
+ lab.innerHTML='Playing on <select id="outMode"><option value="auto"></option><option value="phone">Phone speaker</option><option value="car">Car</option><option value="phones">Headphones</option></select>';
+ var host=v.closest?v.closest("label"):v.parentNode;if(!host||!host.parentNode)return;host.parentNode.insertBefore(lab,host.nextSibling);
+ var sel=$("#outMode"),nm={phone:"Phone",car:"Car",phones:"Headphones"};
+ function paint(){sel.options[0].textContent="Auto ("+nm[outGuess()]+")";sel.value=outPick==="phone"||outPick==="car"||outPick==="phones"?outPick:"auto"}
+ sel.onchange=function(){outPick=this.value;lsSet(OUTK,outPick);if(outEq&&ac)setOutEq(outEq,outMode());paint();
+  msg(outMode()==="phone"?"Playing on the phone speaker: the deep sub bass is trimmed so it doesn't crackle.":"Playing on "+nm[outMode()].toLowerCase()+": full bass.")};
+ paint();
+ try{if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener("devicechange",function(){if(outPick==="auto"&&outGuess()==="phone")msg("Sound output changed. In the car or on headphones? Set Playing on to Car or Headphones for the full bass.")})}catch(e){}})();
 $("#bars").onchange=function(){S.bars=+this.value;save()};
 $("#theme").onclick=function(){document.body.classList.toggle("dark");reTheme();lsSet("mbtheme",document.body.classList.contains("dark")?"1":"0");brainColors()};
 $("#bBody").onclick=function(){S.body=!S.body;this.classList.toggle("act",S.body);if(S.body){if(!S.tracks.some(function(t){return t.station>=0}))S.tracks.forEach(function(t,i){t.station=i<7?i:-1});bodyT0=performance.now()/1000;msg("Body map on: a traditional symbolic scheme, not a measurement.")}recolor();build();save()};
@@ -2076,6 +2104,7 @@ MBTour({key:"mbtour-studio",btn:"#tourBtn",auto:true,delay:900,steps:[
 <script src="studio-mode.js"></script>
 <script src="song-beats.js"></script>
 <script src="my-music.js"></script>
+<script src="media-session.js"></script>
 <script src="art.js"></script>
 <script src="look.js"></script>
 <!-- STUDIO-MODE:END -->
