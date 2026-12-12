@@ -29,7 +29,7 @@ w.addEventListener("pageshow",wake);})();
 body.dark{--bg:#0a1424;--card:#111e36;--ink:#e8eef9;--mute:#9aa8c6;--line:#25375b;--red:#ff6b6b;--navy:#e0b04a;--gold:#e0b04a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Calibri,Arial,sans-serif}
 .w{max-width:960px;margin:0 auto;padding:14px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header .hb{margin-left:auto}.shop{display:inline-flex;align-items:center;gap:8px;background:#e0b04a;color:#14233f;border:2px solid #e0b04a;border-radius:999px;padding:9px 18px;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 4px 14px rgba(224,176,74,.45)}.shop:hover,.shop:focus-visible{background:#f0c562;border-color:#14233f;outline:none;transform:translateY(-1px)}body.dark .shop:hover,body.dark .shop:focus-visible{border-color:#fff}@media (max-width:600px){header .logo{order:1}header .shop{order:2;margin-left:auto}header .hb{order:3;margin-left:0;width:100%}}
 .logo{font:700 22px Cambria,Georgia,serif;color:var(--gold)}
 button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 14px;text-decoration:none;cursor:pointer;display:inline-block}
 .btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
@@ -60,7 +60,7 @@ body.dark .g-make{--gc:#ff7a7a}body.dark .g-listen{--gc:#e9bd57}body.dark .g-lea
 @media (max-width:520px){.grp a.card{grid-template-columns:72px 1fr}.th{width:72px;height:72px}.grp a.card.feat{grid-template-columns:112px 1fr}.grp a.card.feat .th{width:112px;height:112px}}
 footer{font-size:14px;color:var(--mute);text-align:center;padding:18px 0 30px}footer a{color:var(--gold)}
 </style></head><body><div class="w">
-<header><div class="logo">Math Beats Studio</div><div><a class="btn" href="store.html">Store</a> <a class="btn" href="studio.html">Open the Studio</a> <button id="th">Light / Dark</button></div></header>
+<header><div class="logo">Math Beats Studio</div><div class="hb"><a class="btn" href="studio.html">Open the Studio</a> <button id="th">Light / Dark</button></div><a class="shop" href="store.html" aria-label="Store: buy and listen to CeeDaBU albums"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Store</span></a></header>
 <section class="hero"><h1>Make music and light from real equations</h1>
 <p>Heat flow, waves, Burgers flow, Schrödinger, Gray-Scott and solitons become instruments. Pitch is a frequency in Hz. The lights draw the same equation curves.</p>
 <div class="cta"><a class="btn pri" href="studio.html">Make a song</a> <a class="btn" href="waves.html">Learn crest and trough</a> <button class="btn" id="tourBtn" type="button">Take the tour</button></div></section>
@@ -220,7 +220,7 @@ function hearIt(api){
  api.later(function(){api.say("Root 330 Hz: "+fmt(330)+". Same ratios, same chord, just higher.")},3300)}
 MBTour({key:"mbtour-home",btn:"#tourBtn",auto:true,delay:700,steps:[
  {el:".hero",h:"Welcome to Math Beats Studio",p:"Real equations play the instruments and draw the lights. This quick tour shows what is on this page. Tap Next, or Skip any time."},
- {el:"header > div:last-child",h:"Top buttons",p:"Store opens CeeDaBU's albums. Open the Studio jumps straight in. Light / Dark switches the colors for day or night."},
+ {el:"header .shop",h:"Store",p:"The gold Store button in the top corner opens CeeDaBU's albums. Listen to any track there."},{el:"header .hb",h:"Top buttons",p:"Open the Studio jumps straight in. Light / Dark switches the colors for day or night."},
  {el:".hero .cta",h:"Three ways in",p:"Make a song opens the studio. Learn crest and trough is the wave lesson for kids. Take the tour plays this tour again any time."},
  {el:"#cv",h:"Lights from wave math",p:"These strands are drawn from sine waves, the same kind of curves the studio turns into sound. In the studio, the lights follow your music."},
  {el:'a.card[href="studio.html#pitch"]',h:"Pitch is a number",p:"Every note is a frequency in Hz. Tap Hear it, sound on: 220 Hz, then ×5/4, ×3/2 and ×2 make a chord. Then the root moves to 330 Hz and the whole chord follows.",acts:[{label:"▶ Hear it",run:hearIt}]},
