@@ -127,9 +127,9 @@ details.song summary{cursor:pointer;font-weight:700;color:var(--gold)}
 <h1>Math Beats Studio</h1>
 <p class="sub"><a href="/" style="color:inherit">← Math Beats Studio</a> · Equations drive the sound and the lights. Pitch is frequency (Hz). Layer clips, switch scenes, add instruments, record the show as video. Music and sonification, not a proof.</p>
 
-<div class="demo" id="demoCard"><div class="dtxt"><b>New here? Watch the 50-second demo, or take the tour.</b><span class="d">It plays four scenes by itself and explains each one. Sound on. Tap Stop any time, then it is yours. New to waves? <a href="waves.html">Learn waves from the start</a>, from crest and trough to the octave.</span></div><button class="pri" id="demoBtn">▶ Watch the demo</button><button id="tourBtn" type="button">Take the tour</button></div>
+<div class="demo" id="demoCard"><div class="dtxt"><b>New here? Watch the 50-second demo</b><span class="d">Four scenes play and explain themselves. Sound on. New to waves? <a href="waves.html">Start with crest and trough</a>.</span></div><button class="pri" id="demoBtn">▶ Watch the demo</button><button id="tourBtn" type="button">Take the tour</button></div>
 
-<div class="demo" id="songCard"><div class="dtxt"><b>Hear a finished song: "Starlight Equation"</b><span class="d">About 46 seconds. Constellations play the melody, equations play the band, and the words are on screen. Sound on. Your current setup is saved first, and "Restore my setup" brings it back.</span></div><button class="pri" id="songGo">&#9654; Play the song</button><button id="songBack">Restore my setup</button></div>
+<div class="demo" id="songCard"><div class="dtxt"><b>Hear "Starlight Equation"</b><span class="d">46 seconds. Stars play the melody, equations play the band. Your setup is saved first.</span></div><button class="pri" id="songGo">&#9654; Play the song</button><button id="songBack">Restore my setup</button></div>
 <div class="demo" id="xmCard"><div class="dtxt"><b>Christmas songs in the stars</b><span class="d" id="xmInfo"></span></div><label class="k">Song<select id="xmSel"></select></label><button class="pri" id="xmGo">&#9654; Play</button><button id="xmStop">Stop</button></div>
 <details class="song how" id="howBox"><summary>How "Starlight Equation" was made</summary><div id="howBody" class="msg">Press Play the song and this fills in, step by step.</div></details>
 <div class="stagebox" id="stagebox">
@@ -2072,9 +2072,12 @@ MBTour({key:"mbtour-studio",btn:"#tourBtn",auto:true,delay:900,steps:[
 <!-- MB-TOUR:END -->
 <!-- STUDIO-MODE:START -->
 <link rel="stylesheet" href="studio-mode.css">
+<link rel="stylesheet" href="look.css">
 <script src="studio-mode.js"></script>
 <script src="song-beats.js"></script>
 <script src="my-music.js"></script>
+<script src="art.js"></script>
+<script src="look.js"></script>
 <!-- STUDIO-MODE:END -->
 </body>
 </html>

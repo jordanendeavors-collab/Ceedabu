@@ -45,32 +45,57 @@ a.card{display:block;color:inherit;text-decoration:none;transition:transform .12
 .card p{margin:0;color:var(--mute);font-size:15px}
 .cta{text-align:center;margin:18px 0}
 .hon{font-size:14px;color:var(--mute);border-left:4px solid var(--gold);padding:8px 12px;background:var(--card);border-radius:0 10px 10px 0;margin:16px 0}
+.grp{margin:26px 0 6px;--gc:var(--gold)}.g-make{--gc:#c62828}.g-listen{--gc:#a87300}.g-learn{--gc:#0f7c86}.g-more{--gc:#6b4bb8}
+body.dark .g-make{--gc:#ff7a7a}body.dark .g-listen{--gc:#e9bd57}body.dark .g-learn{--gc:#4fd8c8}body.dark .g-more{--gc:#b79cff}
+.grp h2{font:700 24px/1.2 Cambria,Georgia,serif;margin:0;color:var(--gc);padding-left:12px;border-left:6px solid var(--gc)}
+.grp .gs{margin:4px 0 0 18px;color:var(--mute);font-size:15px}.grp .grid{margin-top:12px}
+.grp a.card{display:grid;grid-template-columns:88px 1fr;column-gap:12px;align-content:start;border-top:4px solid var(--gc)}
+.grp a.card:hover,.grp a.card:focus-visible{border-color:var(--gc);border-top-color:var(--gc)}
+.grp .card h3,.grp .go{color:var(--gc)}.grp .card>*:not(.th){grid-column:2}
+.th{grid-column:1;grid-row:1/span 3;width:88px;height:88px;border-radius:12px;overflow:hidden;background:#02050e;align-self:start}
+.th svg{display:block;width:100%;height:100%}
+.jump{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 0}.jump a{font-weight:700;font-size:15px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px}
+.jump a:focus-visible,.jump a:hover{border-color:var(--gold);outline:none}
+@media (max-width:520px){.grp a.card{grid-template-columns:72px 1fr}.th{width:72px;height:72px}}
 footer{font-size:14px;color:var(--mute);text-align:center;padding:18px 0 30px}footer a{color:var(--gold)}
 </style></head><body><div class="w">
 <header><div class="logo">Math Beats Studio</div><div><a class="btn" href="studio.html">Open the Studio</a> <button id="th">Light / Dark</button></div></header>
 <section class="hero"><h1>Make music and light from real equations</h1>
 <p>Heat flow, waves, Burgers flow, Schrödinger, Gray-Scott and solitons become instruments. Pitch is a frequency in Hz. The lights draw the same equation curves.</p>
 <div class="cta"><a class="btn pri" href="studio.html">Make a song</a> <a class="btn" href="waves.html">Learn crest and trough</a> <button class="btn" id="tourBtn" type="button">Take the tour</button></div></section>
+<nav class="jump" aria-label="Sections"><a href="#go-make">Make music</a><a href="#go-listen">Listen</a><a href="#go-learn">Learn</a><a href="#go-more">More</a></nav>
 <div class="stage"><canvas id="cv" width="960" height="440" aria-label="Animated prismatic light strands, decorative"></canvas></div>
+<section class="grp g-make" id="go-make"><h2>Make music</h2><p class="gs">Build a song from equations, tunes and loops.</p>
 <div class="grid">
-<a class="card" href="studio.html#pitch"><h3>Pitch in Hz</h3><p>Set a root frequency, pick a tuning, shift every note at once. Change one number and the whole song retunes.</p><span class="go">Try it &rarr;</span></a>
-<a class="card" href="studio.html#scenes"><h3>Clips, scenes, sections</h3><p>Snip loops, turn tracks on and off per scene, and chain scenes into a song.</p><span class="go">Try it &rarr;</span></a>
-<a class="card" href="studio.html#voices"><h3>Guitar, trombone, bass, hum</h3><p>Pick an instrument for any equation. The equation shapes its brightness and sway.</p><span class="go">Try it &rarr;</span></a>
-<a class="card" href="studio.html#lights"><h3>Lights and 8D swirl</h3><p>Fiber-optic style strands drawn from each equation, orbiting as the sound does. Record it all as video.</p><span class="go">Try it &rarr;</span></a>
-<a class="card" href="studio.html#song"><h3>Hear a finished song</h3><p>"Starlight Equation": constellations play the melody, equations play the band, words on screen. Plus how it was made.</p><span class="go">Play it &rarr;</span></a>
-<a class="card" href="studio.html#stars"><h3>Constellation stars</h3><p>Every star is a note. Pick Orion, the Big Dipper or the Pleiades, or tap the sky to draw your own.</p><span class="go">Try it &rarr;</span></a>
-<a class="card" href="studio.html#dna"><h3>DNA bells</h3><p>Paste a sequence, cut it into start, coding and stop parts, hear each base or codon, and graph it. A mapping we chose, not biology.</p><span class="go">Try it &rarr;</span></a>
-<a class="card" href="studio.html#body"><h3>Body map</h3><p>Seven stations from the spine up, each an element and color, with a vagus line that swells on a 4-7-8 breath. A traditional symbolic scheme.</p><span class="go">Try it &rarr;</span></a>
-<a class="card" href="studio.html#demo"><h3>Watch the demo</h3><p>A 50-second guided tour. Four scenes play by themselves and each one is explained. Tap a box to jump to any part.</p><span class="go">Watch it &rarr;</span></a>
-<a class="card" href="waves.html"><h3>Crest and trough</h3><p>Learn the top and bottom of a wave, plus amplitude, frequency and range. Live examples, practice and questions, for kids from 3rd grade up.</p><span class="go">Learn it &rarr;</span></a>
-<a class="card" href="kids.html"><h3>Math Beats Kids</h3><p>Big boxes for little hands. Pick a loop, tap boxes to make a beat and a bell song, watch the lights dance, and play the Copy Me game.</p><span class="go">Make a beat &rarr;</span></a>
-<a class="card" href="brain.html"><h3>Brain Music Maker</h3><p>Play notes, beats and number tunes and watch the parts of your brain that research links to each one light up, with what every area does.</p><span class="go">Light it up &rarr;</span></a>
-<a class="card" href="word-songs.html#sentences"><h3>Word Songs</h3><p>Pick a sentence and see it in 11 languages. Nouns, verbs and adjectives each bring their own chord, so build the words into a song that sounds good.</p><span class="go">Make one &rarr;</span></a>
-<a class="card" href="https://4in7hld8hum.com/stars.html"><h3>Constellation Sound Lab</h3><p>Stars ring like bells. Hear real constellations, tilt them into 3D, and see when each star's light left. Same wave math, at star scale.</p><span class="go">Hear it &rarr;</span></a>
-<a class="card" href="https://4in7hld8hum.com/gems.html"><h3>Gemstone Studio</h3><p>Ruby, emerald, quartz and granite as music. Each color of light drops 40 octaves to a note, the crystal shape sets the beat, and the crystal grows as its song plays.</p><span class="go">Grow one &rarr;</span></a>
-<a class="card" href="https://4in7hld8hum.com/wave-family.html"><h3>The Wave Family</h3><p>Laplace, heat, wave and Schrödinger side by side, live. See why one equation family runs sound, sand patterns, light and the Riemann zeros.</p><span class="go">See it &rarr;</span></a>
-<a class="card" href="https://x.com/CliftonWayne78/status/2126302141618782479" target="_blank" rel="noopener"><h3>Math Beats Studio on X</h3><p>The post about the studio. It opens on X in a new tab.</p><span class="go">Open the post &rarr;</span></a>
-</div>
+<a class="card" href="studio.html#beats"><span class="th" data-art="beats" data-seed="2"></span><h3>Song beats</h3><p>Canon in D, Silent Night, Amazing Grace and more as beats. Slow them down, switch the style, pick the lead voice.</p><span class="go">Make a beat &rarr;</span></a>
+<a class="card" href="studio.html#pitch"><span class="th" data-art="wave" data-seed="0"></span><h3>Pitch in Hz</h3><p>Set a root frequency, pick a tuning, shift every note at once. Change one number and the whole song retunes.</p><span class="go">Try it &rarr;</span></a>
+<a class="card" href="studio.html#scenes"><span class="th" data-art="grid" data-seed="1"></span><h3>Clips, scenes, sections</h3><p>Snip loops, turn tracks on and off per scene, and chain scenes into a song.</p><span class="go">Try it &rarr;</span></a>
+<a class="card" href="studio.html#voices"><span class="th" data-art="string" data-seed="2"></span><h3>Guitar, trombone, bass, hum</h3><p>Pick an instrument for any equation. The equation shapes its brightness and sway.</p><span class="go">Try it &rarr;</span></a>
+<a class="card" href="studio.html#lights"><span class="th" data-art="strands" data-seed="3"></span><h3>Lights and 8D swirl</h3><p>Fiber-optic style strands drawn from each equation, orbiting as the sound does. Record it all as video.</p><span class="go">Try it &rarr;</span></a>
+<a class="card" href="kids.html"><span class="th" data-art="kids" data-seed="10"></span><h3>Math Beats Kids</h3><p>Big boxes for little hands. Pick a loop, tap boxes to make a beat and a bell song, watch the lights dance, and play the Copy Me game.</p><span class="go">Make a beat &rarr;</span></a>
+<a class="card" href="word-songs.html#sentences"><span class="th" data-art="words" data-seed="12"></span><h3>Word Songs</h3><p>Pick a sentence and see it in 11 languages. Nouns, verbs and adjectives each bring their own chord, so build the words into a song that sounds good.</p><span class="go">Make one &rarr;</span></a>
+</div></section>
+<section class="grp g-listen" id="go-listen"><h2>Listen</h2><p class="gs">Hear what the studio can do.</p>
+<div class="grid">
+<a class="card" href="studio.html#music"><span class="th" data-art="album" data-seed="5"></span><h3>CeeDaBU's Christmas Album Vol. 1</h3><p>Ten finished tracks made in the studio. Press play on any cover and listen.</p><span class="go">Listen &rarr;</span></a>
+<a class="card" href="studio.html#song"><span class="th" data-art="song" data-seed="4"></span><h3>Hear a finished song</h3><p>"Starlight Equation": constellations play the melody, equations play the band, words on screen. Plus how it was made.</p><span class="go">Play it &rarr;</span></a>
+<a class="card" href="studio.html#demo"><span class="th" data-art="play" data-seed="8"></span><h3>Watch the demo</h3><p>A 50-second guided tour. Four scenes play by themselves and each one is explained. Tap a box to jump to any part.</p><span class="go">Watch it &rarr;</span></a>
+</div></section>
+<section class="grp g-learn" id="go-learn"><h2>Learn</h2><p class="gs">See the math and the science behind the sound.</p>
+<div class="grid">
+<a class="card" href="waves.html"><span class="th" data-art="crest" data-seed="9"></span><h3>Crest and trough</h3><p>Learn the top and bottom of a wave, plus amplitude, frequency and range. Live examples, practice and questions, for kids from 3rd grade up.</p><span class="go">Learn it &rarr;</span></a>
+<a class="card" href="studio.html#stars"><span class="th" data-art="stars" data-seed="5"></span><h3>Constellation stars</h3><p>Every star is a note. Pick Orion, the Big Dipper or the Pleiades, or tap the sky to draw your own.</p><span class="go">Try it &rarr;</span></a>
+<a class="card" href="studio.html#dna"><span class="th" data-art="dna" data-seed="6"></span><h3>DNA bells</h3><p>Paste a sequence, cut it into start, coding and stop parts, hear each base or codon, and graph it. A mapping we chose, not biology.</p><span class="go">Try it &rarr;</span></a>
+<a class="card" href="studio.html#body"><span class="th" data-art="body" data-seed="7"></span><h3>Body map</h3><p>Seven stations from the spine up, each an element and color, with a vagus line that swells on a 4-7-8 breath. A traditional symbolic scheme.</p><span class="go">Try it &rarr;</span></a>
+<a class="card" href="brain.html"><span class="th" data-art="brain" data-seed="11"></span><h3>Brain Music Maker</h3><p>Play notes, beats and number tunes and watch the parts of your brain that research links to each one light up, with what every area does.</p><span class="go">Light it up &rarr;</span></a>
+</div></section>
+<section class="grp g-more" id="go-more"><h2>More from The Humming of God</h2><p class="gs">Sister pages with the same wave math.</p>
+<div class="grid">
+<a class="card" href="https://4in7hld8hum.com/stars.html"><span class="th" data-art="stars" data-seed="13"></span><h3>Constellation Sound Lab</h3><p>Stars ring like bells. Hear real constellations, tilt them into 3D, and see when each star's light left. Same wave math, at star scale.</p><span class="go">Hear it &rarr;</span></a>
+<a class="card" href="https://4in7hld8hum.com/gems.html"><span class="th" data-art="gem" data-seed="14"></span><h3>Gemstone Studio</h3><p>Ruby, emerald, quartz and granite as music. Each color of light drops 40 octaves to a note, the crystal shape sets the beat, and the crystal grows as its song plays.</p><span class="go">Grow one &rarr;</span></a>
+<a class="card" href="https://4in7hld8hum.com/wave-family.html"><span class="th" data-art="family" data-seed="15"></span><h3>The Wave Family</h3><p>Laplace, heat, wave and Schrödinger side by side, live. See why one equation family runs sound, sand patterns, light and the Riemann zeros.</p><span class="go">See it &rarr;</span></a>
+<a class="card" href="https://x.com/CliftonWayne78/status/2126302141618782479" target="_blank" rel="noopener"><span class="th" data-art="post" data-seed="16"></span><h3>Math Beats Studio on X</h3><p>The post about the studio. It opens on X in a new tab.</p><span class="go">Open the post &rarr;</span></a>
+</div></section>
 <div class="hon">Honest label: this is music and sonification of equations, not a proof of anything. Real math and sound mappings are separated on screen. Works offline once loaded. Nothing you make leaves your device.</div>
 <div class="cta"><a class="btn pri" href="studio.html">Open the Studio</a></div>
 <footer>A project from <a href="https://4in7hld8hum.com">The Humming of God</a> · See also <a href="https://4in7hld8hum.com/millennium.html">Millennium Problems Field Guide</a></footer>
@@ -83,7 +108,10 @@ for(var j=0;j<14;j++){var h=(j*26+t*20)%360;for(var p=0;p<3;p++){c.beginPath();f
 y=H/2+Math.sin(s*9+t*.9+j*.5)*H*.18*Math.sin(t*.3+j)+Math.sin(s*3.1-t*.6+j*.9)*H*.12+(p-1)*3.2;k?c.lineTo(x,y):c.moveTo(x,y)}
 c.strokeStyle="hsla("+(h+(p-1)*14)+",95%,60%,.16)";c.lineWidth=2.4;c.stroke()}}
 requestAnimationFrame(f)}
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches)requestAnimationFrame(f);else{c.fillStyle="#02050e";c.fillRect(0,0,W,H)}})();</script><!-- MB-TOUR:START -->
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)requestAnimationFrame(f);else{c.fillStyle="#02050e";c.fillRect(0,0,W,H)}})();</script><script src="art.js"></script>
+<script>(function(){if(!window.MBArt)return;var H={wave:200,grid:150,string:30,strands:280,song:220,stars:230,dna:170,body:300,play:190,crest:195,kids:45,brain:330,words:260,gem:350,family:210,post:220,beats:10,album:0};
+document.querySelectorAll(".th[data-art]").forEach(function(e){var k=e.getAttribute("data-art");try{e.innerHTML=MBArt.svg(k,{seed:+e.getAttribute("data-seed")||0,hue:H[k]})}catch(x){}})})();</script>
+<!-- MB-TOUR:START -->
 <script>
 /* MB tour v1: a guided tour that points at each part of the page.
    Same engine on index.html and studio.html. Edit this master copy in "math beats tour/.source", then rebuild.
