@@ -1576,6 +1576,7 @@ var howLast=-1;
 function howTick(){if(!S.lyr||!playing){return}var q=Math.floor((Math.floor(uiStep/16)%16)/4),m=[0,2,3,4][q]===undefined?0:[1,1,2,3][q];if(m===howLast)return;howLast=m;
  var li=document.querySelectorAll("#howBody li");li.forEach(function(e){e.classList.toggle("on",+e.dataset.h===[1,2,3,3][q])})}
 function loadSong(){
+ try{if(!S.lyr&&window.__mbBeforeReplace)window.__mbBeforeReplace("song")}catch(e){}
  try{demoEnd()}catch(e){}
  if(playing)stop();
  if(!S.lyr){save();var cur=lsGet("mbstudio2");if(cur)lsSet("mbbackup",cur);else lsSet("mbbackup","none")}
@@ -1957,6 +1958,7 @@ reTheme();if(typeof window.RE==="object"&&window.RE){try{RE.mount({label:"Return
 window.__mb={S:S,start:start,stop:stop,audition:audition,ctx:function(){return ac},master:function(){return comp},hz:hzOf,lvl:function(i){return S.tracks[i].lvl},rec:toggleRec,ksBuf:function(f){ensureAudio();return ksBuf(f)},degMax:degMax,recorder:function(){return mr},chunks:function(){return chunks}};
 /* STUDIO-MODE: hooks for studio-mode.js (load a whole setup, jump to a bar, redraw) */
 function applySetup(o){
+ try{if(window.__mbBeforeReplace)window.__mbBeforeReplace("load")}catch(e){}
  try{demoEnd()}catch(e){}
  if(playing)stop();
  S.tracks.forEach(function(tr){try{if(tr.gain){tr.gain.disconnect();tr.dry.disconnect();tr.pn.disconnect();tr.wet.disconnect()}}catch(e){}});
@@ -1969,7 +1971,7 @@ function applySetup(o){
  recolor();if(ac)S.tracks.forEach(wire);
  syncGlobal();buildSong();build();paintScenes();save()}
 function seekBar(b,quiet){b=Math.max(0,b|0);if(!playing){seekFrom=b;if(!quiet)msg("Press Play to start at bar "+(b+1)+".");return}stepIdx=b*16;if(!quiet)msg("Jumped to bar "+(b+1)+".")}
-window.__mb.applySetup=applySetup;window.__mb.seekBar=seekBar;window.__mb.songBars=songBars;window.__mb.barsToSec=barsToSec;window.__mb.seekFrom=function(){return seekFrom};window.__mb.build=build;window.__mb.buildSong=buildSong;window.__mb.refresh=refresh;window.__mb.save=save;window.__mb.paintScenes=paintScenes;window.__mb.msg=msg;
+window.__mb.applySetup=applySetup;window.__mb.hadSaved=!!had;window.__mb.seekBar=seekBar;window.__mb.songBars=songBars;window.__mb.barsToSec=barsToSec;window.__mb.seekFrom=function(){return seekFrom};window.__mb.build=build;window.__mb.buildSong=buildSong;window.__mb.refresh=refresh;window.__mb.save=save;window.__mb.paintScenes=paintScenes;window.__mb.msg=msg;
 $("#xpWav").onclick=function(){exportAudio("wav")};$("#xpMp3").onclick=function(){exportAudio("mp3")};
 ["pointerdown","focus"].forEach(function(t){$("#xpLen").addEventListener(t,xpLenLabel)});xpLenLabel();
 window.__mb.renderAudio=renderAudio;window.__mb.wavBlob=wavBlob;window.__mb.mp3Blob=mp3Blob;window.__mb.songSeconds=function(){return barsToSec(songBars())};window.__mb.exportAudio=exportAudio;
@@ -2149,6 +2151,7 @@ MBTour({key:"mbtour-studio",btn:"#tourBtn",auto:true,delay:900,steps:[
 <script src="album-clips.js"></script>
 <script src="media-session.js"></script>
 <script src="seek.js"></script>
+<script src="my-beats.js"></script>
 <script src="art.js"></script>
 <script src="look.js"></script>
 <!-- STUDIO-MODE:END -->

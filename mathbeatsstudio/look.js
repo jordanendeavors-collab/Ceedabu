@@ -13,6 +13,7 @@ if(document.body.classList.contains("lkDone"))return;document.body.classList.add
 /* section bands, in page order */
 var SEC=[
  {id:"beats",at:"#sbCard",icon:"make",c:"--lkMake",n:"Make a song beat",p:"Pick a song and a style, then load it.",j:"Make"},
+ {id:"mine",at:"#mbCard",icon:"save",c:"--lkDesk",n:"My beats",p:"Save, name and reopen the beats you make.",j:"My beats"},
  {id:"music",at:"#mmCard",icon:"listen",c:"--lkListen",n:"Listen",p:"Songs made in this studio. Tap a cover to play.",j:"Listen"},
  {id:"learn",at:"#demoCard",icon:"learn",c:"--lkLearn",n:"Watch and learn",p:"A short demo, a finished song, and Christmas songs in the stars.",j:"Learn"},
  {id:"show",at:"#stagebox",icon:"stage",c:"--lkStage",n:"The stage",p:"Lights and a brain map that move with the music.",j:"Stage"},
