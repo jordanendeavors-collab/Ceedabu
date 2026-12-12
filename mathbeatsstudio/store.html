@@ -34,6 +34,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ahead{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start}
 .cover{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#0a1424}
 .cover .mbArt{position:absolute;inset:0}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.shelfh{font:700 20px/1.2 Cambria,Georgia,serif;margin:26px 0 4px}
+.shelfp{color:var(--mute);font-size:14px;margin:0 0 12px}
+.alb.shelf .ahead{grid-template-columns:96px 1fr}
+.alb.shelf .ainfo h2{font-size:20px}
+details.more{margin:10px 0 0}
+details.more summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700;color:var(--mute)}
+.alb.hit{outline:3px solid var(--gold);outline-offset:2px}
 .cover .ct{position:absolute;left:8px;right:8px;bottom:8px;color:#fff;font:700 14px/1.15 Cambria,Georgia,serif;text-shadow:0 1px 4px #000}
 .cover .ca{position:absolute;left:8px;top:7px;color:#e9bd57;font:700 11px/1 Calibri,Arial,sans-serif;letter-spacing:2px}
 .ainfo h2{font-size:24px;line-height:1.15}
@@ -90,7 +98,7 @@ ol.tl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)
 <div id="msg" role="status" aria-live="polite"></div>
 <main id="albums"></main>
 
-<p class="note">Every track here was made in <a href="studio.html">Math Beats Studio</a>. The classic tunes were published before 1931 and are in the public domain. Reindeer Run, Spinning Top, Seven Lights, Lantern Parade and Midwinter Sun are CeeDaBU originals.</p>
+<p class="note">Every track here was made in <a href="studio.html">Math Beats Studio</a>. The classic tunes were published before 1931 and are in the public domain. Reindeer Run, Spinning Top, Seven Lights, Lantern Parade and Midwinter Sun are CeeDaBU originals, and so is every track under More from CeeDaBU.</p>
 
 <div class="pl" id="pl" hidden>
   <div class="in">
@@ -141,12 +149,14 @@ function buyBtn(url,price,label,cls){url=safeUrl(url);
  if(!url)return"";
  return'<a class="btn '+(cls||"")+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+(price?" · "+esc(price):"")+"</a>"}
 function render(){
- var h="";
+ var h="",shelfDone=false;
  C.albums.forEach(function(al,ai){
   var nTr=al.tracks.length,ab=buyBtn(al.buy,al.price,"Buy "+(al.kind==="Single"?"single":"album"),"pri");
   var also=[["amazon","Amazon Music"],["spotify","Spotify"],["apple","Apple Music"]].map(function(s){var u=safeUrl(al[s[0]]);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+s[1]+"</a>":""}).join("");
-  h+='<section class="alb" aria-labelledby="ah'+ai+'"><div class="ahead">'+
-   '<div class="cover" aria-hidden="true">'+(A?A.svg("cover",al.art||{seed:ai}):"")+'<span class="ca">'+esc(C.artist)+'</span><span class="ct">'+esc(al.title)+"</span></div>"+
+  if(al.shelf&&!shelfDone){shelfDone=true;h+='<h2 class="shelfh" id="more">More from CeeDaBU</h2><p class="shelfp">More albums and EPs. Tap Play all, or open the track list.</p>'}
+  var cv=al.cover?'<img src="'+esc(al.cover)+'" alt="" loading="lazy" width="600" height="600">':(A?A.svg("cover",al.art||{seed:ai}):"")+'<span class="ca">'+esc(C.artist)+'</span><span class="ct">'+esc(al.title)+"</span>";
+  h+='<section class="alb'+(al.shelf?" shelf":"")+'" id="al-'+esc(al.id)+'" aria-labelledby="ah'+ai+'"><div class="ahead">'+
+   '<div class="cover" aria-hidden="true">'+cv+"</div>"+
    '<div class="ainfo"><h2 id="ah'+ai+'">'+esc(al.title)+"</h2>"+
    '<div class="meta">'+esc(al.kind)+" · "+esc(al.year)+" · "+nTr+(nTr===1?" track":" tracks")+" · "+esc(al.genre)+"</div>"+
    '<p class="blurb">'+esc(al.blurb)+"</p>"+
@@ -154,12 +164,17 @@ function render(){
    (ab||'<span class="soon">Checkout opens soon</span>')+"</div>"+
    (also?'<div class="also" aria-label="Also on">'+also+"</div>":"")+
    "</div></div>"+
-   '<ol class="tl">'+al.tracks.map(function(tr,ti){var id="t"+ai+"_"+ti,tb=buyBtn(tr.buy,tr.price,"Buy","tb");
+   (al.shelf?'<details class="more"><summary>Show the '+nTr+" tracks</summary>":"")+'<ol class="tl">'+al.tracks.map(function(tr,ti){var id="t"+ai+"_"+ti,tb=buyBtn(tr.buy,tr.price,"Buy","tb");
     return'<li class="trk" id="'+id+'"><button class="pb" data-q="'+id+'" aria-label="Play '+esc(tr.t)+'">▶</button>'+
      '<div class="tn"><div class="tt">'+(nTr>1?(ti+1)+". ":"")+esc(tr.t)+'</div><div class="tm">'+esc(tr.len)+'</div><div class="bar"><i></i></div></div>'+
-     (tb||"<span></span>")+"</li>"}).join("")+"</ol></section>"});
+     (tb||"<span></span>")+"</li>"}).join("")+"</ol>"+(al.shelf?"</details>":"")+"</section>"});
  $("#albums").innerHTML=h}
 render();
+/* a link like store.html#al-momentum opens that album */
+function goHash(){var id=(location.hash||"").slice(1);if(!/^al-[a-z0-9]+$/.test(id))return;var el=document.getElementById(id);if(!el)return;
+ var d=el.querySelector("details");if(d)d.open=true;el.classList.add("hit");setTimeout(function(){el.classList.remove("hit")},2500);
+ try{el.scrollIntoView({block:"start"})}catch(e){el.scrollIntoView()}}
+goHash();window.addEventListener("hashchange",goHash);
 
 /* player */
 var au=new Audio(),cur=-1,lim=C.listen==="full"?0:(+C.listen||0),dragging=false;
@@ -175,12 +190,12 @@ function meta(q){
  $("#nt").textContent=q.tr.t;$("#na").textContent=C.artist+" · "+q.al.title;
  if(!navigator.mediaSession||!window.MediaMetadata)return;
  try{navigator.mediaSession.metadata=new MediaMetadata({title:q.tr.t,artist:C.artist,album:q.al.title,
-  artwork:[{src:"icon-192.png",sizes:"192x192",type:"image/png"},{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
+  artwork:q.al.cover?[{src:q.al.cover,sizes:"600x600",type:"image/jpeg"}]:[{src:"icon-192.png",sizes:"192x192",type:"image/png"},{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
 function play(i){
  if(i<0||i>=Q.length)return;
  if(i===cur){if(au.paused){au.play().catch(fail)}else au.pause();return}
  var old=cur>=0?document.getElementById(Q[cur].id):null;if(old)old.querySelector(".bar i").style.width="0";
- cur=i;var q=Q[i];msg("");au.src=q.al.dir+q.tr.f;meta(q);$("#pl").hidden=false;
+ cur=i;var q=Q[i];msg("");var li0=document.getElementById(q.id),dd=li0&&li0.closest("details");if(dd)dd.open=true;au.src=q.al.dir+q.tr.f;meta(q);$("#pl").hidden=false;
  au.play().catch(fail);paint()}
 function fail(e){if(e&&e.name==="AbortError")return;msg("That track didn't start. Check the connection and tap play again.");paint()}
 au.addEventListener("play",paint);au.addEventListener("pause",paint);

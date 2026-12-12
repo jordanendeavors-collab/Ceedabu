@@ -153,5 +153,24 @@ function addStoreLink(){var mm=document.getElementById("mmCard");if(!mm||documen
  var p=document.createElement("p");p.id="mmStoreLink";p.style.cssText="margin:8px 0 0;font-size:14px";
  p.innerHTML='<a href="store.html">All of CeeDaBU\'s albums on the store page →</a>';mm.appendChild(p);return true}
 if(!addStoreLink()){var tries=0,iv=setInterval(function(){if(addStoreLink()||++tries>20)clearInterval(iv)},500)}
-window.__mbReleaseKit={zip:zip,trackCsv:trackCsv,checklist:checklist,risky:RISKY};
+
+/* small album covers under the Christmas album card: "More from CeeDaBU" (added Dec 12, 2026).
+   It lists every album in store-catalog.js marked shelf:true, so adding an album there adds it here too. */
+function shelfAlbums(){var c=window.CEEDABU_STORE;return c&&c.albums?c.albums.filter(function(a){return a.shelf&&a.cover}):[]}
+function addShelf(){var mm=document.getElementById("mmCard");if(!mm)return false;if(document.getElementById("mbShelf"))return true;
+ var list=shelfAlbums();if(!list.length)return true;
+ if(!document.getElementById("mbShelfCss")){var css=document.createElement("style");css.id="mbShelfCss";
+  css.textContent='#mbShelf{margin:0 0 8px}#mbShelf h3{font:700 15px/1.2 Cambria,Georgia,serif;margin:0 0 6px;color:var(--mute)}'+
+  '#mbShelf .row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}'+
+  '#mbShelf a{flex:0 0 76px;width:76px;text-decoration:none;color:var(--ink);scroll-snap-align:start;font-size:12px;line-height:1.2}'+
+  '#mbShelf img{display:block;width:76px;height:76px;border-radius:8px;border:1px solid var(--line);object-fit:cover;margin:0 0 4px;background:#0a1424}'+
+  '#mbShelf a:focus-visible img{outline:3px solid var(--gold);outline-offset:2px}';document.head.appendChild(css)}
+ var d=document.createElement("section");d.id="mbShelf";d.setAttribute("aria-label","More from CeeDaBU");
+ d.innerHTML='<h3>More from CeeDaBU</h3><div class="row">'+list.map(function(a){
+  return'<a href="store.html#al-'+esc(a.id)+'" title="'+esc(a.title)+'"><img src="'+esc(a.cover)+'" alt="" loading="lazy" width="76" height="76">'+esc(a.title)+"</a>"}).join("")+"</div>";
+ mm.parentNode.insertBefore(d,mm.nextSibling);return true}
+function startShelf(){if(addShelf())return;var t=0,iv=setInterval(function(){if(addShelf()||++t>20)clearInterval(iv)},500)}
+if(window.CEEDABU_STORE)startShelf();
+else{var sc=document.createElement("script");sc.src="store-catalog.js";sc.onload=startShelf;document.head.appendChild(sc)}
+window.__mbReleaseKit={zip:zip,trackCsv:trackCsv,checklist:checklist,risky:RISKY,shelf:shelfAlbums};
 })();

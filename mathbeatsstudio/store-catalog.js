@@ -12,7 +12,10 @@
    Paste the album's page address into  amazon:"" ,  spotify:""  or  apple:"" . Empty ones stay hidden.
 
    HOW TO ADD AN ALBUM: copy one album block, give it a new id, and put its web-size audio files in /store-music
-   (AAC .m4a at 96 kbps keeps a 4-minute track near 3 MB). */
+   (AAC .m4a at 96 kbps keeps a 4-minute track near 3 MB).
+
+   cover:"store-art/name.jpg" uses a real cover picture (600 x 600 JPG in /store-art) in place of the drawn one.
+   shelf:true puts an album in the smaller "More from CeeDaBU" part of the store and in the small covers row in the studio. */
 window.CEEDABU_STORE={
  artist:"CeeDaBU",
  tagline:"Music made in Math Beats Studio",
@@ -57,6 +60,109 @@ window.CEEDABU_STORE={
    art:{seed:3,hue:45},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
     {t:"Silent Night (Math Beats Edit)",f:"ss-silent-night-math-beats-edit.m4a",len:"2:27",price:"",buy:""}
+   ]},
+  {id:"fivedoors",title:"Five Doors",kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
+   blurb:"Five tracks, from calm water to a 140 BPM finish.",
+   cover:"store-art/five-doors.jpg",art:{seed:7,hue:0},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
+   tracks:[
+    {t:"Still Water",f:"fd-01-still-water.m4a",len:"4:24",price:"",buy:""},
+    {t:"Neon Shepherd",f:"fd-02-neon-shepherd.m4a",len:"3:52",price:"",buy:""},
+    {t:"Fuego Santo",f:"fd-03-fuego-santo.m4a",len:"3:18",price:"",buy:""},
+    {t:"Open Door",f:"fd-04-open-door.m4a",len:"4:13",price:"",buy:""},
+    {t:"Breakthrough at 140",f:"fd-05-breakthrough-at-140.m4a",len:"3:00",price:"",buy:""}
+   ]},
+  {id:"psalm150",title:"Psalm 150 Sessions",kind:"Album",year:"2026",genre:"Electronic, Christian",shelf:true,
+   blurb:"Seven tracks built around Psalm 150: drums, timbrel and everything that has breath.",
+   cover:"store-art/psalm-150-sessions.jpg",art:{seed:8,hue:40},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
+   tracks:[
+    {t:"Timbrel",f:"ps-01-timbrel.m4a",len:"6:25",price:"",buy:""},
+    {t:"Every Drum",f:"ps-02-every-drum.m4a",len:"5:11",price:"",buy:""},
+    {t:"Morning Song",f:"ps-03-morning-song.m4a",len:"4:13",price:"",buy:""},
+    {t:"Upper Room",f:"ps-04-upper-room.m4a",len:"4:09",price:"",buy:""},
+    {t:"One Line",f:"ps-05-one-line.m4a",len:"5:09",price:"",buy:""},
+    {t:"Rise",f:"ps-06-rise.m4a",len:"6:08",price:"",buy:""},
+    {t:"Everything That Has Breath",f:"ps-07-everything-that-has-breath.m4a",len:"3:31",price:"",buy:""}
+   ]},
+  {id:"equations",title:"Equations of Light",kind:"Album",year:"2026",genre:"Electronic, Dance",shelf:true,
+   blurb:"Seven tracks named for the equations behind them, from heat and waves to quantum.",
+   cover:"store-art/equations-of-light.jpg",art:{seed:9,hue:80},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
+   tracks:[
+    {t:"Heat",f:"eol-01-heat.m4a",len:"6:13",price:"",buy:""},
+    {t:"Wave",f:"eol-02-wave.m4a",len:"6:13",price:"",buy:""},
+    {t:"Swirl",f:"eol-03-swirl.m4a",len:"5:26",price:"",buy:""},
+    {t:"Burgers",f:"eol-04-burgers.m4a",len:"5:26",price:"",buy:""},
+    {t:"Chemical",f:"eol-05-chemical.m4a",len:"5:40",price:"",buy:""},
+    {t:"Soliton",f:"eol-06-soliton.m4a",len:"5:35",price:"",buy:""},
+    {t:"Quantum",f:"eol-07-quantum.m4a",len:"5:35",price:"",buy:""}
+   ]},
+  {id:"basstestimony",title:"Bass Testimony",kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
+   blurb:"Six bass tracks, three minutes each.",
+   cover:"store-art/bass-testimony.jpg",art:{seed:0,hue:120},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
+   tracks:[
+    {t:"Valley",f:"bt-01-valley.m4a",len:"3:00",price:"",buy:""},
+    {t:"Chains Off",f:"bt-02-chains-off.m4a",len:"3:00",price:"",buy:""},
+    {t:"Lightning",f:"bt-03-lightning.m4a",len:"3:00",price:"",buy:""},
+    {t:"Holy Ground",f:"bt-04-holy-ground.m4a",len:"3:00",price:"",buy:""},
+    {t:"Weight",f:"bt-05-weight.m4a",len:"3:00",price:"",buy:""},
+    {t:"Home",f:"bt-06-home.m4a",len:"3:00",price:"",buy:""}
+   ]},
+  {id:"breakbeat",title:"Breakbeat Revival",kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
+   blurb:"Five breakbeat tracks.",
+   cover:"store-art/breakbeat-revival.jpg",art:{seed:1,hue:160},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
+   tracks:[
+    {t:"Two Step",f:"br-01-two-step.m4a",len:"3:55",price:"",buy:""},
+    {t:"Breaks of Dawn",f:"br-02-breaks-of-dawn.m4a",len:"3:59",price:"",buy:""},
+    {t:"Jericho",f:"br-03-jericho.m4a",len:"3:31",price:"",buy:""},
+    {t:"Living Water",f:"br-04-living-water.m4a",len:"4:04",price:"",buy:""},
+    {t:"Run the Race",f:"br-05-run-the-race.m4a",len:"3:42",price:"",buy:""}
+   ]},
+  {id:"stillpoint",title:"Still Point",kind:"Album",year:"2026",genre:"Math Beats mood: Relax",shelf:true,
+   blurb:"Seven calm tracks with piano, for winding down.",
+   cover:"store-art/still-point.jpg",art:{seed:2,hue:200},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
+   tracks:[
+    {t:"Fixed Point",f:"sp-01-fixed-point.m4a",len:"4:00",price:"",buy:""},
+    {t:"Slow Orbit",f:"sp-02-slow-orbit.m4a",len:"3:48",price:"",buy:""},
+    {t:"Quiet Limit",f:"sp-03-quiet-limit.m4a",len:"4:07",price:"",buy:""},
+    {t:"Soft Integral",f:"sp-04-soft-integral.m4a",len:"3:36",price:"",buy:""},
+    {t:"Harmonic Rest",f:"sp-05-harmonic-rest.m4a",len:"3:54",price:"",buy:""},
+    {t:"Long Exhale",f:"sp-06-long-exhale.m4a",len:"4:15",price:"",buy:""},
+    {t:"Still Point",f:"sp-07-still-point.m4a",len:"4:22",price:"",buy:""}
+   ]},
+  {id:"risingsequence",title:"Rising Sequence",kind:"Album",year:"2026",genre:"Math Beats mood: Inspired",shelf:true,
+   blurb:"Seven tracks that build and lift, with piano.",
+   cover:"store-art/rising-sequence.jpg",art:{seed:3,hue:240},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
+   tracks:[
+    {t:"Origin",f:"rs-01-origin.m4a",len:"3:53",price:"",buy:""},
+    {t:"Rising Sequence",f:"rs-02-rising-sequence.m4a",len:"3:49",price:"",buy:""},
+    {t:"Infinite Sum",f:"rs-03-infinite-sum.m4a",len:"3:45",price:"",buy:""},
+    {t:"Unbounded",f:"rs-04-unbounded.m4a",len:"3:53",price:"",buy:""},
+    {t:"Lift Coefficient",f:"rs-05-lift-coefficient.m4a",len:"3:49",price:"",buy:""},
+    {t:"Upper Bound",f:"rs-06-upper-bound.m4a",len:"3:56",price:"",buy:""},
+    {t:"Higher Order",f:"rs-07-higher-order.m4a",len:"4:00",price:"",buy:""}
+   ]},
+  {id:"momentum",title:"Momentum",kind:"Album",year:"2026",genre:"Math Beats mood: Get Going",shelf:true,
+   blurb:"Seven driving tracks with piano, for getting moving.",
+   cover:"store-art/momentum.jpg",art:{seed:4,hue:280},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
+   tracks:[
+    {t:"Initial Velocity",f:"mo-01-initial-velocity.m4a",len:"4:00",price:"",buy:""},
+    {t:"Escape Velocity",f:"mo-02-escape-velocity.m4a",len:"3:57",price:"",buy:""},
+    {t:"Acceleration",f:"mo-03-acceleration.m4a",len:"4:00",price:"",buy:""},
+    {t:"Forward Difference",f:"mo-04-forward-difference.m4a",len:"4:04",price:"",buy:""},
+    {t:"Kinetic",f:"mo-05-kinetic.m4a",len:"3:53",price:"",buy:""},
+    {t:"Torque",f:"mo-06-torque.m4a",len:"4:00",price:"",buy:""},
+    {t:"Momentum",f:"mo-07-momentum.m4a",len:"3:57",price:"",buy:""}
+   ]},
+  {id:"groundstate",title:"Ground State",kind:"Album",year:"2026",genre:"Math Beats mood: Grounded",shelf:true,
+   blurb:"Seven steady tracks with piano, for feeling grounded.",
+   cover:"store-art/ground-state.jpg",art:{seed:5,hue:320},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
+   tracks:[
+    {t:"Ground State",f:"gs-01-ground-state.m4a",len:"4:00",price:"",buy:""},
+    {t:"Base Case",f:"gs-02-base-case.m4a",len:"3:51",price:"",buy:""},
+    {t:"Small Numbers",f:"gs-03-small-numbers.m4a",len:"4:05",price:"",buy:""},
+    {t:"Unit Circle",f:"gs-04-unit-circle.m4a",len:"3:55",price:"",buy:""},
+    {t:"Common Denominator",f:"gs-05-common-denominator.m4a",len:"3:46",price:"",buy:""},
+    {t:"Zero Point",f:"gs-06-zero-point.m4a",len:"4:11",price:"",buy:""},
+    {t:"Rest Mass",f:"gs-07-rest-mass.m4a",len:"4:16",price:"",buy:""}
    ]}
  ]
 };
