@@ -43,12 +43,12 @@ function make(i){
  SB.load(tr.song,tr.genre,tr.speed);
  var c=$("#sbCard");if(c&&c.scrollIntoView)try{c.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){c.scrollIntoView()}}
 function card(){
- var d=document.createElement("section");d.id="mmCard";d.className="mmCard";d.setAttribute("aria-label","My music by CeeDaBU");
+ var d=document.createElement("section");d.id="mmCard";d.className="mmCard";d.setAttribute("aria-label","CeeDaBU's Christmas Album Vol. 1");
  var rows=TRACKS.map(function(tr,i){return'<li class="mmRow" id="mmRow'+i+'">'+
   '<button type="button" class="mmPlay" id="mmPlay'+i+'" data-i="'+i+'" aria-label="Play '+esc(tr.t)+', '+esc(tr.g)+'">▶</button>'+
   '<span class="mmTxt"><b>'+esc(tr.t)+'</b><span class="mmSub">'+esc(tr.g)+' · '+tr.len+'</span><span class="mmTrack"><span class="mmBar" id="mmBar'+i+'"></span></span></span>'+
   '<button type="button" class="mmMake" data-i="'+i+'">Make this beat</button></li>'}).join("");
- d.innerHTML='<details id="mmDet" open><summary><b class="mmBrand">My music</b> <span class="mmBy">by CeeDaBU · 10 song beats made in this studio</span></summary>'+
+ d.innerHTML='<details id="mmDet" open><summary><b class="mmBrand">CeeDaBU&#39;s Christmas Album Vol. 1</b> <span class="mmBy">10 song beats made in this studio</span></summary>'+
   '<ol class="mmList">'+rows+'</ol>'+
   '<p class="mmNote">Tap play to listen; the next track plays after it. <b>Make this beat</b> loads the same song and genre into the studio so you can change it and make your own. Every tune here is public domain, published before 1931, and arranged from scratch in Math Beats Studio.</p>'+
   '<p class="mmNote" id="mmMsg" role="status"></p></details>';
