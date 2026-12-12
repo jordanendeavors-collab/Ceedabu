@@ -60,11 +60,11 @@ body.dark .g-make{--gc:#ff7a7a}body.dark .g-listen{--gc:#e9bd57}body.dark .g-lea
 @media (max-width:520px){.grp a.card{grid-template-columns:72px 1fr}.th{width:72px;height:72px}.grp a.card.feat{grid-template-columns:112px 1fr}.grp a.card.feat .th{width:112px;height:112px}}
 footer{font-size:14px;color:var(--mute);text-align:center;padding:18px 0 30px}footer a{color:var(--gold)}
 </style></head><body><div class="w">
-<header><div class="logo">Math Beats Studio</div><div><a class="btn" href="studio.html">Open the Studio</a> <button id="th">Light / Dark</button></div></header>
+<header><div class="logo">Math Beats Studio</div><div><a class="btn" href="store.html">Store</a> <a class="btn" href="studio.html">Open the Studio</a> <button id="th">Light / Dark</button></div></header>
 <section class="hero"><h1>Make music and light from real equations</h1>
 <p>Heat flow, waves, Burgers flow, Schrödinger, Gray-Scott and solitons become instruments. Pitch is a frequency in Hz. The lights draw the same equation curves.</p>
 <div class="cta"><a class="btn pri" href="studio.html">Make a song</a> <a class="btn" href="waves.html">Learn crest and trough</a> <button class="btn" id="tourBtn" type="button">Take the tour</button></div></section>
-<nav class="jump" aria-label="Sections"><a href="#go-make">Make music</a><a href="#go-listen">Listen</a><a href="#go-learn">Learn</a><a href="#go-more">More</a></nav>
+<nav class="jump" aria-label="Sections"><a href="#go-make">Make music</a><a href="#go-listen">Listen</a><a href="store.html">Store</a><a href="#go-learn">Learn</a><a href="#go-more">More</a></nav>
 <div class="stage"><canvas id="cv" width="960" height="440" aria-label="Animated prismatic light strands, decorative"></canvas></div>
 <section class="grp g-make" id="go-make"><h2>Make music</h2><p class="gs">Build a song from equations, tunes and loops.</p>
 <div class="grid">
@@ -78,7 +78,7 @@ footer{font-size:14px;color:var(--mute);text-align:center;padding:18px 0 30px}fo
 </div></section>
 <section class="grp g-listen" id="go-listen"><h2>Listen</h2><p class="gs">Hear what the studio can do.</p>
 <div class="grid">
-<a class="card feat" href="studio.html#music"><span class="th" data-clip="album-cover" data-clip-label="Moving cover art: Canon to Silent Night by CeeDaBU"></span><h3>CeeDaBU's Christmas Album Vol. 1</h3><p>Ten finished tracks made in the studio. Press play on any cover and listen.</p><span class="go">Listen &rarr;</span></a>
+<a class="card feat" href="store.html#al-canon"><span class="th" data-clip="album-cover" data-clip-label="Moving cover art: Canon to Silent Night by CeeDaBU"></span><h3>CeeDaBU store</h3><p>Canon to Silent Night, the 15-track Christmas album, plus 11 more CeeDaBU albums made in this studio. Press play on any track and listen.</p><span class="go">Open the store &rarr;</span></a>
 <a class="card" href="studio.html#song"><span class="th" data-art="song" data-seed="4"></span><h3>Hear a finished song</h3><p>"Starlight Equation": constellations play the melody, equations play the band, words on screen. Plus how it was made.</p><span class="go">Play it &rarr;</span></a>
 <a class="card" href="studio.html#demo"><span class="th" data-art="play" data-seed="8"></span><h3>Watch the demo</h3><p>A 50-second guided tour. Four scenes play by themselves and each one is explained. Tap a box to jump to any part.</p><span class="go">Watch it &rarr;</span></a>
 </div></section>
@@ -220,7 +220,7 @@ function hearIt(api){
  api.later(function(){api.say("Root 330 Hz: "+fmt(330)+". Same ratios, same chord, just higher.")},3300)}
 MBTour({key:"mbtour-home",btn:"#tourBtn",auto:true,delay:700,steps:[
  {el:".hero",h:"Welcome to Math Beats Studio",p:"Real equations play the instruments and draw the lights. This quick tour shows what is on this page. Tap Next, or Skip any time."},
- {el:"header > div:last-child",h:"Top buttons",p:"Open the Studio jumps straight in. Light / Dark switches the colors for day or night."},
+ {el:"header > div:last-child",h:"Top buttons",p:"Store opens CeeDaBU's albums. Open the Studio jumps straight in. Light / Dark switches the colors for day or night."},
  {el:".hero .cta",h:"Three ways in",p:"Make a song opens the studio. Learn crest and trough is the wave lesson for kids. Take the tour plays this tour again any time."},
  {el:"#cv",h:"Lights from wave math",p:"These strands are drawn from sine waves, the same kind of curves the studio turns into sound. In the studio, the lights follow your music."},
  {el:'a.card[href="studio.html#pitch"]',h:"Pitch is a number",p:"Every note is a frequency in Hz. Tap Hear it, sound on: 220 Hz, then ×5/4, ×3/2 and ×2 make a chord. Then the root moves to 330 Hz and the whole chord follows.",acts:[{label:"▶ Hear it",run:hearIt}]},

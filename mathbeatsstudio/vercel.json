@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/store", "destination": "/store.html", "permanent": false },
+    { "source": "/store/", "destination": "/store.html", "permanent": false }
+  ]
+}
