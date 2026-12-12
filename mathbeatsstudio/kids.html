@@ -242,7 +242,11 @@ function tick(){if(!ac)return;while(nextT<ac.currentTime+.12){var s=step;
   for(var r=0;r<3;r++)if(st.beat[r][s])hit(r,nextT);
   for(var b=0;b<5;b++)if(st.bells[b][s])bell(NOTES[b].hz,nextT);
   shown.push({t:nextT,s:s});nextT+=stepLen();step=(step+1)%STEPS}}
-function start(){var c=wake();playing=true;$("play").classList.add("on");$("play").setAttribute("aria-pressed","true");$("play").innerHTML="&#9632; Stop";
+var cheered="";
+/* a beat the child made (not a starter loop) with 6+ boxes gets a small cheer the first time it plays */
+function cheerOwn(){if(picked!==-1)return;var on=0;st.beat.concat(st.bells).forEach(function(r){r.forEach(function(v){on+=v?1:0})});
+ var k=JSON.stringify(st);if(on<6||k===cheered)return;cheered=k;try{window.__mbConfetti&&__mbConfetti.burst({size:"small",label:"Your own beat"})}catch(e){}}
+function start(){var c=wake();playing=true;cheerOwn();$("play").classList.add("on");$("play").setAttribute("aria-pressed","true");$("play").innerHTML="&#9632; Stop";
  if(c){step=0;nextT=c.currentTime+.06;shown=[];tick();clearInterval(timer);timer=setInterval(tick,25)}}
 function stop(){playing=false;clearInterval(timer);$("play").classList.remove("on");$("play").setAttribute("aria-pressed","false");$("play").innerHTML="&#9654; Play";shown=[];mark(-1)}
 $("play").onclick=function(){playing?stop():start()};
@@ -298,13 +302,13 @@ $("gCheck").onclick=function(){if(game.busy){say("Wait until the music stops, th
  var ps=gMine.querySelectorAll(".pad");[].forEach.call(ps,function(p,i){p.classList.toggle("miss",bad.indexOf(i)>=0)});
  if(bad.length){game.right=0;say(bad.length===1?"So close! Look at the box with the red dashes.":"Close! Look at the boxes with red dashes and try again.");return}
  game.right++;
- if(game.right<2){say("You got it! Clean your row and do it one more time to win the level.");game.mine=[0,0,0,0,0,0,0,0];setTimeout(gPaint,700);return}
+ if(game.right<2){say("You got it! Clean your row and do it one more time to win the level.");try{window.__mbConfetti&&__mbConfetti.burst({size:"small",label:"You got it"})}catch(e){}game.mine=[0,0,0,0,0,0,0,0];setTimeout(gPaint,700);return}
  game.right=0;game.won=Math.max(game.won,game.lvl+1);store("mbkidsgame",JSON.stringify({won:game.won}));
- if(game.lvl<LEVELS.length-1){game.lvl++;say("Level won! Two right in a row. Next level is ready, tap Show me.")}else say("You won every level! You are a beat master.");
+ if(game.lvl<LEVELS.length-1){game.lvl++;say("Level won! Two right in a row. Next level is ready, tap Show me.");try{window.__mbConfetti&&__mbConfetti.burst({size:"big",label:"Level won"})}catch(e){}}else{say("You won every level! You are a beat master.");try{window.__mbConfetti&&__mbConfetti.burst({size:"huge",label:"Beat master"})}catch(e){}}
  game.mine=[0,0,0,0,0,0,0,0];game.heard=false;gShow.querySelectorAll(".pad").forEach(function(p){p.setAttribute("aria-pressed","false")});gPaint()};
 
 paint();
 })();
 </script>
-<script src="art.js"></script><script src="page-look.js" data-page="kids"></script>
+<script src="confetti.js"></script><script src="art.js"></script><script src="page-look.js" data-page="kids"></script>
 </body></html>
