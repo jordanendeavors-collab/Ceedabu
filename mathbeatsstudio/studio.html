@@ -966,7 +966,7 @@ function toggleRec(){
   var box=$("#recbox");box.style.display="block";
   box.innerHTML='<b>Last recording</b> ('+(b.size/1048576).toFixed(1)+' MB, '+ext+')<br><video controls playsinline src="'+url+'"></video><br><a href="'+url+'" download="'+name+'"><button class="pri">Save '+name+'</button></a> <span class="msg">If a download is blocked here, open this page from your site or the saved file and record again. On a phone, press and hold the video to save.</span>';
   try{var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}catch(e){}
-  $("#rec").classList.remove("live");$("#rec").textContent="● Record video";msg("Recording saved to the box below.")};
+  $("#rec").classList.remove("live");$("#rec").textContent="● Record video";msg("Recording saved to the box below.");try{window.__mbConfetti&&__mbConfetti.burst({size:"big",label:"Video saved"})}catch(e){}};
  mr.start(500);recording=true;$("#rec").classList.add("live");$("#rec").textContent="■ Stop and save";
  if(S.recLen>0)recTimer=setTimeout(function(){if(mr&&mr.state==="recording")mr.stop()},S.recLen*1000)}
 
@@ -1059,7 +1059,7 @@ function exportAudio(kind){
    msg("Built "+fmtLen(a.sec)+" in "+((Date.now()-t0)/1000).toFixed(1)+" s. "+(kind==="mp3"?"Making the MP3...":"Saving the WAV..."));
    if(kind==="wav"){saveBlob(wavBlob(a),name+".wav","WAV, 44.1 kHz 16-bit stereo, "+fmtLen(a.sec));return}
    return mp3Blob(a,function(f){msg("Making the MP3... "+Math.round(f*100)+"%")}).then(function(b){saveBlob(b,name+".mp3","MP3, 320 kbps, "+fmtLen(a.sec))})
-  }).then(function(){msg("Saved "+name+"."+kind+". It's in the box below too.")},function(e){msg("Could not save audio: "+(e&&e.message||e))})
+  }).then(function(){msg("Saved "+name+"."+kind+". It's in the box below too.");try{window.__mbConfetti&&__mbConfetti.burst({size:"big",label:"Song saved"})}catch(e){}},function(e){msg("Could not save audio: "+(e&&e.message||e))})
   .then(function(){XP.busy=false;bw.disabled=bm.disabled=false})},30)}
 function xpLenLabel(){var o=$("#xpLen")&&$("#xpLen").querySelector('option[value="song"]');if(o)o.textContent=S.songOn?"Whole song ("+songBars()+" bars, "+fmtLen(barsToSec(songBars()))+")":"8 bars of this scene"}
 
@@ -2149,6 +2149,7 @@ MBTour({key:"mbtour-studio",btn:"#tourBtn",auto:true,delay:900,steps:[
 <script src="album-clips.js"></script>
 <script src="media-session.js"></script>
 <script src="seek.js"></script>
+<script src="confetti.js"></script>
 <script src="art.js"></script>
 <script src="look.js"></script>
 <!-- STUDIO-MODE:END -->
