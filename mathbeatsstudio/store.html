@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CeeDaBU · Music made in Math Beats Studio</title>
+<meta name="description" content="Listen to CeeDaBU's albums, made in Math Beats Studio.">
+<meta name="theme-color" content="#f4f6fa">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* CeeDaBU store page (added Dec 12, 2026). Same colors and fonts as the studio. Light by default, dark on the switch. */
+:root{--bg:#f4f6fa;--card:#ffffff;--ink:#14233f;--mute:#5b6884;--line:#d6dce8;--gold:#9a6c0a;--red:#c62828;--on:#14305a;--onink:#ffffff;--soft:#eef2f8}
+body.dark{--bg:#0a1424;--card:#111e36;--ink:#e8eef9;--mute:#9aa8c6;--line:#25375b;--gold:#e0b04a;--red:#ff6b6b;--on:#e0b04a;--onink:#0a1424;--soft:#16264a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.45 Calibri,Carlito,Arial,sans-serif;padding:12px 12px 120px;max-width:880px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+h1,h2,h3{font-family:Cambria,Caladea,Georgia,serif;margin:0}
+a{color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.top a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:700;text-decoration:none;color:var(--mute)}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.pri{background:var(--on);color:var(--onink);border-color:var(--on)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn:focus-visible,.trk button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+.hero .mark{width:64px;height:64px;border-radius:16px;overflow:hidden;flex:none}
+.hero h1{font-size:34px;line-height:1.05;letter-spacing:.5px}
+.hero p{margin:2px 0 0;color:var(--mute)}
+.alb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 16px}
+.ahead{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start}
+.cover{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#0a1424}
+.cover .mbArt{position:absolute;inset:0}
+.cover .ct{position:absolute;left:8px;right:8px;bottom:8px;color:#fff;font:700 14px/1.15 Cambria,Georgia,serif;text-shadow:0 1px 4px #000}
+.cover .ca{position:absolute;left:8px;top:7px;color:#e9bd57;font:700 11px/1 Calibri,Arial,sans-serif;letter-spacing:2px}
+.ainfo h2{font-size:24px;line-height:1.15}
+.meta{color:var(--mute);font-size:14px;margin:2px 0 6px}
+.blurb{margin:0 0 10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.soon{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;border:1px dashed var(--line);color:var(--mute);font-size:14px}
+.also{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.also a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-size:14px;font-weight:700}
+ol.tl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.trk{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.trk .pb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font-size:16px;display:flex;align-items:center;justify-content:center}
+.trk.on .pb{background:var(--on);color:var(--onink);border-color:var(--on)}
+.trk .tn{min-width:0}
+.trk .tt{font-weight:700;overflow-wrap:anywhere}
+.trk .tm{font-size:13px;color:var(--mute)}
+.trk .bar{height:3px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden}
+.trk .bar i{display:block;height:100%;width:0;background:var(--gold)}
+.trk .tb{font-size:14px;min-height:40px;padding:6px 10px}
+.trk .tb.off{border:0;background:none;color:var(--mute);font-weight:400;padding:0;min-height:0}
+.note{font-size:14px;color:var(--mute);margin:20px 0 0}
+#msg{min-height:1.4em;color:var(--red);font-size:14px;margin:4px 0}
+/* player bar */
+.pl{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.12);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.pl .in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.pl .ctl{display:flex;gap:6px}
+.pl .ctl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font-size:15px}
+.pl .ctl .pp{background:var(--on);color:var(--onink);border-color:var(--on)}
+.pl .now{min-width:0}
+.pl .nt{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .na{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .seek{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.pl input[type=range]{flex:1;min-width:0;accent-color:var(--gold);height:28px}
+@media (max-width:520px){
+ .ahead{grid-template-columns:104px 1fr;gap:10px}
+ .ainfo h2{font-size:20px}
+ .hero h1{font-size:30px}
+ .blurb{font-size:15px}
+}
+@media (max-width:360px){.ahead{grid-template-columns:1fr}.cover{max-width:200px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="studio.html">← Math Beats Studio</a>
+  <button class="btn" id="theme" aria-pressed="false">Light / Dark</button>
+</div>
+
+<header class="hero">
+  <div class="mark" id="mark"></div>
+  <div><h1 id="artist">CeeDaBU</h1><p id="tag">Music made in Math Beats Studio</p></div>
+</header>
+
+<div id="msg" role="status" aria-live="polite"></div>
+<main id="albums"></main>
+
+<p class="note">Every track here was made in <a href="studio.html">Math Beats Studio</a>. The Christmas songs use melodies published before 1931, which are in the public domain.</p>
+
+<div class="pl" id="pl" hidden>
+  <div class="in">
+    <div class="ctl">
+      <button id="prev" aria-label="Previous track">⏮</button>
+      <button id="pp" class="pp" aria-label="Play">▶</button>
+      <button id="next" aria-label="Next track">⏭</button>
+    </div>
+    <div class="now">
+      <div class="nt" id="nt">Nothing playing</div>
+      <div class="na" id="na"></div>
+      <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the track"><span id="dur">0:00</span></div>
+    </div>
+  </div>
+</div>
+
+<script src="art.js"></script>
+<script src="store-catalog.js"></script>
+<script>
+(function(){
+"use strict";
+var C=window.CEEDABU_STORE,A=window.MBArt;
+function $(q){return document.querySelector(q)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function msg(t){$("#msg").textContent=t||""}
+/* only plain https links are used as buy or store links */
+function safeUrl(u){u=String(u||"").trim();return/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s"'<>]*)?$/i.test(u)?u:""}
+function fmt(s){if(!isFinite(s)||s<0)s=0;var m=Math.floor(s/60),x=Math.floor(s%60);return m+":"+(x<10?"0":"")+x}
+
+/* theme: shares the studio's setting */
+function theme(dark){document.body.classList.toggle("dark",dark);$("#theme").setAttribute("aria-pressed",dark?"true":"false");
+ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#0a1424":"#f4f6fa"}
+theme(lsGet("mbtheme")==="1");
+$("#theme").onclick=function(){var d=!document.body.classList.contains("dark");theme(d);lsSet("mbtheme",d?"1":"0")};
+
+if(!C||!C.albums){msg("The store list didn't load. Refresh the page.");return}
+$("#artist").textContent=C.artist||"CeeDaBU";$("#tag").textContent=C.tagline||"";
+document.title=(C.artist||"CeeDaBU")+" · "+(C.tagline||"Music");
+if(A)$("#mark").innerHTML=A.svg("cover",{seed:4,hue:42});
+
+/* one flat play list across every album, in page order */
+var Q=[];
+C.albums.forEach(function(al,ai){al.tracks.forEach(function(tr,ti){Q.push({ai:ai,ti:ti,al:al,tr:tr,id:"t"+ai+"_"+ti})})});
+
+function buyBtn(url,price,label,cls){url=safeUrl(url);
+ if(!url)return"";
+ return'<a class="btn '+(cls||"")+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+(price?" · "+esc(price):"")+"</a>"}
+function render(){
+ var h="";
+ C.albums.forEach(function(al,ai){
+  var nTr=al.tracks.length,ab=buyBtn(al.buy,al.price,"Buy "+(al.kind==="Single"?"single":"album"),"pri");
+  var also=[["amazon","Amazon Music"],["spotify","Spotify"],["apple","Apple Music"]].map(function(s){var u=safeUrl(al[s[0]]);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+s[1]+"</a>":""}).join("");
+  h+='<section class="alb" aria-labelledby="ah'+ai+'"><div class="ahead">'+
+   '<div class="cover" aria-hidden="true">'+(A?A.svg("cover",al.art||{seed:ai}):"")+'<span class="ca">'+esc(C.artist)+'</span><span class="ct">'+esc(al.title)+"</span></div>"+
+   '<div class="ainfo"><h2 id="ah'+ai+'">'+esc(al.title)+"</h2>"+
+   '<div class="meta">'+esc(al.kind)+" · "+esc(al.year)+" · "+nTr+(nTr===1?" track":" tracks")+" · "+esc(al.genre)+"</div>"+
+   '<p class="blurb">'+esc(al.blurb)+"</p>"+
+   '<div class="acts"><button class="btn" data-playal="'+ai+'">▶ Play '+(al.kind==="Single"?"":"all")+"</button>"+
+   (ab||'<span class="soon">Checkout opens soon</span>')+"</div>"+
+   (also?'<div class="also" aria-label="Also on">'+also+"</div>":"")+
+   "</div></div>"+
+   '<ol class="tl">'+al.tracks.map(function(tr,ti){var id="t"+ai+"_"+ti,tb=buyBtn(tr.buy,tr.price,"Buy","tb");
+    return'<li class="trk" id="'+id+'"><button class="pb" data-q="'+id+'" aria-label="Play '+esc(tr.t)+'">▶</button>'+
+     '<div class="tn"><div class="tt">'+(nTr>1?(ti+1)+". ":"")+esc(tr.t)+'</div><div class="tm">'+esc(tr.len)+'</div><div class="bar"><i></i></div></div>'+
+     (tb||"<span></span>")+"</li>"}).join("")+"</ol></section>"});
+ $("#albums").innerHTML=h}
+render();
+
+/* player */
+var au=new Audio(),cur=-1,lim=C.listen==="full"?0:(+C.listen||0),dragging=false;
+au.preload="none";au.setAttribute("playsinline","");
+function qi(id){for(var i=0;i<Q.length;i++)if(Q[i].id===id)return i;return-1}
+function paint(){
+ var on=cur>=0&&!au.paused;
+ Q.forEach(function(q,i){var li=document.getElementById(q.id);if(!li)return;var b=li.querySelector(".pb"),me=i===cur;
+  li.classList.toggle("on",me);b.textContent=me&&on?"❚❚":"▶";b.setAttribute("aria-label",(me&&on?"Pause ":"Play ")+q.tr.t)});
+ $("#pp").textContent=on?"❚❚":"▶";$("#pp").setAttribute("aria-label",on?"Pause":"Play");
+ if(navigator.mediaSession)try{navigator.mediaSession.playbackState=on?"playing":(cur>=0?"paused":"none")}catch(e){}}
+function meta(q){
+ $("#nt").textContent=q.tr.t;$("#na").textContent=C.artist+" · "+q.al.title;
+ if(!navigator.mediaSession||!window.MediaMetadata)return;
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:q.tr.t,artist:C.artist,album:q.al.title,
+  artwork:[{src:"icon-192.png",sizes:"192x192",type:"image/png"},{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
+function play(i){
+ if(i<0||i>=Q.length)return;
+ if(i===cur){if(au.paused){au.play().catch(fail)}else au.pause();return}
+ var old=cur>=0?document.getElementById(Q[cur].id):null;if(old)old.querySelector(".bar i").style.width="0";
+ cur=i;var q=Q[i];msg("");au.src=q.al.dir+q.tr.f;meta(q);$("#pl").hidden=false;
+ au.play().catch(fail);paint()}
+function fail(e){if(e&&e.name==="AbortError")return;msg("That track didn't start. Check the connection and tap play again.");paint()}
+au.addEventListener("play",paint);au.addEventListener("pause",paint);
+au.addEventListener("error",function(){if(cur>=0)msg("That track didn't load. Check the connection and tap play again.");paint()});
+au.addEventListener("ended",function(){if(cur+1<Q.length&&Q[cur+1].ai===Q[cur].ai)play(cur+1);else{paint()}});
+au.addEventListener("loadedmetadata",function(){$("#dur").textContent=fmt(lim?Math.min(lim,au.duration):au.duration)});
+au.addEventListener("timeupdate",function(){
+ if(cur<0)return;var d=lim?Math.min(lim,au.duration||lim):au.duration;
+ if(lim&&au.currentTime>=lim){au.pause();au.currentTime=0;msg("That's the preview. Buy the track to hear all of it.");return}
+ var f=d?au.currentTime/d:0,b=document.getElementById(Q[cur].id);if(b)b.querySelector(".bar i").style.width=(100*f).toFixed(1)+"%";
+ if(!dragging)$("#seek").value=Math.round(f*1000);$("#cur").textContent=fmt(au.currentTime);
+ if(navigator.mediaSession&&navigator.mediaSession.setPositionState&&isFinite(d)&&d>0)try{navigator.mediaSession.setPositionState({duration:d,position:Math.min(d,au.currentTime),playbackRate:1})}catch(e){}});
+$("#seek").addEventListener("input",function(){dragging=true});
+$("#seek").addEventListener("change",function(){dragging=false;var d=lim?Math.min(lim,au.duration||lim):au.duration;if(d)au.currentTime=d*(+this.value/1000)});
+$("#pp").onclick=function(){if(cur<0)play(0);else play(cur)};
+$("#prev").onclick=function(){if(au.currentTime>3){au.currentTime=0;return}play(Math.max(0,cur-1))};
+$("#next").onclick=function(){play(Math.min(Q.length-1,cur+1))};
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-q]");if(b){play(qi(b.getAttribute("data-q")));return}
+ var a=e.target.closest("[data-playal]");if(a){var ai=+a.getAttribute("data-playal");for(var i=0;i<Q.length;i++)if(Q[i].ai===ai){play(i===cur?i:i);break}}});
+if(navigator.mediaSession)try{
+ navigator.mediaSession.setActionHandler("play",function(){if(cur<0)play(0);else au.play().catch(fail)});
+ navigator.mediaSession.setActionHandler("pause",function(){au.pause()});
+ navigator.mediaSession.setActionHandler("previoustrack",function(){play(Math.max(0,cur-1))});
+ navigator.mediaSession.setActionHandler("nexttrack",function(){play(Math.min(Q.length-1,cur+1))});
+ navigator.mediaSession.setActionHandler("stop",function(){au.pause();au.currentTime=0});
+}catch(e){}
+window.__ceedabuStore={queue:function(){return Q},play:play,audio:function(){return au}};
+})();
+</script>
+</body>
+</html>
