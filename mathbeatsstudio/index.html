@@ -56,7 +56,8 @@ body.dark .g-make{--gc:#ff7a7a}body.dark .g-listen{--gc:#e9bd57}body.dark .g-lea
 .th svg{display:block;width:100%;height:100%}
 .jump{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 0}.jump a{font-weight:700;font-size:15px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px}
 .jump a:focus-visible,.jump a:hover{border-color:var(--gold);outline:none}
-@media (max-width:520px){.grp a.card{grid-template-columns:72px 1fr}.th{width:72px;height:72px}}
+.grp a.card.feat{grid-column:1/-1;grid-template-columns:150px 1fr}.grp a.card.feat .th{width:150px;height:150px}
+@media (max-width:520px){.grp a.card{grid-template-columns:72px 1fr}.th{width:72px;height:72px}.grp a.card.feat{grid-template-columns:112px 1fr}.grp a.card.feat .th{width:112px;height:112px}}
 footer{font-size:14px;color:var(--mute);text-align:center;padding:18px 0 30px}footer a{color:var(--gold)}
 </style></head><body><div class="w">
 <header><div class="logo">Math Beats Studio</div><div><a class="btn" href="studio.html">Open the Studio</a> <button id="th">Light / Dark</button></div></header>
@@ -77,7 +78,7 @@ footer{font-size:14px;color:var(--mute);text-align:center;padding:18px 0 30px}fo
 </div></section>
 <section class="grp g-listen" id="go-listen"><h2>Listen</h2><p class="gs">Hear what the studio can do.</p>
 <div class="grid">
-<a class="card" href="studio.html#music"><span class="th" data-art="album" data-seed="5"></span><h3>CeeDaBU's Christmas Album Vol. 1</h3><p>Ten finished tracks made in the studio. Press play on any cover and listen.</p><span class="go">Listen &rarr;</span></a>
+<a class="card feat" href="studio.html#music"><span class="th" data-clip="album-cover" data-clip-label="Moving cover art: Canon to Silent Night by CeeDaBU"></span><h3>CeeDaBU's Christmas Album Vol. 1</h3><p>Ten finished tracks made in the studio. Press play on any cover and listen.</p><span class="go">Listen &rarr;</span></a>
 <a class="card" href="studio.html#song"><span class="th" data-art="song" data-seed="4"></span><h3>Hear a finished song</h3><p>"Starlight Equation": constellations play the melody, equations play the band, words on screen. Plus how it was made.</p><span class="go">Play it &rarr;</span></a>
 <a class="card" href="studio.html#demo"><span class="th" data-art="play" data-seed="8"></span><h3>Watch the demo</h3><p>A 50-second guided tour. Four scenes play by themselves and each one is explained. Tap a box to jump to any part.</p><span class="go">Watch it &rarr;</span></a>
 </div></section>
@@ -108,7 +109,7 @@ for(var j=0;j<14;j++){var h=(j*26+t*20)%360;for(var p=0;p<3;p++){c.beginPath();f
 y=H/2+Math.sin(s*9+t*.9+j*.5)*H*.18*Math.sin(t*.3+j)+Math.sin(s*3.1-t*.6+j*.9)*H*.12+(p-1)*3.2;k?c.lineTo(x,y):c.moveTo(x,y)}
 c.strokeStyle="hsla("+(h+(p-1)*14)+",95%,60%,.16)";c.lineWidth=2.4;c.stroke()}}
 requestAnimationFrame(f)}
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches)requestAnimationFrame(f);else{c.fillStyle="#02050e";c.fillRect(0,0,W,H)}})();</script><script src="art.js"></script>
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)requestAnimationFrame(f);else{c.fillStyle="#02050e";c.fillRect(0,0,W,H)}})();</script><script src="art.js"></script><script src="album-clips.js"></script>
 <script>(function(){if(!window.MBArt)return;var H={wave:200,grid:150,string:30,strands:280,song:220,stars:230,dna:170,body:300,play:190,crest:195,kids:45,brain:330,words:260,gem:350,family:210,post:220,beats:10,album:0};
 document.querySelectorAll(".th[data-art]").forEach(function(e){var k=e.getAttribute("data-art");try{e.innerHTML=MBArt.svg(k,{seed:+e.getAttribute("data-seed")||0,hue:H[k]})}catch(x){}})})();</script>
 <!-- MB-TOUR:START -->
