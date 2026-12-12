@@ -82,7 +82,8 @@ footer a{color:var(--gold);font-weight:700}
 @media (max-width:480px){.w{padding:10px 6px 34px}.card{padding:10px 8px}.board,.count{grid-template-columns:30px repeat(8,1fr);gap:3px;margin-left:-4px;margin-right:-4px}.lab .nm,.lab i{display:none}.lab b{font-size:20px}.lab.bell b{display:none}.lab.bell .nm{display:block;font:700 22px/1.1 Cambria,Georgia,serif;color:var(--ink);border-bottom:4px solid var(--c);border-radius:2px;margin:0 3px}.pad{border-radius:9px;min-height:0}.speed button{padding:8px 9px;font-size:16px}.loops button{font-size:15px}.side{display:block}.stage canvas{height:140px}}
 @media (orientation:landscape) and (max-height:500px){.board,.count{max-width:600px;margin-left:auto;margin-right:auto}}
 @media (prefers-reduced-motion:reduce){.pad{transition:none}.pad.hit{transform:none}}
-</style></head><body><div class="w">
+</style><link rel="stylesheet" href="page-look.css">
+</head><body><div class="w">
 <header><div class="logo">Math Beats Kids<small>Boxes, beats and lights</small></div>
 <div><button class="btn" id="th" type="button">Light / Dark</button></div></header>
 
@@ -305,4 +306,5 @@ $("gCheck").onclick=function(){if(game.busy){say("Wait until the music stops, th
 paint();
 })();
 </script>
+<script src="art.js"></script><script src="page-look.js" data-page="kids"></script>
 </body></html>

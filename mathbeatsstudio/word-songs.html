@@ -1,3 +1,6 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="page-look.css">
 <title>Word Passport</title>
 <script>/* iphone-sound: lets sound play with the iPhone silent switch on, and wakes paused sound on the next tap */
 (function(){var w=window,d=document,n=navigator,N=w.AudioContext||w.webkitAudioContext;if(!N||N.__iphoneSound)return;
@@ -3692,3 +3695,4 @@ function render(){
   const h = (location.hash || '').slice(1); if (MODES.some(m => m.id === h)) saved.mode = h; if (PAT_RENDER[h]){ saved.mode = 'patterns'; saved.patLesson = h; } })();
 renderLangs(); renderTabs(); updateStars(); render();
 </script>
+<script src="art.js"></script><script src="page-look.js" data-page="words"></script>
