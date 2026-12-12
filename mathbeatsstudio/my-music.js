@@ -76,5 +76,5 @@ css.textContent='.mmCard{background:var(--card);border:1px solid var(--line);bor
  '@media (max-width:420px){.mmMake{font-size:12px;padding:4px 8px}}';
 document.head.appendChild(css);
 card();
-window.__mbMyMusic={tracks:TRACKS,play:play,make:make};
+window.__mbMyMusic={tracks:TRACKS,play:play,make:make,album:"CeeDaBU's Christmas Album Vol. 1",artist:"CeeDaBU",audio:function(){return audio},cur:function(){return cur}};
 })();
