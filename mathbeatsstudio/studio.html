@@ -625,7 +625,7 @@ function modOf(eq,p){
 
 /* ================= audio ================= */
 var ac=null,master=null,comp=null,recDest=null,masterAn=null,mr=null,chunks=[],recording=false,recTimer=null;
-var playing=false,stepIdx=0,nextTime=0,timer=null,queue=[],uiStep=0,lastNote=null;
+var seekFrom=0,playing=false,stepIdx=0,nextTime=0,timer=null,queue=[],uiStep=0,lastNote=null;
 var run={scene:0,pending:null};
 function env(g,t,a,peak,hold,rel){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+Math.max(0,hold));g.gain.linearRampToValueAtTime(0,t+a+Math.max(0,hold)+rel)}
 var noiseBuf=null;function noise(){if(noiseBuf)return noiseBuf;var n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;noiseBuf=b;return b}
@@ -941,7 +941,7 @@ function tick(){var g=0;while(nextTime<ac.currentTime+.14&&g++<512){if((S.feel==
 function start(){
  try{if(XM.h)xmStop(true)}catch(e){}ensureAudio();master.gain.value=$("#vol").value/100;
  if(ac.state==="suspended")ac.resume();
- S.tracks.forEach(function(t){t.si=0});layPin={};layCurK="";playing=true;stepIdx=0;queue=[];nextTime=ac.currentTime+.08;run.scene=S.scene;run.pending=null;S.active=S.scene;gsReset();tick();timer=setInterval(tick,25);$("#play").textContent="■ Stop";paintScenes()}
+ S.tracks.forEach(function(t){t.si=0});layPin={};layCurK="";playing=true;stepIdx=Math.max(0,seekFrom|0)*16;uiStep=stepIdx;seekFrom=0;queue=[];nextTime=ac.currentTime+.08;run.scene=S.scene;run.pending=null;S.active=S.scene;gsReset();tick();timer=setInterval(tick,25);$("#play").textContent="■ Stop";paintScenes()}
 function stop(){playing=false;clearInterval(timer);$("#play").textContent="▶ Play";if(mr&&mr.state==="recording")mr.stop();queue=[];uiStep=0;lastBar=-1;paintNow()}
 
 /* ================= recording (video + audio) ================= */
@@ -1968,8 +1968,8 @@ function applySetup(o){
  S.scenes=c.scenes;S.active=S.scene;
  recolor();if(ac)S.tracks.forEach(wire);
  syncGlobal();buildSong();build();paintScenes();save()}
-function seekBar(b){if(!playing)return;stepIdx=Math.max(0,b)*16;msg("Jumped to bar "+(b+1)+".")}
-window.__mb.applySetup=applySetup;window.__mb.seekBar=seekBar;window.__mb.build=build;window.__mb.buildSong=buildSong;window.__mb.refresh=refresh;window.__mb.save=save;window.__mb.paintScenes=paintScenes;window.__mb.msg=msg;
+function seekBar(b,quiet){b=Math.max(0,b|0);if(!playing){seekFrom=b;if(!quiet)msg("Press Play to start at bar "+(b+1)+".");return}stepIdx=b*16;if(!quiet)msg("Jumped to bar "+(b+1)+".")}
+window.__mb.applySetup=applySetup;window.__mb.seekBar=seekBar;window.__mb.songBars=songBars;window.__mb.barsToSec=barsToSec;window.__mb.seekFrom=function(){return seekFrom};window.__mb.build=build;window.__mb.buildSong=buildSong;window.__mb.refresh=refresh;window.__mb.save=save;window.__mb.paintScenes=paintScenes;window.__mb.msg=msg;
 $("#xpWav").onclick=function(){exportAudio("wav")};$("#xpMp3").onclick=function(){exportAudio("mp3")};
 ["pointerdown","focus"].forEach(function(t){$("#xpLen").addEventListener(t,xpLenLabel)});xpLenLabel();
 window.__mb.renderAudio=renderAudio;window.__mb.wavBlob=wavBlob;window.__mb.mp3Blob=mp3Blob;window.__mb.songSeconds=function(){return barsToSec(songBars())};window.__mb.exportAudio=exportAudio;
@@ -2148,6 +2148,7 @@ MBTour({key:"mbtour-studio",btn:"#tourBtn",auto:true,delay:900,steps:[
 <script src="my-music.js"></script>
 <script src="album-clips.js"></script>
 <script src="media-session.js"></script>
+<script src="seek.js"></script>
 <script src="art.js"></script>
 <script src="look.js"></script>
 <!-- STUDIO-MODE:END -->
