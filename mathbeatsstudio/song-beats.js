@@ -4,7 +4,10 @@
    the studio tempo and the tune follows.
    Only tunes published long ago (US public domain: published before 1931). The notes below were written by hand
    for this site from the original tunes, not copied from anyone's arrangement or recording.
-   Chords are root, fifth and octave only; the piano tune carries the rest of the harmony. */
+   Chords are root, fifth and octave only; the lead carries the rest of the harmony.
+   Lead (added Dec 12, 2026): the main tempo keeper can be piano, guitar, electric piano, harp, marimba, synth pluck
+   or music box. "Mix it up" keeps the piano for the intro, the last drop (and every second drop before it) and the outro and hands the tune to
+   guitar, electric piano or harp in between, easing each new lead in over two bars so nothing jumps. */
 (function(){
 "use strict";
 var MB=window.__mb,ST=window.__mbStudio;if(!MB||!MB.S||!MB.xmas||!ST)return;
@@ -47,9 +50,31 @@ var SONGS=LIST.map(function(e){var s=e.x?X.byId(e.x):OWN[e.id];
 function songById(id){for(var i=0;i<SONGS.length;i++)if(SONGS[i].id===id)return SONGS[i];return SONGS[0]}
 
 /* ---------- state ---------- */
-var SB={on:false,song:"canon",genre:"house",speed:"auto",idx:null,k:1,form:null};
-(function(){var j=lsGet(KEY);if(!j)return;try{var o=JSON.parse(j);if(o&&typeof o==="object"){SB.on=!!o.on;if(o.song)SB.song=o.song;if(o.genre&&ST.genres[o.genre])SB.genre=o.genre;if(o.speed)SB.speed=o.speed;if(o.idx)SB.idx=o.idx;if(o.k)SB.k=o.k;if(o.form)SB.form=o.form}}catch(e){}})();
-function persist(){lsSet(KEY,JSON.stringify({on:SB.on,song:SB.song,genre:SB.genre,speed:SB.speed,idx:SB.idx,k:SB.k,form:SB.form}))}
+var SB={on:false,song:"canon",genre:"house",speed:"auto",idx:null,k:1,form:null,lead:"mix",plan:null};
+(function(){var j=lsGet(KEY);if(!j)return;try{var o=JSON.parse(j);if(o&&typeof o==="object"){SB.on=!!o.on;if(o.song)SB.song=o.song;if(o.genre&&ST.genres[o.genre])SB.genre=o.genre;if(o.speed)SB.speed=o.speed;if(o.idx)SB.idx=o.idx;if(o.k)SB.k=o.k;if(o.form)SB.form=o.form;if(o.lead)SB.lead=o.lead;if(Array.isArray(o.plan))SB.plan=o.plan}}catch(e){}})();
+function persist(){lsSet(KEY,JSON.stringify({on:SB.on,song:SB.song,genre:SB.genre,speed:SB.speed,idx:SB.idx,k:SB.k,form:SB.form,lead:SB.lead,plan:SB.plan}))}
+
+/* ---------- lead (the main tempo keeper) ---------- */
+var K=MB.keepers||{piano:{n:"Piano",f:MB.voices.piano,roll:.004}};
+if(SB.lead!=="mix"&&!K[SB.lead])SB.lead="mix";
+/* mix: piano opens, carries the last drop and closes; neighbours in between are soft plucked or struck sounds */
+var MIXV=["guitar","epiano","harp","epiano","guitar"],MIXSC={0:"piano",3:"guitar",1:"epiano",2:"piano"};
+function planFor(secs){var n=secs.length,last=-1,k=0,drops=[];secs.forEach(function(q,i){if(q[1]===2){last=i;drops.push(i)}});
+ /* the last drop and every second drop before it go back to the piano, so a long song hears it every few minutes */
+ var pd={};drops.forEach(function(i,j){if((drops.length-1-j)%2===0)pd[i]=1});
+ var pl=secs.map(function(q,i){return(i===0||i===n-1||pd[i])?"piano":MIXV[(k++)%MIXV.length]});
+ if(k===0&&last>0&&last<n-1)pl[last]="guitar";return pl.map(function(v){return K[v]?v:"piano"})}
+function leadName(v){return v==="mix"?"Mix it up":K[v]?K[v].n:"Piano"}
+/* where the beat is: song section number, bar inside it, its length */
+function where(scene,gbar){if(!S.songOn)return{k:-1,sc:scene,b:0,len:0};
+ var L=S.song.filter(function(e){return e.sc>=0}),tot=0;L.forEach(function(e){tot+=e.len});if(tot<=0)return{k:-1,sc:scene,b:0,len:0};
+ var gb=gbar%tot,acc=0;for(var i=0;i<L.length;i++){if(gb<acc+L[i].len)return{k:i,n:L.length,sc:L[i].sc,b:gb-acc,len:L[i].len};acc+=L[i].len}
+ return{k:-1,sc:scene,b:0,len:0}}
+function voiceAt(w,ti){if(SB.lead!=="mix"){var v=S.tracks[ti].voice;return K[v]?v:"piano"}
+ if(SB.plan&&w.k>=0&&SB.plan.length===w.n)return SB.plan[w.k];var m=MIXSC[w.sc];return K[m]?m:"piano"}
+/* ease a new lead in: first bar softer, second nearly full; the last bar of a long section dips a little */
+function ease(w,v){if(SB.lead!=="mix"||w.k<0)return 1;var prev=w.k>0&&SB.plan?SB.plan[w.k-1]:null,next=SB.plan&&w.k+1<w.n?SB.plan[w.k+1]:null;
+ var f=1;if(prev!==v){if(w.b===0)f=.78;else if(w.b===1)f=.9}if(next&&next!==v&&w.len>=4&&w.b===w.len-1)f=Math.min(f,.9);return f}
 
 /* timing of the current feel: steps per beat and beats per bar */
 function spb(){return S.feel==="tri"?3:4}
@@ -69,7 +94,7 @@ function hz(m){return 440*Math.pow(2,(m-69)/12)}
 
 /* song tracks still where we put them? */
 function valid(){var ix=SB.idx;if(!SB.on||!ix)return false;var T=S.tracks;
- return T[ix.mel]&&T[ix.mel].voice==="piano"&&T[ix.chord]&&T[ix.chord].voice==="piano"&&T[ix.bass]&&T[ix.bass].voice==="sub"}
+ return T[ix.mel]&&K[T[ix.mel].voice]&&T[ix.chord]&&K[T[ix.chord].voice]&&T[ix.bass]&&T[ix.bass].voice==="sub"}
 function audible(i){var any=S.tracks.some(function(t){return t.solo});var t=S.tracks[i];return any?t.solo:!t.mute}
 function row(scene,i){var r=S.scenes[scene]&&S.scenes[scene][i];return r&&r.on?r:null}
 
@@ -81,13 +106,13 @@ window.__mbSong=function(step,t,scene,gbar,s16){
  var intro=0,passes=1e9,gb=gbar;
  if(S.songOn){var tot=0;S.song.forEach(function(e){if(e.sc>=0)tot+=e.len});if(tot<=0)return null;gb=gbar%tot;var f=SB.form||{intro:4,passes:3};intro=f.intro;passes=f.passes}
  else gb=gbar%c.Lb;
- var X0=(gb-intro)*bp+s16/sp,pass=c.Lb*bp;
+ var X0=(gb-intro)*bp+s16/sp,pass=c.Lb*bp,W=where(scene,gbar);
  /* melody */
  var mr=row(scene,ix.mel);
- if(mr&&audible(ix.mel)&&S.tracks[ix.mel].gain){var j0=Math.floor(X0/pass);
+ if(mr&&audible(ix.mel)&&S.tracks[ix.mel].gain){var j0=Math.floor(X0/pass),lv=voiceAt(W,ix.mel),lf=K[lv].f,le=ease(W,lv);
   [j0,j0+1].forEach(function(j){if(j<0||j>=passes)return;var rel=X0-j*pass;
    c.mel.forEach(function(e){if(e.dp>=rel-1e-6&&e.dp<rel+w-1e-6){var tt=t+(e.dp-rel)*beatSec,dur=Math.max(.12,e.dd*beatSec*.96),v=.5+(Math.abs(e.dp%bp)<1e-6?.12:0)+(mr.c===1?-.1:0);
-    V.piano(S.tracks[ix.mel],tt,hz(e.m),v,dur);out.push({i:ix.mel,f:hz(e.m)})}})})}
+    lf(S.tracks[ix.mel],tt,hz(e.m),v*le,dur);out.push({i:ix.mel,f:hz(e.m)})}})})}
  /* bass and chords need a place in the tune */
  var jb=Math.floor(X0/pass),relb;
  if(X0<0)relb=0;else if(jb>=passes)relb=pass-1e-3;else relb=X0-jb*pass;
@@ -99,20 +124,21 @@ window.__mbSong=function(step,t,scene,gbar,s16){
  var cr=row(scene,ix.chord);
  if(cr&&audible(ix.chord)&&S.tracks[ix.chord].gain){var cm=root;while(cm>59)cm-=12;while(cm<48)cm+=12;
   var held=cr.c===1,go=held?(s16===0||(bp===4&&s16===2*sp)):(s16%sp===Math.floor(sp/2));
-  if(go){var dur=held?beatSec*(bp===4?2:bp)*.98:beatSec*.32,vv=held?.34:.3;[cm,cm+7,cm+12].forEach(function(m,q){V.piano(S.tracks[ix.chord],t+q*.004,hz(m),vv,dur)});out.push({i:ix.chord,f:hz(cm)})}}
+  if(go){var cv=voiceAt(W,ix.chord),ck=K[cv],dur=held?beatSec*(bp===4?2:bp)*.98:beatSec*.32,vv=(held?.34:.3)*ease(W,cv);[cm,cm+7,cm+12].forEach(function(m,q){ck.f(S.tracks[ix.chord],t+q*ck.roll,hz(m),vv,dur)});out.push({i:ix.chord,f:hz(cm)})}}
  return out};
 
 /* ---------- build a setup: the genre's drums + piano tune + sub bass + piano chords ---------- */
 var DRUM={kick:1,clap:1,hat:1,perc:1,sticks:1,bell:1,brk:1};
 function autoK(sg,drumBpm){var best=1,bd=1e9;[.5,1,2].forEach(function(k){var d=Math.abs(Math.log(drumBpm/k/sg.bpm));if(d<bd-1e-9){bd=d;best=k}});return best}
-function buildSetup(songId,genre,speed){
+function buildSetup(songId,genre,speed,lead){
+ lead=lead==="mix"||K[lead]?lead:"mix";var tv=lead==="mix"?"piano":lead;
  var sg=songById(songId),o=ST.setupFor(genre),keep=[],bassRh=null;
  o.tracks.forEach(function(tr,i){if(DRUM[tr.voice])keep.push(i);else if(!bassRh&&(tr.voice==="sub"||tr.voice==="bass")){var cl=tr.clips[0];if(cl&&cl.some(function(v){return v>=0}))bassRh=cl.slice()}});
  var tracks=keep.map(function(i){return o.tracks[i]}),scenes=o.scenes.map(function(r){return keep.map(function(i){return r[i]})});
  var rest=function(){var a=[];for(var i=0;i<16;i++)a.push(-1);return a},none=function(){return[rest(),rest(),rest(),rest()]};
  var ix={mel:tracks.length,chord:tracks.length+1,bass:tracks.length+2};
- tracks.push({eq:"wave",voice:"piano",oct:2,vol:.72,clips:none()});
- tracks.push({eq:"heat",voice:"piano",oct:2,vol:.5,clips:none()});
+ tracks.push({eq:"wave",voice:tv,oct:2,vol:.72,clips:none()});
+ tracks.push({eq:"heat",voice:tv,oct:2,vol:.5,clips:none()});
  tracks.push({eq:"kdv",voice:"sub",oct:0,vol:.68,clips:none()});
  /* scene 0 intro/outro: chords held. 1 build: tune + stabs. 2 drop: tune + stabs + bass on the genre rhythm. 3 breakdown: tune + held chords + one bass note a bar */
  var want=[{chord:1},{mel:0,chord:0},{mel:0,chord:0,bass:0},{mel:1,chord:1,bass:1}];
@@ -125,14 +151,15 @@ function buildSetup(songId,genre,speed){
  pl.forEach(function(q){secs.push([q[0],q[1],Lb])});secs.push(["Outro",0,4]);
  o.tracks=tracks;o.scenes=scenes;o.feel=feel;delete o.lyrText;
  o.song=secs.map(function(q){return{sc:q[1],len:q[2]}});o.songOn=true;o.scene=0;
- return{o:o,ix:ix,k:k,form:form,rhythm:bassRh,Lb:Lb,sg:sg,secs:secs}}
+ return{o:o,ix:ix,k:k,form:form,rhythm:bassRh,Lb:Lb,sg:sg,secs:secs,lead:lead,plan:lead==="mix"?planFor(secs):null}}
 
 /* other loads switch song beats off */
 var rawApply=MB.applySetup;
 MB.applySetup=function(o){if(!MB._sbLoading){SB.on=false;persist();paintInfo()}return rawApply.apply(this,arguments)};
 
-function load(songId,genre,speed,noPlay){
- var b=buildSetup(songId,genre,speed);
+function load(songId,genre,speed,noPlay,lead){
+ var b=buildSetup(songId,genre,speed,lead===undefined?SB.lead:lead);
+ SB.lead=b.lead;SB.plan=b.plan;try{$("#sbLead").value=SB.lead}catch(e){}
  SB.song=songId;SB.genre=genre;SB.speed=speed;SB.idx=b.ix;SB.k=b.k;SB.form=b.form;SB.rhythm=b.rhythm;SB.on=true;cache.key="";
  MB._sbLoading=true;try{rawApply(b.o)}finally{MB._sbLoading=false}
  try{var SM=ST.state;SM.genre=genre;SM.secs=b.secs.map(function(q){return{n:q[0],sc:q[1],len:q[2]}});SM.sel=[0];ST.paint()}catch(e){}
@@ -140,10 +167,19 @@ function load(songId,genre,speed,noPlay){
  if(!noPlay)try{MB.start()}catch(e){}
  return b}
 
+/* change the lead while it plays: no reload, the next note uses the new lead */
+function setLead(v){if(v!=="mix"&&!K[v])v="mix";SB.lead=v;var ix=SB.idx;
+ if(SB.on&&ix&&S.tracks[ix.mel]&&S.tracks[ix.chord]){var tv=v==="mix"?"piano":v;S.tracks[ix.mel].voice=tv;S.tracks[ix.chord].voice=tv;
+  try{var SM=ST.state;SB.plan=v==="mix"&&SM.secs?planFor(SM.secs.map(function(q){return[q.n,q.sc,q.len]})):null}catch(e){SB.plan=null}
+  try{MB.build()}catch(e){}}
+ persist();paintInfo()}
+
 /* ---------- card ---------- */
 function speedName(v){return v==="slow"?"slow (half speed)":v==="fast"?"fast (double speed)":"fit to the beat"}
+function mixLine(){if(!SB.plan||!S.songOn)return"piano comes back a few times";var SM=ST.state||{},nm=SM.secs||[];
+ return SB.plan.map(function(v,i){return(nm[i]&&nm[i].n?nm[i].n:"part "+(i+1))+" "+leadName(v).toLowerCase()}).join(", ")}
 function paintInfo(){var el=$("#sbInfo");if(!el)return;var sg=songById(SB.song),G=ST.genres[SB.genre];
- if(SB.on&&valid()){var c=prep(),f=SB.form||{passes:3};el.innerHTML="<b>"+esc(sg.name)+"</b> over <b>"+esc(G?G.n:SB.genre)+"</b>, "+S.bpm+" BPM, tune "+esc(speedName(SB.speed))+". Intro, then the tune "+(f.passes>3?f.passes+" times (verse, build, drops)":f.passes===3?"3 times (verse, build, drop)":f.passes===2?"twice (verse, drop)":"once")+", then an outro: "+(8+f.passes*c.Lb)+" bars. <span class='smDim'>"+esc(sg.by)+".</span>"}
+ if(SB.on&&valid()){var c=prep(),f=SB.form||{passes:3};el.innerHTML="<b>"+esc(sg.name)+"</b> over <b>"+esc(G?G.n:SB.genre)+"</b>, "+S.bpm+" BPM, tune "+esc(speedName(SB.speed))+". Intro, then the tune "+(f.passes>3?f.passes+" times (verse, build, drops)":f.passes===3?"3 times (verse, build, drop)":f.passes===2?"twice (verse, drop)":"once")+", then an outro: "+(8+f.passes*c.Lb)+" bars. Lead: "+(SB.lead==="mix"?"mix it up ("+mixLine()+")":esc(leadName(SB.lead)))+". <span class='smDim'>"+esc(sg.by)+".</span>"}
  else el.innerHTML="Pick a song and a genre, then press <b>Load song beat</b>. Change the genre or speed any time and load again. The tempo slider slows the whole beat. <span class='smDim'>Songs here are old enough to be public domain, written out by hand for this site.</span>"}
 function card(){
  var d=document.createElement("section");d.id="sbCard";d.className="sbCard";d.setAttribute("aria-label","Song beats");
@@ -152,12 +188,14 @@ function card(){
   '<label class="sbk">Song<select id="sbSong">'+SONGS.map(function(s){return'<option value="'+s.id+'">'+esc(s.name)+"</option>"}).join("")+'</select></label>'+
   '<label class="sbk">Genre<select id="sbGenre">'+gh+'</select></label>'+
   '<label class="sbk">Tune speed<select id="sbSpeed"><option value="auto">Fit to the beat</option><option value="slow">Slow (half speed)</option><option value="fast">Fast (double speed)</option></select></label>'+
+  '<label class="sbk">Lead<select id="sbLead"><option value="mix">Mix it up</option>'+Object.keys(K).map(function(k){return'<option value="'+k+'">'+esc(K[k].n)+"</option>"}).join("")+'</select></label>'+
   '<button id="sbLoad" class="pri" type="button">&#9654; Load song beat</button><button id="sbOff" type="button">Tune off</button></div>'+
   '<div class="sbInfo" id="sbInfo"></div>';
  var anchor=$("#smTop")||$("#demoCard");if(!anchor)return;
  if(anchor.id==="smTop")anchor.parentNode.insertBefore(d,anchor.nextSibling);else anchor.parentNode.insertBefore(d,anchor);
- $("#sbSong").value=SB.song;$("#sbGenre").value=SB.genre;$("#sbSpeed").value=SB.speed;
- $("#sbLoad").onclick=function(){load($("#sbSong").value,$("#sbGenre").value,$("#sbSpeed").value)};
+ $("#sbSong").value=SB.song;$("#sbGenre").value=SB.genre;$("#sbSpeed").value=SB.speed;$("#sbLead").value=SB.lead;
+ $("#sbLead").onchange=function(){setLead(this.value)};
+ $("#sbLoad").onclick=function(){load($("#sbSong").value,$("#sbGenre").value,$("#sbSpeed").value,false,$("#sbLead").value)};
  $("#sbOff").onclick=function(){SB.on=false;persist();paintInfo();try{MB.msg("Tune off. The drums keep going; load a song beat to bring a tune back.")}catch(e){}};
  paintInfo()}
 var css=document.createElement("style");
@@ -170,5 +208,5 @@ css.textContent='.sbCard{background:var(--card);border:1px solid var(--line);bor
  '.sbInfo{font-size:13px;color:var(--ink);margin-top:8px;line-height:1.35}';
 document.head.appendChild(css);
 card();
-window.__mbSongBeats={songs:SONGS,load:load,buildSetup:buildSetup,state:SB,prep:prep};
+window.__mbSongBeats={songs:SONGS,load:load,buildSetup:buildSetup,state:SB,prep:prep,setLead:setLead,planFor:planFor};
 })();

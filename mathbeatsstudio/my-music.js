@@ -40,7 +40,7 @@ function make(i){
  var tr=TRACKS[i],SB=window.__mbSongBeats;if(audio)audio.pause();
  if(!SB||!SB.load){var el=$("#mmMsg");if(el)el.textContent="Song beats isn't ready on this page yet. Reload and try again.";return}
  try{var ss=$("#sbSong"),sg=$("#sbGenre"),sp=$("#sbSpeed");if(ss)ss.value=tr.song;if(sg)sg.value=tr.genre;if(sp)sp.value=tr.speed}catch(e){}
- SB.load(tr.song,tr.genre,tr.speed);
+ SB.load(tr.song,tr.genre,tr.speed,false,"piano");
  var c=$("#sbCard");if(c&&c.scrollIntoView)try{c.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){c.scrollIntoView()}}
 function card(){
  var d=document.createElement("section");d.id="mmCard";d.className="mmCard";d.setAttribute("aria-label","CeeDaBU's Christmas Album Vol. 1");
