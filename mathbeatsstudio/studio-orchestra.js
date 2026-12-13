@@ -256,9 +256,10 @@ function autoMove(){var map={strings:"circle",choir:"spiral",pad:"circle",eq:"sw
  var n=0;S.tracks.forEach(function(tr){var m=map[tr.voice]||"still";tr.mo=m;if(m!=="still")n++;X.apply8d(tr)});try{MB.save()}catch(e){}return n}
 
 /* ================= risers, drops and swooshes ================= */
-var OR={fxLvl:.7,auto:true,undo:null};
-(function(){var j=lsGet(KEY);if(!j)return;try{var o=JSON.parse(j);if(o&&typeof o==="object"){if(typeof o.fxLvl==="number")OR.fxLvl=Math.max(0,Math.min(1,o.fxLvl));if(typeof o.auto==="boolean")OR.auto=o.auto}}catch(e){}})();
-function persist(){lsSet(KEY,JSON.stringify({fxLvl:OR.fxLvl,auto:OR.auto}))}
+var IN_KEYS=["own","drums","groove","bass","pad","melody","riser","brk","cold","skip","classic","random"];
+var OR={fxLvl:.7,auto:true,undo:null,intro:"own",ilen:0};
+(function(){var j=lsGet(KEY);if(!j)return;try{var o=JSON.parse(j);if(o&&typeof o==="object"){if(typeof o.fxLvl==="number")OR.fxLvl=Math.max(0,Math.min(1,o.fxLvl));if(typeof o.auto==="boolean")OR.auto=o.auto;if(typeof o.intro==="string"&&IN_KEYS.indexOf(o.intro)>=0)OR.intro=o.intro;if(typeof o.ilen==="number"&&[0,2,4,8,16].indexOf(o.ilen)>=0)OR.ilen=o.ilen}}catch(e){}})();
+function persist(){lsSet(KEY,JSON.stringify({fxLvl:OR.fxLvl,auto:OR.auto,intro:OR.intro,ilen:OR.ilen}))}
 function bus(a,t,lvl){var m=X.master();if(!m)return null;var g=a.createGain();g.gain.value=lvl;g.connect(m);return g}
 /* riser: white noise through a filter that sweeps from low to very high, a tone gliding up under it, and the
    whole thing moving left and right faster and faster until the drop */
@@ -361,6 +362,64 @@ function addOrchestra(){
  MB.applySetup(o);if(was)MB.start();
  return"Added strings, brass, timpani and choir. Strings play from the intro, timpani roll into the build, all four come in on the drop. Press Restore my setup to go back."}
 
+/* ================= intros: how the song starts ================= */
+/* Every older starter began the same way (kick, hats and the pad for 8 bars). Now each starter gets its own
+   start, and the Intro picker lets you pick one, change the length, skip it, or roll a new one. */
+var IN_STY={own:"Starter's own (each one different)",drums:"Drums only",groove:"Hats and shaker, no kick",bass:"Kick and bass",pad:"Pad swell, no drums",melody:"Melody alone",riser:"Build with a riser",brk:"Start on the breakdown",cold:"Cold start on the drop",skip:"Skip the intro",classic:"Classic (kick, hats, pad)",random:"Surprise me (new each time)"};
+var IN_ROLL=["drums","groove","bass","pad","melody","riser","brk","cold"];
+var DRUMV={kick:1,clap:1,hat:1,perc:1,brk:1,sticks:1,jazzkit:1,traphat:1,hkick:1,timp:1,ohit:1};
+var BASSV={sub:1,bass:1,b808:1,upright:1};
+var PADV={eq:1,pad:1,strings:1,choir:1,organ:1,bowl:1,hum:1};
+function roleOf(tr){var v=tr.voice;if(DRUMV[v])return"drum";if(BASSV[v])return"bass";if(PADV[v])return"pad";if(v==="lyrics")return"vox";return"lead"}
+function hasNotes(tr,c){var p=tr.clips&&tr.clips[c];return !!(p&&p.some&&p.some(function(x){return x>=0}))}
+function keyOf(){return S.tracks.map(function(t){return t.voice}).join(",")}
+function copy(o){return JSON.parse(JSON.stringify(o))}
+var IB=null;/* what the beat had before an intro was picked: scene 0, the first part, its key */
+function liveSecs(){var SM=SMs();if(!SM)return null;var live=S.song.filter(function(e){return e.sc>=0}),secs=SM.secs,ok=secs&&secs.length===live.length;
+ if(ok)for(var i=0;i<live.length;i++)if(live[i].sc!==secs[i].sc||live[i].len!==secs[i].len){ok=false;break}
+ if(!ok){var nm=SM.names||["Intro","Build","Drop","Breakdown"];SM.secs=live.map(function(e){return{n:nm[e.sc]||("Scene "+(e.sc+1)),sc:e.sc,len:e.len}})}
+ return SM.secs}
+function snap(){var secs=liveSecs();if(!secs||!secs.length||!S.scenes[0])return false;IB={s0:copy(S.scenes[0]),first:copy(secs[0]),key:keyOf(),skipped:false,rise:false,genre:ST.state.genre};return true}
+function hashPick(k){var h=0;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return IN_ROLL[h%IN_ROLL.length]}
+function rowsFor(sty){var row=S.tracks.map(function(){return{c:0,on:false}}),any=false;
+ function on(i,c){var tr=S.tracks[i];if(!hasNotes(tr,c)){c=hasNotes(tr,0)?0:hasNotes(tr,1)?1:-1}if(c<0)return;row[i]={c:c,on:true};any=true}
+ var R=S.tracks.map(roleOf),firstLead=R.indexOf("lead");
+ S.tracks.forEach(function(tr,i){var r=R[i],v=tr.voice;
+  if(sty==="drums"){if(r==="drum"&&v!=="timp"&&v!=="ohit")on(i,v==="hat"||v==="traphat"?1:0)}
+  else if(sty==="groove"){if(v==="hat"||v==="traphat"||v==="perc"||v==="sticks"||v==="jazzkit"||v==="bell")on(i,v==="perc"?0:1)}
+  else if(sty==="bass"){if(v==="kick"||v==="hkick"||r==="bass")on(i,0)}
+  else if(sty==="pad"){if(r==="pad")on(i,0);else if(r==="bass")on(i,2)}
+  else if(sty==="melody"){if(i===firstLead)on(i,1)}});
+ if(!any&&sty==="pad"&&firstLead>=0)on(firstLead,2);
+ if(!any&&sty==="melody"){var p=R.indexOf("pad");if(p>=0)on(p,0)}
+ return any?row:null}
+/* pick → which style really plays */
+function resolve(sty){if(sty==="random"){var c=IN_ROLL[Math.floor(Math.random()*IN_ROLL.length)];if(IB&&IB.last===c)c=IN_ROLL[(IN_ROLL.indexOf(c)+1)%IN_ROLL.length];return c}
+ if(sty==="own"){var g=G&&G[ST.state.genre];if(!g||g.kit)return"classic";return hashPick(ST.state.genre)}
+ return sty}
+function introApply(sty,len,fresh){var secs=liveSecs();if(!secs||!secs.length)return"Load a starter first, then pick an intro.";
+ if(fresh||!IB||IB.key!==keyOf()){if(!snap())return"Load a starter first, then pick an intro.";secs=SMs().secs}
+ /* put back what the beat had */
+ S.scenes[0]=copy(IB.s0);
+ if(IB.skipped)secs.unshift(copy(IB.first));else secs[0]=copy(IB.first);
+ if(IB.rise&&secs[1]&&secs[1].fx){delete secs[1].fx.rise;if(!Object.keys(secs[1].fx).length)delete secs[1].fx}
+ IB.skipped=false;IB.rise=false;
+ var use=resolve(sty),s=secs[0],note="";IB.last=use;
+ if(use==="skip"){if(secs.length>1&&s.sc===0){secs.shift();IB.skipped=true;note="No intro: the song starts on "+secs[0].n+"."}else note="This song has only one part, so the intro stays."}
+ else if(use==="classic"){note="The starter's first part plays as it was made."}
+ else if(use==="riser"){s.sc=1;if(!len)s.len=4;var nx=secs[1];if(nx){var f=nx.fx||(nx.fx={});if(!f.rise){f.rise=4;IB.rise=true}}note="The song opens on the build with a riser climbing into the next part."}
+ else if(use==="brk"){s.sc=3;if(!len)s.len=Math.min(s.len,8);note="The song opens on the breakdown, the soft part."}
+ else if(use==="cold"){s.sc=2;if(!len)s.len=4;note="The song opens straight on the drop for "+(len||4)+" bars, then goes on."}
+ else{var row=rowsFor(use);if(row){S.scenes[0]=row;note="The intro is now: "+IN_STY[use]+". The outro uses the same sounds, as a bookend."}else note="This beat has no tracks for "+IN_STY[use].toLowerCase()+", so the intro stays as it was."}
+ if(len&&!IB.skipped){s.len=len}
+ ST.commit();
+ var sb=window.__mbSongBeats;if(sb&&sb.state&&sb.state.on&&sb.state.form){sb.state.form.intro=IB.skipped?0:secs[0].len}
+ try{MB.save()}catch(e){}
+ var lab=(sty==="own"||sty==="random")&&note.indexOf(IN_STY[use])<0?" ("+IN_STY[use]+")":"";
+ return note+lab}
+function introPaint(){var el=$("#orIntroNow");if(!el)return;var secs=SMs()&&SMs().secs;if(!secs||!secs.length){el.textContent="";return}
+ var s=secs[0];el.textContent=IB&&IB.skipped?"Now: no intro":"Now: "+s.n+", "+s.len+" bars"+(IB&&IB.last&&IB.last!=="classic"?" · "+IN_STY[IB.last]:"")}
+
 /* ================= the card ================= */
 function trLabel(tr,i){return(i+1)+". "+(X.VOICES[tr.voice]||tr.voice)}
 function card(){
@@ -368,6 +427,10 @@ function card(){
  d.innerHTML='<div class="orHead"><b class="orBrand">Orchestra and motion</b>'+
   '<button id="orAdd" class="pri" type="button">+ Add orchestra to this beat</button>'+
   '<label class="ork">Try a new starter<select id="orStart">'+Object.keys(NG).map(function(k){return'<option value="'+k+'">'+esc(NG[k].n)+' · '+NG[k].bpm+'</option>'}).join("")+'</select></label><button id="orStartGo" type="button">Load starter</button></div>'+
+  '<div class="orRow orIntro"><b>Intro</b> <span id="orIntroNow" class="orDim"></span>'+
+   '<label class="ork">Start every song with<select id="orIntro">'+IN_KEYS.map(function(k){return'<option value="'+k+'">'+esc(IN_STY[k])+'</option>'}).join("")+'</select></label>'+
+   '<label class="ork">Intro length<select id="orIntroLen"><option value="0">As the starter has it</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option><option value="16">16 bars</option></select></label>'+
+   '<button id="orIntroNew" type="button">Try another intro</button></div>'+
   '<div class="orRow"><b>Moving sound</b> <span class="orDim">best on headphones</span><button id="orAuto" type="button">Auto move</button><button id="orStill" type="button">All still</button>'+
    '<label class="orChk"><input type="checkbox" id="orAutoFx"> Auto risers and drops</label><label class="ork orLvl">Effects level<input type="range" id="orFxLvl" min="0" max="100"></label></div>'+
   '<details id="orTracks"><summary>Motion for each track</summary><div id="orList"></div></details>'+
@@ -396,13 +459,18 @@ function card(){
   if(k==="rise")fxRise(t,barSec(2),lv);else if(k==="hit")fxHit(t,lv);else if(k==="fall")fxFall(t,barSec(2),lv);else if(k==="swoosh")fxSwoosh(t,barSec(1),lv);else fxSparkle(t,barSec(2),lv)};
  $("#orFit").onchange=function(){var v=this.value;this.value="";if(!v)return;var p=v.split(":");say(fitTo(+p[0]*60+(+p[1]))+sbNote());paint()};
  $("#orHalf").onclick=function(){say(halve()+sbNote());paint()};$("#orDouble").onclick=function(){say(double()+sbNote());paint()};$("#orUndo").onclick=function(){say(undoLen());paint()};
+ $("#orIntro").onchange=function(){OR.intro=this.value;persist();say(introApply(OR.intro,OR.ilen)+sbIntro());paint()};
+ $("#orIntroLen").onchange=function(){OR.ilen=+this.value||0;persist();say(introApply(OR.intro,OR.ilen)+sbIntro());paint()};
+ $("#orIntroNew").onclick=function(){say(introApply("random",OR.ilen)+" Tap again for another. Pick it in the menu to keep it for every song.");paint()};
+ $("#orIntro").value=OR.intro;$("#orIntroLen").value=String(OR.ilen);
  $("#orAutoFx").checked=OR.auto;$("#orFxLvl").value=Math.round(OR.fxLvl*100);
  document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest("#smTop")||e.target.closest("#sbCard")||e.target.closest("#tracks")))setTimeout(paint,30)},true);
  paint()}
 function sbNote(){var sb=window.__mbSongBeats;return sb&&sb.state&&sb.state.on?" A song beat tune is on: load it again so the tune lines up with the new lengths.":""}
 function say(t){var m=$("#orMsg");if(m)m.textContent=t}
+function sbIntro(){var sb=window.__mbSongBeats;return sb&&sb.state&&sb.state.on?" The song beat tune now waits for the new intro.":""}
 var lastList="";
-function paint(){if(!$("#orCard"))return;
+function paint(){if(!$("#orCard"))return;introPaint();
  var key=S.tracks.map(function(t){return t.voice+":"+(t.mo||"still")}).join("|");
  if(key!==lastList){lastList=key;$("#orList").innerHTML=S.tracks.map(function(tr,i){return'<label class="orTr"><span>'+esc(trLabel(tr,i))+'</span><select data-i="'+i+'">'+MOS.map(function(m){return'<option value="'+m[0]+'"'+((tr.mo||"still")===m[0]?" selected":"")+'>'+m[1]+'</option>'}).join("")+'</select></label>'}).join("")}
  var i=picked(),SM=SMs(),s=i>=0?SM.secs[i]:null,fx=s&&s.fx||{};
@@ -424,6 +492,8 @@ css.textContent='.orCard{background:var(--card);border:1px solid var(--line);bor
 document.head.appendChild(css);
 /* the card sits under Song beats, which loads a little later */
 function place(){if($("#orCard"))return;card()}
+/* each time a starter loads, give it its intro */
+(function(){var ld=$("#smLoad");if(!ld)return;ld.addEventListener("click",function(){IB=null;var m=introApply(OR.intro,OR.ilen,true);if(OR.intro!=="own"||(IB&&IB.last!=="classic"))say("Intro: "+m);paint()})})();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",place);else setTimeout(place,0);
-window.__mbOrch={voices:NEW,genres:NG,fitTo:fitTo,halve:halve,double:double,addOrchestra:addOrchestra,autoMove:autoMove,fx:{rise:fxRise,hit:fxHit,fall:fxFall,swoosh:fxSwoosh,sparkle:fxSparkle},state:OR,paint:paint,pos:pos};
+window.__mbOrch={intro:introApply,introStyles:IN_STY,introBase:function(){return IB},voices:NEW,genres:NG,fitTo:fitTo,halve:halve,double:double,addOrchestra:addOrchestra,autoMove:autoMove,fx:{rise:fxRise,hit:fxHit,fall:fxFall,swoosh:fxSwoosh,sparkle:fxSparkle},state:OR,paint:paint,pos:pos};
 })();
