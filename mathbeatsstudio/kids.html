@@ -76,6 +76,30 @@ body.dark .count span.now{color:#0a1424}
 .stars{font-size:30px;letter-spacing:4px;text-align:center;min-height:40px}
 .say{text-align:center;font-weight:700;font-size:20px;min-height:30px;margin:6px 0}
 .grown{font-size:15px;color:var(--mute);border-left:4px solid var(--gold);padding:8px 12px;background:var(--card);border-radius:0 12px 12px 0}
+.bkHead{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.bkName{flex:1 1 220px;display:flex;flex-direction:column;font-weight:700;font-size:16px;gap:4px}
+.bkName input,.bkRen input{font:inherit;font-size:18px;min-height:52px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--bg);color:var(--ink);width:100%}
+.bkName input:focus-visible,.bkRen input:focus-visible{outline:4px solid var(--gold);outline-offset:1px}
+#bkSave{background:var(--red);border-color:var(--red);color:#fff}
+.bkMsg{min-height:28px;font-weight:700;margin:8px 0 0;text-align:center}
+.bkMsg.warn{color:var(--red)}
+.bkList{list-style:none;margin:6px 0 10px;padding:0}
+.bkRow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 6px;border-top:2px solid var(--line)}
+.bkRow.hi{background:var(--off);border-radius:14px}
+.bkSt{font-size:34px;line-height:1;width:44px;text-align:center}
+.bkTx{flex:1 1 160px;min-width:0}
+.bkTx b{display:block;font-size:19px;overflow-wrap:anywhere}
+.bkTx span{display:block;font-size:14px;color:var(--mute)}
+.bkTx .bkTag{display:inline-block;font-size:12px;font-weight:400;border:1px solid var(--line);border-radius:8px;padding:0 6px;margin-left:6px;color:var(--mute);vertical-align:middle}
+.bkMini{display:grid;grid-template-columns:repeat(8,11px);gap:3px}
+.bkMini i{width:11px;height:11px;border-radius:3px;background:var(--off);border:1px solid var(--line);display:block}
+.bkBtns{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+.bkBtns .btn{min-height:48px;padding:6px 12px;border-radius:14px;font-size:16px}
+.bkBtns .go{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+.bkBtns .sure{background:var(--red);border-color:var(--red);color:#fff}
+.bkRen{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+.bkRen input{flex:1 1 180px;min-width:0;width:auto}
+.bkEmpty{color:var(--mute);font-size:16px;padding:10px 4px;border-top:2px solid var(--line)}
 footer{text-align:center;font-size:15px;color:var(--mute);margin-top:18px}
 footer a{color:var(--gold);font-weight:700}
 .side{display:none}
@@ -115,9 +139,21 @@ footer a{color:var(--gold);font-weight:700}
   <button class="btn" id="mix" type="button">&#127922; Surprise me</button>
   <button class="btn" id="clr" type="button">&#129529; Clean up</button>
   <button class="btn" id="undo" type="button" disabled>&#8630; Undo</button>
+  <button class="btn" id="bkQuick" type="button">&#128190; Save</button>
  </div>
  <p class="hint side">Tip: turn your phone sideways for bigger boxes.</p>
  <p class="hint">The bells only use 5 friendly notes, so any boxes you pick sound good together.</p>
+</section>
+
+<section class="card" id="mySaves" aria-labelledby="hSaves"><h2 id="hSaves">My beats</h2>
+ <div class="bkHead">
+  <label class="bkName">Name your beat<input type="text" id="bkName" maxlength="40" autocomplete="off" placeholder="My rocket beat"></label>
+  <button class="btn" id="bkSave" type="button">&#128190; Save my beat</button>
+ </div>
+ <p class="bkMsg" id="bkMsg" role="status" aria-live="polite"></p>
+ <ul class="bkList" id="bkList"></ul>
+ <div class="tools"><button class="btn" id="bkOpen" type="button">&#128194; Open a beat file</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+ <p class="hint">Your saved beats stay on this phone or computer. If you pick a new loop, press Surprise me or Clean up, the beat you had is kept here too, so it never gets lost.</p>
 </section>
 
 <section class="card" aria-labelledby="hMath"><h2 id="hMath">Math in your music</h2>
@@ -146,7 +182,7 @@ footer a{color:var(--gold);font-weight:700}
  </div>
 </section>
 
-<div class="grown"><b>For grown-ups:</b> no sign-in, no ads, no outside links on this page. Your child's boxes are saved only on this device. Sound has a built-in volume limit. Ideas for teaching: play a loop, have your child copy it, then change one box and talk about what changed.</div>
+<div class="grown"><b>For grown-ups:</b> no sign-in, no ads, no outside links on this page. Your child's boxes and saved beats stay only on this device and this browser (a private tab or clearing website data won't keep them). To keep a beat for good or move it to another device, press <b>File</b> next to it and drop the file in Drive, then use <b>Open a beat file</b> on the other device. Sound has a built-in volume limit. Ideas for teaching: play a loop, have your child copy it, then change one box and talk about what changed.</div>
 <footer><a href="index.html">Back to Math Beats Studio</a></footer>
 </div>
 
@@ -227,11 +263,11 @@ d.addEventListener("click",function(ev){var p=ev.target.closest&&ev.target.close
 
 /* loops */
 $("loops").innerHTML=LOOPS.map(function(L,i){return'<button type="button" data-l="'+i+'" aria-pressed="false"><span aria-hidden="true">'+L.e+'</span>'+L.n+'</button>'}).join("");
-$("loops").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;remember();picked=+b.getAttribute("data-l");st=loopState(LOOPS[picked]);paint();save();if(!playing)start()};
-$("mix").onclick=function(){remember();picked=-1;
+$("loops").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;keepBefore("Kept before a new loop started.");remember();picked=+b.getAttribute("data-l");st=loopState(LOOPS[picked]);paint();save();if(!playing)start()};
+$("mix").onclick=function(){keepBefore("Kept before Surprise me.");remember();picked=-1;
  st.beat=[[1,0,0,0,1,0,0,0].map(function(v,i){return v||Math.random()<.2?1:0}),[0,0,1,0,0,0,1,0].map(function(v){return v&&Math.random()<.8?1:0}),[0,0,0,0,0,0,0,0].map(function(){return Math.random()<.45?1:0})];
  st.bells=blank().bells;for(var i=0;i<STEPS;i++)if(Math.random()<.7)st.bells[Math.floor(Math.random()*5)][i]=1;paint();save();if(!playing)start()};
-$("clr").onclick=function(){remember();st=blank();picked=-1;paint();save()};
+$("clr").onclick=function(){keepBefore("Kept before Clean up.");remember();st=blank();picked=-1;paint();save()};
 $("undo").onclick=function(){if(!undoState)return;var o=JSON.parse(undoState);st={beat:o.beat,bells:o.bells};picked=o.p;undoState=null;$("undo").disabled=true;paint();save()};
 d.querySelector(".speed").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;bpm=+b.getAttribute("data-bpm");paint();save()};
 
@@ -307,7 +343,150 @@ $("gCheck").onclick=function(){if(game.busy){say("Wait until the music stops, th
  if(game.lvl<LEVELS.length-1){game.lvl++;say("Level won! Two right in a row. Next level is ready, tap Show me.");try{window.__mbConfetti&&__mbConfetti.burst({size:"big",label:"Level won"})}catch(e){}}else{say("You won every level! You are a beat master.");try{window.__mbConfetti&&__mbConfetti.burst({size:"huge",label:"Beat master"})}catch(e){}}
  game.mine=[0,0,0,0,0,0,0,0];game.heard=false;gShow.querySelectorAll(".pad").forEach(function(p){p.setAttribute("aria-pressed","false")});gPaint()};
 
-paint();
+
+/* ---------- My beats: save slots (added Dec 13, 2026, same idea as My beats in the studio) ----------
+   Save a beat with a name, then Open, Rename or Delete it later. Before a loop, Surprise me, Clean up
+   or another saved beat replaces the boxes, the beat a child made is kept as an auto-save (newest 6).
+   File downloads a small beat file to keep in Drive or move to another device; Open a beat file adds one back.
+   Saves on this device and browser only (localStorage, every call wrapped in try/catch). No outside services. */
+var BK="mbkidsbeats1",BKMAXAUTO=6,BKMAXFILE=262144,
+ STICK=["🎵","🚀","🦄","🐙","🌈","⭐","🦖","🎸","🐢","🍕","🐱","🌮","🐝","🎈"];
+function lsSet(k,v){try{w.localStorage.setItem(k,v);return true}catch(e){return false}}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function okGrid(a,rows){if(!Array.isArray(a)||a.length!==rows)return false;for(var r=0;r<rows;r++){if(!Array.isArray(a[r])||a[r].length!==STEPS)return false}return true}
+function okBeat(b){return!!(b&&okGrid(b.beat,3)&&okGrid(b.bells,5))}
+function bits(a){return a.map(function(r){var o=[];for(var i=0;i<STEPS;i++)o.push(r[i]?1:0);return o})}
+function cleanBeat(b){return{beat:bits(b.beat),bells:bits(b.bells),bpm:[80,100,126].indexOf(b.bpm)>=0?b.bpm:100}}
+function okSlot(x){return x&&typeof x==="object"&&typeof x.name==="string"&&okBeat(x.d)}
+var bkMem=null,bkStoreOK=true;
+function slots(){var j=null;try{j=w.localStorage.getItem(BK)}catch(e){}
+ if(j===null)return bkMem||[];
+ try{var o=JSON.parse(j);if(o&&Array.isArray(o.list))return o.list.filter(okSlot)}catch(e){}return bkMem||[]}
+function writeSlots(list){bkMem=list;bkStoreOK=lsSet(BK,JSON.stringify({v:1,list:list}));return bkStoreOK}
+/* if the device is full, drop the oldest auto-saves and try again */
+function commit(list){if(writeSlots(list))return true;
+ var a=list.filter(function(x){return x.auto}).sort(function(p,q){return p.t-q.t});
+ while(a.length){var old=a.shift();list=list.filter(function(x){return x!==old});if(writeSlots(list))return true}
+ return false}
+function nowBeat(){return cleanBeat({beat:st.beat,bells:st.bells,bpm:bpm})}
+function keyOf(b){return JSON.stringify([b.beat,b.bells,b.bpm])}
+function dupOf(b,list){var k=keyOf(b);for(var i=0;i<list.length;i++)if(keyOf(list[i].d)===k)return list[i];return null}
+function boxesOn(b){var n=0;b.beat.concat(b.bells).forEach(function(r){r.forEach(function(v){n+=v?1:0})});return n}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function when(t){try{var x=new Date(t);return x.toLocaleDateString(undefined,{month:"short",day:"numeric"})+", "+x.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}catch(e){return""}}
+function uniqueName(n,list,skip){n=String(n||"").replace(/\s+/g," ").trim().slice(0,40);
+ if(!n){var c=1;list.forEach(function(x){if(!x.auto)c++});n="My beat "+c}
+ var taken={};list.forEach(function(x){if(x!==skip)taken[x.name.toLowerCase()]=1});
+ if(!taken[n.toLowerCase()])return n;
+ for(var k=2;k<999;k++){var m=n+" ("+k+")";if(!taken[m.toLowerCase()])return m}return n}
+function sticker(list){var used={};list.forEach(function(x){used[x.e]=1});
+ var free=STICK.filter(function(e){return!used[e]});var pool=free.length?free:STICK;return pool[Math.floor(Math.random()*pool.length)]}
+function trimAuto(list){var a=list.filter(function(x){return x.auto});if(a.length<=BKMAXAUTO)return list;
+ a.sort(function(p,q){return p.t-q.t});var drop=a.slice(0,a.length-BKMAXAUTO);return list.filter(function(x){return drop.indexOf(x)<0})}
+function findSlot(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}
+
+var bkT=0;
+function bsay(t,warn){var m=$("bkMsg");if(!m)return;m.textContent=t;m.className="bkMsg"+(warn?" warn":"");clearTimeout(bkT);if(!warn)bkT=setTimeout(function(){m.textContent=""},9000)}
+function bfull(){bsay("This device is out of room. Press File on the beats you want to keep, then delete a few.",true)}
+
+function saveBeat(name){var b=nowBeat();
+ if(!boxesOn(b)){bsay("Light up some boxes first, then save.");return null}
+ var list=slots(),hit=dupOf(b,list);
+ if(hit&&!hit.auto){bsay("You already saved this beat as “"+hit.name+"”.");bkPaint(hit.id);return hit}
+ if(hit&&hit.auto){hit.auto=false;hit.name=uniqueName(name,list,hit);hit.t=Date.now();hit.why="";
+  if(!commit(list)){bfull();return null}bsay("Saved “"+hit.name+"”!");bkPaint(hit.id);cheerSave();return hit}
+ var x={id:uid(),name:uniqueName(name,list),e:sticker(list),t:Date.now(),auto:false,d:b};list.unshift(x);
+ if(!commit(list)){bfull();return null}
+ bsay("Saved “"+x.name+"”!");bkPaint(x.id);cheerSave();return x}
+function cheerSave(){try{w.__mbConfetti&&__mbConfetti.burst({size:"small",label:"Beat saved"})}catch(e){}}
+
+/* keep the beat a child made before something new replaces the boxes */
+function keepBefore(why){var b=nowBeat();
+ if(picked>=0||boxesOn(b)<1)return null; /* a starter loop nobody changed, or empty boxes: nothing to keep */
+ var list=slots(),hit=dupOf(b,list);if(hit)return hit;
+ var x={id:uid(),name:uniqueName("Auto-save, "+when(Date.now()),list),e:"🛟",t:Date.now(),auto:true,why:why||"Kept before something new loaded.",d:b};
+ list.unshift(x);list=trimAuto(list);
+ if(!commit(list)){bfull();return null}
+ bkPaint();bsay("Your last beat was kept in My beats.");return x}
+
+function openSlot(id){var list=slots(),x=findSlot(list,id);if(!x)return;
+ keepBefore("Kept before another saved beat opened.");
+ remember();var b=cleanBeat(x.d);st={beat:b.beat,bells:b.bells};bpm=b.bpm;picked=-1;
+ paint();save();bsay("Opened “"+x.name+"”. Listen!");bkPaint(id);
+ if(!playing)start()}
+function renameSlot(id,name){var list=slots(),x=findSlot(list,id);if(!x)return;
+ x.name=uniqueName(name,list,x);if(x.auto){x.auto=false;x.why="";x.e=sticker(list)}
+ if(!commit(list)){bfull();return}bsay("Now it's called “"+x.name+"”.");bkPaint(id)}
+function deleteSlot(id){var list=slots(),x=findSlot(list,id);if(!x)return;
+ list=list.filter(function(y){return y!==x});if(!writeSlots(list)){bfull();return}bsay("Deleted “"+x.name+"”.");bkPaint()}
+
+/* beat files */
+function fileName(n){return(String(n).replace(/[\\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()||"My beat")+" - Math Beats Kids.json"}
+function fileOf(x){return new Blob([JSON.stringify({app:"Math Beats Studio",kind:"math-beat-kids",v:1,name:x.name,sticker:x.e||"",saved:new Date(x.t).toISOString(),beat:x.d.beat,bells:x.d.bells,bpm:x.d.bpm},null,1)],{type:"application/json"})}
+function downloadSlot(id){var x=findSlot(slots(),id);if(!x)return;var url=URL.createObjectURL(fileOf(x)),n=fileName(x.name);
+ try{var a=d.createElement("a");a.href=url;a.download=n;d.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(url)},4000)}catch(e){}
+ bsay("The file “"+n+"” went to Downloads (the Files app on an iPhone). Grown-ups can put it in Drive to keep it safe.")}
+function openFile(f){if(!f)return;if(f.size>BKMAXFILE){bsay("That file is too big to be a beat file.");return}
+ var r=new FileReader();
+ r.onload=function(){var o=null;try{o=JSON.parse(String(r.result))}catch(e){}
+  if(o&&o.kind==="math-beat"){bsay("That's a studio beat. Open it in My beats on the studio page.");return}
+  if(!o||o.kind!=="math-beat-kids"||!okBeat(o)){bsay("That isn't a Math Beats Kids file. Nothing was added.");return}
+  var b=cleanBeat(o),list=slots(),hit=dupOf(b,list);
+  if(hit){bsay("You already have this beat: “"+hit.name+"”.");bkPaint(hit.id);return}
+  var nm=typeof o.name==="string"?o.name:f.name.replace(/\.json$/i,"").replace(/ - Math Beats Kids$/i,"");
+  var e=typeof o.sticker==="string"&&STICK.indexOf(o.sticker)>=0?o.sticker:sticker(list);
+  var x={id:uid(),name:uniqueName(nm,list),e:e,t:Date.now(),auto:false,d:b};list.unshift(x);
+  if(!commit(list)){bfull();return}bsay("Added “"+x.name+"”. Press Open to hear it.");bkPaint(x.id)};
+ r.onerror=function(){bsay("That file couldn't be read.")};
+ r.readAsText(f)}
+
+/* first open: a beat already on this device that a child made becomes a saved beat */
+(function migrate(){var had=null;try{had=w.localStorage.getItem(BK)}catch(e){}
+ if(had!==null)return;var list=[],b=nowBeat();
+ if(store("mbkids1")&&picked<0&&boxesOn(b)>0)list.push({id:uid(),name:"My beat from before",e:"🎵",t:Date.now(),auto:false,why:"Found on this device when My beats was added.",d:b});
+ writeSlots(list)})();
+
+/* the list */
+function mini(b){var h="";for(var i=0;i<STEPS;i++){var c="";for(var r=0;r<3;r++)if(b.beat[r][i]){c=BEAT[r].c;break}h+='<i'+(c?' style="background:'+c+';border-color:'+c+'"':'')+'></i>'}
+ for(i=0;i<STEPS;i++){c="";for(r=4;r>=0;r--)if(b.bells[r][i]){c=NOTES[r].c;break}h+='<i'+(c?' style="background:'+c+';border-color:'+c+'"':'')+'></i>'}
+ return'<div class="bkMini" aria-hidden="true">'+h+'</div>'}
+var bkSure={},bkRen=null;
+function bkPaint(hi){var list=slots(),ul=$("bkList");if(!ul)return;
+ if(!list.length){ul.innerHTML='<li class="bkEmpty">No saved beats yet. Make a beat, give it a name, and press Save my beat.</li>';return}
+ ul.innerHTML=list.map(function(x){
+  var meta=x.auto?(x.why||"Kept for you"):when(x.t);
+  var main=bkRen===x.id?
+   '<div class="bkRen"><input type="text" maxlength="40" value="'+esc(x.name)+'" data-ren="'+esc(x.id)+'" aria-label="New name for this beat"><button class="btn go" data-a="renok" type="button">Save name</button><button class="btn" data-a="rencancel" type="button">Cancel</button></div>':
+   '<span class="bkSt" aria-hidden="true">'+esc(x.e||"🎵")+'</span><div class="bkTx"><b>'+esc(x.name)+(x.auto?'<span class="bkTag">auto</span>':'')+'</b><span>'+esc(meta)+'</span></div>'+mini(x.d);
+  return'<li class="bkRow'+(hi===x.id?" hi":"")+'" data-id="'+esc(x.id)+'">'+main+
+   '<div class="bkBtns"><button class="btn go" data-a="open" type="button" aria-label="Open '+esc(x.name)+'">&#9654; Open</button>'+
+   '<button class="btn" data-a="ren" type="button">'+(x.auto?"&#11088; Keep it":"&#9999;&#65039; Rename")+'</button>'+
+   '<button class="btn" data-a="dl" type="button" aria-label="Download a file of '+esc(x.name)+'">&#11015;&#65039; File</button>'+
+   '<button class="btn'+(bkSure[x.id]?" sure":"")+'" data-a="del" type="button">'+(bkSure[x.id]?"Tap again to delete":"&#128465;&#65039; Delete")+'</button></div></li>'}).join("");
+ if(bkRen){var inp=ul.querySelector("input[data-ren]");if(inp){try{inp.focus();inp.select()}catch(e){}}}}
+
+function saveFromBox(){var n=$("bkName").value;var x=saveBeat(n);if(x)$("bkName").value=""}
+$("bkSave").onclick=saveFromBox;
+$("bkName").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();saveFromBox()}});
+$("bkQuick").onclick=function(){var btn=this,x=saveBeat($("bkName").value);if(!x)return;$("bkName").value="";
+ btn.innerHTML="&#9989; Saved!";setTimeout(function(){btn.innerHTML="&#128190; Save"},2000)};
+$("bkOpen").onclick=function(){$("bkFile").click()};
+$("bkFile").addEventListener("change",function(){var f=this.files&&this.files[0];openFile(f);this.value=""});
+$("bkList").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b)return;
+ var row=b.closest(".bkRow");if(!row)return;var id=row.getAttribute("data-id"),a=b.getAttribute("data-a");
+ if(a!=="del"&&bkSure[id])delete bkSure[id];
+ if(a==="open")openSlot(id);
+ else if(a==="ren"){bkRen=id;bkPaint(id)}
+ else if(a==="renok"){var v=row.querySelector("input[data-ren]");bkRen=null;renameSlot(id,v?v.value:"")}
+ else if(a==="rencancel"){bkRen=null;bkPaint()}
+ else if(a==="dl")downloadSlot(id);
+ else if(a==="del"){if(bkSure[id]){delete bkSure[id];deleteSlot(id)}else{bkSure={};bkSure[id]=1;bkPaint(id);setTimeout(function(){if(bkSure[id]){delete bkSure[id];bkPaint()}},6000)}}});
+$("bkList").addEventListener("keydown",function(e){
+ if(e.key==="Escape"&&bkRen){bkRen=null;bkPaint();return}
+ if(e.key==="Enter"&&e.target.hasAttribute&&e.target.hasAttribute("data-ren")){e.preventDefault();var id=e.target.getAttribute("data-ren");bkRen=null;renameSlot(id,e.target.value)}});
+if(!bkStoreOK)bsay("This browser won't keep saved beats here (a private tab can do that). Press File to keep a beat.",true);
+
+paint();bkPaint();
 })();
 </script>
 <script src="confetti.js"></script><script src="art.js"></script><script src="page-look.js" data-page="kids"></script>

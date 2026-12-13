@@ -30,6 +30,7 @@ var CFG={
  kids:{after:null,tiles:false,sec:[
   ["#hLoops","hLoops","make","play"],
   ["#hBeat","hBeat","stage","scenes"],
+  ["#hSaves","hSaves","desk","save"],
   ["#hMath","hMath","learn","learn"],
   ["#hGame","hGame","tracks","more"]]},
  words:{auto:true,banner:".top",sec:[]}
