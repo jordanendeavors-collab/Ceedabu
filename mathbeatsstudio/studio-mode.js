@@ -179,7 +179,7 @@ function setupFor(k){
 
 /* ---------- arrangement state ---------- */
 var SM={on:false,view:"join",genre:"house",secs:null,names:SCN.slice(),sel:[],multi:false};
-(function(){var j=lsGet(KEY);if(!j)return;try{var o=JSON.parse(j);if(o&&typeof o==="object"){SM.on=!!o.on;if(o.view)SM.view=o.view;if(G[o.genre])SM.genre=o.genre;if(Array.isArray(o.secs))SM.secs=o.secs;if(Array.isArray(o.names)&&o.names.length===4)SM.names=o.names}}catch(e){}})();
+(function(){var j=lsGet(KEY);if(!j)return;try{var o=JSON.parse(j);if(o&&typeof o==="object"){SM.on=!!o.on;if(o.view)SM.view=o.view;if(G[o.genre])SM.genre=o.genre;else if(typeof o.genre==="string")SM.laterGenre=o.genre;if(Array.isArray(o.secs))SM.secs=o.secs;if(Array.isArray(o.names)&&o.names.length===4)SM.names=o.names}}catch(e){}})();
 function persist(){lsSet(KEY,JSON.stringify({on:SM.on,view:SM.view,genre:SM.genre,secs:SM.secs,names:SM.names}))}
 function fromSong(){var old=SM.secs||[],out=[];S.song.forEach(function(e){if(e.sc>=0){var o=old[out.length];out.push({n:(o&&o.sc===e.sc&&o.n)?o.n:SM.names[e.sc]||("Scene "+(e.sc+1)),sc:e.sc,len:e.len})}});
  if(!out.length)out=[{n:SM.names[0],sc:0,len:8}];SM.secs=out}
@@ -327,5 +327,5 @@ function loop(){
  requestAnimationFrame(loop)}
 
 build();setOn(SM.on||/[?&#]studio\b|#studio-mode/.test(location.search+location.hash));info();loop();
-window.__mbStudio={genres:G,setupFor:setupFor,state:SM,act:act,paint:paint};
+window.__mbStudio={genres:G,setupFor:setupFor,state:SM,act:act,paint:paint,commit:commit,persist:persist,total:total,say:say,info:info};
 })();

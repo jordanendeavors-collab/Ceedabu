@@ -135,7 +135,7 @@ window.__mbSong=function(step,t,scene,gbar,s16){
  return out};
 
 /* ---------- build a setup: the genre's drums + piano tune + sub bass + piano chords ---------- */
-var DRUM={kick:1,clap:1,hat:1,perc:1,sticks:1,bell:1,brk:1};
+var DRUM={kick:1,clap:1,hat:1,perc:1,sticks:1,bell:1,brk:1,jazzkit:1,traphat:1,hkick:1};
 function autoK(sg,drumBpm){var best=1,bd=1e9;[.5,1,2].forEach(function(k){var d=Math.abs(Math.log(drumBpm/k/sg.bpm));if(d<bd-1e-9){bd=d;best=k}});return best}
 function buildSetup(songId,genre,speed,lead){
  lead=lead==="mix"||K[lead]?lead:"mix";var tv=lead==="mix"?"piano":lead;
