@@ -967,9 +967,9 @@ function toggleRec(){
  mr.onstop=function(){
   recording=false;clearTimeout(recTimer);
   var type=(mr.mimeType||mime||"video/webm").split(";")[0],ext=type.indexOf("mp4")>=0?"mp4":"webm";
-  var b=new Blob(chunks,{type:type}),url=URL.createObjectURL(b),name="Math Beats Studio loop."+ext;
+  var b=new Blob(chunks,{type:type}),url=URL.createObjectURL(b),name="Math Beats Studio loop "+fileStamp()+"."+ext;
   var box=$("#recbox");box.style.display="block";
-  box.innerHTML='<b>Last recording</b> ('+(b.size/1048576).toFixed(1)+' MB, '+ext+')<br><video controls playsinline src="'+url+'"></video><br><a href="'+url+'" download="'+name+'"><button class="pri">Save '+name+'</button></a> <span class="msg">If a download is blocked here, open this page from your site or the saved file and record again. On a phone, press and hold the video to save.</span>';
+  box.innerHTML='<b>Last recording</b> ('+(b.size/1048576).toFixed(1)+' MB, '+ext+')<br><video controls playsinline src="'+url+'"></video><br>Saved as <b>'+name+'</b> in your Downloads. <a href="'+url+'" download="'+name+'"><button type="button">Download it again</button></a> <span class="msg">Only tap that if nothing downloaded. If a download is blocked here, open this page from your site or the saved file and record again. On a phone, press and hold the video to save.</span>';
   try{var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}catch(e){}
   $("#rec").classList.remove("live");$("#rec").textContent="● Record video";msg("Recording saved to the box below.");try{window.__mbConfetti&&__mbConfetti.burst({size:"big",label:"Video saved"})}catch(e){}};
  mr.start(500);recording=true;$("#rec").classList.add("live");$("#rec").textContent="■ Stop and save";
@@ -983,6 +983,8 @@ function feelSkip(step){return(S.feel==="tri"||S.feel==="three")&&step%16>=12}
 function songBars(){if(!S.songOn)return 8;var tot=0;S.song.forEach(function(e){if(e.sc>=0)tot+=e.len});return tot>0?tot:8}
 function barsToSec(bars){var t=0;for(var st=0;st<bars*16;st++){if(feelSkip(st))continue;t+=stepDur(st)}return t}
 function xpSeconds(v){return v==="song"?barsToSec(songBars()):Math.max(5,Math.min(600,+v||180))}
+/* every save gets its own name (date and time), so a phone never asks whether to download the same file again */
+function fileStamp(){var d=new Date(),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],h=d.getHours(),ap=h<12?"am":"pm";h=h%12||12;var s=M[d.getMonth()]+" "+d.getDate()+" "+h+"-"+("0"+d.getMinutes()).slice(-2)+ap;if(s===fileStamp.last){fileStamp.n=(fileStamp.n||1)+1;return s+" ("+fileStamp.n+")"}fileStamp.last=s;fileStamp.n=1;return s}
 function xpName(){var n=String(($("#xpName")&&$("#xpName").value)||"").replace(/[\\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim();return n||"Math Beats Studio track"}
 function renderAudio(sec,opt){
  opt=opt||{};
@@ -1052,10 +1054,10 @@ function mp3Blob(a,prog){
 function fmtLen(s){var m=Math.floor(s/60),x=Math.round(s%60);if(x===60){m++;x=0}return m+":"+(x<10?"0":"")+x}
 function saveBlob(b,name,label){
  var url=URL.createObjectURL(b),box=$("#recbox");box.style.display="block";
- box.innerHTML='<b>'+label+'</b> ('+(b.size/1048576).toFixed(1)+' MB)<br><audio controls src="'+url+'" style="width:100%;max-width:520px"></audio><br><a href="'+url+'" download="'+name.replace(/"/g,"")+'"><button class="pri">Save '+name.replace(/[<>&"]/g,"")+'</button></a> <span class="msg">On a phone, if nothing downloads, tap Save again or press and hold the player.</span>';
+ box.innerHTML='<b>'+label+'</b> ('+(b.size/1048576).toFixed(1)+' MB)<br><audio controls src="'+url+'" style="width:100%;max-width:520px"></audio><br>Saved as <b>'+name.replace(/[<>&"]/g,"")+'</b> in your Downloads (the Files app on an iPhone). <a href="'+url+'" download="'+name.replace(/"/g,"")+'"><button type="button">Download it again</button></a> <span class="msg">Only tap that if nothing downloaded. Each save has its own name with the date and time, so nothing gets written over.</span>';
  try{var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}catch(e){}}
 function exportAudio(kind){
- if(XP.busy)return;var v=$("#xpLen").value,sec=xpSeconds(v),name=xpName(),bw=$("#xpWav"),bm=$("#xpMp3");
+ if(XP.busy)return;var v=$("#xpLen").value,sec=xpSeconds(v),name=xpName()+" "+fileStamp(),bw=$("#xpWav"),bm=$("#xpMp3");
  if(v==="song"&&!S.songOn)msg("Song mode is off, so this saves 8 bars of the scene you picked.");
  XP.busy=true;bw.disabled=bm.disabled=true;var t0=Date.now();
  msg("Building "+fmtLen(sec)+" of audio...");
@@ -2160,6 +2162,7 @@ MBTour({key:"mbtour-studio",btn:"#tourBtn",auto:true,delay:900,steps:[
 <script src="seek.js"></script>
 <script src="confetti.js"></script>
 <script src="my-beats.js"></script>
+<script src="studio-now.js"></script>
 <script src="art.js"></script>
 <script src="look.js"></script>
 <script src="release-kit.js"></script>

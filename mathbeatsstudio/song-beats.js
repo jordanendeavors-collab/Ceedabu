@@ -170,7 +170,7 @@ function load(songId,genre,speed,noPlay,lead){
  SB.song=songId;SB.genre=genre;SB.speed=speed;SB.idx=b.ix;SB.k=b.k;SB.form=b.form;SB.rhythm=b.rhythm;SB.on=true;cache.key="";
  MB._sbLoading=true;try{rawApply(b.o)}finally{MB._sbLoading=false}
  try{var SM=ST.state;SM.genre=genre;SM.secs=b.secs.map(function(q){return{n:q[0],sc:q[1],len:q[2]}});SM.sel=[0];ST.paint()}catch(e){}
- persist();paintInfo();
+ persist();paintInfo();try{if(window.__mbNow)window.__mbNow.mark({src:"song"})}catch(e){}
  if(!noPlay)try{MB.start()}catch(e){}
  return b}
 

@@ -12,7 +12,7 @@ if(document.body.classList.contains("lkDone"))return;document.body.classList.add
 
 /* section bands, in page order */
 var SEC=[
- {id:"beats",at:"#sbCard",icon:"make",c:"--lkMake",n:"Make a song beat",p:"Pick a song and a style, then load it.",j:"Make"},
+ {id:"beats",at:"#nowCard",alt:"#sbCard",icon:"make",c:"--lkMake",n:"Make a beat",p:"Start from one thing, add on top, then save.",j:"Make"},
  {id:"mine",at:"#mbCard",icon:"save",c:"--lkDesk",n:"My beats",p:"Save, name and reopen the beats you make.",j:"My beats"},
  {id:"music",at:"#mmCard",icon:"listen",c:"--lkListen",n:"Listen",p:"Songs made in this studio. Tap a cover to play.",j:"Listen"},
  {id:"learn",at:"#demoCard",icon:"learn",c:"--lkLearn",n:"Watch and learn",p:"A short demo, a finished song, and Christmas songs in the stars.",j:"Learn"},
@@ -24,7 +24,7 @@ var SEC=[
 var jump=el("nav","lkJump");jump.setAttribute("aria-label","Jump to a part of the studio");
 var first=true;
 SEC.forEach(function(s){
- var t=$(s.at);if(!t)return;if(s.bar)t=t.closest(".bar")||t;
+ var t=$(s.at)||(s.alt&&$(s.alt));if(!t)return;if(s.bar)t=t.closest(".bar")||t;
  var b=el("section","lkSec"+(first?" first":""),'<span class="lkChip">'+A.icon(s.icon)+'</span><span class="lkTx"><h2>'+esc(s.n)+"</h2><p>"+esc(s.p)+"</p></span>");
  first=false;b.id=s.id;b.style.setProperty("--c","var("+s.c+")");
  t.parentNode.insertBefore(b,t);
