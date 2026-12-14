@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Math Beats Studio | Video Mixer</title>
+<meta name="description" content="Join and shrink videos right in your browser. Nothing gets uploaded.">
+<meta name="theme-color" content="#f4f6fa">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#14233f;--mute:#5d6a86;--line:#d6dce8;--gold:#9a6c08;--red:#c62828;--on:#14305a;--onink:#fff;--cell:#e6ebf4;--ok:#1f7a3a}
+body.dark{--bg:#0a1424;--card:#111e36;--ink:#e8eef9;--mute:#9aa8c4;--line:#25375b;--gold:#e0b04a;--red:#ff7b7b;--on:#e0b04a;--onink:#0a1424;--cell:#1a2a4a;--ok:#5fd38a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:760px;padding:12px 12px calc(28px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:16px/1.45 Calibri,Carlito,Arial,sans-serif}
+a{color:var(--gold)}
+h1{font:700 27px/1.15 Cambria,Caladea,Georgia,serif;color:var(--gold);margin:6px 0 2px}
+h2{font:700 19px/1.2 Cambria,Caladea,Georgia,serif;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+h2 .n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--on);color:var(--onink);align-items:center;justify-content:center;font:700 15px Calibri,Arial,sans-serif;flex:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top a{font-size:14px;text-decoration:none}
+.sub{color:var(--mute);margin:0 0 12px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}
+button,select,input{font:inherit;color:var(--ink)}
+button,select,input[type=number],input[type=text]{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 11px;min-height:44px}
+button{cursor:pointer}
+button.pri{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:700}
+button.big{width:100%;font-size:18px;min-height:54px}
+button:disabled{opacity:.5;cursor:default}
+button.ghost{background:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+label.k{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute);flex:1 1 140px}
+label.k select,label.k input{width:100%}
+label.chk{display:flex;gap:8px;align-items:flex-start;font-size:15px;margin:8px 0 0}
+label.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+#pick{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--mute);margin-top:8px}
+.drop.over{border-color:var(--gold);color:var(--ink)}
+ol.clips{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.clip{display:grid;grid-template-columns:30px 76px 1fr;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}
+.clip .no{font:700 18px Cambria,Georgia,serif;color:var(--gold);text-align:center}
+.clip .th{width:76px;height:44px;border-radius:7px;background:#02050e center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#8d9cbb;font-size:20px}
+.clip .nm{font-weight:700;word-break:break-word;line-height:1.25}
+.clip .meta{font-size:13px;color:var(--mute)}
+.clip .ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.clip .ctl button{min-height:40px;padding:4px 12px}
+.clip .ctl .sp{flex:1}
+.clip .trim{grid-column:1/-1;display:none;gap:8px}
+.clip.open .trim{display:flex}
+.clip .trim label{flex:1}
+.clip .trim input{width:100%}
+.sum{margin-top:10px;font-size:15px}
+.sum b{color:var(--gold)}
+.prog{height:12px;background:var(--cell);border-radius:7px;overflow:hidden;margin:10px 0 6px}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+#stepTx{font-weight:700}
+#detailTx{font-size:14px;color:var(--mute)}
+.warn{border-left:5px solid var(--red);padding:8px 10px;background:var(--cell);border-radius:8px;margin:8px 0 0;font-size:15px}
+.good{border-left:5px solid var(--ok)}
+video{width:100%;max-height:60vh;background:#000;border-radius:12px;margin-top:8px}
+.out{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
+.out .row button,.out .row a.btn{flex:1 1 150px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card);padding:7px 11px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--mute);font-size:14px}
+pre#log{white-space:pre-wrap;word-break:break-word;font-size:11px;max-height:240px;overflow:auto;background:var(--cell);padding:8px;border-radius:8px}
+.hide{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+footer{font-size:13px;color:var(--mute);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="/">&larr; Math Beats Studio</a>
+  <span><a href="/cds/">CD catalog</a> &nbsp; <button id="th" class="ghost" aria-label="Switch light or dark">Dark</button></span>
+</div>
+<h1>Video Mixer</h1>
+<p class="sub">Join clips with crossfades, or shrink big videos, right here on your phone. Nothing gets uploaded.</p>
+
+<section class="card">
+  <h2><span class="n">1</span>Add your videos</h2>
+  <input type="file" id="pick" accept="video/*,.mp4,.mov,.m4v,.webm" multiple>
+  <button id="addBtn" class="pri big">+ Add videos</button>
+  <div class="drop" id="drop">On a computer you can also drop videos here.</div>
+  <ol class="clips" id="clips"></ol>
+  <div class="row" id="listCtl" style="margin-top:8px">
+    <button id="sortBtn">Sort by name</button>
+    <button id="clearBtn">Clear all</button>
+  </div>
+  <div class="sum" id="sum"></div>
+</section>
+
+<section class="card">
+  <h2><span class="n">2</span>Pick the job</h2>
+  <div class="row">
+    <label class="k">Job
+      <select id="job">
+        <option value="fade">Join with crossfades</option>
+        <option value="cut">Join with straight cuts</option>
+        <option value="quick">Quick join (no re-encode, same-kind clips only)</option>
+        <option value="shrink">Shrink each video on its own</option>
+      </select>
+    </label>
+    <label class="k" id="fadeBox">Crossfade length
+      <select id="fade">
+        <option value="0.25">0.25 second</option>
+        <option value="0.5" selected>0.5 second</option>
+        <option value="1">1 second</option>
+        <option value="1.5">1.5 seconds</option>
+        <option value="2">2 seconds</option>
+        <option value="3">3 seconds</option>
+      </select>
+    </label>
+    <label class="k" id="styleBox">Fade style
+      <select id="trans">
+        <option value="fade">Crossfade</option>
+        <option value="fadeblack">Dip to black</option>
+        <option value="dissolve">Dissolve</option>
+        <option value="wipeleft">Wipe left</option>
+        <option value="slideleft">Slide left</option>
+        <option value="circleopen">Circle open</option>
+        <option value="radial">Radial sweep</option>
+      </select>
+    </label>
+  </div>
+  <div class="row" id="encBox" style="margin-top:8px">
+    <label class="k">Picture size
+      <select id="size">
+        <option value="1080">1080p (big)</option>
+        <option value="720">720p</option>
+        <option value="540" selected>540p (your loops)</option>
+        <option value="480">480p</option>
+        <option value="360">360p (tiny)</option>
+      </select>
+    </label>
+    <label class="k">Quality
+      <select id="quality">
+        <option value="small">Smaller file</option>
+        <option value="balanced" selected>Balanced</option>
+        <option value="best">Best look</option>
+      </select>
+    </label>
+    <label class="k">Speed
+      <select id="speed">
+        <option value="normal" selected>Normal</option>
+        <option value="fast">Faster, bigger file</option>
+      </select>
+    </label>
+  </div>
+  <div id="encBox2">
+    <label class="chk"><input type="checkbox" id="fit"><span>Fit the finished video under <input type="number" id="fitMB" value="10" min="1" max="2000" step="1" style="width:84px;min-height:36px;padding:3px 8px" aria-label="Size limit in megabytes"> MB</span></label>
+    <label class="chk" id="safeBox"><input type="checkbox" id="safe"><span>Safe mode: shrink each clip first, then join. Slower, but uses far less phone memory. Use it if a big job stops partway.</span></label>
+  </div>
+  <p class="hint" id="jobHint"></p>
+</section>
+
+<section class="card">
+  <h2><span class="n">3</span>Make it</h2>
+  <label class="k" style="margin-bottom:8px">File name
+    <input type="text" id="outName" value="Math Beats loops joined">
+  </label>
+  <button id="goBtn" class="pri big" disabled>Make video</button>
+  <div id="run" class="hide">
+    <div class="prog"><i id="bar"></i></div>
+    <div id="stepTx">Starting</div>
+    <div id="detailTx"></div>
+    <div class="row" style="margin-top:8px"><button id="stopBtn">Stop</button></div>
+    <p class="hint">Keep this page open with the screen on until it finishes. Your phone does all the work.</p>
+  </div>
+  <div id="msg"></div>
+  <div id="outs"></div>
+  <details><summary>Show the mixer's notes (for fixing problems)</summary><pre id="log"></pre></details>
+</section>
+
+<footer>
+  The mixer uses ffmpeg.wasm (FFmpeg running inside the browser). The first job downloads about 31 MB of mixer engine once; after that the page works offline.
+  <span id="swTx"></span>
+</footer>
+
+<script type="module" src="mixer.js"></script>
+</body>
+</html>

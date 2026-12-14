@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Math Beats Studio | CD Catalog</title>
+<meta name="description" content="Keep a list of your CDs as you pack them up and rip them.">
+<meta name="theme-color" content="#f4f6fa">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#14233f;--mute:#5d6a86;--line:#d6dce8;--gold:#9a6c08;--red:#c62828;--on:#14305a;--onink:#fff;--cell:#e6ebf4;--ok:#1f7a3a}
+body.dark{--bg:#0a1424;--card:#111e36;--ink:#e8eef9;--mute:#9aa8c4;--line:#25375b;--gold:#e0b04a;--red:#ff7b7b;--on:#e0b04a;--onink:#0a1424;--cell:#1a2a4a;--ok:#5fd38a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:860px;padding:12px 12px calc(28px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:16px/1.45 Calibri,Carlito,Arial,sans-serif}
+a{color:var(--gold)}
+h1{font:700 27px/1.15 Cambria,Caladea,Georgia,serif;color:var(--gold);margin:6px 0 2px}
+h2{font:700 19px/1.2 Cambria,Caladea,Georgia,serif;margin:0 0 8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top a{font-size:14px;text-decoration:none}
+.sub{color:var(--mute);margin:0 0 12px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button,select,input[type=number],input[type=text],input[type=search],textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 11px;min-height:44px}
+button{cursor:pointer}
+button.pri{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:700}
+button.ghost{background:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+label.k{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+label.k input,label.k select,label.k textarea{width:100%}
+label.chk{display:flex;gap:8px;align-items:center;font-size:15px}
+label.chk input{width:22px;height:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--cell);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font:700 24px/1.1 Cambria,Georgia,serif;color:var(--gold)}
+.stat span{font-size:12px;color:var(--mute)}
+@media (max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}}
+.bar{height:10px;background:var(--cell);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ok);width:0}
+ul.discs{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.disc{display:grid;grid-template-columns:1fr auto;gap:4px 10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}
+.disc .t{font-weight:700;line-height:1.25;word-break:break-word}
+.disc .m{font-size:13px;color:var(--mute)}
+.disc .tags{display:flex;gap:6px;align-items:center;grid-row:span 2}
+.tag{min-height:40px;min-width:62px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700;padding:4px 10px;color:var(--mute)}
+.tag.on{background:var(--ok);border-color:var(--ok);color:#fff}
+body.dark .tag.on{color:#0a1424}
+.disc .acts{grid-column:1/-1;display:none;gap:6px;flex-wrap:wrap}
+.disc.open .acts{display:flex}
+.disc .acts button{min-height:40px;padding:4px 12px}
+.disc .note{grid-column:1/-1;font-size:13px;color:var(--mute);font-style:italic}
+.empty{color:var(--mute);text-align:center;padding:16px}
+.warn{border-left:5px solid var(--red);padding:8px 10px;background:var(--cell);border-radius:8px;margin:8px 0;font-size:15px}
+.good{border-left-color:var(--ok)}
+details summary{cursor:pointer;font-weight:700}
+details ol{padding-left:20px;margin:8px 0}
+details li{margin:4px 0}
+code{background:var(--cell);padding:1px 5px;border-radius:5px;font-size:14px}
+.hide{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+footer{font-size:13px;color:var(--mute);margin-top:18px}
+#fileIn{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="/">&larr; Math Beats Studio</a>
+  <span><a href="/mixer/">Video mixer</a> &nbsp; <button id="th" class="ghost" aria-label="Switch light or dark">Dark</button></span>
+</div>
+<h1>CD Catalog</h1>
+<p class="sub">One row per disc. Tap FLAC or MP3 when that rip is done. Your list stays on this phone; use Save a copy to keep it in Drive.</p>
+<div id="storeWarn"></div>
+
+<section class="card">
+  <div class="stats">
+    <div class="stat"><b id="sAll">0</b><span>discs</span></div>
+    <div class="stat"><b id="sFlac">0</b><span>FLAC done</span></div>
+    <div class="stat"><b id="sMp3">0</b><span>MP3 done</span></div>
+    <div class="stat"><b id="sLeft">0</b><span>still to rip</span></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="pBar"></i></div>
+</section>
+
+<section class="card">
+  <h2 id="formTitle">Add a disc</h2>
+  <form id="form" autocomplete="off">
+    <div class="grid">
+      <label class="k">Artist<input type="text" id="fArtist" required list="artists"></label>
+      <label class="k">Album<input type="text" id="fAlbum" required></label>
+      <label class="k">Year<input type="number" id="fYear" min="1900" max="2100" inputmode="numeric"></label>
+      <label class="k">Genre<input type="text" id="fGenre" list="genres"></label>
+      <label class="k">Box<input type="text" id="fBox" list="boxes" placeholder="Box 1"></label>
+      <label class="k">Discs in set<input type="number" id="fDiscs" min="1" max="99" value="1" inputmode="numeric"></label>
+    </div>
+    <label class="k" style="margin-top:8px">Notes<input type="text" id="fNotes" placeholder="Scratched, signed, bonus disc, lent out"></label>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="fFlac"> Ripped to FLAC</label>
+      <label class="chk"><input type="checkbox" id="fMp3"> Ripped to MP3</label>
+    </div>
+    <div class="row">
+      <button type="submit" class="pri" id="saveBtn">Add disc</button>
+      <button type="button" id="cancelBtn" class="hide">Cancel edit</button>
+      <label class="chk" style="margin-left:auto"><input type="checkbox" id="keepBox" checked> Keep artist and box for the next one</label>
+    </div>
+  </form>
+  <datalist id="artists"></datalist><datalist id="genres"></datalist><datalist id="boxes"></datalist>
+</section>
+
+<section class="card">
+  <div class="row" style="margin-top:0">
+    <label class="k" style="flex:2 1 200px">Find<input type="search" id="q" placeholder="Artist, album, box, year"></label>
+    <label class="k" style="flex:1 1 140px">Show
+      <select id="show">
+        <option value="all">All discs</option>
+        <option value="todo">Still to rip</option>
+        <option value="noflac">Needs FLAC</option>
+        <option value="nomp3">Needs MP3</option>
+        <option value="done">Both done</option>
+      </select>
+    </label>
+    <label class="k" style="flex:1 1 140px">Order
+      <select id="sort">
+        <option value="artist">Artist, then year</option>
+        <option value="album">Album</option>
+        <option value="year">Year</option>
+        <option value="box">Box</option>
+        <option value="added">Newest added</option>
+      </select>
+    </label>
+  </div>
+  <p class="sub" id="countTx" style="margin:8px 0 0"></p>
+  <ul class="discs" id="list"></ul>
+</section>
+
+<section class="card">
+  <h2>Keep a copy</h2>
+  <p class="sub" style="margin:0">Your list lives only on this phone and browser. Save a copy to Files or Drive after each packing session.</p>
+  <div class="row">
+    <button id="csvBtn" class="pri">Save a copy (spreadsheet)</button>
+    <button id="jsonBtn">Save a backup file</button>
+    <button id="openBtn">Load a copy</button>
+    <input type="file" id="fileIn" accept=".json,.csv,application/json,text/csv">
+  </div>
+  <p class="sub" id="lastTx" style="margin:8px 0 0"></p>
+  <div id="ioMsg"></div>
+</section>
+
+<section class="card">
+  <details>
+    <summary>How to rip a disc</summary>
+    <p class="sub">A phone or browser can't read a CD. Use a computer with a CD drive (a USB one works on the mini PC).</p>
+    <ol>
+      <li><b>Windows:</b> Exact Audio Copy (EAC). <b>Mac:</b> XLD.</li>
+      <li>Put the disc in and let the program look up the track names.</li>
+      <li>Rip to <b>FLAC</b> first. That copy is your master and keeps the full CD sound.</li>
+      <li>Make <b>MP3</b> copies from the FLAC files (V0 or 320k) for the phone and car.</li>
+      <li>Name folders <code>Artist/Year - Album/01 - Title</code> so every player sorts them the same way.</li>
+      <li>Tap FLAC and MP3 on the disc's row here, then put the disc in its box.</li>
+    </ol>
+  </details>
+</section>
+
+<footer>Nothing on this page is sent anywhere. Clearing this browser's data clears the list, so keep a saved copy.</footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var KEY="mbsCdCatalog.v1",TKEY="mbsCdTheme",XKEY="mbsCdLastSave";
+var store=true;
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){store=false;return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){store=false;return false}}
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+/* theme: light by default */
+function setTheme(d){document.body.classList.toggle("dark",d);$("#th").textContent=d?"Light":"Dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?"#0a1424":"#f4f6fa"}
+setTheme(lsGet(TKEY)==="dark");
+$("#th").onclick=function(){var d=!document.body.classList.contains("dark");setTheme(d);lsSet(TKEY,d?"dark":"light")};
+
+/* data */
+var discs=[];
+try{discs=JSON.parse(lsGet(KEY)||"[]");if(!Array.isArray(discs))discs=[]}catch(e){discs=[]}
+function save(){
+  var ok=lsSet(KEY,JSON.stringify(discs));
+  $("#storeWarn").innerHTML=ok?"":'<div class="warn">This browser won\'t keep the list (private browsing or storage is off). Save a copy before you close the page.</div>';
+}
+try{localStorage.setItem("__mbsT","1");localStorage.removeItem("__mbsT")}catch(e){$("#storeWarn").innerHTML='<div class="warn">This browser won\'t keep the list (private browsing or storage is off). Save a copy before you close the page.</div>'}
+
+var editing=null;
+function norm(t){return String(t||"").trim().replace(/\s+/g," ")}
+function sortKey(t){return norm(t).toLowerCase().replace(/^the\s+/,"")}
+
+function stats(){
+  var all=discs.length,f=0,m=0,left=0;
+  discs.forEach(function(d){if(d.flac)f++;if(d.mp3)m++;if(!d.flac||!d.mp3)left++});
+  $("#sAll").textContent=all;$("#sFlac").textContent=f;$("#sMp3").textContent=m;$("#sLeft").textContent=left;
+  $("#pBar").style.width=all?((all-left)/all*100)+"%":"0";
+  function fill(id,field){var s={};discs.forEach(function(d){if(d[field])s[d[field]]=1});$(id).innerHTML=Object.keys(s).sort().map(function(v){return'<option value="'+esc(v)+'">'}).join("")}
+  fill("#artists","artist");fill("#genres","genre");fill("#boxes","box");
+  var last=lsGet(XKEY);
+  $("#lastTx").textContent=last?("Last copy saved "+new Date(+last).toLocaleString()+"."):(all?"No copy saved yet.":"");
+}
+
+function view(){
+  var q=sortKey($("#q").value),show=$("#show").value,sort=$("#sort").value;
+  var rows=discs.filter(function(d){
+    if(show==="todo"&&d.flac&&d.mp3)return false;
+    if(show==="noflac"&&d.flac)return false;
+    if(show==="nomp3"&&d.mp3)return false;
+    if(show==="done"&&!(d.flac&&d.mp3))return false;
+    if(!q)return true;
+    return [d.artist,d.album,d.year,d.genre,d.box,d.notes].join(" ").toLowerCase().indexOf(q)>=0;
+  });
+  var cmp={
+    artist:function(a,b){return sortKey(a.artist).localeCompare(sortKey(b.artist))||(+a.year||0)-(+b.year||0)||sortKey(a.album).localeCompare(sortKey(b.album))},
+    album:function(a,b){return sortKey(a.album).localeCompare(sortKey(b.album))},
+    year:function(a,b){return (+a.year||9999)-(+b.year||9999)||sortKey(a.artist).localeCompare(sortKey(b.artist))},
+    box:function(a,b){return norm(a.box).localeCompare(norm(b.box),undefined,{numeric:true})||sortKey(a.artist).localeCompare(sortKey(b.artist))},
+    added:function(a,b){return (b.added||0)-(a.added||0)}
+  }[sort];
+  rows.sort(cmp);
+  $("#countTx").textContent=discs.length?("Showing "+rows.length+" of "+discs.length+" discs."):"";
+  $("#list").innerHTML=rows.length?rows.map(function(d){
+    var meta=[d.year,d.genre,d.box,(+d.discs>1?d.discs+" discs":"")].filter(Boolean).map(esc).join(" &middot; ");
+    return '<li class="disc" data-id="'+esc(d.id)+'">'+
+      '<div><div class="t">'+esc(d.artist)+' &ndash; '+esc(d.album)+'</div><div class="m">'+(meta||"&nbsp;")+'</div></div>'+
+      '<div class="tags"><button class="tag'+(d.flac?" on":"")+'" data-a="flac" aria-pressed="'+!!d.flac+'" aria-label="FLAC rip for '+esc(d.album)+'">FLAC</button>'+
+      '<button class="tag'+(d.mp3?" on":"")+'" data-a="mp3" aria-pressed="'+!!d.mp3+'" aria-label="MP3 rip for '+esc(d.album)+'">MP3</button>'+
+      '<button class="tag" data-a="more" aria-label="More for '+esc(d.album)+'">&middot;&middot;&middot;</button></div>'+
+      (d.notes?'<div class="note">'+esc(d.notes)+'</div>':'')+
+      '<div class="acts"><button data-a="edit">Edit</button><button data-a="del">Delete</button></div></li>';
+  }).join(""):'<li class="empty">'+(discs.length?"No discs match.":"No discs yet. Add the first one above.")+'</li>';
+  stats();
+}
+
+$("#list").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;
+  var li=b.closest(".disc"),id=li.getAttribute("data-id"),d=discs.filter(function(x){return x.id===id})[0];if(!d)return;
+  var a=b.getAttribute("data-a");
+  if(a==="flac"||a==="mp3"){d[a]=!d[a];d.changed=Date.now();save();view();return}
+  if(a==="more"){li.classList.toggle("open");return}
+  if(a==="del"){if(confirm("Delete "+d.artist+" - "+d.album+" from the list?")){discs=discs.filter(function(x){return x.id!==id});save();view()}return}
+  if(a==="edit"){
+    editing=id;
+    $("#fArtist").value=d.artist||"";$("#fAlbum").value=d.album||"";$("#fYear").value=d.year||"";$("#fGenre").value=d.genre||"";
+    $("#fBox").value=d.box||"";$("#fDiscs").value=d.discs||1;$("#fNotes").value=d.notes||"";$("#fFlac").checked=!!d.flac;$("#fMp3").checked=!!d.mp3;
+    $("#formTitle").textContent="Edit disc";$("#saveBtn").textContent="Save changes";$("#cancelBtn").classList.remove("hide");
+    $("#form").scrollIntoView({behavior:"smooth",block:"start"});$("#fArtist").focus();
+  }
+});
+
+function resetForm(keep){
+  var artist=$("#fArtist").value,box=$("#fBox").value,genre=$("#fGenre").value;
+  $("#form").reset();$("#fDiscs").value=1;
+  if(keep){$("#fArtist").value=artist;$("#fBox").value=box;$("#fGenre").value=genre}
+  editing=null;$("#formTitle").textContent="Add a disc";$("#saveBtn").textContent="Add disc";$("#cancelBtn").classList.add("hide");
+}
+$("#cancelBtn").onclick=function(){resetForm(false)};
+$("#form").addEventListener("submit",function(e){
+  e.preventDefault();
+  var rec={artist:norm($("#fArtist").value),album:norm($("#fAlbum").value),year:norm($("#fYear").value),genre:norm($("#fGenre").value),
+    box:norm($("#fBox").value),discs:Math.max(1,parseInt($("#fDiscs").value,10)||1),notes:norm($("#fNotes").value),flac:$("#fFlac").checked,mp3:$("#fMp3").checked};
+  if(!rec.artist||!rec.album)return;
+  if(editing){var d=discs.filter(function(x){return x.id===editing})[0];if(d){for(var k in rec)d[k]=rec[k];d.changed=Date.now()}}
+  else{
+    var dup=discs.filter(function(x){return sortKey(x.artist)===sortKey(rec.artist)&&sortKey(x.album)===sortKey(rec.album)})[0];
+    if(dup&&!confirm(rec.artist+" - "+rec.album+" is already on the list. Add it again?"))return;
+    rec.id=uid();rec.added=Date.now();discs.push(rec);
+  }
+  var wasEdit=!!editing;
+  save();resetForm(!wasEdit&&$("#keepBox").checked);view();
+  (wasEdit?$("#q"):$("#fAlbum")).focus();
+});
+["q","show","sort"].forEach(function(id){$("#"+id).addEventListener("input",view);$("#"+id).addEventListener("change",view)});
+
+/* save a copy / load a copy */
+var COLS=["artist","album","year","genre","box","discs","flac","mp3","notes"];
+var HEAD=["Artist","Album","Year","Genre","Box","Discs","FLAC","MP3","Notes"];
+function csvCell(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function toCSV(){return "﻿"+[HEAD.join(",")].concat(discs.map(function(d){return COLS.map(function(c){return csvCell(c==="flac"||c==="mp3"?(d[c]?"Yes":"No"):d[c])}).join(",")})).join("\r\n")+"\r\n"}
+function parseCSV(t){
+  var rows=[],row=[],cell="",q=false,i=0;t=t.replace(/^﻿/,"");
+  for(;i<t.length;i++){var ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+    else if(ch==='"')q=true;else if(ch===","){row.push(cell);cell=""}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;row.push(cell);rows.push(row);row=[];cell=""}
+    else cell+=ch}
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  return rows.filter(function(r){return r.join("").trim()});
+}
+function stamp(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+async function hand(text,name,type){
+  var file=new File([text],name,{type:type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});lsSet(XKEY,String(Date.now()));stats();return}}
+  catch(e){if(e&&e.name==="AbortError")return}
+  var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);lsSet(XKEY,String(Date.now()));stats();
+}
+$("#csvBtn").onclick=function(){if(!discs.length)return msg("Add a disc first.");hand(toCSV(),"CD Catalog "+stamp()+".csv","text/csv")};
+$("#jsonBtn").onclick=function(){if(!discs.length)return msg("Add a disc first.");hand(JSON.stringify({app:"Math Beats Studio CD Catalog",version:1,saved:new Date().toISOString(),discs:discs},null,1),"CD Catalog backup "+stamp()+".json","application/json")};
+$("#openBtn").onclick=function(){$("#fileIn").click()};
+function msg(h,good){$("#ioMsg").innerHTML=h?'<div class="warn'+(good?" good":"")+'">'+h+'</div>':""}
+$("#fileIn").onchange=function(e){
+  var f=e.target.files[0];e.target.value="";if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    var incoming=[];
+    try{
+      var t=String(r.result);
+      if(/^\s*[\[{]/.test(t)){var j=JSON.parse(t);incoming=Array.isArray(j)?j:(j.discs||[])}
+      else{var rows=parseCSV(t),head=rows.shift().map(function(h){return h.trim().toLowerCase()});
+        incoming=rows.map(function(rw){var o={};head.forEach(function(h,i){var c=COLS[HEAD.map(function(x){return x.toLowerCase()}).indexOf(h)];if(c)o[c]=(rw[i]||"").replace(/^'(?=[=+\-@])/,"")});
+          o.flac=/^(yes|y|true|1|x)$/i.test(o.flac||"");o.mp3=/^(yes|y|true|1|x)$/i.test(o.mp3||"");return o})}
+    }catch(err){return msg("That file couldn't be read. Pick a CD Catalog spreadsheet or backup file.")}
+    var added=0,updated=0;
+    incoming.forEach(function(o){
+      o.artist=norm(o.artist);o.album=norm(o.album);if(!o.artist||!o.album)return;
+      var d=discs.filter(function(x){return sortKey(x.artist)===sortKey(o.artist)&&sortKey(x.album)===sortKey(o.album)})[0];
+      var clean={artist:o.artist,album:o.album,year:norm(o.year),genre:norm(o.genre),box:norm(o.box),discs:Math.max(1,parseInt(o.discs,10)||1),notes:norm(o.notes),flac:!!o.flac,mp3:!!o.mp3};
+      if(d){for(var k in clean)if(clean[k]!==""||k==="flac"||k==="mp3")d[k]=(k==="flac"||k==="mp3")?(d[k]||clean[k]):clean[k];updated++}
+      else{clean.id=uid();clean.added=Date.now();discs.push(clean);added++}
+    });
+    save();view();msg("Loaded "+added+" new disc"+(added===1?"":"s")+" and updated "+updated+".",true);
+  };
+  r.readAsText(f);
+};
+
+view();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+Mixer engine files in this folder:
+- index.js, classes.js, const.js, errors.js, types.js, utils.js, worker.js: @ffmpeg/ffmpeg 0.12.15 (MIT license), https://github.com/ffmpegwasm/ffmpeg.wasm
+- ffmpeg-core.js, ffmpeg-core.wasm: @ffmpeg/core 0.12.10 (GPL-2.0-or-later; FFmpeg with libx264), https://github.com/ffmpegwasm/ffmpeg.wasm
+Source code for these builds is published at the links above. Files are unchanged copies from npm.
