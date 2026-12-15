@@ -85,7 +85,7 @@ async function addFiles(list) {
   for (const f of files) {
     const c = { id: nextId++, file: f, name: f.name, size: f.size, duration: 0, width: 0, height: 0, start: 0, end: 0, thumb: "" };
     clips.push(c); render();
-    Object.assign(c, await readMeta(f));
+    Object.assign(c, await readMeta(f), { read: true });
     render();
   }
 }
@@ -97,7 +97,7 @@ function render() {
     <div class="no">${i + 1}</div>
     <div class="th" style="${c.thumb ? `background-image:url(${c.thumb})` : ""}">${c.thumb ? "" : "&#9654;"}</div>
     <div><div class="nm">${esc(c.name)}</div>
-      <div class="meta">${c.duration ? clock(M.usedLength(c)) : "reading"}${c.width ? " &middot; " + c.width + "&times;" + c.height : ""} &middot; ${mb(c.size)}${(+c.start || +c.end) ? " &middot; trimmed" : ""}</div></div>
+      <div class="meta">${c.duration ? clock(M.usedLength(c)) : (c.read ? "no preview on this device, the mixer still reads it" : "reading")}${c.width ? " &middot; " + c.width + "&times;" + c.height : ""} &middot; ${mb(c.size)}${(+c.start || +c.end) ? " &middot; trimmed" : ""}</div></div>
     <div class="ctl">
       <button data-a="up" ${i === 0 ? "disabled" : ""} aria-label="Move ${esc(c.name)} up">&uarr; Up</button>
       <button data-a="down" ${i === clips.length - 1 ? "disabled" : ""} aria-label="Move ${esc(c.name)} down">&darr; Down</button>
@@ -120,6 +120,7 @@ function render() {
     const total = job === "shrink" ? ready.reduce((s, c) => s + M.usedLength(c), 0) : M.totalLength(ready, fade);
     const bytes = clips.reduce((s, c) => s + c.size, 0);
     let t = `<b>${n}</b> video${n > 1 ? "s" : ""}, ${mb(bytes)} in all. Finished length about <b>${clock(total)}</b>.`;
+    if (ready.length < n && clips.every(c => c.read)) t += ` That length leaves out ${n - ready.length === 1 ? "the clip" : "the clips"} with no preview; the finished video still has ${n - ready.length === 1 ? "it" : "them"}.`;
     if (job === "fade" && n > 1 && M.safeFade(ready, fade) < fade - 0.01) t += " The fade is shortened to fit your shortest clip.";
     if (bytes > 250 * 1048576 && !$("#safe").checked && job !== "quick") t += `<div class="warn">That's a big job for a phone. If it stops partway, turn on Safe mode or pick a smaller picture size.</div>`;
     $("#sum").innerHTML = t;
@@ -276,7 +277,7 @@ $("#goBtn").onclick = async () => {
   const safe = $("#safe").checked && job !== "shrink" && job !== "quick";
   const outName = safeName($("#outName").value) + ".mp4";
   busy = true; stopAsked = false; t0 = performance.now();
-  $("#run").classList.remove("hide"); say(""); render();
+  $("#run").classList.remove("hide"); $("#stopBtn").classList.remove("hide"); say(""); render();
   await holdScreen();
   let mounted = false;
   try {
@@ -297,7 +298,9 @@ $("#goBtn").onclick = async () => {
       if (!p.hasVideo) throw new Error(`no-video:${work[i].name}`);
       Object.assign(work[i], { duration: p.duration || work[i].duration, hasAudio: p.hasAudio, vcodec: p.vcodec, acodec: p.acodec, width: p.width || work[i].width, height: p.height || work[i].height });
       if (work[i].end && work[i].end >= work[i].duration) work[i].end = 0;
+      if (!clips[i].duration && work[i].duration) Object.assign(clips[i], { duration: work[i].duration, width: work[i].width, height: work[i].height });
     }
+    render();
 
     if (job === "shrink") {
       const total = work.reduce((s, c) => s + M.usedLength(c), 0);
@@ -371,6 +374,7 @@ $("#goBtn").onclick = async () => {
     if (mounted && ff) { try { await ff.unmount("/in"); } catch (e) { } }
     busy = false; stopAsked = false;
     freeScreen();
+    $("#stopBtn").classList.add("hide");
     if ($("#stepTx").textContent !== "Done") $("#run").classList.add("hide");
     render();
   }

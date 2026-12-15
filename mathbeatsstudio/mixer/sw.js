@@ -2,7 +2,7 @@
    Keeps the mixer page and its engine on the phone so it opens with no signal.
    Page files: network first, phone copy if offline. Engine files: phone copy first (they never change
    within a version; bump CACHE to replace them). */
-const CACHE = "mbs-mixer-v1";
+const CACHE = "mbs-mixer-v2";
 const PAGE = ["./", "./index.html", "./mixer.js", "./mixer-core.js"];
 
 self.addEventListener("install", e => {
