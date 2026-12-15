@@ -424,9 +424,9 @@ function introPaint(){var el=$("#orIntroNow");if(!el)return;var secs=SMs()&&SMs(
 function trLabel(tr,i){return(i+1)+". "+(X.VOICES[tr.voice]||tr.voice)}
 function card(){
  var d=document.createElement("section");d.id="orCard";d.className="orCard";d.setAttribute("aria-label","Orchestra, moving sound and song length");
- d.innerHTML='<div class="orHead"><b class="orBrand">Orchestra and motion</b>'+
+ d.innerHTML='<div class="orHead"><b class="orBrand">Add to this beat: orchestra, intro, motion, length</b>'+
   '<button id="orAdd" class="pri" type="button">+ Add orchestra to this beat</button>'+
-  '<label class="ork">Try a new starter<select id="orStart">'+Object.keys(NG).map(function(k){return'<option value="'+k+'">'+esc(NG[k].n)+' · '+NG[k].bpm+'</option>'}).join("")+'</select></label><button id="orStartGo" type="button">Load starter</button></div>'+
+  '<span class="orDim">Jazz, trap, hardcore, new age, old-school and orchestra starters are in the Genre menu.</span></div>'+
   '<div class="orRow orIntro"><b>Intro</b> <span id="orIntroNow" class="orDim"></span>'+
    '<label class="ork">Start every song with<select id="orIntro">'+IN_KEYS.map(function(k){return'<option value="'+k+'">'+esc(IN_STY[k])+'</option>'}).join("")+'</select></label>'+
    '<label class="ork">Intro length<select id="orIntroLen"><option value="0">As the starter has it</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option><option value="16">16 bars</option></select></label>'+
@@ -444,7 +444,6 @@ function card(){
  var anchor=$("#sbCard")||$("#smTop")||$("#demoCard");if(!anchor)return;
  if(anchor.id==="demoCard")anchor.parentNode.insertBefore(d,anchor);else anchor.parentNode.insertBefore(d,anchor.nextSibling);
  $("#orAdd").onclick=function(){say(addOrchestra());paint()};
- $("#orStartGo").onclick=function(){var k=$("#orStart").value,g=$("#smGenre");if(!g)return;g.value=k;ST.state.genre=k;try{ST.persist();ST.info()}catch(e){}$("#smLoad").click();say(NG[k].n+" loaded. "+NG[k].d)};
  $("#orAuto").onclick=function(){var n=autoMove();say(n+" tracks now move. Pads and strings circle your head, leads sweep, hats and plucks ping-pong. Put on headphones.");paint()};
  $("#orStill").onclick=function(){S.tracks.forEach(function(tr){tr.mo="still";X.apply8d(tr)});try{MB.save()}catch(e){}say("Every track is still again.");paint()};
  $("#orAutoFx").onchange=function(){OR.auto=this.checked;persist();say(OR.auto?"Auto: a riser and a hit going into every drop or chorus, a fall-away after it, a swoosh between other parts.":"Auto effects off. Effects you placed on parts still play.")};

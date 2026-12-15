@@ -106,6 +106,7 @@ function loadSlot(id){
  try{if(MB.playing&&MB.playing())MB.stop()}catch(e){}
  var prev=lsGet("mbstudio2");
  lsSet(GUARD,JSON.stringify({name:x.name,prev:prev}));
+ lsSet("mbnow1",JSON.stringify({src:"slot",name:x.name,t:Date.now()}));
  if(!lsSet("mbstudio2",x.d.studio)){lsDel(GUARD);full();return}
  /* the arrangement strip: keep your studio-mode on/off and view, take the beat's sections */
  if(x.d.mode){try{var m=JSON.parse(x.d.mode),cur={};try{cur=JSON.parse(lsGet("mbstudiomode1")||"{}")||{}}catch(e){}
@@ -123,7 +124,8 @@ function deleteSlot(id){var list=read(),x=find(list,id);if(!x)return;
 function find(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}
 
 /* ---------- beat files ---------- */
-function fileName(n){return(String(n).replace(/[\\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()||"My beat")+" - Math Beat.json"}
+function fileStamp(){var d=new Date(),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],h=d.getHours(),ap=h<12?"am":"pm";h=h%12||12;var s=M[d.getMonth()]+" "+d.getDate()+" "+h+"-"+("0"+d.getMinutes()).slice(-2)+ap;if(s===fileStamp.last){fileStamp.n=(fileStamp.n||1)+1;return s+" ("+fileStamp.n+")"}fileStamp.last=s;fileStamp.n=1;return s}
+function fileName(n){return(String(n).replace(/[\\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()||"My beat")+" "+fileStamp()+" - Math Beat.json"}
 function fileOf(x){
  var body=JSON.stringify({app:"Math Beats Studio",kind:"math-beat",v:1,name:x.name,saved:new Date(x.t).toISOString(),studio:x.d.studio,mode:x.d.mode||"",sb:x.d.sb||""},null,1);
  return new Blob([body],{type:"application/json"})}

@@ -421,7 +421,8 @@ function deleteSlot(id){var list=slots(),x=findSlot(list,id);if(!x)return;
  list=list.filter(function(y){return y!==x});if(!writeSlots(list)){bfull();return}bsay("Deleted “"+x.name+"”.");bkPaint()}
 
 /* beat files */
-function fileName(n){return(String(n).replace(/[\\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()||"My beat")+" - Math Beats Kids.json"}
+function fileStamp(){var d=new Date(),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],h=d.getHours(),ap=h<12?"am":"pm";h=h%12||12;var s=M[d.getMonth()]+" "+d.getDate()+" "+h+"-"+("0"+d.getMinutes()).slice(-2)+ap;if(s===fileStamp.last){fileStamp.n=(fileStamp.n||1)+1;return s+" ("+fileStamp.n+")"}fileStamp.last=s;fileStamp.n=1;return s}
+function fileName(n){return(String(n).replace(/[\\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()||"My beat")+" "+fileStamp()+" - Math Beats Kids.json"}
 function fileOf(x){return new Blob([JSON.stringify({app:"Math Beats Studio",kind:"math-beat-kids",v:1,name:x.name,sticker:x.e||"",saved:new Date(x.t).toISOString(),beat:x.d.beat,bells:x.d.bells,bpm:x.d.bpm},null,1)],{type:"application/json"})}
 function downloadSlot(id){var x=findSlot(slots(),id);if(!x)return;var url=URL.createObjectURL(fileOf(x)),n=fileName(x.name);
  try{var a=d.createElement("a");a.href=url;a.download=n;d.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(url)},4000)}catch(e){}
