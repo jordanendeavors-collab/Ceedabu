@@ -3897,3 +3897,230 @@ function render(){
 renderLangs(); renderTabs(); updateStars(); render();
 </script>
 <script src="art.js"></script><script src="page-look.js" data-page="words"></script>
+<script>
+/* ===== AppTour: what's-new note and show-me-around tour (offline, nothing sent anywhere) ===== */
+(function(){
+  'use strict';
+  if (window.AppTour) return;
+  var VERSION = '2026-12-15';
+  var doc = document;
+  function $(s, r){ return (r || doc).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r || doc).querySelectorAll(s)); }
+  function mk(tag, a, kids){ var e = doc.createElement(tag); a = a || {}; for (var k in a){ if (k === 'text') e.textContent = a[k]; else if (k === 'onclick') e.addEventListener('click', a[k]); else e.setAttribute(k, a[k]); } (kids || []).forEach(function(c){ if (c) e.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c); }); return e; }
+  function shown(e){ if (!e || !e.getClientRects().length) return false; var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
+  /* The deepest visible element under sel whose text matches re. */
+  function byText(sel, re){ var m = $$(sel).filter(function(e){ return shown(e) && re.test(e.textContent || ''); }); return m.filter(function(e){ return !m.some(function(o){ return o !== e && e.contains(o); }); })[0] || null; }
+  function vis(sel){ var e = $(sel); return shown(e) ? e : null; }
+  function get(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } }
+  function put(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  var reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ---------- which app is this ---------- */
+  var WP = !!$('#tabs') && !!$('#langs'), SQ = !WP && !!$('#home') && !!$('#worlds');
+  if (!WP && !SQ) return;
+  var APP = WP ? {name: 'Word Passport', data: 'wordPassport.v1', key: 'wordPassport.tour'} : {name: 'Quazart’s Quest', data: 'quazartQuest.v1', key: 'quazartQuest.tour'};
+
+  var NEW = [
+    ['🎨', 'Color Sounds', 'every color in a drawing plays its own note. Red is low, purple is high.'],
+    ['🎵', 'Make your own song', 'tap boxes for notes, drums and claps. Your instrument plays it in its show.'],
+    ['🎸', 'Music theme', 'turn a drawing into your own instrument with a stage show when you win.'],
+    ['✈️', 'Jets, Space and Ocean', 'your own jet takes off, your rocket launches and your submarine dives.']
+  ];
+  if (WP) NEW.push(['🧭', 'Find my start', 'a short quiz skips the words you already know.']);
+
+  function tab(name){ return byText('#tabs [role="tab"]', new RegExp('^\\s*' + name + '\\s*$')); }
+  function toTrail(){ var t = tab('Trail'); if (t && t.getAttribute('aria-selected') !== 'true') t.click(); }
+  function songBtn(){ return byText('.myjet button', /my song/i); }
+  function sampleBtn(){ return byText('.myjet button', /sample show/i); }
+  function boxEl(){ return WP ? byText('summary, [role="group"] *', /:\s*\d+ of \d+ cards/) : vis('#packBox'); }
+  var tryShow = {label: '▶ Watch the sample show', el: sampleBtn};
+  var trySong = {label: '🎵 Try the song maker', el: songBtn};
+
+  var STEPS = WP ? [
+    {el: function(){ return $('header h1'); }, t: 'Welcome to Word Passport', x: 'Here is a quick look around. Tap Next, or tap ▶ Play to let the tour run by itself.', pre: toTrail},
+    {el: function(){ return $('#langs'); }, t: 'Pick a language', x: 'Eleven languages, from Spanish and Chinese to Latin. Each one has its own trail.'},
+    {el: function(){ return $('#tabs'); }, t: 'All the games', x: 'Cards, Listen, Quiz, Beats, Math, Shapes, Patterns, Sentences, Song and Roots all live up here.'},
+    {el: function(){ return $('[aria-label="Pick a theme"]'); }, t: 'Pick a theme', x: 'Jets, Space, Ocean or Music. Each theme turns the trail into its own story.', pre: toTrail},
+    {el: function(){ return byText('#main button', /3-minute round|Keep going/i); }, t: 'Play a 3-minute round', x: 'Get 3 right in a row to move up a level. Finish a stop to stamp it.'},
+    {el: function(){ return vis('.myjet'); }, t: 'Make your own card', x: 'A grown-up snaps a photo of a drawing. It becomes your own jet, rocket, submarine or instrument, with a show when you win.', act: tryShow},
+    {el: songBtn, t: 'Make your own song', x: 'Tap boxes to make an 8-beat song. Every color is a sound, so a drawing can even play itself.', act: trySong},
+    {el: boxEl, t: 'Your collection', x: 'Every card you win lands here, so you can look back at them.'},
+    {el: function(){ var b = byText('#main button', /Signal Tower/); return b && (b.closest('li') || b); }, t: 'Signal Towers', x: 'Every few stops, a Signal Tower checks what you learned.'},
+    {el: function(){ return tab('Return'); }, t: 'Return', x: 'Words come back right before you might forget them. When words are back, start here.'},
+    {el: function(){ return tab('Roots'); }, t: 'Roots', x: 'Where words come from, like Latin and Greek, for kids who want the history.'},
+    {el: function(){ return tab('Passport'); }, t: 'Your passport', x: 'Collect a stamp for every language you finish.'},
+    {el: function(){ return $('#themeBtn'); }, t: 'Light or dark', x: 'Switch the colors any time.'},
+    {el: function(){ return $('#tourBtn'); }, t: 'That’s the tour!', x: 'Tap 🎬 up here any time to see it again. Have fun!'}
+  ] : [
+    {el: function(){ return $('.hero h1'); }, t: 'Welcome to Quazart’s Quest', x: 'Here is a quick look around. Tap Next, or tap ▶ Play to let the tour run by itself.'},
+    {el: function(){ return $('.namebox'); }, t: 'Your player', x: 'Type a name, then watch your stars add up.'},
+    {el: function(){ return $('#beltCard'); }, t: 'Earn belts', x: 'Stars move you up from White Belt all the way to Black Belt.'},
+    {el: function(){ return $('#arcBtn'); }, t: 'Goofball Arcade', x: 'Wins earn Play Passes for the arcade.'},
+    {el: function(){ return $('a.storyTile') || $('a[href="/wavewords.html"]'); }, t: 'Science labs', x: 'Wave Words, Frequency Explorer and Brain Music Maker: silly sound stories, real Hertz, and sounds that light up a brain.'},
+    {el: function(){ return $('#packRow'); }, t: 'Pick a theme', x: 'Jets, Space, Ocean or Music. Each theme comes with a card you make yourself.'},
+    {el: function(){ return vis('.myjet'); }, t: 'Make your own card', x: 'A grown-up snaps a photo of a drawing. It becomes your own jet, rocket, submarine or instrument, with a show when you win.', act: tryShow},
+    {el: songBtn, t: 'Make your own song', x: 'Tap boxes to make an 8-beat song. Every color is a sound, so a drawing can even play itself.', act: trySong},
+    {el: function(){ return $('#worlds'); }, t: 'Six worlds', x: 'Plus-Minus Swamp, Times Tower, Divide Canyon, Fraction Falls, Shape Station and Wave World. Beat the boss at the end of each one.'},
+    {el: function(){ return $('#badges'); }, t: 'Badges', x: 'Fifteen badges to win, from Combo Crusher to Legend.'},
+    {el: boxEl, t: 'Your collection', x: 'Every card you win lands here.'},
+    {el: function(){ return $('#reportBtn'); }, t: 'Grown-up report', x: 'Grown-ups can see what is going well and what needs practice.'},
+    {el: function(){ return $('#muteBtn'); }, t: 'Sound and colors', x: 'Turn sound effects off, or switch to dark mode next to it.'},
+    {el: function(){ return $('#tourBtn'); }, t: 'That’s the tour!', x: 'Tap 🎬 Tour any time to see it again. Have fun!'}
+  ];
+
+  /* ---------- styles ---------- */
+  var css = '.atl{position:fixed;inset:0;z-index:2147483000}' +
+    '.atspot{position:fixed;border-radius:14px;box-shadow:0 0 0 4px #C8A951,0 0 0 9999px rgba(8,16,32,.62);transition:all .35s ease;pointer-events:none}' +
+    '.atcard,.atnew{position:fixed;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));box-sizing:border-box;background:#fff;color:#0e203d;border-radius:18px;padding:16px 16px 14px;box-shadow:0 12px 40px rgba(0,0,0,.35);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
+    '.atcard h2,.atnew h2{margin:0 0 6px;font-size:1.15rem}.atcard p{margin:0 0 12px}' +
+    '.atrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.atrow .atgrow{flex:1}' +
+    '.atcard button,.atnew button{font:inherit;font-weight:700;border-radius:999px;border:2px solid #0e203d;background:#fff;color:#0e203d;padding:8px 14px;min-height:44px;cursor:pointer}' +
+    '.atcard button.atgo,.atnew button.atgo{background:#0e203d;color:#fff}.atcard button.attry{border-color:#C8A951;background:#fff7dd}' +
+    '.atcard .atx{position:absolute;top:8px;right:8px;min-height:36px;padding:2px 10px;border:none;font-size:1.1rem}' +
+    '.atstep{font-size:.85rem;opacity:.7;margin-bottom:2px}' +
+    '.atbar{height:5px;border-radius:9px;background:#e3e8f0;margin:0 0 12px;overflow:hidden}.atbar i{display:block;height:100%;background:#C8A951;transition:width .3s}' +
+    '.atnewbg{position:fixed;inset:0;z-index:2147483000;background:rgba(8,16,32,.55)}.atnew{top:50%;transform:translate(-50%,-50%);max-height:calc(100vh - 32px);overflow:auto}' +
+    '.atnew ul{list-style:none;margin:8px 0 14px;padding:0}.atnew li{display:flex;gap:10px;margin:0 0 10px}.atnew li b{display:block}.atnew .atico{font-size:1.5rem;line-height:1.2}' +
+    '.atdark .atcard,.atdark .atnew{background:#14223a;color:#eef2f8}.atdark .atcard button,.atdark .atnew button{background:#14223a;color:#eef2f8;border-color:#eef2f8}' +
+    '.atdark .atcard button.atgo,.atdark .atnew button.atgo{background:#eef2f8;color:#14223a}.atdark .atcard button.attry{background:#2a2a1a;border-color:#C8A951}.atdark .atbar{background:#2b3a55}' +
+    '#tourBtn.iconbtn{font-size:1.1rem;line-height:1}' +
+    '@media (prefers-reduced-motion:reduce){.atspot,.atbar i{transition:none}}';
+  doc.head.appendChild(mk('style', {id: 'atcss', text: css}));
+
+  function dark(){
+    var t = doc.documentElement.getAttribute('data-theme'); if (t) return t === 'dark';
+    var c = getComputedStyle(doc.body).backgroundColor.match(/\d+(\.\d+)?/g);
+    if (!c || (c[3] !== undefined && +c[3] === 0)) return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255 < 0.45;
+  }
+
+  /* ---------- read aloud (built into the device, no internet) ---------- */
+  var talk = false;
+  function say(txt, done){
+    if (!talk || !window.speechSynthesis){ if (done) done(); return; }
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = 0.95; var fired = false;
+      var fin = function(){ if (!fired){ fired = true; if (done) done(); } };
+      u.onend = fin; u.onerror = fin; setTimeout(fin, 15000); speechSynthesis.speak(u); } catch(e){ if (done) done(); }
+  }
+  function hush(){ try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch(e){} }
+
+  /* ---------- the tour ---------- */
+  var layer = null, spot = null, card = null, cur = 0, auto = false, timer = null, lastFocus = null, resumeAt = 0, list = [];
+  function stopTimer(){ if (timer){ clearTimeout(timer); timer = null; } }
+  function close(keep){
+    stopTimer(); hush(); auto = false;
+    if (layer){ layer.remove(); layer = null; }
+    removeEventListener('resize', place, true); removeEventListener('scroll', place, true); doc.removeEventListener('keydown', key, true);
+    resumeAt = keep ? cur : 0;
+    var s = get(APP.key) || {}; s.seen = VERSION; s.toured = true; put(APP.key, s);
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch(e){}
+  }
+  function key(e){
+    if (!layer) return;
+    if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === 'ArrowRight'){ e.preventDefault(); e.stopPropagation(); go(1); }
+    else if (e.key === 'ArrowLeft'){ e.preventDefault(); e.stopPropagation(); go(-1); }
+    else if (e.key === 'Tab'){ var f = $$('button', card); if (!f.length) return; var i = f.indexOf(doc.activeElement);
+      if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); } }
+  }
+  var target = null;
+  function place(){
+    if (!layer || !spot) return;
+    var r = target && shown(target) ? target.getBoundingClientRect() : null, vh = innerHeight, pad = 6;
+    if (r){
+      var top = Math.max(4, r.top - pad), left = Math.max(4, r.left - pad), w = Math.min(innerWidth - 8, r.width + pad * 2), h = Math.min(vh - 8, r.bottom + pad - top);
+      spot.style.top = top + 'px'; spot.style.left = left + 'px'; spot.style.width = w + 'px'; spot.style.height = Math.max(h, 24) + 'px'; spot.style.opacity = '1';
+      var below = r.top + r.height / 2 < vh / 2; card.style.top = below ? '' : '12px'; card.style.bottom = below ? '12px' : '';
+    } else { spot.style.opacity = '0'; spot.style.top = '50%'; spot.style.left = '50%'; spot.style.width = '0'; spot.style.height = '0'; card.style.top = ''; card.style.bottom = '12px'; }
+  }
+  function find(i, dir){
+    while (i >= 0 && i < list.length){ var s = list[i]; try { if (s.pre) s.pre(); } catch(e){} var e = null; try { e = s.el(); } catch(x){} if (e && shown(e)) return {i: i, el: e}; i += dir; }
+    return null;
+  }
+  function go(dir){ var f = find(cur + dir, dir || 1); if (f) show(f.i, f.el); else if (dir > 0) close(); }
+  function show(i, el){
+    stopTimer(); hush(); cur = i; target = el; var s = list[i], last = !find(i + 1, 1);
+    /* find() may have run later steps' pre(); put this step's page back */
+    try { if (s.pre) s.pre(); } catch(e){} target = s.el() || el;
+    try { target.scrollIntoView({block: 'center', behavior: reduced ? 'auto' : 'smooth'}); } catch(e){ target.scrollIntoView(); }
+    card.innerHTML = '';
+    var pos = list.indexOf(s) + 1;
+    var act = s.act && s.act.el && s.act.el();
+    card.append(
+      mk('button', {'class': 'atx', 'aria-label': 'Close the tour', text: '✕', onclick: function(){ close(); }}),
+      mk('div', {'class': 'atstep', text: 'Step ' + pos + ' of ' + list.length}),
+      mk('div', {'class': 'atbar', 'aria-hidden': 'true'}, [mk('i', {style: 'width:' + Math.round(pos / list.length * 100) + '%'})]),
+      mk('h2', {id: 'attitle', text: s.t}),
+      mk('p', {id: 'attext', text: s.x}),
+      act ? mk('div', {'class': 'atrow', style: 'margin-bottom:10px'}, [mk('button', {'class': 'attry', text: s.act.label, onclick: function(){ var b = s.act.el(); close(true); if (b) b.click(); }})]) : null,
+      mk('div', {'class': 'atrow'}, [
+        mk('button', {text: '◀ Back', 'aria-label': 'Back', onclick: function(){ auto = false; go(-1); }}),
+        mk('button', {'aria-pressed': String(auto), 'aria-label': auto ? 'Pause the tour' : 'Play the tour by itself', text: auto ? '⏸ Pause' : '▶ Play', onclick: function(){ auto = !auto; show(cur, target); }}),
+        mk('button', {'aria-pressed': String(talk), 'aria-label': talk ? 'Stop reading out loud' : 'Read it out loud', text: talk ? '🔇' : '🔊', onclick: function(){ talk = !talk; show(cur, target); }}),
+        mk('span', {'class': 'atgrow'}),
+        mk('button', {'class': 'atgo', text: last ? 'Done ✓' : 'Next ▶', onclick: function(){ auto = false; if (last) close(); else go(1); }})
+      ]));
+    setTimeout(place, reduced ? 0 : 380); place();
+    var nb = card.querySelector('.atgo'); if (nb) try { nb.focus({preventScroll: true}); } catch(e){ nb.focus(); }
+    var next = function(){ if (!layer || !auto) return; timer = setTimeout(function(){ if (!layer || !auto) return; if (last) close(); else go(1); }, talk ? 1200 : 5500); };
+    say(s.t + '. ' + s.x, next);
+  }
+  function start(from){
+    if (layer) return; closeNew();
+    list = STEPS; lastFocus = doc.activeElement;
+    layer = mk('div', {'class': 'atl' + (dark() ? ' atdark' : '')});
+    layer.addEventListener('click', function(e){ if (e.target === layer) e.stopPropagation(); });
+    spot = mk('div', {'class': 'atspot', 'aria-hidden': 'true'});
+    card = mk('div', {'class': 'atcard', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'attitle', 'aria-describedby': 'attext'});
+    layer.append(spot, card); doc.body.appendChild(layer);
+    addEventListener('resize', place, true); addEventListener('scroll', place, true); doc.addEventListener('keydown', key, true);
+    var f = find(from || 0, 1) || find(0, 1); if (f) show(f.i, f.el); else close();
+  }
+
+  /* ---------- what's new / welcome note ---------- */
+  var newBg = null;
+  function closeNew(){ if (newBg){ newBg.remove(); newBg = null; doc.removeEventListener('keydown', newKey, true); } }
+  function newKey(e){ if (e.key === 'Escape' && !busy()){ e.preventDefault(); e.stopPropagation(); dismissNew(); } }
+  function dismissNew(){ closeNew(); var s = get(APP.key) || {}; s.seen = VERSION; put(APP.key, s); }
+  function busy(){ return $$('[aria-modal="true"], dialog[open], .jfxed, .sheet').some(function(e){ return shown(e) && !e.closest('.atnewbg, .atl'); }); }
+  function note(returning){
+    if (newBg || layer) return;
+    newBg = mk('div', {'class': 'atnewbg' + (dark() ? ' atdark' : '')});
+    var box = mk('div', {'class': 'atnew', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'atnewt'});
+    if (returning){
+      box.append(mk('h2', {id: 'atnewt', text: '🎉 New in ' + APP.name}),
+        mk('ul', {}, NEW.map(function(n){ return mk('li', {}, [mk('span', {'class': 'atico', 'aria-hidden': 'true', text: n[0]}), mk('span', {}, [mk('b', {text: n[1]}), n[2]])]); })));
+    } else {
+      box.append(mk('h2', {id: 'atnewt', text: '👋 Welcome to ' + APP.name + '!'}), mk('p', {text: 'Want a quick look around? It takes about a minute, and it can read itself out loud.'}));
+    }
+    box.append(mk('div', {'class': 'atrow'}, [mk('button', {text: 'Not now', onclick: dismissNew}), mk('span', {'class': 'atgrow'}),
+      mk('button', {'class': 'atgo', text: '🎬 Show me around', onclick: function(){ dismissNew(); start(0); }})]));
+    newBg.appendChild(box); newBg.addEventListener('click', function(e){ if (e.target === newBg) dismissNew(); });
+    doc.body.appendChild(newBg); doc.addEventListener('keydown', newKey, true);
+    var g = box.querySelector('.atgo'); if (g) g.focus();
+  }
+
+  /* ---------- the 🎬 button ---------- */
+  function addButton(){
+    if ($('#tourBtn')) return;
+    var b;
+    if (WP){ var th = $('#themeBtn'); if (!th) return; b = mk('button', {'class': 'iconbtn', id: 'tourBtn', type: 'button', 'aria-label': 'Show me around', title: 'Show me around', text: '🎬'}); th.parentNode.insertBefore(b, th); }
+    else { var row = $$('#home .topbar .row')[1] || $('#home .topbar .row'); if (!row) return; b = mk('button', {'class': 'chip', id: 'tourBtn', type: 'button', text: '🎬 Tour'}); row.insertBefore(b, row.firstChild); }
+    b.addEventListener('click', function(){ start(resumeAt); });
+  }
+
+  function boot(){
+    addButton();
+    var s = get(APP.key) || {};
+    if (s.seen === VERSION) return;
+    if (/:RE1\./.test(location.hash || '')) return;
+    /* Returning player: they have played before (Sound Quest saves a blank record on the first visit, so look inside it). */
+    var d = get(APP.data), returning = !!s.seen || !!(d && (WP ? Object.keys(d).length : (d.name || d.wins || d.pack || Object.keys(d.stars || {}).length || (d.badges || []).length || Object.keys(d.pcards || {}).length)));
+    /* Wait while the player is busy in a game window, so the note never lands on top of one. */
+    var tries = 0;
+    setTimeout(function later(){ if (busy() && tries++ < 20){ setTimeout(later, 3000); return; } if (!busy()) note(returning); }, 900);
+  }
+  window.AppTour = {version: VERSION, start: start, close: close, note: note, steps: function(){ return STEPS.length; }};
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
