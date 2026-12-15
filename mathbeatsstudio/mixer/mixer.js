@@ -121,7 +121,7 @@ function render() {
     const bytes = clips.reduce((s, c) => s + c.size, 0);
     let t = `<b>${n}</b> video${n > 1 ? "s" : ""}, ${mb(bytes)} in all. Finished length about <b>${clock(total)}</b>.`;
     if (ready.length < n && clips.every(c => c.read)) t += ` That length leaves out ${n - ready.length === 1 ? "the clip" : "the clips"} with no preview; the finished video still has ${n - ready.length === 1 ? "it" : "them"}.`;
-    if (job === "fade" && n > 1 && M.safeFade(ready, fade) < fade - 0.01) t += " The fade is shortened to fit your shortest clip.";
+    if (job === "fade" && ready.length > 1 && M.safeFade(ready, fade) < fade - 0.01) t += " The fade is shortened to fit your shortest clip.";
     if (bytes > 250 * 1048576 && !$("#safe").checked && job !== "quick") t += `<div class="warn">That's a big job for a phone. If it stops partway, turn on Safe mode or pick a smaller picture size.</div>`;
     $("#sum").innerHTML = t;
   }
