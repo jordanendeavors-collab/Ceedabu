@@ -4046,7 +4046,7 @@ renderLangs(); renderTabs(); updateStars(); render();
     card.innerHTML = '';
     var pos = list.indexOf(s) + 1;
     var act = s.act && s.act.el && s.act.el();
-    card.append(
+    var parts = [
       mk('button', {'class': 'atx', 'aria-label': 'Close the tour', text: '✕', onclick: function(){ close(); }}),
       mk('div', {'class': 'atstep', text: 'Step ' + pos + ' of ' + list.length}),
       mk('div', {'class': 'atbar', 'aria-hidden': 'true'}, [mk('i', {style: 'width:' + Math.round(pos / list.length * 100) + '%'})]),
@@ -4059,7 +4059,8 @@ renderLangs(); renderTabs(); updateStars(); render();
         mk('button', {'aria-pressed': String(talk), 'aria-label': talk ? 'Stop reading out loud' : 'Read it out loud', text: talk ? '🔇' : '🔊', onclick: function(){ talk = !talk; show(cur, target); }}),
         mk('span', {'class': 'atgrow'}),
         mk('button', {'class': 'atgo', text: last ? 'Done ✓' : 'Next ▶', onclick: function(){ auto = false; if (last) close(); else go(1); }})
-      ]));
+      ])];
+    parts.forEach(function(c){ if (c) card.appendChild(c); });
     setTimeout(place, reduced ? 0 : 380); place();
     var nb = card.querySelector('.atgo'); if (nb) try { nb.focus({preventScroll: true}); } catch(e){ nb.focus(); }
     var next = function(){ if (!layer || !auto) return; timer = setTimeout(function(){ if (!layer || !auto) return; if (last) close(); else go(1); }, talk ? 1200 : 5500); };
