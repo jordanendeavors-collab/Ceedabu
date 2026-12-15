@@ -186,6 +186,8 @@ css.textContent=
  '.mbNote{font-size:12.5px;color:var(--mute);margin:8px 2px 0;line-height:1.35}'+
  '.mbMsg{font-size:13px;color:var(--ink);margin:6px 2px 0;min-height:18px}'+
  '.mbWarn{color:var(--red);font-weight:700}'+
+ '.mbMore{padding:8px 2px;border-top:1px solid var(--line)}'+
+ '.mbMore button{width:100%;min-height:40px;font-weight:700}'+
  '.mbEmpty{font-size:13px;color:var(--mute);padding:8px 2px;border-top:1px solid var(--line)}'+
  '#mbQuick{font-weight:700}';
 document.head.appendChild(css);
@@ -213,11 +215,15 @@ function say(t,warn){var m=$("#mbMsg");if(!m)return;m.innerHTML=warn?'<span clas
 function full(){say("This device is out of room for saved beats. Download the beats you want to keep, then delete a few here.",true)}
 function note(t){say(t);try{MB.msg(t)}catch(e){}}
 
-var sure={},renaming=null,shareOK=canShareFiles();
+var sure={},renaming=null,shareOK=canShareFiles(),SHOWN=5,showAll=false;
 function paint(hi){
  var list=read(),ul=$("#mbList");if(!ul)return;
  if(!list.length){ul.innerHTML='<li class="mbEmpty">No saved beats yet. Name your beat above and press Save beat.</li>';return}
  var bytes=0;try{bytes=(lsGet(KEY)||"").length*2}catch(e){}
+ var all=list,more=Math.max(0,all.length-SHOWN);
+ if(more&&!showAll){var hiAt=-1;for(var i=0;i<all.length;i++)if(all[i].id===hi||all[i].id===renaming)hiAt=i;
+  list=all.slice(0,SHOWN);if(hiAt>=SHOWN)list.push(all[hiAt])}
+ var hidden=all.length-list.length;
  ul.innerHTML=list.map(function(x){
   var meta=x.auto&&x.why?x.why:when(x.t)+(x.why?" · "+x.why:"");
   var main=renaming===x.id?
@@ -227,13 +233,15 @@ function paint(hi){
    '<div class="mbBtns"><button class="pri" data-a="load" type="button">Load</button><button data-a="ren" type="button">'+(x.auto?"Keep and name":"Rename")+'</button>'+
    '<button data-a="dl" type="button">Download</button>'+(shareOK?'<button data-a="share" type="button">Share</button>':'')+
    '<button class="del'+(sure[x.id]?" sure":"")+'" data-a="del" type="button">'+(sure[x.id]?"Tap again to delete":"Delete")+'</button></div></li>'}).join("")+
-  '<li class="mbEmpty">'+list.length+' saved · about '+kb(bytes)+' on this device</li>';
+  (more?'<li class="mbMore"><button type="button" data-a="more" aria-expanded="'+(showAll?"true":"false")+'">'+(showAll?"Show only the newest "+SHOWN:"Show "+hidden+" older beat"+(hidden===1?"":"s"))+'</button></li>':'')+
+  '<li class="mbEmpty">'+all.length+' saved · about '+kb(bytes)+' on this device</li>';
  if(renaming){var inp=ul.querySelector("input[data-ren]");if(inp){try{inp.focus();inp.select()}catch(e){}}}}
 
 card.addEventListener("click",function(e){
  var b=e.target.closest&&e.target.closest("button");if(!b)return;
  if(b.id==="mbSave"){var n=$("#mbName").value.trim()||("Beat, "+when(Date.now()));saveNamed(n);$("#mbName").value="";return}
  if(b.id==="mbOpen"){$("#mbFile").click();return}
+ if(b.getAttribute("data-a")==="more"){showAll=!showAll;sure={};paint();if(!showAll){try{card.scrollIntoView({block:"nearest"})}catch(e){}}return}
  var row=b.closest(".mbRow");if(!row)return;var id=row.getAttribute("data-id"),a=b.getAttribute("data-a");
  if(a!=="del"&&sure[id]){delete sure[id]}
  if(a==="load")loadSlot(id);

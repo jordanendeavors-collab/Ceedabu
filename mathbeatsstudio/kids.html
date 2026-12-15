@@ -99,6 +99,8 @@ body.dark .count span.now{color:#0a1424}
 .bkBtns .sure{background:var(--red);border-color:var(--red);color:#fff}
 .bkRen{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
 .bkRen input{flex:1 1 180px;min-width:0;width:auto}
+.bkMore{padding:10px 4px;border-top:2px solid var(--line)}
+.bkMore .btn{width:100%}
 .bkEmpty{color:var(--mute);font-size:16px;padding:10px 4px;border-top:2px solid var(--line)}
 footer{text-align:center;font-size:15px;color:var(--mute);margin-top:18px}
 footer a{color:var(--gold);font-weight:700}
@@ -451,9 +453,13 @@ function openFile(f){if(!f)return;if(f.size>BKMAXFILE){bsay("That file is too bi
 function mini(b){var h="";for(var i=0;i<STEPS;i++){var c="";for(var r=0;r<3;r++)if(b.beat[r][i]){c=BEAT[r].c;break}h+='<i'+(c?' style="background:'+c+';border-color:'+c+'"':'')+'></i>'}
  for(i=0;i<STEPS;i++){c="";for(r=4;r>=0;r--)if(b.bells[r][i]){c=NOTES[r].c;break}h+='<i'+(c?' style="background:'+c+';border-color:'+c+'"':'')+'></i>'}
  return'<div class="bkMini" aria-hidden="true">'+h+'</div>'}
-var bkSure={},bkRen=null;
+var bkSure={},bkRen=null,BKSHOWN=5,bkAll=false;
 function bkPaint(hi){var list=slots(),ul=$("bkList");if(!ul)return;
  if(!list.length){ul.innerHTML='<li class="bkEmpty">No saved beats yet. Make a beat, give it a name, and press Save my beat.</li>';return}
+ var all=list,more=Math.max(0,all.length-BKSHOWN);
+ if(more&&!bkAll){var hiAt=-1;for(var i=0;i<all.length;i++)if(all[i].id===hi||all[i].id===bkRen)hiAt=i;
+  list=all.slice(0,BKSHOWN);if(hiAt>=BKSHOWN)list.push(all[hiAt])}
+ var hidden=all.length-list.length;
  ul.innerHTML=list.map(function(x){
   var meta=x.auto?(x.why||"Kept for you"):when(x.t);
   var main=bkRen===x.id?
@@ -463,7 +469,8 @@ function bkPaint(hi){var list=slots(),ul=$("bkList");if(!ul)return;
    '<div class="bkBtns"><button class="btn go" data-a="open" type="button" aria-label="Open '+esc(x.name)+'">&#9654; Open</button>'+
    '<button class="btn" data-a="ren" type="button">'+(x.auto?"&#11088; Keep it":"&#9999;&#65039; Rename")+'</button>'+
    '<button class="btn" data-a="dl" type="button" aria-label="Download a file of '+esc(x.name)+'">&#11015;&#65039; File</button>'+
-   '<button class="btn'+(bkSure[x.id]?" sure":"")+'" data-a="del" type="button">'+(bkSure[x.id]?"Tap again to delete":"&#128465;&#65039; Delete")+'</button></div></li>'}).join("");
+   '<button class="btn'+(bkSure[x.id]?" sure":"")+'" data-a="del" type="button">'+(bkSure[x.id]?"Tap again to delete":"&#128465;&#65039; Delete")+'</button></div></li>'}).join("")+
+  (more?'<li class="bkMore"><button class="btn" type="button" data-a="more" aria-expanded="'+(bkAll?"true":"false")+'">'+(bkAll?"Show only my newest "+BKSHOWN:"Show "+hidden+" older beat"+(hidden===1?"":"s"))+'</button></li>':'');
  if(bkRen){var inp=ul.querySelector("input[data-ren]");if(inp){try{inp.focus();inp.select()}catch(e){}}}}
 
 function saveFromBox(){var n=$("bkName").value;var x=saveBeat(n);if(x)$("bkName").value=""}
@@ -474,6 +481,7 @@ $("bkQuick").onclick=function(){var btn=this,x=saveBeat($("bkName").value);if(!x
 $("bkOpen").onclick=function(){$("bkFile").click()};
 $("bkFile").addEventListener("change",function(){var f=this.files&&this.files[0];openFile(f);this.value=""});
 $("bkList").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b)return;
+ if(b.getAttribute("data-a")==="more"){bkAll=!bkAll;bkSure={};bkPaint();return}
  var row=b.closest(".bkRow");if(!row)return;var id=row.getAttribute("data-id"),a=b.getAttribute("data-a");
  if(a!=="del"&&bkSure[id])delete bkSure[id];
  if(a==="open")openSlot(id);
