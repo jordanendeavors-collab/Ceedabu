@@ -625,7 +625,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
 </script>
 <!-- RE-CORE:END -->
 <script>
-/* ===== JetFX: my-own-jet takeoff, my-own-rocket launch, my-own-submarine dive and my-own-instrument stage show (offline, no video files) ===== */
+/* ===== JetFX: my-own-jet takeoff, my-own-rocket launch, my-own-submarine dive and my-own-instrument stage show with a kid-made song (offline, no video files) ===== */
 (function(){
   'use strict';
   var PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -709,7 +709,24 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     '.myjet p{margin:0;font-size:.9rem;color:var(--muted,#5A6684)}' +
     '.myjet .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}' +
     '.myjet button{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line,#D5E0F2);background:var(--paper,var(--surface,#fff));color:var(--ink,#18223B);cursor:pointer}' +
-    '.myjet button.go{background:#FFB703;border-color:#FFB703;color:#1d2b45}';
+    '.myjet button.go{background:#FFB703;border-color:#FFB703;color:#1d2b45}' +
+    '.myjet p.jfxsong{font-weight:700;color:var(--ink,#18223B)}' +
+    '.jfxed .box.sm{max-width:480px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;gap:10px}' +
+    '.jfxsm{display:grid;grid-template-columns:40px repeat(8,minmax(0,1fr));gap:4px;width:100%}' +
+    '.jfxsm .ct{text-align:center;font-weight:800;font-size:.8rem;color:var(--muted,#5A6684)}' +
+    '.jfxsm .lb{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;border-radius:8px;min-height:36px}' +
+    '.jfxsm .lb.nt{background:var(--c);color:#fff}' +
+    '.jfxsm .gap{grid-column:1/-1;height:4px}' +
+    '.jfxed .jfxsm button.pad{min-height:36px;padding:0;border-radius:8px;border:2px solid var(--line,#C9D4E8);background:transparent}' +
+    '.jfxed .jfxsm button.pad[aria-pressed="true"]{background:var(--c);border-color:var(--c)}' +
+    '.jfxed .jfxsm button.pad.now{box-shadow:0 0 0 3px #FFB703}' +
+    '.jfxed button.sm{min-height:44px;padding:6px 14px}' +
+    '.jfxed button.sp[aria-pressed="true"]{background:var(--ink,#18223B);color:var(--paper,var(--surface,#fff))}' +
+    '.jfxed button:disabled{opacity:.45;cursor:default}' +
+    '.jfxed p.jfxmath{font-weight:800;color:var(--ink,#18223B);font-size:1rem}' +
+    '.jfxed p.jfxmsg{min-height:1.3em;font-weight:700}' +
+    '.jfxed label.jfxname{display:grid;gap:4px;width:100%;min-height:0}' +
+    '.jfxed label.jfxname input{width:auto;height:auto;font:inherit;padding:10px 12px;border-radius:12px;border:2px solid var(--line,#C9D4E8);background:transparent;color:var(--ink,#18223B)}';
 
   function injectCss(){ if (document.getElementById('jfxcss')) return; var s = document.createElement('style'); s.id = 'jfxcss'; s.textContent = CSS; document.head.appendChild(s); }
   function store(key){ return {
@@ -810,8 +827,134 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     src.start(t0 + 1.7); h.start(t0 + 1.7); src.stop(t0 + total + 0.1); h.stop(t0 + total + 0.1); nodes.push(src, h);
     return { stop: function(){ try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.15); setTimeout(function(){ try { master.disconnect(); nodes.forEach(function(n){ try { n.stop(); } catch(e){} }); } catch(e){} }, 300); } catch(e){} } };
   }
-  /* ---------- Stage show: drum roll, crash, a happy tune, then the crowd cheers (Web Audio) ---------- */
-  function bandSound(total){
+  /* ---------- My own song: 8 beats, 5 notes and 3 drums, the same boxes as Math Beats Kids ---------- */
+  var SONG_NOTES = [{n:'A', m:81, c:'#7b3fc4'}, {n:'G', m:79, c:'#2f6fd6'}, {n:'E', m:76, c:'#1e9e4a'}, {n:'D', m:74, c:'#e07b00'}, {n:'C', m:72, c:'#d23c3c'}];
+  var SONG_BEATS = [{n:'Drum', e:'🥁', c:'#c62828'}, {n:'Clap', e:'👏', c:'#d08a00'}, {n:'Shaker', e:'🥤', c:'#0f8b8d'}];
+  var SONG_SPEEDS = [[80, '🐢 Slow'], [100, '🚶 Medium'], [126, '🐇 Fast']];
+  function songGrid(a, rows){ if (!Array.isArray(a) || a.length !== rows) return null; var o = [];
+    for (var r = 0; r < rows; r++){ if (!Array.isArray(a[r]) || a[r].length !== 8) return null; o.push(a[r].map(function(v){ return v ? 1 : 0; })); } return o; }
+  function cleanSong(x){ if (!x || typeof x !== 'object') return null; var bells = songGrid(x.bells, 5), beat = songGrid(x.beat, 3); if (!bells || !beat) return null;
+    return {bells: bells, beat: beat, bpm: [80, 100, 126].indexOf(x.bpm) >= 0 ? x.bpm : 100, name: typeof x.name === 'string' ? x.name.replace(/\s+/g, ' ').trim().slice(0, 40) : ''}; }
+  function songCount(s){ var n = 0, d = 0; if (s){ s.bells.forEach(function(r){ r.forEach(function(v){ n += v; }); }); s.beat.forEach(function(r){ r.forEach(function(v){ d += v; }); }); } return {notes: n, drums: d, all: n + d}; }
+  function usableSong(x){ var s = cleanSong(x); return s && songCount(s).all ? s : null; }
+  function blankSong(){ var z = function(n){ var o = []; for (var i = 0; i < n; i++) o.push([0, 0, 0, 0, 0, 0, 0, 0]); return o; }; return {bells: z(5), beat: z(3), bpm: 100, name: ''}; }
+  function starterSong(){ var s = blankSong(); [4, 2, 1, 2, 4, 2, 1, 0].forEach(function(row, i){ s.bells[row][i] = 1; }); s.beat[0][0] = s.beat[0][4] = 1; s.beat[1][2] = s.beat[1][6] = 1; return s; }
+  function surpriseSong(bpm){ var s = blankSong(), r = Math.floor(Math.random() * 5); s.bpm = bpm || 100;
+    for (var i = 0; i < 8; i++){ if (i === 0 || Math.random() < 0.8){ r = Math.max(0, Math.min(4, r + [-2, -1, 0, 1, 1, 2][Math.floor(Math.random() * 6)] * (Math.random() < 0.5 ? 1 : -1))); s.bells[r][i] = 1; } }
+    s.bells[4][7] = 1; s.beat[0][0] = s.beat[0][4] = 1; s.beat[1][2] = s.beat[1][6] = 1; [1, 3, 5, 7].forEach(function(i){ if (Math.random() < 0.6) s.beat[2][i] = 1; }); return s; }
+  var NBUF = null;
+  function noiseBuffer(ctx){ if (NBUF && NBUF.sampleRate === ctx.sampleRate) return NBUF; var sr = ctx.sampleRate, b = ctx.createBuffer(1, sr, sr), d = b.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; NBUF = b; return b; }
+  function kit(ctx, dest, nodes){
+    var nb = noiseBuffer(ctx);
+    function env(g, T, peak, len){ g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(peak, T + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, T + len); }
+    function nz(T, len, type, f, q, vol){ var n = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = nb; fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+      env(g, T, vol, len); n.connect(fl); fl.connect(g); g.connect(dest); n.start(T, Math.random() * 0.5); n.stop(T + len + 0.05); nodes.push(n); }
+    return {
+      bell: function(T, m){ var f = 440 * Math.pow(2, (m - 69) / 12);
+        [[1, 'triangle', 0.2, 0.9], [2.01, 'sine', 0.05, 0.4]].forEach(function(p){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = p[1]; o.frequency.value = f * p[0]; env(g, T, p[2], p[3]); o.connect(g); g.connect(dest); o.start(T); o.stop(T + p[3] + 0.05); nodes.push(o); }); },
+      drum: function(T){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, T); o.frequency.exponentialRampToValueAtTime(48, T + 0.16);
+        env(g, T, 0.55, 0.24); o.connect(g); g.connect(dest); o.start(T); o.stop(T + 0.3); nodes.push(o); },
+      clap: function(T){ [0, 0.012, 0.024].forEach(function(dt){ nz(T + dt, 0.05, 'bandpass', 1500, 1.2, 0.22); }); nz(T + 0.03, 0.16, 'bandpass', 1300, 0.9, 0.12); },
+      shaker: function(T){ nz(T, 0.07, 'highpass', 6500, 0.7, 0.1); }
+    };
+  }
+  function songAt(k, s, T, step){ for (var r = 0; r < 3; r++) if (s.beat[r][step]) k[['drum', 'clap', 'shaker'][r]](T); for (var b = 0; b < 5; b++) if (s.bells[b][step]) k.bell(T, SONG_NOTES[b].m); }
+  function myBeats(){ var j = null; try { j = localStorage.getItem('mbkidsbeats1'); } catch(e){} if (!j) return [];
+    try { var o = JSON.parse(j), list = o && Array.isArray(o.list) ? o.list : [];
+      return list.map(function(x){ var d = x && x.d, t = d && typeof x.name === 'string' ? usableSong({bells: d.bells, beat: d.beat, bpm: d.bpm, name: x.name}) : null;
+        return t ? {s: t, e: typeof x.e === 'string' && x.e.length <= 4 ? x.e : '🎵'} : null; }).filter(Boolean).slice(0, 8); } catch(e){ return []; } }
+
+  function songMaker(o){
+    o = o || {}; injectCss();
+    var saved = o.store ? usableSong(o.store.get().song) : null;
+    var s = saved || starterSong(), prev = document.activeElement, pads = {}, timer = 0, raf = 0, out = null, playing = false, marks = [];
+    var nameIn = mk('input', {type:'text', maxlength:'40', placeholder:'My song', autocomplete:'off'}); nameIn.value = s.name || '';
+    var msg = mk('p', {'class':'jfxmsg', 'aria-live':'polite', text: saved ? 'Here is your song. Tap the boxes to change it.' : 'Here is a starter song. Tap the boxes to make it yours.'});
+    var math = mk('p', {'class':'jfxmath', 'aria-live':'polite'});
+    var grid = mk('div', {'class':'jfxsm', role:'group', 'aria-label':'Song boxes, 8 beats'});
+    grid.appendChild(mk('span', {}));
+    for (var i = 0; i < 8; i++) grid.appendChild(mk('span', {'class':'ct', text: String(i + 1)}));
+    function say(t){ msg.textContent = t; }
+    function row(kind, r, label, color, title, cls){ grid.appendChild(mk('span', {'class':'lb' + (cls ? ' ' + cls : ''), style:'--c:' + color, title: title, text: label})); pads[kind + r] = [];
+      for (var i = 0; i < 8; i++) (function(i){ var b = mk('button', {type:'button', 'class':'pad', style:'--c:' + color, 'aria-label': title + ', beat ' + (i + 1)});
+        b.addEventListener('click', function(){ var g = kind === 'n' ? s.bells : s.beat; g[r][i] = g[r][i] ? 0 : 1; paint(); if (g[r][i]) taste(kind, r); });
+        pads[kind + r].push(b); grid.appendChild(b); })(i); }
+    SONG_NOTES.forEach(function(n, r){ row('n', r, n.n, n.c, 'Note ' + n.n, 'nt'); });
+    grid.appendChild(mk('span', {'class':'gap'}));
+    SONG_BEATS.forEach(function(d, r){ row('d', r, d.e, d.c, d.n); });
+    var speeds = SONG_SPEEDS.map(function(p){ var b = mk('button', {type:'button', 'class':'sm sp', text: p[1]}); b.addEventListener('click', function(){ s.bpm = p[0]; paint(); }); return [b, p[0]]; });
+    var playBtn = mk('button', {type:'button', 'class':'sm go', 'aria-pressed':'false', text:'▶ Play'});
+    var surprise = mk('button', {type:'button', 'class':'sm', text:'🎲 Surprise me'});
+    var clear = mk('button', {type:'button', 'class':'sm', text:'🧹 Clean up'});
+    var openBtn = mk('button', {type:'button', 'class':'sm', text:'📂 Open a Math Beats file'});
+    var fileIn = mk('input', {type:'file', accept:'.json,application/json', style:'position:fixed;left:-9999px', tabindex:'-1', 'aria-hidden':'true'});
+    var save = mk('button', {type:'button', 'class':'go', text:'Save my song'});
+    var cancel = mk('button', {type:'button', text:'Cancel'});
+    var tune = saved ? mk('button', {type:'button', text:'Use the show tune'}) : null;
+    function paint(){
+      SONG_NOTES.forEach(function(n, r){ pads['n' + r].forEach(function(b, i){ b.setAttribute('aria-pressed', s.bells[r][i] ? 'true' : 'false'); }); });
+      SONG_BEATS.forEach(function(d, r){ pads['d' + r].forEach(function(b, i){ b.setAttribute('aria-pressed', s.beat[r][i] ? 'true' : 'false'); }); });
+      speeds.forEach(function(p){ p[0].setAttribute('aria-pressed', p[1] === s.bpm ? 'true' : 'false'); });
+      var c = songCount(s);
+      math.textContent = c.all ? '🎵 ' + c.notes + (c.notes === 1 ? ' note' : ' notes') + ' + 🥁 ' + c.drums + (c.drums === 1 ? ' drum hit' : ' drum hits') + ' = ' + c.all + (c.all === 1 ? ' sound' : ' sounds') : 'Tap the boxes to add notes and drums.';
+      save.disabled = !c.all;
+    }
+    function mark(col){ for (var k in pads) pads[k].forEach(function(b, i){ b.classList.toggle('now', i === col); }); }
+    function taste(kind, r){ if (playing) return; var ctx = actx(); if (!ctx) return; var k = kit(ctx, ctx.destination, []), T = ctx.currentTime + 0.02;
+      if (kind === 'n') k.bell(T, SONG_NOTES[r].m); else k[['drum', 'clap', 'shaker'][r]](T); }
+    function startPlay(){ var ctx = actx(); if (!ctx){ say('This device can’t play sound here.'); return; }
+      stopPlay(); playing = true; playBtn.textContent = '■ Stop'; playBtn.setAttribute('aria-pressed', 'true');
+      out = ctx.createGain(); out.gain.value = 0.8; out.connect(ctx.destination);
+      var k = kit(ctx, out, []), step = 0, next = ctx.currentTime + 0.06; marks = [];
+      function tick(){ while (next < ctx.currentTime + 0.12){ songAt(k, s, next, step); marks.push([next, step]); next += 60 / s.bpm / 2; step = (step + 1) % 8; } }
+      function look(){ var now = ctx.currentTime, cur = -1; while (marks.length && marks[0][0] <= now) cur = marks.shift()[1]; if (cur >= 0) mark(cur); raf = requestAnimationFrame(look); }
+      tick(); timer = setInterval(tick, 25); raf = requestAnimationFrame(look); }
+    function stopPlay(){ playing = false; clearInterval(timer); cancelAnimationFrame(raf); marks = [];
+      if (out){ var g = out; out = null; try { var c = g.context; g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(g.gain.value, c.currentTime); g.gain.linearRampToValueAtTime(0, c.currentTime + 0.08); } catch(e){} setTimeout(function(){ try { g.disconnect(); } catch(e){} }, 150); }
+      mark(-1); playBtn.textContent = '▶ Play'; playBtn.setAttribute('aria-pressed', 'false'); }
+    function load(t, m){ s = cleanSong(t); nameIn.value = s.name || ''; paint(); say(m); }
+    playBtn.addEventListener('click', function(){ playing ? stopPlay() : startPlay(); });
+    surprise.addEventListener('click', function(){ var n = nameIn.value; load(surpriseSong(s.bpm), 'A surprise song! Tap boxes to change it, or press Surprise me again.'); nameIn.value = n; });
+    clear.addEventListener('click', function(){ var n = nameIn.value, sp = s.bpm; load(blankSong(), 'All clear. Tap the boxes to make a new song.'); nameIn.value = n; s.bpm = sp; paint(); });
+    openBtn.addEventListener('click', function(){ fileIn.value = ''; fileIn.click(); });
+    fileIn.addEventListener('change', function(){ var f = fileIn.files && fileIn.files[0]; if (!f) return;
+      if (f.size > 262144){ say('That file is too big to be a beat file.'); return; }
+      var rd = new FileReader();
+      rd.onload = function(){ var x = null; try { x = JSON.parse(String(rd.result)); } catch(e){}
+        if (x && x.kind === 'math-beat'){ say('That one is a big studio beat. Pick a Math Beats Kids beat file.'); return; }
+        var t = x && x.kind === 'math-beat-kids' ? usableSong(x) : null;
+        if (!t){ say('That isn’t a Math Beats Kids beat file, so nothing changed.'); return; }
+        load(t, 'Opened “' + (t.name || 'your beat') + '”. Press Play to hear it.'); };
+      rd.onerror = function(){ say('That file couldn’t be read.'); };
+      rd.readAsText(f); });
+    var mine = myBeats(), mineRow = null;
+    if (mine.length){ mineRow = mk('div', {'class':'row'}); mine.forEach(function(x){ var b = mk('button', {type:'button', 'class':'sm', text: x.e + ' ' + x.s.name}); b.addEventListener('click', function(){ load(x.s, 'Opened “' + x.s.name + '” from your Math Beats Kids beats. Press Play to hear it.'); }); mineRow.appendChild(b); }); }
+    var box = mk('div', {'class':'jfxed', role:'dialog', 'aria-modal':'true', 'aria-label':'Make your own song'}, [mk('div', {'class':'box sm'}, [
+      mk('h2', {text:'🎵 Make your own song'}),
+      mk('p', {text:'Tap a box to turn it on. Your instrument plays this song in its show.'}),
+      grid, math,
+      mk('div', {'class':'row'}, speeds.map(function(p){ return p[0]; })),
+      mk('div', {'class':'row'}, [playBtn, surprise, clear]),
+      mk('div', {'class':'row'}, [openBtn, fileIn]),
+      mineRow ? mk('p', {text:'Or pick one of your Math Beats Kids beats:'}) : null, mineRow,
+      mk('label', {'class':'jfxname'}, [document.createTextNode('Song name (you can skip this)'), nameIn]),
+      msg,
+      mk('p', {text:'Your song stays on this device. It is not sent anywhere.'}),
+      mk('div', {'class':'row'}, [cancel, tune, save])])]);
+    function shut(){ stopPlay(); box.remove(); try { prev && prev.focus && prev.focus(); } catch(e){} }
+    cancel.addEventListener('click', shut);
+    box.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ e.preventDefault(); shut(); } });
+    save.addEventListener('click', function(){ var c = cleanSong(s); if (!c || !songCount(c).all) return; c.name = nameIn.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+      var n = o.store ? o.store.get() : {}; n.song = c;
+      if (o.store && !o.store.set(n)){ say('This device is out of room. Nothing was saved.'); return; }
+      shut(); o.onChange && o.onChange(); });
+    if (tune) tune.addEventListener('click', function(){ if (!confirm('Play the show tune instead of your song?')) return; var n = o.store.get(); delete n.song; o.store.set(n); shut(); o.onChange && o.onChange(); });
+    document.body.appendChild(box); paint(); playBtn.focus();
+    return {close: shut};
+  }
+  /* ---------- Stage show: drum roll, crash, a happy tune (or the kid's own song), then the crowd cheers (Web Audio) ---------- */
+  function bandSound(total, song){
     var ctx = actx(); if (!ctx) return null;
     var t0 = ctx.currentTime + 0.05, sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr * 2, sr), d = buf.getChannelData(0);
     for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -832,11 +975,16 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     // drum roll that grows while the curtains open
     for (var r = 0.15; r < 1.45; r += 0.055) noise(r, 0.05, 'bandpass', 1800, 0.9, 0.04 + 0.16 * (r / 1.45));
     noise(1.5, 1.4, 'highpass', 5000, 0.5, 0.22); kick(1.5);
+    // the kid's own song loops from 2.0 s until the big finish; with no song, the built-in tune plays
+    var own = usableSong(song);
+    if (own){ var kt = kit(ctx, master, nodes), sl = 60 / own.bpm / 2; for (var at2 = 2.0, st2 = 0; at2 < 5.97; at2 += sl, st2 = (st2 + 1) % 8) songAt(kt, own, t0 + at2, st2); }
+    if (!own){
     // the tune: two bars at 120 beats a minute, eighth notes are 0.25 s
     var mel = [[72,1],[76,1],[79,1],[76,1],[72,1],[76,1],[79,2],[81,1],[79,1],[77,1],[76,1],[74,2],[72,2]], at = 2.0;
     mel.forEach(function(n){ var len = n[1] * 0.25; tone(at, len * 0.95, n[0], 'square', 0.07, 2400); tone(at, len * 0.95, n[0] + 12, 'triangle', 0.035); at += len; });
     var bass = [48, 48, 55, 48, 53, 53, 55, 48];
     for (var b = 0; b < 8; b++){ var bt = 2.0 + b * 0.5; kick(bt); tone(bt, 0.42, bass[b] - 12, 'sawtooth', 0.09, 600); noise(bt + 0.25, 0.06, 'highpass', 7000, 0.5, 0.09); if (b % 2) noise(bt, 0.14, 'bandpass', 1900, 0.8, 0.18); }
+    }
     // big ending chord, crash and the crowd
     [60, 64, 67, 72].forEach(function(m){ tone(6.0, 1.8, m, 'triangle', 0.09); tone(6.0, 1.6, m, 'square', 0.025, 1800); });
     noise(6.0, 1.6, 'highpass', 5000, 0.5, 0.2); kick(6.0);
@@ -857,6 +1005,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     opts = opts || {}; injectCss();
     if (play.cur) play.cur.close();
     var kd = K(opts.kind), rocket = kd === KINDS.rocket, sub = kd === KINDS.sub, band = kd === KINDS.band, dur = rocket ? DUR_R : sub ? DUR_S : band ? DUR_B : DUR;
+    var song = band ? usableSong(opts.song) : null, bl = song ? 60 / song.bpm : 0.5;
     var prev = document.activeElement;
     var cv = mk('canvas', {'aria-hidden':'true'});
     var cap = mk('div', {'class':'jfxcap', 'aria-live':'polite'});
@@ -880,7 +1029,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); var r = cv.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     function close(){ if (closed) return; closed = true; play.cur = null; cancelAnimationFrame(raf); if (snd) snd.stop(); window.removeEventListener('resize', size); document.removeEventListener('keydown', onKey); wrap.remove(); try { prev && prev.focus && prev.focus(); } catch(e){} if (opts.onClose) opts.onClose(); }
     function onKey(e){ if (e.key === 'Escape'){ e.preventDefault(); close(); } else if (e.key === 'Tab'){ var f = [again, done], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } }
-    function start(){ puffs = []; lastT = 0; scrollAcc = 0; t0 = performance.now(); if (snd) snd.stop(); smoke = []; snd = (opts.sound !== false && !rm) ? (rocket ? rumble(DUR_R) : sub ? diveSound(DUR_S) : band ? bandSound(DUR_B) : roar(DUR)) : null; cap.innerHTML = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    function start(){ puffs = []; lastT = 0; scrollAcc = 0; t0 = performance.now(); if (snd) snd.stop(); smoke = []; snd = (opts.sound !== false && !rm) ? (rocket ? rumble(DUR_R) : sub ? diveSound(DUR_S) : band ? bandSound(DUR_B, song) : roar(DUR)) : null; cap.innerHTML = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
     again.addEventListener('click', start); done.addEventListener('click', close);
     document.addEventListener('keydown', onKey); window.addEventListener('resize', size);
     img.onload = function(){ ready = true; }; img.onerror = function(){ if (img.src !== kd.ph) img.src = kd.ph; };
@@ -895,7 +1044,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
         drawBand(t);
         if (t < 1.4) setCap(opts.lead || kd.lead);
         else if (t < 2.8) setCap('Curtains up! 🎭');
-        else if (t < 4.4) setCap('Play it loud! 🎶');
+        else if (t < 4.4) setCap(song ? (song.name ? '🎶 ' + song.name : 'Your own song! 🎶') : 'Play it loud! 🎶');
         else if (t < 6.0) setCap('Rock and roll! 🤘');
         else setCap(opts.title || kd.flying, opts.sub || '');
       } else if (sub){
@@ -1018,7 +1167,7 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
       ctx.restore(); }
     function drawBand(t){
       var floor = H * 0.7, edge = H * 0.78;
-      var open = ease((t - 1.3) / 1.3), lit = ease((t - 1.2) / 0.8), show = t > 2.0 && t < 6.0, beat = (t - 2.0) / 0.5, ph = beat - Math.floor(beat), kickA = show ? Math.exp(-ph * 5) : 0;
+      var open = ease((t - 1.3) / 1.3), lit = ease((t - 1.2) / 0.8), show = t > 2.0 && t < 6.0, beat = (t - 2.0) / bl, ph = beat - Math.floor(beat), kickA = show ? Math.exp(-ph * 5) : 0;
       // back wall
       var bg = ctx.createLinearGradient(0, 0, 0, floor);
       bg.addColorStop(0, mix('#0b0718', '#1a0f3a', lit)); bg.addColorStop(1, mix('#140c28', '#3a1f6b', lit));
@@ -1349,20 +1498,24 @@ details.fact summary{cursor:pointer;font-weight:800;min-height:32px}details.fact
     var row = mk('div', {'class':'row'});
     function btn(txt, fn, go){ var b = mk('button', {type:'button', text: txt}); if (go) b.className = 'go'; b.addEventListener('click', fn); row.appendChild(b); }
     var add = function(){ addDrawing({kind: o.kind, box: o.box, onSave: function(src){ var n = o.store.get(); n.img = src; n.unlocked = false; n.at = Date.now(); if (!o.store.set(n)) alert('This device is out of room for pictures. Try a smaller photo.'); o.onChange && o.onChange(); }}); };
-    if (open) btn(kd.watch, function(){ play({kind: o.kind, img: s.img, sound: o.sound ? o.sound() : true, title: kd.flying}); }, true);
-    if (!has){ btn('📷 Add a drawing', add, true); btn(kd.sample, function(){ play({kind: o.kind, sound: o.sound ? o.sound() : true, title: kd.sampleTitle}); }); }
-    else { btn('Change drawing', add); btn('Remove', function(){ if (confirm('Take this drawing out of the ' + o.box + '?')){ o.store.set({}); o.onChange && o.onChange(); } }); }
-    return mk('div', {'class':'myjet' + (has && !open ? ' lock' : '')}, [im, title, msg, row]);
+    if (open) btn(kd.watch, function(){ play({kind: o.kind, img: s.img, song: s.song, sound: o.sound ? o.sound() : true, title: kd.flying}); }, true);
+    if (!has){ btn('📷 Add a drawing', add, true); btn(kd.sample, function(){ play({kind: o.kind, song: s.song, sound: o.sound ? o.sound() : true, title: kd.sampleTitle}); }); }
+    else { btn('Change drawing', add); btn('Remove', function(){ if (confirm('Take this drawing out of the ' + o.box + '?')){ o.store.set(s.song ? {song: s.song} : {}); o.onChange && o.onChange(); } }); }
+    var songLine = null;
+    if (o.kind === 'band'){ var sg = usableSong(s.song);
+      songLine = mk('p', {'class':'jfxsong', text: sg ? '🎵 It plays your own song' + (sg.name ? ', “' + sg.name + '”' : '') + '.' : '🎵 It plays the show tune. You can make your own song!'});
+      btn(sg ? '🎵 Change my song' : '🎵 Make my song', function(){ songMaker({store: o.store, onChange: o.onChange}); }); }
+    return mk('div', {'class':'myjet' + (has && !open ? ' lock' : '')}, [im, title, msg, songLine, row]);
   }
   function onWin(o){
     var s = o.store.get(), unlock = !!(s.img && !s.unlocked);
     if (unlock){ s.unlocked = true; o.store.set(s); }
     if (!unlock && !o.force) return false;
     var kd = K(o.kind);
-    setTimeout(function(){ play({kind: o.kind, img: s.img || null, sound: o.sound !== false, lead: unlock ? kd.readyLead : kd.lead, title: unlock ? kd.flying : (o.title || kd.defTitle), sub: unlock ? 'It is in your ' + o.box + ' now.' : (o.sub || '')}); }, o.delay == null ? 300 : o.delay);
+    setTimeout(function(){ play({kind: o.kind, img: s.img || null, song: s.song, sound: o.sound !== false, lead: unlock ? kd.readyLead : kd.lead, title: unlock ? kd.flying : (o.title || kd.defTitle), sub: unlock ? 'It is in your ' + o.box + ' now.' : (o.sub || '')}); }, o.delay == null ? 300 : o.delay);
     return unlock ? 'unlock' : 'fly';
   }
-  window.JetFX = { play: play, addDrawing: addDrawing, store: store, placeholder: PLACEHOLDER, rocketPlaceholder: ROCKET_PH, subPlaceholder: SUB_PH, bandPlaceholder: BAND_PH, kinds: KINDS, injectCss: injectCss, card: card, onWin: onWin, _process: processImg };
+  window.JetFX = { play: play, addDrawing: addDrawing, store: store, placeholder: PLACEHOLDER, rocketPlaceholder: ROCKET_PH, subPlaceholder: SUB_PH, bandPlaceholder: BAND_PH, kinds: KINDS, injectCss: injectCss, card: card, songMaker: songMaker, cleanSong: cleanSong, onWin: onWin, _process: processImg };
 })();
 </script>
 <script>
@@ -3197,7 +3350,7 @@ const trLaunch = () => JetFX.play({kind: 'rocket', img: MYROCKET.get().img || nu
 const MYSUB = JetFX.store('wordPassport.mySub');
 const trDive = () => JetFX.play({kind: 'sub', img: MYSUB.get().img || null, title: 'Your submarine is exploring the deep!'});
 const MYBAND = JetFX.store('wordPassport.myBand');
-const trShow = () => JetFX.play({kind: 'band', img: MYBAND.get().img || null, title: 'Your instrument rocked the stage!'});
+const trShow = () => JetFX.play({kind: 'band', img: MYBAND.get().img || null, song: MYBAND.get().song, title: 'Your instrument rocked the stage!'});
 Object.values(TR_THEMES).forEach(T => { T.words = T.words.map(([en, type, pic, h]) => ({en, pic, h: h || '', ix: LEX_EN.findIndex(e => e[0] === en && e[1] === type)})).filter(x => x.ix >= 0); });
 function trThemeWords(lang){ const T = trTheme(); if (!T) return [];
   const seen = new Set(); return T.words.map(x => ({en: x.en, pic: x.pic, ix: x.ix, h: x.h, w: lexWord(lang, x.ix)})).filter(x => x.w && x.w.w && !seen.has(x.w.w) && seen.add(x.w.w)); }
