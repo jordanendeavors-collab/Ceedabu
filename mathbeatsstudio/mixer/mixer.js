@@ -378,3 +378,19 @@ $("#goBtn").onclick = async () => {
 
 window.addEventListener("beforeunload", e => { if (busy) { e.preventDefault(); e.returnValue = ""; } });
 window.__mixer = { version: VERSION, get clips() { return clips; }, addFiles };
+
+// Test mode for checking the mixer without picking files: open /mixer/?selftest
+if (/[?&]selftest\b/.test(location.search)) {
+  (async () => {
+    const names = ["Math Beats Studio loop (2).mp4", "Math Beats Studio loop.mp4", "Math Beats Studio loop (1).mp4"];
+    const files = [];
+    for (const n of names) {
+      try {
+        const r = await fetch("./test/" + encodeURIComponent(n));
+        if (r.ok) files.push(new File([await r.blob()], n, { type: "video/mp4" }));
+      } catch (e) { addLog("selftest: could not load " + n); }
+    }
+    addLog("selftest: loaded " + files.length + " test clips");
+    await addFiles(files);
+  })();
+}
