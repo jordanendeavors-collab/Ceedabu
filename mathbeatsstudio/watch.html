@@ -46,6 +46,7 @@ body.theater #stage{width:100%;height:100%;max-width:none;max-height:none;object
 #thint.on{opacity:1}
 .tapnote{position:absolute;right:10px;top:10px;background:rgba(10,20,36,.7);color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:16px;pointer-events:none}
 body.theater .tapnote{display:none}
+.tapnote{transition:opacity .6s}.tapnote.off{opacity:0}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .seek{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:200px}
 .seek input{flex:1}
@@ -123,7 +124,7 @@ if(!C||!C.albums){msg("The music list didn't load. Refresh the page.");return}
 /* ---- settings (saved on this device) ---- */
 var O={body:true,brain:true,cap:true,wave:true,lights:true,shape:"16:9",bdir:"up",cont:"album"};
 try{var sv=JSON.parse(lsGet("mbwatch")||"{}");for(var k in O)if(sv[k]!==undefined)O[k]=sv[k]}catch(e){}
-function saveO(){lsSet("mbwatch",JSON.stringify(O))}
+function saveO(){var o={};for(var k in O)o[k]=O[k];if(keepShape!==null)o.shape=keepShape;lsSet("mbwatch",JSON.stringify(o))}
 var RM=false;try{RM=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
 
 /* ---- album and track pickers ---- */
@@ -179,17 +180,24 @@ var wl=null,hintT=0;
 function wakeOn(){try{if(navigator.wakeLock&&!wl)navigator.wakeLock.request("screen").then(function(l){wl=l;l.addEventListener("release",function(){wl=null})}).catch(function(){})}catch(e){}}
 function wakeOff(){try{if(wl){wl.release();wl=null}}catch(e){}}
 function hint(){var h=$("#thint");h.classList.add("on");clearTimeout(hintT);hintT=setTimeout(function(){h.classList.remove("on")},2600)}
-function theaterOn(){document.body.classList.add("theater");var w=$("#wrap");
+/* In stage-only mode the stage takes the shape of the screen (tall on a phone held upright), and goes back to the chosen video shape after */
+var keepShape=null;
+function fitShape(){if(!document.body.classList.contains("theater")||(mr&&mr.state==="recording"))return;
+ var r=window.innerHeight/Math.max(1,window.innerWidth),s=r>1.25?"9:16":(r<0.8?"16:9":"1:1");if(O.shape!==s){O.shape=s;setShape()}}
+window.addEventListener("resize",function(){setTimeout(fitShape,150)});
+function theaterOn(){document.body.classList.add("theater");var w=$("#wrap");if(keepShape===null)keepShape=O.shape;fitShape();
  try{if(!document.fullscreenElement){if(w.requestFullscreen){var r=w.requestFullscreen();if(r&&r.catch)r.catch(function(){})}else if(w.webkitRequestFullscreen)w.webkitRequestFullscreen()}}catch(e){}
  if(!playing())go();wakeOn();hint()}
-function theaterOff(){document.body.classList.remove("theater");wakeOff();
+function backShape(){if(keepShape!==null){O.shape=keepShape;keepShape=null;setShape()}}
+function theaterOff(){document.body.classList.remove("theater");wakeOff();backShape();
  try{if(document.fullscreenElement)document.exitFullscreen();else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen()}catch(e){}}
 function theater(){if(document.body.classList.contains("theater"))theaterOff();else theaterOn()}
 $("#fs").onclick=theater;
 cv.addEventListener("click",theater);
 cv.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();theater()}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.body.classList.contains("theater"))theaterOff()});
-function fsChange(){if(!document.fullscreenElement&&!document.webkitFullscreenElement&&document.body.classList.contains("theater")){document.body.classList.remove("theater");wakeOff()}}
+function fsChange(){if(!document.fullscreenElement&&!document.webkitFullscreenElement&&document.body.classList.contains("theater")){document.body.classList.remove("theater");wakeOff();backShape()}}
+setTimeout(function(){var t=document.querySelector(".tapnote");if(t)t.classList.add("off")},4000);
 document.addEventListener("fullscreenchange",fsChange);document.addEventListener("webkitfullscreenchange",fsChange);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&document.body.classList.contains("theater"))wakeOn()});
 
