@@ -87,6 +87,7 @@ ol.tl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)
 .pl .story .sh b{font:700 15px/1.2 Cambria,Georgia,serif;color:var(--gold)}
 .pl .story .sh button{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700}
 .pl .story p{margin:4px 0 0;font-size:14px;max-height:28vh;overflow:auto}
+.pl .wtb{display:inline-flex;align-items:center;text-decoration:none;margin-left:4px}
 .pl .stb{margin-top:2px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:13px;font-weight:700;color:var(--gold)}
 @media (max-width:520px){
  .ahead{grid-template-columns:104px 1fr;gap:10px}
@@ -123,7 +124,7 @@ ol.tl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)
     </div>
     <div class="now">
       <div class="nt" id="nt">Nothing playing</div>
-      <div class="na" id="na"></div><button class="stb" id="stb" hidden>The story</button>
+      <div class="na" id="na"></div><button class="stb" id="stb" hidden>The story</button> <a class="stb wtb" id="wtb" href="watch.html" hidden>Watch it</a>
       <div class="seek"><button class="sk" id="back15" aria-label="Back 15 seconds">−15</button><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the track"><span id="dur">0:00</span><button class="sk" id="fwd15" aria-label="Forward 15 seconds">+15</button></div>
     </div>
   </div>
@@ -208,7 +209,8 @@ function paint(){
 function storyFit(){var pl=$("#pl");document.body.style.paddingBottom=pl.hidden?"":(pl.offsetHeight+24)+"px"}
 var storyOff=lsGet("mbstory")==="0";
 function story(q){var h=q&&q.tr.h,hid=storyOff;$("#storyt").textContent=h||"";
- $("#story").hidden=!h||hid;$("#stb").hidden=!h||!hid;storyFit()}
+ $("#story").hidden=!h||hid;$("#stb").hidden=!h||!hid;
+ var w=$("#wtb");w.hidden=!q;if(q)w.href="watch.html#al="+encodeURIComponent(q.al.id)+"&t="+q.ti;storyFit()}
 $("#storyx").onclick=function(){storyOff=true;lsSet("mbstory","0");story(cur>=0?Q[cur]:null)};
 $("#stb").onclick=function(){storyOff=false;lsSet("mbstory","1");story(cur>=0?Q[cur]:null)};
 window.addEventListener("resize",storyFit);
