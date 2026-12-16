@@ -37,6 +37,15 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .wrap{position:relative;background:#02050e;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 #stage{display:block;max-width:100%;max-height:78vh;height:auto}
 .wrap:fullscreen{border-radius:0}.wrap:fullscreen #stage{max-height:100vh}
+#stage{cursor:pointer}
+/* Stage only: one tap on the stage hides everything else, a second tap brings the controls back */
+body.theater{overflow:hidden}
+body.theater .wrap{position:fixed;inset:0;z-index:50;border-radius:0;width:100vw;height:100vh;height:100dvh}
+body.theater #stage{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+#thint{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(10,20,36,.78);color:#fff;font-weight:700;font-size:14px;padding:6px 12px;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .4s}
+#thint.on{opacity:1}
+.tapnote{position:absolute;right:10px;top:10px;background:rgba(10,20,36,.7);color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:16px;pointer-events:none}
+body.theater .tapnote{display:none}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .seek{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:200px}
 .seek input{flex:1}
@@ -55,14 +64,14 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
   <button class="btn" id="theme" aria-pressed="false">Light / Dark</button>
 </div>
 <h1>Watch and Record</h1>
-<p class="sub">Pick a track. The brain and body map move with the music, and the story scrolls along the bottom like captions. Press Record to save it as a video for YouTube.</p>
+<p class="sub">Pick a track. The brain and body map move with the music, and the story scrolls along the bottom like captions. Tap the stage to watch only the stage. Press Record to save it as a video for YouTube.</p>
 
 <div class="pick">
   <label>Album<select id="al" aria-label="Album"></select></label>
   <label>Track<select id="tr" aria-label="Track"></select></label>
 </div>
 
-<div class="wrap" id="wrap"><canvas id="stage" width="1920" height="1080" aria-label="Stage: brain and body map moving with the music, with the story as captions"></canvas></div>
+<div class="wrap" id="wrap"><canvas id="stage" width="1920" height="1080" role="button" tabindex="0" aria-label="Stage: brain and body map moving with the music, with the story as captions. Tap to watch it full screen."></canvas><span class="tapnote" aria-hidden="true">Tap to watch</span><div id="thint" aria-hidden="true">Tap to show the controls</div></div>
 
 <div class="bar">
   <button class="btn pri" id="pp">▶ Play</button>
@@ -79,7 +88,8 @@ select{min-height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 <div class="row">
   <label class="note">Shape <select id="shape" aria-label="Video shape"><option value="16:9">16:9 · YouTube</option><option value="9:16">9:16 · Shorts and Reels</option><option value="1:1">1:1 · Square</option></select></label>
   <label class="note">Body map <select id="bdir" aria-label="Body map direction"><option value="up">build from the spine up</option><option value="down">build down from the head</option></select></label>
-  <button class="btn" id="fs">Full screen</button>
+  <label class="note">After each song <select id="cont" aria-label="After each song"><option value="album">play the rest of the album</option><option value="all">play the whole catalog</option><option value="one">stop</option></select></label>
+  <button class="btn" id="fs">Watch only the stage</button>
 </div>
 <div id="msg" role="status" aria-live="polite"></div>
 <div id="recbox" hidden></div>
@@ -111,7 +121,7 @@ $("#theme").onclick=function(){var d=!document.body.classList.contains("dark");t
 if(!C||!C.albums){msg("The music list didn't load. Refresh the page.");return}
 
 /* ---- settings (saved on this device) ---- */
-var O={body:true,brain:true,cap:true,wave:true,lights:true,shape:"16:9",bdir:"up"};
+var O={body:true,brain:true,cap:true,wave:true,lights:true,shape:"16:9",bdir:"up",cont:"album"};
 try{var sv=JSON.parse(lsGet("mbwatch")||"{}");for(var k in O)if(sv[k]!==undefined)O[k]=sv[k]}catch(e){}
 function saveO(){lsSet("mbwatch",JSON.stringify(O))}
 var RM=false;try{RM=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
@@ -146,7 +156,9 @@ au.addEventListener("pause",function(){$("#pp").textContent="▶ Play"});
 au.addEventListener("loadedmetadata",function(){$("#dur").textContent=fmt(au.duration)});
 au.addEventListener("timeupdate",function(){var d=au.duration||0;$("#cur").textContent=fmt(au.currentTime);if(d&&!seeking)$("#seek").value=Math.round(1000*au.currentTime/d)});
 au.addEventListener("ended",function(){if(mr&&mr.state==="recording"){mr.stop();return}
- if(ti+1<AL[ai].tracks.length){ti++;$("#tr").value=ti;load(true)}});
+ if(O.cont==="one")return;
+ if(ti+1<AL[ai].tracks.length){ti++;$("#tr").value=ti;load(true)}
+ else if(O.cont==="all"){ai=(ai+1)%AL.length;ti=0;fillTracks();load(true)}});
 au.addEventListener("error",function(){msg("This track didn't load. Check the connection and try again.")});
 var seeking=false;
 $("#seek").addEventListener("input",function(){seeking=true;var d=au.duration||0;$("#cur").textContent=fmt(d*this.value/1000)});
@@ -161,7 +173,25 @@ function setShape(){var s=O.shape;if(s==="9:16"){cv.width=1080;cv.height=1920}el
 $("#shape").onchange=function(){if(mr&&mr.state==="recording"){this.value=O.shape;msg("Stop the recording before you change the shape.");return}O.shape=this.value;setShape();saveO()};
 $("#bdir").value=O.bdir;$("#bdir").onchange=function(){O.bdir=this.value;bodyT0=now();saveO()};
 setShape();
-$("#fs").onclick=function(){var w=$("#wrap");try{if(document.fullscreenElement)document.exitFullscreen();else if(w.requestFullscreen)w.requestFullscreen();else if(w.webkitRequestFullscreen)w.webkitRequestFullscreen();else msg("Full screen isn't available in this browser.")}catch(e){msg("Full screen isn't available in this browser.")}};
+$("#cont").value=O.cont;$("#cont").onchange=function(){O.cont=this.value;saveO()};
+/* Stage only. The page itself covers the screen, so it works even where the browser has no full screen. Where it has one, it is used too, to hide the browser bars. */
+var wl=null,hintT=0;
+function wakeOn(){try{if(navigator.wakeLock&&!wl)navigator.wakeLock.request("screen").then(function(l){wl=l;l.addEventListener("release",function(){wl=null})}).catch(function(){})}catch(e){}}
+function wakeOff(){try{if(wl){wl.release();wl=null}}catch(e){}}
+function hint(){var h=$("#thint");h.classList.add("on");clearTimeout(hintT);hintT=setTimeout(function(){h.classList.remove("on")},2600)}
+function theaterOn(){document.body.classList.add("theater");var w=$("#wrap");
+ try{if(!document.fullscreenElement){if(w.requestFullscreen){var r=w.requestFullscreen();if(r&&r.catch)r.catch(function(){})}else if(w.webkitRequestFullscreen)w.webkitRequestFullscreen()}}catch(e){}
+ if(!playing())go();wakeOn();hint()}
+function theaterOff(){document.body.classList.remove("theater");wakeOff();
+ try{if(document.fullscreenElement)document.exitFullscreen();else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen()}catch(e){}}
+function theater(){if(document.body.classList.contains("theater"))theaterOff();else theaterOn()}
+$("#fs").onclick=theater;
+cv.addEventListener("click",theater);
+cv.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();theater()}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.body.classList.contains("theater"))theaterOff()});
+function fsChange(){if(!document.fullscreenElement&&!document.webkitFullscreenElement&&document.body.classList.contains("theater")){document.body.classList.remove("theater");wakeOff()}}
+document.addEventListener("fullscreenchange",fsChange);document.addEventListener("webkitfullscreenchange",fsChange);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&document.body.classList.contains("theater"))wakeOn()});
 
 /* ---- follow the music: 7 bands, beat, build-ups (same method as the studio) ---- */
 var MF={b:[0,0,0,0,0,0,0],pk:.25,beat:0,beatT:-9,bAvg:0,slow:0,long:0,en:0};
