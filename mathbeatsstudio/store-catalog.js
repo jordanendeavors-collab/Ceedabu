@@ -26,14 +26,14 @@ window.CEEDABU_STORE={
    blurb:"Eight original focus tracks, 96 to 128 BPM, built on math ideas from prime numbers to Euler.",
    art:{seed:0,hue:200},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Prime Pulse",f:"ss-01-prime-pulse.m4a",len:"3:45",price:"",buy:""},
-    {t:"Golden Ratio Drive",f:"ss-02-golden-ratio-drive.m4a",len:"3:38",price:"",buy:""},
-    {t:"Fourier Lanes",f:"ss-03-fourier-lanes.m4a",len:"3:36",price:"",buy:""},
-    {t:"Heat Equation",f:"ss-04-heat-equation.m4a",len:"4:30",price:"",buy:""},
-    {t:"Fibonacci Steps",f:"ss-05-fibonacci-steps.m4a",len:"3:30",price:"",buy:""},
-    {t:"Standing Wave",f:"ss-06-standing-wave.m4a",len:"3:41",price:"",buy:""},
-    {t:"Euler's Night",f:"ss-07-eulers-night.m4a",len:"4:06",price:"",buy:""},
-    {t:"Steady State",f:"ss-08-steady-state.m4a",len:"4:42",price:"",buy:""}
+    {t:"Prime Pulse",f:"ss-01-prime-pulse.m4a",len:"3:45",price:"",buy:"",h:"A CeeDaBU original, inspired by prime numbers, the numbers that divide only by 1 and themselves, like 2, 3, 5 and 7. About 2,300 years ago in Greece, Euclid proved there is no largest prime: the list never ends."},
+    {t:"Golden Ratio Drive",f:"ss-02-golden-ratio-drive.m4a",len:"3:38",price:"",buy:"",h:"A CeeDaBU original, inspired by the golden ratio, about 1.618. Euclid described it around 300 BC as a way to cut a line so the whole is to the long part as the long part is to the short part. Divide a Fibonacci number by the one before it and you get closer and closer to it."},
+    {t:"Fourier Lanes",f:"ss-03-fourier-lanes.m4a",len:"3:36",price:"",buy:"",h:"A CeeDaBU original, inspired by Joseph Fourier, the French mathematician who showed that complicated waves can be built by adding simple ones together. He published the idea in 1822 in his book on heat. The moving bars on a music equalizer come from it."},
+    {t:"Heat Equation",f:"ss-04-heat-equation.m4a",len:"4:30",price:"",buy:"",h:"A CeeDaBU original, inspired by the heat equation, the rule for how warmth spreads through something solid, like a metal bar warmed at one end. Joseph Fourier worked it out and published his full theory of heat in Paris in 1822."},
+    {t:"Fibonacci Steps",f:"ss-05-fibonacci-steps.m4a",len:"3:30",price:"",buy:"",h:"A CeeDaBU original, inspired by the Fibonacci numbers: 1, 1, 2, 3, 5, 8, 13, each one the sum of the two before it. Leonardo of Pisa, called Fibonacci, used them in a puzzle about rabbits in his 1202 book Liber Abaci. The same book helped bring the digits 0 to 9 into use in Europe."},
+    {t:"Standing Wave",f:"ss-06-standing-wave.m4a",len:"3:41",price:"",buy:"",h:"A CeeDaBU original, inspired by standing waves, which seem to stand still while they shake, like a plucked guitar string. In 1787 Ernst Chladni sprinkled sand on metal plates and played them with a violin bow, and the sand gathered along the lines that stayed still."},
+    {t:"Euler's Night",f:"ss-07-eulers-night.m4a",len:"4:06",price:"",buy:"",h:"A CeeDaBU original, named for Leonhard Euler, the Swiss mathematician of the 1700s who wrote more mathematics than almost anyone in history. His famous formula ties together e, i and pi: e to the power i pi, plus 1, equals 0. He lost most of his sight later in life and kept working anyway."},
+    {t:"Steady State",f:"ss-08-steady-state.m4a",len:"4:42",price:"",buy:"",h:"A CeeDaBU original, named for a steady state, when something keeps flowing but its overall pattern stops changing, like a river holding the same level. It is where the heat equation settles once warming and cooling balance out."}
    ]},
   {id:"canon",title:"Canon to Silent Night",kind:"Album",year:"2026",genre:"EDM, Christmas",
    blurb:"Fifteen tracks: classics and carols rebuilt as new beats, five CeeDaBU winter originals, and Silent Night twice to close.",
@@ -65,9 +65,9 @@ window.CEEDABU_STORE={
    blurb:"Five tracks, from calm water to a 140 BPM finish.",
    cover:"store-art/five-doors.jpg",art:{seed:7,hue:0},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Still Water",f:"fd-01-still-water.m4a",len:"4:24",price:"",buy:""},
-    {t:"Neon Shepherd",f:"fd-02-neon-shepherd.m4a",len:"3:52",price:"",buy:""},
-    {t:"Fuego Santo",f:"fd-03-fuego-santo.m4a",len:"3:18",price:"",buy:""},
+    {t:"Still Water",f:"fd-01-still-water.m4a",len:"4:24",price:"",buy:"",h:"A CeeDaBU original, with a hook from Psalm 23:2 from the King James Bible of 1611: He leadeth me beside the still waters. Psalm 23, The Lord is my shepherd, is one of the best known passages in the Bible and is credited to King David."},
+    {t:"Neon Shepherd",f:"fd-02-neon-shepherd.m4a",len:"3:52",price:"",buy:"",h:"A CeeDaBU original, inspired by the shepherd in Psalm 23 and in John 10, where Jesus says his sheep follow him because they know his voice."},
+    {t:"Fuego Santo",f:"fd-03-fuego-santo.m4a",len:"3:18",price:"",buy:"",h:"A CeeDaBU original, with a Spanish and English hook about holy fire. In Acts 2, on the day of Pentecost, tongues like fire rest on the disciples."},
     {t:"Open Door",f:"fd-04-open-door.m4a",len:"4:13",price:"",buy:""},
     {t:"Breakthrough at 140",f:"fd-05-breakthrough-at-140.m4a",len:"3:00",price:"",buy:""}
    ]},
@@ -75,35 +75,35 @@ window.CEEDABU_STORE={
    blurb:"Seven tracks built around Psalm 150: drums, timbrel and everything that has breath.",
    cover:"store-art/psalm-150-sessions.jpg",art:{seed:8,hue:40},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Timbrel",f:"ps-01-timbrel.m4a",len:"6:25",price:"",buy:""},
-    {t:"Every Drum",f:"ps-02-every-drum.m4a",len:"5:11",price:"",buy:""},
-    {t:"Morning Song",f:"ps-03-morning-song.m4a",len:"4:13",price:"",buy:""},
-    {t:"Upper Room",f:"ps-04-upper-room.m4a",len:"4:09",price:"",buy:""},
-    {t:"One Line",f:"ps-05-one-line.m4a",len:"5:09",price:"",buy:""},
+    {t:"Timbrel",f:"ps-01-timbrel.m4a",len:"6:25",price:"",buy:"",h:"A CeeDaBU original, built on Psalm 150, the last of the 150 psalms in the Bible, which calls for praise with every instrument. A timbrel is a hand drum like a tambourine. In Exodus 15, Miriam leads the women with timbrels and dancing. The hook is Psalm 150:4 from the King James Bible of 1611."},
+    {t:"Every Drum",f:"ps-02-every-drum.m4a",len:"5:11",price:"",buy:"",h:"A CeeDaBU original, built on Psalm 150, which names trumpet, psaltery, harp, timbrel, strings, organs and cymbals, nearly a whole band, and ends with everything that has breath."},
+    {t:"Morning Song",f:"ps-03-morning-song.m4a",len:"4:13",price:"",buy:"",h:"A CeeDaBU original, with a hook from Lamentations 3:23 from the King James Bible of 1611: They are new every morning. The writer says it of God's mercies while mourning the fall of Jerusalem."},
+    {t:"Upper Room",f:"ps-04-upper-room.m4a",len:"4:09",price:"",buy:"",h:"A CeeDaBU original, named for the upper room in Jerusalem where, in the Gospel of Mark, Jesus shares the Last Supper with his disciples. In Acts 1 the disciples gather in an upper room again to wait and pray."},
+    {t:"One Line",f:"ps-05-one-line.m4a",len:"5:09",price:"",buy:"",h:"A CeeDaBU original, with a spoken line from Psalm 46:10 from the King James Bible of 1611: Be still, and know. Martin Luther's hymn A Mighty Fortress Is Our God, from about 1529, is based on Psalm 46."},
     {t:"Rise",f:"ps-06-rise.m4a",len:"6:08",price:"",buy:""},
-    {t:"Everything That Has Breath",f:"ps-07-everything-that-has-breath.m4a",len:"3:31",price:"",buy:""}
+    {t:"Everything That Has Breath",f:"ps-07-everything-that-has-breath.m4a",len:"3:31",price:"",buy:"",h:"A CeeDaBU original, with a hook from the very last verse of the Book of Psalms, Psalm 150:6 from the King James Bible of 1611: Let every thing that hath breath praise the Lord."}
    ]},
   {id:"equations",title:"Equations of Light",kind:"Album",year:"2026",genre:"Electronic, Dance",shelf:true,
    blurb:"Seven tracks named for the equations behind them, from heat and waves to quantum.",
    cover:"store-art/equations-of-light.jpg",art:{seed:9,hue:80},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Heat",f:"eol-01-heat.m4a",len:"6:13",price:"",buy:""},
-    {t:"Wave",f:"eol-02-wave.m4a",len:"6:13",price:"",buy:""},
-    {t:"Swirl",f:"eol-03-swirl.m4a",len:"5:26",price:"",buy:""},
-    {t:"Burgers",f:"eol-04-burgers.m4a",len:"5:26",price:"",buy:""},
-    {t:"Chemical",f:"eol-05-chemical.m4a",len:"5:40",price:"",buy:""},
-    {t:"Soliton",f:"eol-06-soliton.m4a",len:"5:35",price:"",buy:""},
-    {t:"Quantum",f:"eol-07-quantum.m4a",len:"5:35",price:"",buy:""}
+    {t:"Heat",f:"eol-01-heat.m4a",len:"6:13",price:"",buy:"",h:"The lead melody is played by the heat equation, the rule for how warmth spreads. Joseph Fourier published his theory of heat in Paris in 1822. The spoken line is Genesis 1:3 from the King James Bible of 1611: And God said, Let there be light."},
+    {t:"Wave",f:"eol-02-wave.m4a",len:"6:13",price:"",buy:"",h:"The lead melody is played by the wave equation, the rule for how a vibrating string moves. The French mathematician Jean le Rond d'Alembert wrote it down in the 1740s while studying vibrating strings."},
+    {t:"Swirl",f:"eol-03-swirl.m4a",len:"5:26",price:"",buy:"",h:"The lead melody is played by an equation of flowing fluid, the kind of math that describes swirling water and air. The main equations of fluid flow are named for Claude-Louis Navier and George Stokes, who worked them out in the 1800s."},
+    {t:"Burgers",f:"eol-04-burgers.m4a",len:"5:26",price:"",buy:"",h:"The lead melody is played by Burgers' equation, a simple model of how a fast flow bunches up into sharp fronts, a bit like a traffic jam. It is named for the Dutch physicist Jan Burgers, who studied it in the 1940s."},
+    {t:"Chemical",f:"eol-05-chemical.m4a",len:"5:40",price:"",buy:"",h:"The lead melody is played by the Gray-Scott model, which shows how two chemicals that react and spread can form spots and stripes. Peter Gray and Stephen Scott studied it in the 1980s, building on Alan Turing's 1952 idea that patterns like animal spots can come from chemistry."},
+    {t:"Soliton",f:"eol-06-soliton.m4a",len:"5:35",price:"",buy:"",h:"The lead melody is played by the KdV equation, which describes a single wave that travels a long way without falling apart. In 1834 John Scott Russell followed such a wave on horseback along a canal near Edinburgh. In 1895 Korteweg and de Vries wrote the equation that explains it."},
+    {t:"Quantum",f:"eol-07-quantum.m4a",len:"5:35",price:"",buy:"",h:"The lead melody is played by the Schrödinger equation, which describes how tiny particles like electrons behave as waves. The Austrian physicist Erwin Schrödinger published it in 1926."}
    ]},
   {id:"basstestimony",title:"Bass Testimony",kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
    blurb:"Six bass tracks, three minutes each.",
    cover:"store-art/bass-testimony.jpg",art:{seed:0,hue:120},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Valley",f:"bt-01-valley.m4a",len:"3:00",price:"",buy:""},
-    {t:"Chains Off",f:"bt-02-chains-off.m4a",len:"3:00",price:"",buy:""},
+    {t:"Valley",f:"bt-01-valley.m4a",len:"3:00",price:"",buy:"",h:"A CeeDaBU original, inspired by Psalm 23:4, which in the King James Bible reads: Yea, though I walk through the valley of the shadow of death, I will fear no evil."},
+    {t:"Chains Off",f:"bt-02-chains-off.m4a",len:"3:00",price:"",buy:"",h:"A CeeDaBU original, inspired by Acts 16, where Paul and Silas sing hymns in prison at midnight, an earthquake shakes the doors open, and every prisoner's chains come loose."},
     {t:"Lightning",f:"bt-03-lightning.m4a",len:"3:00",price:"",buy:""},
-    {t:"Holy Ground",f:"bt-04-holy-ground.m4a",len:"3:00",price:"",buy:""},
-    {t:"Weight",f:"bt-05-weight.m4a",len:"3:00",price:"",buy:""},
+    {t:"Holy Ground",f:"bt-04-holy-ground.m4a",len:"3:00",price:"",buy:"",h:"A CeeDaBU original, inspired by Exodus 3, where Moses meets God at a burning bush and is told to take off his shoes, for the place where he stands is holy ground."},
+    {t:"Weight",f:"bt-05-weight.m4a",len:"3:00",price:"",buy:"",h:"A CeeDaBU original, inspired by Hebrews 12:1, which in the King James Bible says: let us lay aside every weight."},
     {t:"Home",f:"bt-06-home.m4a",len:"3:00",price:"",buy:""}
    ]},
   {id:"breakbeat",title:"Breakbeat Revival",kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
@@ -111,10 +111,10 @@ window.CEEDABU_STORE={
    cover:"store-art/breakbeat-revival.jpg",art:{seed:1,hue:160},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
     {t:"Two Step",f:"br-01-two-step.m4a",len:"3:55",price:"",buy:""},
-    {t:"Breaks of Dawn",f:"br-02-breaks-of-dawn.m4a",len:"3:59",price:"",buy:""},
-    {t:"Jericho",f:"br-03-jericho.m4a",len:"3:31",price:"",buy:""},
-    {t:"Living Water",f:"br-04-living-water.m4a",len:"4:04",price:"",buy:""},
-    {t:"Run the Race",f:"br-05-run-the-race.m4a",len:"3:42",price:"",buy:""}
+    {t:"Breaks of Dawn",f:"br-02-breaks-of-dawn.m4a",len:"3:59",price:"",buy:"",h:"A CeeDaBU original, with a spoken line from Psalm 30:5 from the King James Bible of 1611: weeping may endure for a night, but joy cometh in the morning."},
+    {t:"Jericho",f:"br-03-jericho.m4a",len:"3:31",price:"",buy:"",h:"A CeeDaBU original, inspired by Joshua 6, where the people march around the walls of Jericho for seven days, blow trumpets and shout, and the walls fall down."},
+    {t:"Living Water",f:"br-04-living-water.m4a",len:"4:04",price:"",buy:"",h:"A CeeDaBU original, inspired by John 4, where Jesus meets a woman at a well in Samaria and tells her about living water."},
+    {t:"Run the Race",f:"br-05-run-the-race.m4a",len:"3:42",price:"",buy:"",h:"A CeeDaBU original, with a hook from Hebrews 12:1 from the King James Bible of 1611: let us run with patience the race that is set before us."}
    ]},
   {id:"stillpoint",title:"Still Point",kind:"Album",year:"2026",genre:"Math Beats mood: Relax",shelf:true,
    blurb:"Seven calm tracks with piano, for winding down.",
