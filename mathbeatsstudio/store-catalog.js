@@ -138,55 +138,55 @@ window.CEEDABU_STORE={
    blurb:"Five tracks, from calm water to a 140 BPM finish.",
    cover:"store-art/five-doors.jpg",art:{seed:7,hue:0},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Still Water",f:"fd-01-still-water.m4a",len:"4:24",price:"",buy:"",h:"A CeeDaBU original, with a hook from Psalm 23:2 from the King James Bible of 1611: He leadeth me beside the still waters. Psalm 23, The Lord is my shepherd, is one of the best known passages in the Bible and is credited to King David."},
-    {t:"Neon Shepherd",f:"fd-02-neon-shepherd.m4a",len:"3:52",price:"",buy:"",h:"A CeeDaBU original, inspired by the shepherd in Psalm 23 and in John 10, where Jesus says his sheep follow him because they know his voice."},
-    {t:"Fuego Santo",f:"fd-03-fuego-santo.m4a",len:"3:18",price:"",buy:"",h:"A CeeDaBU original, with a Spanish and English hook about holy fire. In Acts 2, on the day of Pentecost, tongues like fire rest on the disciples."},
+    {t:"Still Water",f:"fd-01-still-water.m4a",len:"4:23",price:"",buy:"",h:"A CeeDaBU original, with a hook from Psalm 23:2 from the King James Bible of 1611: He leadeth me beside the still waters. Psalm 23, The Lord is my shepherd, is one of the best known passages in the Bible and is credited to King David."},
+    {t:"Neon Shepherd",f:"fd-02-neon-shepherd.m4a",len:"3:51",price:"",buy:"",h:"A CeeDaBU original, inspired by the shepherd in Psalm 23 and in John 10, where Jesus says his sheep follow him because they know his voice."},
+    {t:"Fuego Santo",f:"fd-03-fuego-santo.m4a",len:"2:51",price:"",buy:"",h:"A CeeDaBU original, with a Spanish and English hook about holy fire. In Acts 2, on the day of Pentecost, tongues like fire rest on the disciples."},
     {t:"Open Door",f:"fd-04-open-door.m4a",len:"4:13",price:"",buy:""},
-    {t:"Breakthrough at 140",f:"fd-05-breakthrough-at-140.m4a",len:"3:00",price:"",buy:""}
+    {t:"Breakthrough at 140",f:"fd-05-breakthrough-at-140.m4a",len:"2:46",price:"",buy:""}
    ]},
   {id:"psalm150",title:"Psalm 150 Sessions",kind:"Album",year:"2026",genre:"Electronic, Christian",shelf:true,
    blurb:"Seven tracks built around Psalm 150: drums, timbrel and everything that has breath.",
    cover:"store-art/psalm-150-sessions.jpg",art:{seed:8,hue:40},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
     {t:"Timbrel",f:"ps-01-timbrel.m4a",len:"6:25",price:"",buy:"",h:"A CeeDaBU original, built on Psalm 150, the last of the 150 psalms in the Bible, which calls for praise with every instrument. A timbrel is a hand drum like a tambourine. In Exodus 15, Miriam leads the women with timbrels and dancing. The hook is Psalm 150:4 from the King James Bible of 1611."},
-    {t:"Every Drum",f:"ps-02-every-drum.m4a",len:"5:11",price:"",buy:"",h:"A CeeDaBU original, built on Psalm 150, which names trumpet, psaltery, harp, timbrel, strings, organs and cymbals, nearly a whole band, and ends with everything that has breath."},
-    {t:"Morning Song",f:"ps-03-morning-song.m4a",len:"4:13",price:"",buy:"",h:"A CeeDaBU original, with a hook from Lamentations 3:23 from the King James Bible of 1611: They are new every morning. The writer says it of God's mercies while mourning the fall of Jerusalem."},
-    {t:"Upper Room",f:"ps-04-upper-room.m4a",len:"4:09",price:"",buy:"",h:"A CeeDaBU original, named for the upper room in Jerusalem where, in the Gospel of Mark, Jesus shares the Last Supper with his disciples. In Acts 1 the disciples gather in an upper room again to wait and pray."},
-    {t:"One Line",f:"ps-05-one-line.m4a",len:"5:09",price:"",buy:"",h:"A CeeDaBU original, with a spoken line from Psalm 46:10 from the King James Bible of 1611: Be still, and know. Martin Luther's hymn A Mighty Fortress Is Our God, from about 1529, is based on Psalm 46."},
-    {t:"Rise",f:"ps-06-rise.m4a",len:"6:08",price:"",buy:""},
-    {t:"Everything That Has Breath",f:"ps-07-everything-that-has-breath.m4a",len:"3:31",price:"",buy:"",h:"A CeeDaBU original, with a hook from the very last verse of the Book of Psalms, Psalm 150:6 from the King James Bible of 1611: Let every thing that hath breath praise the Lord."}
+    {t:"Every Drum",f:"ps-02-every-drum.m4a",len:"4:25",price:"",buy:"",h:"A CeeDaBU original, built on Psalm 150, which names trumpet, psaltery, harp, timbrel, strings, organs and cymbals, nearly a whole band, and ends with everything that has breath."},
+    {t:"Morning Song",f:"ps-03-morning-song.m4a",len:"4:12",price:"",buy:"",h:"A CeeDaBU original, with a hook from Lamentations 3:23 from the King James Bible of 1611: They are new every morning. The writer says it of God's mercies while mourning the fall of Jerusalem."},
+    {t:"Upper Room",f:"ps-04-upper-room.m4a",len:"3:46",price:"",buy:"",h:"A CeeDaBU original, named for the upper room in Jerusalem where, in the Gospel of Mark, Jesus shares the Last Supper with his disciples. In Acts 1 the disciples gather in an upper room again to wait and pray."},
+    {t:"One Line",f:"ps-05-one-line.m4a",len:"5:08",price:"",buy:"",h:"A CeeDaBU original, with a spoken line from Psalm 46:10 from the King James Bible of 1611: Be still, and know. Martin Luther's hymn A Mighty Fortress Is Our God, from about 1529, is based on Psalm 46."},
+    {t:"Rise",f:"ps-06-rise.m4a",len:"6:07",price:"",buy:""},
+    {t:"Everything That Has Breath",f:"ps-07-everything-that-has-breath.m4a",len:"3:09",price:"",buy:"",h:"A CeeDaBU original, with a hook from the very last verse of the Book of Psalms, Psalm 150:6 from the King James Bible of 1611: Let every thing that hath breath praise the Lord."}
    ]},
   {id:"equations",title:"Equations of Light",kind:"Album",year:"2026",genre:"Electronic, Dance",shelf:true,
    blurb:"Seven tracks named for the equations behind them, from heat and waves to quantum.",
    cover:"store-art/equations-of-light.jpg",art:{seed:9,hue:80},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Heat",f:"eol-01-heat.m4a",len:"6:13",price:"",buy:"",h:"The lead melody is played by the heat equation, the rule for how warmth spreads. Joseph Fourier published his theory of heat in Paris in 1822. The spoken line is Genesis 1:3 from the King James Bible of 1611: And God said, Let there be light."},
-    {t:"Wave",f:"eol-02-wave.m4a",len:"6:13",price:"",buy:"",h:"The lead melody is played by the wave equation, the rule for how a vibrating string moves. The French mathematician Jean le Rond d'Alembert wrote it down in the 1740s while studying vibrating strings."},
+    {t:"Heat",f:"eol-01-heat.m4a",len:"5:19",price:"",buy:"",h:"The lead melody is played by the heat equation, the rule for how warmth spreads. Joseph Fourier published his theory of heat in Paris in 1822. The spoken line is Genesis 1:3 from the King James Bible of 1611: And God said, Let there be light."},
+    {t:"Wave",f:"eol-02-wave.m4a",len:"6:12",price:"",buy:"",h:"The lead melody is played by the wave equation, the rule for how a vibrating string moves. The French mathematician Jean le Rond d'Alembert wrote it down in the 1740s while studying vibrating strings."},
     {t:"Swirl",f:"eol-03-swirl.m4a",len:"5:26",price:"",buy:"",h:"The lead melody is played by an equation of flowing fluid, the kind of math that describes swirling water and air. The main equations of fluid flow are named for Claude-Louis Navier and George Stokes, who worked them out in the 1800s."},
-    {t:"Burgers",f:"eol-04-burgers.m4a",len:"5:26",price:"",buy:"",h:"The lead melody is played by Burgers' equation, a simple model of how a fast flow bunches up into sharp fronts, a bit like a traffic jam. It is named for the Dutch physicist Jan Burgers, who studied it in the 1940s."},
-    {t:"Chemical",f:"eol-05-chemical.m4a",len:"5:40",price:"",buy:"",h:"The lead melody is played by the Gray-Scott model, which shows how two chemicals that react and spread can form spots and stripes. Peter Gray and Stephen Scott studied it in the 1980s, building on Alan Turing's 1952 idea that patterns like animal spots can come from chemistry."},
+    {t:"Burgers",f:"eol-04-burgers.m4a",len:"5:25",price:"",buy:"",h:"The lead melody is played by Burgers' equation, a simple model of how a fast flow bunches up into sharp fronts, a bit like a traffic jam. It is named for the Dutch physicist Jan Burgers, who studied it in the 1940s."},
+    {t:"Chemical",f:"eol-05-chemical.m4a",len:"4:51",price:"",buy:"",h:"The lead melody is played by the Gray-Scott model, which shows how two chemicals that react and spread can form spots and stripes. Peter Gray and Stephen Scott studied it in the 1980s, building on Alan Turing's 1952 idea that patterns like animal spots can come from chemistry."},
     {t:"Soliton",f:"eol-06-soliton.m4a",len:"5:35",price:"",buy:"",h:"The lead melody is played by the KdV equation, which describes a single wave that travels a long way without falling apart. In 1834 John Scott Russell followed such a wave on horseback along a canal near Edinburgh. In 1895 Korteweg and de Vries wrote the equation that explains it."},
-    {t:"Quantum",f:"eol-07-quantum.m4a",len:"5:35",price:"",buy:"",h:"The lead melody is played by the Schrödinger equation, which describes how tiny particles like electrons behave as waves. The Austrian physicist Erwin Schrödinger published it in 1926."}
+    {t:"Quantum",f:"eol-07-quantum.m4a",len:"4:54",price:"",buy:"",h:"The lead melody is played by the Schrödinger equation, which describes how tiny particles like electrons behave as waves. The Austrian physicist Erwin Schrödinger published it in 1926."}
    ]},
   {id:"basstestimony",title:"Bass Testimony",kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
    blurb:"Six bass tracks, three minutes each.",
    cover:"store-art/bass-testimony.jpg",art:{seed:0,hue:120},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Valley",f:"bt-01-valley.m4a",len:"3:00",price:"",buy:"",h:"A CeeDaBU original, inspired by Psalm 23:4, which in the King James Bible reads: Yea, though I walk through the valley of the shadow of death, I will fear no evil."},
-    {t:"Chains Off",f:"bt-02-chains-off.m4a",len:"3:00",price:"",buy:"",h:"A CeeDaBU original, inspired by Acts 16, where Paul and Silas sing hymns in prison at midnight, an earthquake shakes the doors open, and every prisoner's chains come loose."},
+    {t:"Valley",f:"bt-01-valley.m4a",len:"2:59",price:"",buy:"",h:"A CeeDaBU original, inspired by Psalm 23:4, which in the King James Bible reads: Yea, though I walk through the valley of the shadow of death, I will fear no evil."},
+    {t:"Chains Off",f:"bt-02-chains-off.m4a",len:"2:39",price:"",buy:"",h:"A CeeDaBU original, inspired by Acts 16, where Paul and Silas sing hymns in prison at midnight, an earthquake shakes the doors open, and every prisoner's chains come loose."},
     {t:"Lightning",f:"bt-03-lightning.m4a",len:"3:00",price:"",buy:""},
-    {t:"Holy Ground",f:"bt-04-holy-ground.m4a",len:"3:00",price:"",buy:"",h:"A CeeDaBU original, inspired by Exodus 3, where Moses meets God at a burning bush and is told to take off his shoes, for the place where he stands is holy ground."},
-    {t:"Weight",f:"bt-05-weight.m4a",len:"3:00",price:"",buy:"",h:"A CeeDaBU original, inspired by Hebrews 12:1, which in the King James Bible says: let us lay aside every weight."},
-    {t:"Home",f:"bt-06-home.m4a",len:"3:00",price:"",buy:""}
+    {t:"Holy Ground",f:"bt-04-holy-ground.m4a",len:"2:46",price:"",buy:"",h:"A CeeDaBU original, inspired by Exodus 3, where Moses meets God at a burning bush and is told to take off his shoes, for the place where he stands is holy ground."},
+    {t:"Weight",f:"bt-05-weight.m4a",len:"2:59",price:"",buy:"",h:"A CeeDaBU original, inspired by Hebrews 12:1, which in the King James Bible says: let us lay aside every weight."},
+    {t:"Home",f:"bt-06-home.m4a",len:"2:39",price:"",buy:""}
    ]},
   {id:"breakbeat",title:"Breakbeat Revival",kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
    blurb:"Five breakbeat tracks.",
    cover:"store-art/breakbeat-revival.jpg",art:{seed:1,hue:160},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Two Step",f:"br-01-two-step.m4a",len:"3:55",price:"",buy:""},
-    {t:"Breaks of Dawn",f:"br-02-breaks-of-dawn.m4a",len:"3:59",price:"",buy:"",h:"A CeeDaBU original, with a spoken line from Psalm 30:5 from the King James Bible of 1611: weeping may endure for a night, but joy cometh in the morning."},
-    {t:"Jericho",f:"br-03-jericho.m4a",len:"3:31",price:"",buy:"",h:"A CeeDaBU original, inspired by Joshua 6, where the people march around the walls of Jericho for seven days, blow trumpets and shout, and the walls fall down."},
-    {t:"Living Water",f:"br-04-living-water.m4a",len:"4:04",price:"",buy:"",h:"A CeeDaBU original, inspired by John 4, where Jesus meets a woman at a well in Samaria and tells her about living water."},
+    {t:"Two Step",f:"br-01-two-step.m4a",len:"3:40",price:"",buy:""},
+    {t:"Breaks of Dawn",f:"br-02-breaks-of-dawn.m4a",len:"3:57",price:"",buy:"",h:"A CeeDaBU original, with a spoken line from Psalm 30:5 from the King James Bible of 1611: weeping may endure for a night, but joy cometh in the morning."},
+    {t:"Jericho",f:"br-03-jericho.m4a",len:"2:50",price:"",buy:"",h:"A CeeDaBU original, inspired by Joshua 6, where the people march around the walls of Jericho for seven days, blow trumpets and shout, and the walls fall down."},
+    {t:"Living Water",f:"br-04-living-water.m4a",len:"4:03",price:"",buy:"",h:"A CeeDaBU original, inspired by John 4, where Jesus meets a woman at a well in Samaria and tells her about living water."},
     {t:"Run the Race",f:"br-05-run-the-race.m4a",len:"3:42",price:"",buy:"",h:"A CeeDaBU original, with a hook from Hebrews 12:1 from the King James Bible of 1611: let us run with patience the race that is set before us."}
    ]},
   {id:"stillpoint",title:"Still Point",kind:"Album",year:"2026",genre:"Math Beats mood: Relax",shelf:true,
@@ -230,9 +230,9 @@ window.CEEDABU_STORE={
    cover:"store-art/ground-state.jpg",art:{seed:5,hue:320},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
     {t:"Ground State",f:"gs-01-ground-state.m4a",len:"4:00",price:"",buy:""},
-    {t:"Base Case",f:"gs-02-base-case.m4a",len:"3:51",price:"",buy:""},
+    {t:"Base Case",f:"gs-02-base-case.m4a",len:"1:01",price:"",buy:""},
     {t:"Small Numbers",f:"gs-03-small-numbers.m4a",len:"4:05",price:"",buy:""},
-    {t:"Unit Circle",f:"gs-04-unit-circle.m4a",len:"3:55",price:"",buy:""},
+    {t:"Unit Circle",f:"gs-04-unit-circle.m4a",len:"3:56",price:"",buy:""},
     {t:"Common Denominator",f:"gs-05-common-denominator.m4a",len:"3:46",price:"",buy:""},
     {t:"Zero Point",f:"gs-06-zero-point.m4a",len:"4:11",price:"",buy:""},
     {t:"Rest Mass",f:"gs-07-rest-mass.m4a",len:"4:16",price:"",buy:""}
