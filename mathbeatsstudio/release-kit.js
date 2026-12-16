@@ -71,7 +71,7 @@ bar.innerHTML='<b class="k">Release kit</b>'+
  '<label class="k">Cover picture<input type="file" id="rkCover" accept="image/jpeg,image/png,image/webp"></label>'+
  '<button class="pri" id="rkGo" title="Zip with the WAV, a 3000 x 3000 cover, track details and an upload checklist">⬇ Make release kit</button>'+
  '<span class="k" id="rkNote" style="flex-basis:100%;font-size:13px;opacity:.85">Uses the track name and length from Save as audio. Saves one zip on this device. '+
- '<a href="store.html">Open the CeeDaBU store page</a></span>';
+ '<a href="store.html">Open the CeeDaBU Music Catalog</a></span>';
 var xp=document.getElementById("xpBar");
 if(xp&&xp.parentNode)xp.parentNode.insertBefore(bar,xp.nextSibling);else document.body.appendChild(bar);
 ["rkArtist","rkAlbum","rkNum","rkYear","rkGenre"].forEach(function(id){var e=document.getElementById(id);e.addEventListener("change",function(){lsSet(id,e.value)})});
@@ -151,7 +151,7 @@ $("#rkGo").addEventListener("click",function(){
 /* store link on the My music card */
 function addStoreLink(){var mm=document.getElementById("mmCard");if(!mm||document.getElementById("mmStoreLink"))return!!mm;
  var p=document.createElement("p");p.id="mmStoreLink";p.style.cssText="margin:8px 0 0;font-size:14px";
- p.innerHTML='<a href="store.html">All of CeeDaBU\'s albums on the store page →</a>';mm.appendChild(p);return true}
+ p.innerHTML='<a href="store.html">All of CeeDaBU\'s albums in the Music Catalog →</a>';mm.appendChild(p);return true}
 if(!addStoreLink()){var tries=0,iv=setInterval(function(){if(addStoreLink()||++tries>20)clearInterval(iv)},500)}
 
 /* small album covers under the Christmas album card: "More from CeeDaBU" (added Dec 12, 2026).

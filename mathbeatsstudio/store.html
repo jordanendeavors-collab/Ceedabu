@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CeeDaBU · Music made in Math Beats Studio</title>
+<title>CeeDaBU Music Catalog · Math Beats Studio</title>
 <meta name="description" content="Listen to CeeDaBU's albums, made in Math Beats Studio.">
 <meta name="theme-color" content="#f4f6fa">
 <link rel="icon" href="favicon.png">
@@ -150,7 +150,7 @@ function theme(dark){document.body.classList.toggle("dark",dark);$("#theme").set
 theme(lsGet("mbtheme")==="1");
 $("#theme").onclick=function(){var d=!document.body.classList.contains("dark");theme(d);lsSet("mbtheme",d?"1":"0")};
 
-if(!C||!C.albums){msg("The store list didn't load. Refresh the page.");return}
+if(!C||!C.albums){msg("The music list didn't load. Refresh the page.");return}
 $("#artist").textContent=C.artist||"CeeDaBU";$("#tag").textContent=C.tagline||"";
 document.title=(C.artist||"CeeDaBU")+" · "+(C.tagline||"Music");
 if(A)$("#mark").innerHTML=A.svg("cover",{seed:4,hue:42});
@@ -163,11 +163,11 @@ function buyBtn(url,price,label,cls){url=safeUrl(url);
  if(!url)return"";
  return'<a class="btn '+(cls||"")+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+(price?" · "+esc(price):"")+"</a>"}
 function render(){
- var h="",shelfDone=false;
+ var h="",shelfDone="";
  C.albums.forEach(function(al,ai){
   var nTr=al.tracks.length,ab=buyBtn(al.buy,al.price,"Buy "+(al.kind==="Single"?"single":"album"),"pri");
   var also=[["amazon","Amazon Music"],["spotify","Spotify"],["apple","Apple Music"]].map(function(s){var u=safeUrl(al[s[0]]);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+s[1]+"</a>":""}).join("");
-  if(al.shelf&&!shelfDone){shelfDone=true;h+='<h2 class="shelfh" id="more">More from CeeDaBU</h2><p class="shelfp">More albums and EPs. Tap Play all, or open the track list.</p>'}
+  if(al.shelf&&al.shelf!==shelfDone){var sl=al.shelf===true?"More from CeeDaBU":String(al.shelf);h+='<h2 class="shelfh" id="'+(al.shelf===true?"more":"carols")+'">'+esc(sl)+'</h2><p class="shelfp">'+(al.shelf===true?"More albums and EPs.":"Carols, classics and old world songs, each on a new beat. Tap The story on a track to learn where it comes from.")+' Tap Play all, or open the track list.</p>';shelfDone=al.shelf}
   var cv=al.cover?'<img src="'+esc(al.cover)+'" alt="" loading="lazy" width="600" height="600">':(A?A.svg("cover",al.art||{seed:ai}):"")+'<span class="ca">'+esc(C.artist)+'</span><span class="ct">'+esc(al.title)+"</span>";
   h+='<section class="alb'+(al.shelf?" shelf":"")+'" id="al-'+esc(al.id)+'" aria-labelledby="ah'+ai+'"><div class="ahead">'+
    '<div class="cover" aria-hidden="true">'+cv+"</div>"+
