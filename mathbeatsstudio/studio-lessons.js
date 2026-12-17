@@ -1,9 +1,10 @@
 /* Math Beats Studio: Lessons (lesson mode)
    Added Dec 17, 2026.
-   Six short lessons that teach making a song one step at a time. Lesson mode hides every part of the
+   Eight short lessons that teach making a song one step at a time. Lesson mode hides every part of the
    studio the lesson isn't about, rings the control to tap in gold, and a coach at the bottom says what to do.
    The learner does the tapping (this is not a demo that plays itself).
      1 Scratch School   2 Drums   3 Bass   4 Piano   5 Scenes (song parts)   6 Put it together and save
+     7 Beatbox and scratches (added Dec 17)   8 Orchestra and moving sound (added Dec 17)
    Each lesson keeps what you made, so later lessons build on your own parts.
    Everything runs on this page. Nothing is sent anywhere. Progress stays on this device (localStorage). */
 (function(){
@@ -21,15 +22,26 @@ var KEY="mblessons1",BACK="mblessonback",MIN7="Just minor scale (7 stations)";
 var SCR=["baby","chirp","transformer","scribble","tear","flare","record stop","stab"];
 var SCR_SHORT=["baby","chirp","trans","scrib","tear","flare","stop","stab"];
 var DM=["kick","snare","big sn","hat","open","bell","rim","clap","lo tom","hi tom"];
+var BBX=["boots","pf","ts","open","K","click","pssh"];
 var ROLE={
  kick:{n:"Kick",v:"dmach",oct:2,vol:.65,def:0,lab:DM},
  snare:{n:"Snare",v:"dmach",oct:2,vol:.5,def:2,lab:DM},
  hats:{n:"Hats",v:"dmach",oct:2,vol:.32,def:3,lab:DM},
  bass:{n:"Bass",v:"b808",oct:1,vol:.55,def:0},
  piano:{n:"Piano",v:"piano",oct:2,vol:.36,def:0},
- scratch:{n:"Scratch",v:"scratch",oct:2,vol:.55,def:0,lab:SCR_SHORT}
+ scratch:{n:"Scratch",v:"scratch",oct:2,vol:.55,def:0,lab:SCR_SHORT},
+ boots:{n:"Boots",v:"beatbox",oct:2,vol:.62,def:0,lab:BBX},
+ pf:{n:"Pf",v:"beatbox",oct:2,vol:.55,def:1,lab:BBX},
+ ts:{n:"Ts",v:"beatbox",oct:2,vol:.42,def:2,lab:BBX},
+ hum:{n:"Hum bass",v:"humbass",oct:1,vol:.6,def:0},
+ strings:{n:"Strings",v:"strings",oct:2,vol:.45,def:0},
+ brass:{n:"Brass",v:"brass",oct:2,vol:.32,def:0},
+ timp:{n:"Timpani",v:"timp",oct:1,vol:.5,def:0},
+ choir:{n:"Choir",v:"choir",oct:2,vol:.38,def:0}
 };
-var DEF={kick:"0.......0.0.....",snare:"....2.......2...",hats:"3.3.3.3.3.3.3.3.",bass:"0.......0.0.....",piano:"0...2...4...2...",scratch:"..............1."};
+var DEF={kick:"0.......0.0.....",snare:"....2.......2...",hats:"3.3.3.3.3.3.3.3.",bass:"0.......0.0.....",piano:"0...2...4...2...",scratch:"..............1.",
+ boots:"0.......0.......",pf:"....1.......1...",ts:"..2...2...2...2.",hum:"0.......0.......",
+ strings:"0.......2.......",brass:"0.........0.....",timp:"............0000",choir:"0.......0......."};
 function pat(s){var a=[];for(var i=0;i<16;i++){var c=s.charAt(i);a.push(c>="0"&&c<="9"?+c:-1)}return a}
 
 /* ---------- progress (on this device only) ---------- */
@@ -38,7 +50,7 @@ prog.done=prog.done||{};prog.parts=prog.parts||{};
 function keep(){lsSet(KEY,JSON.stringify(prog))}
 
 /* ---------- lesson helpers ---------- */
-var L=null,li=-1,si=-1,on=false,tick=0,okAt=0,heard={},exported=false,wasSM=false,startBpm=86,minimized=false;
+var L=null,li=-1,si=-1,on=false,tick=0,okAt=0,heard={},heardFx=false,exported=false,wasSM=false,startBpm=86,minimized=false;
 function ix(r){return L?L.roles.indexOf(r):-1}
 function cur(r){var i=ix(r);if(i<0||!S.tracks[i]||!S.scenes[S.scene])return[];var c=S.scenes[S.scene][i];return S.tracks[i].clips[c?c.c:0]||[]}
 function count(r){return cur(r).filter(function(v){return v>=0}).length}
@@ -54,6 +66,10 @@ function songDetails(){var r=$("#songrow");return r?r.closest("details"):null}
 function scenesBox(){return $("#scenes")}
 function sceneBtn(s){return $('#scenes [data-s="'+s+'"]')}
 function playBtn(){return $("#lcPlay")}
+function stepsOf(r){var p=cur(r),a=[];for(var k=0;k<16;k++)if(p[k]>=0)a.push(k);return a}
+function moveDetails(){return $("#orTracks")}
+function moveSel(r){return $('#orList select[data-i="'+ix(r)+'"]')}
+function orchPaint(){try{if(window.__mbOrch&&window.__mbOrch.paint)window.__mbOrch.paint()}catch(e){}}
 
 function scenesFor(roles,mode){
  /* mode "lesson": every scene has everything on (scene 2 leaves the scratch out).
@@ -68,7 +84,7 @@ function scenesFor(roles,mode){
 function setupFor(les){
  var tracks=les.roles.map(function(r){var R=ROLE[r],fresh=les.fresh.indexOf(r)>=0;
   var p=fresh?pat(""):(prog.parts[r]&&prog.parts[r].length===16?prog.parts[r].slice():pat(DEF[r]));
-  return{eq:"wave",voice:R.v,oct:R.oct,vol:R.vol,clips:[p,p.slice(),p.slice(),p.slice()]}});
+  return{eq:"wave",voice:R.v,oct:R.oct,vol:R.vol,clips:[p,p.slice(),p.slice(),p.slice()],mo:"still"}});
  var song=[{sc:0,len:2},{sc:1,len:4},{sc:2,len:4},{sc:1,len:4},{sc:0,len:2},{sc:-1,len:4},{sc:-1,len:4},{sc:-1,len:4}];
  return{feel:"straight",rootHz:41.2,tun:MIN7,shiftI:0,prog:[0,6,2,8],bpm:prog.bpm||86,bars:4,song:song,songOn:false,
   scene:les.startScene||0,eightD:false,body:false,tracks:tracks,scenes:scenesFor(les.roles,les.sceneMode||"lesson")}}
@@ -118,9 +134,27 @@ var LESSONS=[
  {t:"Open Song order to see the plan: intro, verse, chorus, verse, intro again. Each box is one part and how many bars it lasts.",show:function(){return[$("#songBtn"),songDetails()]},hi:function(){var s=songDetails();return[s&&s.querySelector("summary")]},ok:function(){var s=songDetails();return!!(s&&s.open)}},
  {t:"Press ▶ Play and listen from start to finish. It's about 45 seconds.",show:function(){return[$("#songBtn"),songDetails()]},hi:function(){return[playBtn()]},ok:playing},
  {t:"Give your song a name, then save it. MP3 is for your phone and car. WAV is the file music stores ask for.",hold:true,enter:function(){var n=$("#xpName");if(n&&(!n.value||n.value==="My track"))n.value="My first song";var l=$("#xpLen");if(l){l.value="song";try{l.dispatchEvent(new Event("change"))}catch(e){}}},show:function(){return[$("#xpBar")]},hi:function(){return[$("#xpName"),$("#xpMp3")]},ok:function(){return exported}},
- {done:true,t:"You made a song from nothing: drums, bass, piano, scratches and an intro. It's yours."}]}
+ {done:true,t:"You made a song from nothing: drums, bass, piano, scratches and an intro. It's yours."}]},
+{id:"beatbox",n:"Beatbox and scratches",b:"Old school hip hop: drums made with your mouth, a hum bass and scratches.",roles:["boots","pf","ts","hum","scratch"],fresh:["boots","pf","ts","hum","scratch"],steps:[
+ {t:"Beatbox is drums made with your mouth. Every sound here is built on this page in that style. Press ▶ Play.",hi:function(){return[playBtn()]},ok:playing},
+ {t:"Boots is the kick: a hard B pushed through closed lips. Tap steps 1 and 9 on the Boots row.",hi:function(){return cells("boots",[0,8])},ok:function(){return isOn("boots",0)&&isOn("boots",8)}},
+ {t:"Pf is the snare: a burst of air through your lips. Tap steps 5 and 13 on the Pf row.",hi:function(){return cells("pf",[4,12])},ok:function(){return isOn("pf",4)&&isOn("pf",12)}},
+ {t:"Ts is the hat: your tongue on your teeth. Tap steps 3, 7, 11 and 15 on the Ts row.",hi:function(){return cells("ts",[2,6,10,14])},ok:function(){return[2,6,10,14].every(function(k){return isOn("ts",k)})}},
+ {t:"One row can make many mouth sounds. Set \"Tapping a cell\" to \"raises its pitch\", then tap one Ts note once so it turns into open, a long tsss.",show:function(){return[label("#edit")]},hi:function(){return[$("#edit")].concat(cells("ts",[14]))},ok:function(){return cur("ts").some(function(v){return v>=3})}},
+ {t:"Beatboxers hum a bass line at the same time. Tap the Hum bass row on the same steps as Boots.",show:function(){return[label("#edit")]},hi:function(){return cells("hum",stepsOf("boots"))},ok:function(){var k=stepsOf("boots");return k.length>0&&k.every(function(s){return isOn("hum",s)})}},
+ {t:"Back to the decks. Tap step 15 on the Scratch row, then keep tapping it to pick the scratch you like best.",hold:true,show:function(){return[label("#edit")]},hi:function(){return cells("scratch",[14])},ok:function(){return count("scratch")>=1}},
+ {done:true,t:"That's a beatbox beat with a hum bass and scratches. Every sound is made from tones and breath on this page, nothing recorded."}]},
+{id:"orch",n:"Orchestra",b:"Add strings, brass, timpani and choir to your drums, and make the strings circle your head.",roles:["kick","snare","hats","strings","brass","timp","choir"],fresh:["strings","brass","timp","choir"],steps:[
+ {t:"Your drums are back with four orchestra rows under them, all empty. Press ▶ Play.",enter:orchPaint,hi:function(){return[playBtn()]},ok:playing},
+ {t:"Strings hold long notes. Tap steps 1 and 9 on the Strings row.",hi:function(){return cells("strings",[0,8])},ok:function(){return isOn("strings",0)&&isOn("strings",8)}},
+ {t:"Timpani is the orchestra's big drum. Tap steps 13, 14, 15 and 16 on the Timpani row. Fast hits make a roll into the next bar.",hi:function(){return cells("timp",[12,13,14,15])},ok:function(){return[12,13,14,15].every(function(k){return isOn("timp",k)})}},
+ {t:"Brass punches. Tap steps 1 and 11 on the Brass row.",hi:function(){return cells("brass",[0,10])},ok:function(){return isOn("brass",0)&&isOn("brass",10)}},
+ {t:"The choir sings on top. Tap steps 1 and 9 on the Choir row.",hi:function(){return cells("choir",[0,8])},ok:function(){return isOn("choir",0)&&isOn("choir",8)}},
+ {t:"Now make the strings move. Open \"Motion for each track\", then set Strings to \"Circle around your head\". It's best on headphones.",enter:orchPaint,show:function(){return[moveDetails()]},hi:function(){var m=moveDetails();if(m&&!m.open)return[m.querySelector("summary")];return[moveSel("strings")]},ok:function(){var t=S.tracks[ix("strings")];return!!(t&&t.mo==="circle")}},
+ {t:"Big orchestra songs build up with risers before the drop. Pick \"Riser (2 bars)\" in \"Hear an effect\" to hear one.",hold:true,show:function(){return[label("#orHear")]},hi:function(){return[$("#orHear")]},ok:function(){return heardFx}},
+ {done:true,t:"You added an orchestra to your beat, with strings circling your head. In the full studio, + Add orchestra puts one on any beat."}]}
 ];
-function kickSteps(){var p=cur("kick"),a=[];for(var k=0;k<16;k++)if(p[k]>=0)a.push(k);return a}
+function kickSteps(){return stepsOf("kick")}
 
 /* ---------- styles (light and dark use the studio's own colours) ---------- */
 function css(){if($("#lsnCss"))return;var st=d.createElement("style");st.id="lsnCss";st.textContent=[
@@ -209,7 +243,7 @@ function extra(st){
  if(st.done){
   var nx=LESSONS[li+1];
   if(nx){var b2=d.createElement("button");b2.type="button";b2.className="pri";b2.textContent="Next lesson: "+nx.n+" ▶";b2.onclick=function(){startLesson(li+1)};box.appendChild(b2)}
-  else{var b3=d.createElement("button");b3.type="button";b3.className="pri";b3.textContent="Finish and keep my song";b3.onclick=function(){exitLessons(false)};box.appendChild(b3)}
+  else{var b3=d.createElement("button");b3.type="button";b3.className="pri";b3.textContent="Finish and keep this beat";b3.onclick=function(){exitLessons(false)};box.appendChild(b3)}
   var b4=d.createElement("button");b4.type="button";b4.textContent="Do this lesson again";b4.onclick=function(){startLesson(li)};box.appendChild(b4)}}
 function paintCoach(){
  var st=L.steps[si],n=L.steps.length;
@@ -247,7 +281,7 @@ function startLesson(n){
   if(!lsGet(BACK)){try{MB.save()}catch(e){}lsSet(BACK,lsGet("mbstudio2")||"none")}
   wasSM=d.body.classList.contains("sm");if(wasSM){var tg=$("#smToggle");if(tg)tg.click()}}
  if(!first&&L&&L.steps[si]&&!L.steps[si].done)capture();
- li=n;L=LESSONS[n];heard={};exported=false;
+ li=n;L=LESSONS[n];heard={};heardFx=false;exported=false;
  var keepBR=window.__mbBeforeReplace;if(!first)window.__mbBeforeReplace=null;
  try{MB.applySetup(setupFor(L))}catch(e){}finally{window.__mbBeforeReplace=keepBR}
  startBpm=S.bpm;setEdit("draw");setDefDeg();
@@ -297,7 +331,7 @@ function paintCard(){
  var sel=$("#lsnSel");if(!sel)return;var pick=nextUp();
  sel.innerHTML=LESSONS.map(function(x,n){return'<option value="'+n+'"'+(n===pick?" selected":"")+'>'+(n+1)+". "+esc(x.n)+(prog.done[x.id]?" ✓":"")+'</option>'}).join("");
  var dn=LESSONS.filter(function(x){return prog.done[x.id]}).length,info=$("#lsnInfo");
- if(info)info.innerHTML=dn?'<span class="lsnDone">'+dn+" of "+LESSONS.length+" done.</span> "+esc(LESSONS[+sel.value].b):esc("Six short lessons, Scratch School first. Each one shows only the part it teaches, and you do the tapping. Your beat is kept first.")}
+ if(info)info.innerHTML=dn?'<span class="lsnDone">'+dn+" of "+LESSONS.length+" done.</span> "+esc(LESSONS[+sel.value].b):esc("Eight short lessons, Scratch School first. Each one shows only the part it teaches, and you do the tapping. Your beat is kept first.")}
 function card(){
  if($("#lsnCard"))return;
  var c=d.createElement("div");c.className="demo";c.id="lsnCard";
@@ -308,6 +342,8 @@ function card(){
  paintCard()}
 
 /* export buttons tell the last lesson the song was saved */
+/* hearing an effect in the orchestra card counts for the riser step (capture: the card clears the menu after) */
+d.addEventListener("change",function(e){if(on&&e.target&&e.target.id==="orHear"&&e.target.value)heardFx=true},true);
 ["#xpMp3","#xpWav"].forEach(function(q){var b=$(q);if(b)b.addEventListener("click",function(){if(on)exported=true})});
 
 css();card();
