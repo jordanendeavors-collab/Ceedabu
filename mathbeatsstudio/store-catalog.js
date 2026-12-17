@@ -142,8 +142,8 @@ window.CEEDABU_STORE={
     {t:"Still Water",f:"fd-01-still-water.m4a",len:"4:23",price:"",buy:"",h:"A CeeDaBU original, with a hook from Psalm 23:2 from the King James Bible of 1611: He leadeth me beside the still waters. Psalm 23, The Lord is my shepherd, is one of the best known passages in the Bible and is credited to King David."},
     {t:"Neon Shepherd",f:"fd-02-neon-shepherd.m4a",len:"3:51",price:"",buy:"",h:"A CeeDaBU original, inspired by the shepherd in Psalm 23 and in John 10, where Jesus says his sheep follow him because they know his voice."},
     {t:"Fuego Santo",f:"fd-03-fuego-santo.m4a",len:"2:51",price:"",buy:"",h:"A CeeDaBU original, with a Spanish and English hook about holy fire. In Acts 2, on the day of Pentecost, tongues like fire rest on the disciples."},
-    {t:"Open Door",f:"fd-04-open-door.m4a",len:"4:13",price:"",buy:""},
-    {t:"Breakthrough at 140",f:"fd-05-breakthrough-at-140.m4a",len:"2:46",price:"",buy:""}
+    {t:"Open Door",f:"fd-04-open-door.m4a",len:"4:13",price:"",buy:"",h:"A CeeDaBU original, with a hook that echoes Revelation 3:8 from the King James Bible of 1611: I have set before thee an open door, and no man can shut it."},
+    {t:"Breakthrough at 140",f:"fd-05-breakthrough-at-140.m4a",len:"2:46",price:"",buy:"",h:"A CeeDaBU original at 140 beats per minute, the speed of dubstep. Dubstep grew up in south London in the early 2000s, with heavy bass under a half-time drum beat that feels slower than the tempo."}
    ]},
   {id:"psalm150",title:"Psalm 150 Sessions",kind:"Album",year:"2026",genre:"Electronic, Christian",shelf:true,
    blurb:"Seven tracks built around Psalm 150: drums, timbrel and everything that has breath.",
@@ -154,7 +154,7 @@ window.CEEDABU_STORE={
     {t:"Morning Song",f:"ps-03-morning-song.m4a",len:"4:12",price:"",buy:"",h:"A CeeDaBU original, with a hook from Lamentations 3:23 from the King James Bible of 1611: They are new every morning. The writer says it of God's mercies while mourning the fall of Jerusalem."},
     {t:"Upper Room",f:"ps-04-upper-room.m4a",len:"3:46",price:"",buy:"",h:"A CeeDaBU original, named for the upper room in Jerusalem where, in the Gospel of Mark, Jesus shares the Last Supper with his disciples. In Acts 1 the disciples gather in an upper room again to wait and pray."},
     {t:"One Line",f:"ps-05-one-line.m4a",len:"5:08",price:"",buy:"",h:"A CeeDaBU original, with a spoken line from Psalm 46:10 from the King James Bible of 1611: Be still, and know. Martin Luther's hymn A Mighty Fortress Is Our God, from about 1529, is based on Psalm 46."},
-    {t:"Rise",f:"ps-06-rise.m4a",len:"6:07",price:"",buy:""},
+    {t:"Rise",f:"ps-06-rise.m4a",len:"6:07",price:"",buy:"",h:"A CeeDaBU original, the sunrise of Psalm 150 Sessions. The hook, rise up, the night is over, echoes Romans 13:12 from the King James Bible of 1611: The night is far spent, the day is at hand. The Book of Psalms is split into five books, and each one ends with a short burst of praise. Psalm 150 is the last and biggest, and it closes the whole book."},
     {t:"Everything That Has Breath",f:"ps-07-everything-that-has-breath.m4a",len:"3:09",price:"",buy:"",h:"A CeeDaBU original, with a hook from the very last verse of the Book of Psalms, Psalm 150:6 from the King James Bible of 1611: Let every thing that hath breath praise the Lord."}
    ]},
   {id:"equations",title:"Equations of Light",kind:"Album",year:"2026",genre:"Electronic, Dance",shelf:true,
@@ -175,16 +175,16 @@ window.CEEDABU_STORE={
    tracks:[
     {t:"Valley",f:"bt-01-valley.m4a",len:"2:59",price:"",buy:"",h:"A CeeDaBU original, inspired by Psalm 23:4, which in the King James Bible reads: Yea, though I walk through the valley of the shadow of death, I will fear no evil."},
     {t:"Chains Off",f:"bt-02-chains-off.m4a",len:"2:39",price:"",buy:"",h:"A CeeDaBU original, inspired by Acts 16, where Paul and Silas sing hymns in prison at midnight, an earthquake shakes the doors open, and every prisoner's chains come loose."},
-    {t:"Lightning",f:"bt-03-lightning.m4a",len:"3:00",price:"",buy:""},
+    {t:"Lightning",f:"bt-03-lightning.m4a",len:"3:00",price:"",buy:"",h:"A CeeDaBU original. In 1752 Benjamin Franklin's kite experiment in Philadelphia showed that lightning is electricity. Matthew 24:27 says the coming of the Son of man will be like lightning that shines from the east to the west."},
     {t:"Holy Ground",f:"bt-04-holy-ground.m4a",len:"2:46",price:"",buy:"",h:"A CeeDaBU original, inspired by Exodus 3, where Moses meets God at a burning bush and is told to take off his shoes, for the place where he stands is holy ground."},
     {t:"Weight",f:"bt-05-weight.m4a",len:"2:59",price:"",buy:"",h:"A CeeDaBU original, inspired by Hebrews 12:1, which in the King James Bible says: let us lay aside every weight."},
-    {t:"Home",f:"bt-06-home.m4a",len:"2:39",price:"",buy:""}
+    {t:"Home",f:"bt-06-home.m4a",len:"2:39",price:"",buy:"",h:"A CeeDaBU original that closes Bass Testimony. In Luke 15, Jesus tells of a son who leaves home and spends everything, and when he comes back, his father runs out to meet him."}
    ]},
   {id:"breakbeat",title:"Breakbeat Revival",kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
    blurb:"Five breakbeat tracks.",
    cover:"store-art/breakbeat-revival.jpg",art:{seed:1,hue:160},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Two Step",f:"br-01-two-step.m4a",len:"3:40",price:"",buy:""},
+    {t:"Two Step",f:"br-01-two-step.m4a",len:"3:40",price:"",buy:"",h:"A CeeDaBU original in UK garage style. 2-step garage came out of London in the late 1990s, with a skipping beat that leaves out some of the kicks. The hook echoes 1 John 1:7 from the King James Bible of 1611: if we walk in the light."},
     {t:"Breaks of Dawn",f:"br-02-breaks-of-dawn.m4a",len:"3:57",price:"",buy:"",h:"A CeeDaBU original, with a spoken line from Psalm 30:5 from the King James Bible of 1611: weeping may endure for a night, but joy cometh in the morning."},
     {t:"Jericho",f:"br-03-jericho.m4a",len:"2:50",price:"",buy:"",h:"A CeeDaBU original, inspired by Joshua 6, where the people march around the walls of Jericho for seven days, blow trumpets and shout, and the walls fall down."},
     {t:"Living Water",f:"br-04-living-water.m4a",len:"4:03",price:"",buy:"",h:"A CeeDaBU original, inspired by John 4, where Jesus meets a woman at a well in Samaria and tells her about living water."},
@@ -194,49 +194,49 @@ window.CEEDABU_STORE={
    blurb:"Seven calm tracks with piano, for winding down.",
    cover:"store-art/still-point.jpg",art:{seed:2,hue:200},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Fixed Point",f:"sp-01-fixed-point.m4a",len:"4:00",price:"",buy:""},
-    {t:"Slow Orbit",f:"sp-02-slow-orbit.m4a",len:"3:48",price:"",buy:""},
-    {t:"Quiet Limit",f:"sp-03-quiet-limit.m4a",len:"4:07",price:"",buy:""},
-    {t:"Soft Integral",f:"sp-04-soft-integral.m4a",len:"3:36",price:"",buy:""},
-    {t:"Harmonic Rest",f:"sp-05-harmonic-rest.m4a",len:"3:54",price:"",buy:""},
-    {t:"Long Exhale",f:"sp-06-long-exhale.m4a",len:"4:15",price:"",buy:""},
-    {t:"Still Point",f:"sp-07-still-point.m4a",len:"4:22",price:"",buy:""}
+    {t:"Fixed Point",f:"sp-01-fixed-point.m4a",len:"4:00",price:"",buy:"",h:"A fixed point is a value that a rule leaves where it is. Around 1910 the Dutch mathematician L. E. J. Brouwer proved that if you smoothly stir a disk, at least one point always ends up where it started. The classic example is a stirred cup of coffee."},
+    {t:"Slow Orbit",f:"sp-02-slow-orbit.m4a",len:"3:48",price:"",buy:"",h:"In 1609 Johannes Kepler showed that planets travel in ovals called ellipses, not perfect circles. A planet moves slowest when it is farthest from the sun."},
+    {t:"Quiet Limit",f:"sp-03-quiet-limit.m4a",len:"4:07",price:"",buy:"",h:"A limit is the value something gets closer and closer to without having to reach it. Augustin-Louis Cauchy put limits at the heart of calculus in his 1821 textbook for students in Paris."},
+    {t:"Soft Integral",f:"sp-04-soft-integral.m4a",len:"3:36",price:"",buy:"",h:"An integral adds up endless thin slices to find an area. Archimedes found the area under a curve this way around 250 BC. Gottfried Leibniz gave us the tall S sign for it in 1675; the S stands for sum."},
+    {t:"Harmonic Rest",f:"sp-05-harmonic-rest.m4a",len:"3:54",price:"",buy:"",h:"Pluck a string and it sounds its main note plus notes at 2, 3 and 4 times as fast, called harmonics. Ancient Greek thinkers who followed Pythagoras found that strings in simple ratios, like 2 to 1, sound sweet together."},
+    {t:"Long Exhale",f:"sp-06-long-exhale.m4a",len:"4:15",price:"",buy:"",h:"A CeeDaBU original. A piano note fades along a curve called exponential decay: it loses about the same share of its loudness every second, like a long, slow breath out."},
+    {t:"Still Point",f:"sp-07-still-point.m4a",len:"4:22",price:"",buy:"",h:"The center of a spinning wheel is the one spot that doesn't move. The name also echoes the still point of the turning world, a line in T. S. Eliot's 1936 poem Burnt Norton."}
    ]},
   {id:"risingsequence",title:"Rising Sequence",kind:"Album",year:"2026",genre:"Math Beats mood: Inspired",shelf:true,
    blurb:"Seven tracks that build and lift, with piano.",
    cover:"store-art/rising-sequence.jpg",art:{seed:3,hue:240},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Origin",f:"rs-01-origin.m4a",len:"3:53",price:"",buy:""},
-    {t:"Rising Sequence",f:"rs-02-rising-sequence.m4a",len:"3:49",price:"",buy:""},
-    {t:"Infinite Sum",f:"rs-03-infinite-sum.m4a",len:"3:45",price:"",buy:""},
-    {t:"Unbounded",f:"rs-04-unbounded.m4a",len:"3:53",price:"",buy:""},
-    {t:"Lift Coefficient",f:"rs-05-lift-coefficient.m4a",len:"3:49",price:"",buy:""},
-    {t:"Upper Bound",f:"rs-06-upper-bound.m4a",len:"3:56",price:"",buy:""},
-    {t:"Higher Order",f:"rs-07-higher-order.m4a",len:"4:00",price:"",buy:""}
+    {t:"Origin",f:"rs-01-origin.m4a",len:"3:53",price:"",buy:"",h:"The origin is the point where the two number lines on a graph cross, at zero and zero. René Descartes tied numbers to points on a flat plane in his book La Géométrie of 1637, which is why these are called Cartesian graphs."},
+    {t:"Rising Sequence",f:"rs-02-rising-sequence.m4a",len:"3:49",price:"",buy:"",h:"A sequence is a list of numbers that follow a rule. Leonardo of Pisa, known as Fibonacci, printed the rising sequence 1, 1, 2, 3, 5, 8 in his book Liber Abaci in 1202, in a puzzle about rabbits."},
+    {t:"Infinite Sum",f:"rs-03-infinite-sum.m4a",len:"3:45",price:"",buy:"",h:"Add one half, one quarter, one eighth and so on forever, and the total is exactly one. Zeno of Elea puzzled over endless steps like these in ancient Greece in the 400s BC. Calculus finally explained them."},
+    {t:"Unbounded",f:"rs-04-unbounded.m4a",len:"3:53",price:"",buy:"",h:"A list is unbounded when it keeps growing past any number you can name. Around 300 BC Euclid proved there is no largest prime number, so the primes go on without end."},
+    {t:"Lift Coefficient",f:"rs-05-lift-coefficient.m4a",len:"3:49",price:"",buy:"",h:"The lift coefficient is the number engineers use to compare how much a wing lifts. In 1901 the Wright brothers built their own wind tunnel in Dayton, Ohio, and tested about 200 wing shapes in it."},
+    {t:"Upper Bound",f:"rs-06-upper-bound.m4a",len:"3:56",price:"",buy:"",h:"An upper bound is a number that a whole set of values never goes past. The speed of light, about 300,000 kilometers per second, is the upper bound on how fast anything can travel, as Albert Einstein showed in 1905."},
+    {t:"Higher Order",f:"rs-07-higher-order.m4a",len:"4:00",price:"",buy:"",h:"Higher order means the change of a change. Speed is how position changes, and acceleration is how speed changes. Isaac Newton built this into calculus, which he called fluxions, in the 1660s."}
    ]},
   {id:"momentum",title:"Momentum",kind:"Album",year:"2026",genre:"Math Beats mood: Get Going",shelf:true,
    blurb:"Seven driving tracks with piano, for getting moving.",
    cover:"store-art/momentum.jpg",art:{seed:4,hue:280},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Initial Velocity",f:"mo-01-initial-velocity.m4a",len:"4:00",price:"",buy:""},
-    {t:"Escape Velocity",f:"mo-02-escape-velocity.m4a",len:"3:57",price:"",buy:""},
-    {t:"Acceleration",f:"mo-03-acceleration.m4a",len:"4:00",price:"",buy:""},
-    {t:"Forward Difference",f:"mo-04-forward-difference.m4a",len:"4:04",price:"",buy:""},
-    {t:"Kinetic",f:"mo-05-kinetic.m4a",len:"3:53",price:"",buy:""},
-    {t:"Torque",f:"mo-06-torque.m4a",len:"4:00",price:"",buy:""},
-    {t:"Momentum",f:"mo-07-momentum.m4a",len:"3:57",price:"",buy:""}
+    {t:"Initial Velocity",f:"mo-01-initial-velocity.m4a",len:"4:00",price:"",buy:"",h:"Initial velocity is the speed something starts with. Galileo Galilei rolled balls down ramps and found that falling things gain speed at a steady rate. He published it in 1638."},
+    {t:"Escape Velocity",f:"mo-02-escape-velocity.m4a",len:"3:57",price:"",buy:"",h:"Escape velocity is the speed needed to leave a planet's pull for good without any more push. From Earth's surface it is about 11.2 kilometers per second, roughly 25,000 miles per hour."},
+    {t:"Acceleration",f:"mo-03-acceleration.m4a",len:"4:00",price:"",buy:"",h:"Isaac Newton's second law, from his book Principia of 1687, links push and acceleration. Today it is written F equals m a: force equals mass times acceleration."},
+    {t:"Forward Difference",f:"mo-04-forward-difference.m4a",len:"4:04",price:"",buy:"",h:"A forward difference is the next value minus this one, the simplest way to measure change step by step. James Gregory and Isaac Newton used tables of differences in the 1670s to fill in values between known ones."},
+    {t:"Kinetic",f:"mo-05-kinetic.m4a",len:"3:53",price:"",buy:"",h:"Kinetic comes from the Greek word kinein, to move. Kinetic energy is the energy of motion. In 1829 the French engineer Gaspard-Gustave Coriolis gave it the form we use today: one half of mass times speed squared."},
+    {t:"Torque",f:"mo-06-torque.m4a",len:"4:00",price:"",buy:"",h:"Torque is a twisting push, like a wrench turning a bolt. Archimedes worked out the law of the lever around 250 BC: a longer handle turns with less effort. A saying credited to him goes, give me a place to stand and I will move the Earth."},
+    {t:"Momentum",f:"mo-07-momentum.m4a",len:"3:57",price:"",buy:"",h:"Momentum is mass times speed, and when things collide it is passed along, never lost. René Descartes wrote about a quantity of motion in 1644, and Isaac Newton made it part of his laws in 1687."}
    ]},
   {id:"groundstate",title:"Ground State",kind:"Album",year:"2026",genre:"Math Beats mood: Grounded",shelf:true,
    blurb:"Seven steady tracks with piano, for feeling grounded.",
    cover:"store-art/ground-state.jpg",art:{seed:5,hue:320},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
-    {t:"Ground State",f:"gs-01-ground-state.m4a",len:"4:00",price:"",buy:""},
-    {t:"Base Case",f:"gs-02-base-case.m4a",len:"1:01",price:"",buy:""},
-    {t:"Small Numbers",f:"gs-03-small-numbers.m4a",len:"4:05",price:"",buy:""},
-    {t:"Unit Circle",f:"gs-04-unit-circle.m4a",len:"3:56",price:"",buy:""},
-    {t:"Common Denominator",f:"gs-05-common-denominator.m4a",len:"3:46",price:"",buy:""},
-    {t:"Zero Point",f:"gs-06-zero-point.m4a",len:"4:11",price:"",buy:""},
-    {t:"Rest Mass",f:"gs-07-rest-mass.m4a",len:"4:16",price:"",buy:""}
+    {t:"Ground State",f:"gs-01-ground-state.m4a",len:"4:00",price:"",buy:"",h:"The ground state is the lowest energy an atom can have, its most settled state. In 1913 the Danish physicist Niels Bohr described electrons sitting on fixed energy levels, with the ground state at the bottom."},
+    {t:"Base Case",f:"gs-02-base-case.m4a",len:"1:01",price:"",buy:"",h:"In a rule that repeats itself, the base case is the step where it stops; without it the rule would run forever. In 1889 Giuseppe Peano built the counting numbers this way: start from one, then keep adding one."},
+    {t:"Small Numbers",f:"gs-03-small-numbers.m4a",len:"4:05",price:"",buy:"",h:"Before written numbers, people kept count with tally marks. The Ishango bone, found in Congo and about 20,000 years old, has rows of notches that may be one of the oldest counts we know of."},
+    {t:"Unit Circle",f:"gs-04-unit-circle.m4a",len:"3:56",price:"",buy:"",h:"The unit circle is a circle with a radius of one. Go around it and your height traces a sine wave, the shape of a pure musical tone. Leonhard Euler tied circles and waves together in his book of 1748."},
+    {t:"Common Denominator",f:"gs-05-common-denominator.m4a",len:"3:46",price:"",buy:"",h:"To add fractions you give them a common denominator, the same number on the bottom. The Rhind papyrus, copied by the Egyptian scribe Ahmes around 1550 BC, already has pages of fraction sums."},
+    {t:"Zero Point",f:"gs-06-zero-point.m4a",len:"4:11",price:"",buy:"",h:"Zero as a number of its own was written down by the Indian mathematician Brahmagupta in 628 AD, with rules for adding and taking it away."},
+    {t:"Rest Mass",f:"gs-07-rest-mass.m4a",len:"4:16",price:"",buy:"",h:"Rest mass is how much matter something has when it isn't moving. Albert Einstein's 1905 idea, E equals m c squared, says even a still object holds energy in its mass."}
    ]}
  ]
 };
