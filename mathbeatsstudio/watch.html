@@ -70,6 +70,7 @@ body.theater .tapnote{display:none}
 <div class="pick">
   <label>Album<select id="al" aria-label="Album"></select></label>
   <label>Track<select id="tr" aria-label="Track"></select></label>
+  <label id="verw" hidden>Version<select id="ver" aria-label="Version"><option value="orig">Original</option><option value="edm">EDM</option><option value="hip">Hip Hop</option></select></label>
 </div>
 
 <div class="wrap" id="wrap"><canvas id="stage" width="1920" height="1080" role="button" tabindex="0" aria-label="Stage: brain and body map moving with the music, with the story as captions. Tap to watch it full screen."></canvas><span class="tapnote" aria-hidden="true">Tap to watch</span><div id="thint" aria-hidden="true">Tap to show the controls</div></div>
@@ -133,10 +134,17 @@ var AL=C.albums,ai=0,ti=0;
  for(var i=0;i<AL.length;i++)if(AL[i].id===p.al){ai=i;break}
  var t=parseInt(p.t,10);if(t>=0&&t<AL[ai].tracks.length)ti=t})();
 $("#al").innerHTML=AL.map(function(a,i){return'<option value="'+i+'">'+a.title.replace(/[<&]/g,"")+" · "+a.kind+"</option>"}).join("");
-function fillTracks(){$("#tr").innerHTML=AL[ai].tracks.map(function(t,i){return'<option value="'+i+'">'+(i+1)+". "+t.t.replace(/[<&]/g,"")+"</option>"}).join("");$("#al").value=ai;$("#tr").value=ti}
+/* versions: Original, EDM or Hip Hop, kept per album (same key as the Music Catalog) */
+function hasVer(al){return al.tracks.some(function(tr){return tr.v})}
+function verOf(al){var m=lsGet("mbver_"+al.id);return m==="edm"||m==="hip"?m:"orig"}
+function fileOf(c){var m=verOf(c.al);return m!=="orig"&&c.tr.v&&c.tr.v[m]||c.tr.f}
+function fillVer(){var al=AL[ai],w=$("#verw");w.hidden=!hasVer(al);$("#ver").value=verOf(al)}
+function fillTracks(){$("#tr").innerHTML=AL[ai].tracks.map(function(t,i){return'<option value="'+i+'">'+(i+1)+". "+t.t.replace(/[<&]/g,"")+"</option>"}).join("");$("#al").value=ai;$("#tr").value=ti;fillVer()}
 fillTracks();
 $("#al").onchange=function(){ai=+this.value;ti=0;fillTracks();load(false)};
 $("#tr").onchange=function(){ti=+this.value;load(false)};
+$("#ver").onchange=function(){var was=playing(),t=au.currentTime||0,d=au.duration||0,f=d?t/d:0;lsSet("mbver_"+AL[ai].id,this.value);load(false);
+ if(f>0)au.addEventListener("loadedmetadata",function once(){au.removeEventListener("loadedmetadata",once);try{au.currentTime=f*(au.duration||0)}catch(e){}});if(was)go()};
 function cur(){return{al:AL[ai],tr:AL[ai].tracks[ti]}}
 
 /* ---- audio ---- */
@@ -147,7 +155,7 @@ function ensureAudio(){if(ac)return;var A=window.AudioContext||window.webkitAudi
   src.connect(an);an.connect(ac.destination);fq=new Uint8Array(an.frequencyBinCount);td=new Uint8Array(an.fftSize);
   try{recDest=ac.createMediaStreamDestination();an.connect(recDest)}catch(e){recDest=null}}catch(e){ac=null}}
 function playing(){return!au.paused&&!au.ended}
-function load(auto){var c=cur();au.src=c.al.dir+c.tr.f;capX=0;capT=null;
+function load(auto){var c=cur();au.src=c.al.dir+fileOf(c);capX=0;capT=null;
  try{history.replaceState(null,"","#al="+encodeURIComponent(c.al.id)+"&t="+ti)}catch(e){}
  if(auto)go()}
 function go(){ensureAudio();if(ac&&ac.state==="suspended")ac.resume();var p=au.play();if(p&&p.catch)p.catch(function(){msg("Tap Play to start the music.")})}

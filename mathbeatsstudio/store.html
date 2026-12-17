@@ -50,6 +50,10 @@ details.more summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .soon{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;border:1px dashed var(--line);color:var(--mute);font-size:14px}
 .also{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.ver{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;align-items:center}.ver .vl{font-size:13px;color:var(--mute);font-weight:700;margin-right:2px}
+.ver button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:14px}
+.ver button[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.ver button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .also a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-size:14px;font-weight:700}
 ol.tl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
 .trk{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -160,6 +164,15 @@ if(A)$("#mark").innerHTML=A.svg("cover",{seed:4,hue:42});
 var Q=[];
 C.albums.forEach(function(al,ai){al.tracks.forEach(function(tr,ti){Q.push({ai:ai,ti:ti,al:al,tr:tr,id:"t"+ai+"_"+ti})})});
 
+/* versions: an album can carry EDM and Hip Hop takes of its tracks (tr.v.edm, tr.v.hip); the pick is kept per album */
+var VER=[["orig","Original"],["edm","EDM"],["hip","Hip Hop"]];
+function hasVer(al){return al.tracks.some(function(tr){return tr.v})}
+function verOf(al){var m=lsGet("mbver_"+al.id);return m==="edm"||m==="hip"?m:"orig"}
+function fileOf(q){var m=verOf(q.al);return m!=="orig"&&q.tr.v&&q.tr.v[m]||q.tr.f}
+function lenOf(al,tr){var m=verOf(al);return m!=="orig"&&tr.vlen&&tr.vlen[m]||tr.len}
+function verBar(al,ai){if(!hasVer(al))return"";var m=verOf(al);
+ return'<div class="ver" role="group" aria-label="Version for '+esc(al.title)+'"><span class="vl">Version</span>'+VER.map(function(v){
+  return'<button type="button" data-ver="'+ai+':'+v[0]+'" aria-pressed="'+(m===v[0])+'">'+v[1]+"</button>"}).join("")+"</div>"}
 function buyBtn(url,price,label,cls){url=safeUrl(url);
  if(!url)return"";
  return'<a class="btn '+(cls||"")+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+(price?" · "+esc(price):"")+"</a>"}
@@ -176,12 +189,12 @@ function render(){
    '<div class="meta">'+esc(al.kind)+" · "+esc(al.year)+" · "+nTr+(nTr===1?" track":" tracks")+" · "+esc(al.genre)+"</div>"+
    '<p class="blurb">'+esc(al.blurb)+"</p>"+
    '<div class="acts"><button class="btn" data-playal="'+ai+'">▶ Play '+(al.kind==="Single"?"":"all")+"</button>"+
-   (ab||'<span class="soon">Checkout opens soon</span>')+"</div>"+
+   (ab||'<span class="soon">Checkout opens soon</span>')+"</div>"+verBar(al,ai)+
    (also?'<div class="also" aria-label="Also on">'+also+"</div>":"")+
    "</div></div>"+
    (al.shelf?'<details class="more"><summary>Show the '+nTr+" tracks</summary>":"")+'<ol class="tl">'+al.tracks.map(function(tr,ti){var id="t"+ai+"_"+ti,tb=buyBtn(tr.buy,tr.price,"Buy","tb");
     return'<li class="trk" id="'+id+'"><button class="pb" data-q="'+id+'" aria-label="Play '+esc(tr.t)+'">▶</button>'+
-     '<div class="tn"><div class="tt">'+(nTr>1?(ti+1)+". ":"")+esc(tr.t)+'</div><div class="tm">'+esc(tr.len)+'</div><div class="bar"><i></i></div></div>'+
+     '<div class="tn"><div class="tt">'+(nTr>1?(ti+1)+". ":"")+esc(tr.t)+'</div><div class="tm">'+esc(lenOf(al,tr))+'</div><div class="bar"><i></i></div></div>'+
      (tb||"<span></span>")+(tr.h?'<details class="hist"><summary>The story</summary><p>'+esc(tr.h)+"</p></details>":"")+"</li>"}).join("")+"</ol>"+(al.shelf?"</details>":"")+"</section>"});
  $("#albums").innerHTML=h}
 render();
@@ -223,7 +236,7 @@ function play(i){
  if(i<0||i>=Q.length)return;
  if(i===cur){if(au.paused){au.play().catch(fail)}else au.pause();return}
  var old=cur>=0?document.getElementById(Q[cur].id):null;if(old)old.querySelector(".bar i").style.width="0";
- cur=i;pend=null;var q=Q[i];msg("");var li0=document.getElementById(q.id),dd=li0&&li0.closest("details");if(dd)dd.open=true;au.src=q.al.dir+q.tr.f;meta(q);$("#pl").hidden=false;story(q);
+ cur=i;pend=null;var q=Q[i];msg("");var li0=document.getElementById(q.id),dd=li0&&li0.closest("details");if(dd)dd.open=true;au.src=q.al.dir+fileOf(q);meta(q);$("#pl").hidden=false;story(q);
  au.play().catch(fail);paint()}
 function fail(e){if(e&&e.name==="AbortError")return;msg("That track didn't start. Check the connection and tap play again.");paint()}
 au.addEventListener("play",paint);au.addEventListener("pause",paint);
@@ -254,6 +267,11 @@ $("#pp").onclick=function(){if(cur<0)play(0);else play(cur)};
 $("#prev").onclick=function(){if(au.currentTime>3){au.currentTime=0;return}play(Math.max(0,cur-1))};
 $("#next").onclick=function(){play(Math.min(Q.length-1,cur+1))};
 document.addEventListener("click",function(e){
+ var vb=e.target.closest("[data-ver]");if(vb){var pv=vb.getAttribute("data-ver").split(":"),al=C.albums[+pv[0]];lsSet("mbver_"+al.id,pv[1]);
+  var sec=document.getElementById("al-"+al.id);if(sec){sec.querySelectorAll("[data-ver]").forEach(function(b){b.setAttribute("aria-pressed",String(b===vb))});
+   al.tracks.forEach(function(tr,ti){var li=document.getElementById("t"+pv[0]+"_"+ti);if(li)li.querySelector(".tm").textContent=lenOf(al,tr)})}
+  if(cur>=0&&Q[cur].al===al){var d=dur(),f=d?au.currentTime/d:0,was=!au.paused;pend=f;au.src=al.dir+fileOf(Q[cur]);if(was)au.play().catch(fail);paint()}
+  return}
  var b=e.target.closest("[data-q]");if(b){play(qi(b.getAttribute("data-q")));return}
  var a=e.target.closest("[data-playal]");if(a){var ai=+a.getAttribute("data-playal");for(var i=0;i<Q.length;i++)if(Q[i].ai===ai){play(i===cur?i:i);break}}});
 if(navigator.mediaSession)try{
