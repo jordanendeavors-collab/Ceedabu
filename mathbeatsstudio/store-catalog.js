@@ -126,13 +126,14 @@ window.CEEDABU_STORE={
     {t:"Midwinter Sun (Polska Mix)",f:"cs2-13-midwinter-sun.m4a",len:"2:09",price:"",buy:"",h:"A CeeDaBU original in the style of the polska, a Nordic folk dance in three beats that came to Sweden around the 1600s. Midwinter is the solstice around December 21, the shortest day. In the far north the sun doesn't rise at all for weeks."}
    ]},
   {id:"wintereq",title:"Winter Equations (Beat Versions)",kind:"EP",year:"2026",genre:"EDM, Holiday",shelf:"Carols and Classics",
-   blurb:"Four CeeDaBU winter originals in new beat versions.",
+   blurb:"Five CeeDaBU winter originals in new beat versions.",
    cover:"store-art/winter-equations-beat-versions.jpg",art:{seed:1,hue:190},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
     {t:"Lantern Parade (Garage Beat)",f:"cs2-12-lantern-parade.m4a",len:"2:26",price:"",buy:"",h:"A CeeDaBU original, inspired by the Lantern Festival on the 15th day of the Lunar New Year, the first full moon of the year. Families hang and carry lanterns and solve riddles written on them, a custom that goes back about 2,000 years."},
     {t:"Reindeer Run (Hardstyle Beat)",f:"cs2-09-reindeer-run.m4a",len:"2:09",price:"",buy:"",h:"A CeeDaBU original, and not Rudolph. Reindeer are the only deer where both males and females grow antlers. In the far north of Norway, Sweden and Finland, the Sámi people have herded reindeer for hundreds of years."},
     {t:"Seven Lights (Mood Trap Beat)",f:"cs2-11-seven-lights.m4a",len:"2:18",price:"",buy:"",h:"A CeeDaBU original, inspired by Kwanzaa, created in 1966 by Maulana Karenga and celebrated from December 26 to January 1. Each night one of seven candles is lit on the kinara, one for each of its seven principles, such as unity and faith."},
-    {t:"Spinning Top (Happy Hardcore Beat)",f:"cs2-10-spinning-top.m4a",len:"1:54",price:"",buy:"",h:"A CeeDaBU original, inspired by the dreidel, the four-sided top spun during the eight nights of Hanukkah. Its Hebrew letters nun, gimel, hei and shin stand for a great miracle happened there. In Israel the last letter is pe, for here."}
+    {t:"Spinning Top (Happy Hardcore Beat)",f:"cs2-10-spinning-top.m4a",len:"1:54",price:"",buy:"",h:"A CeeDaBU original, inspired by the dreidel, the four-sided top spun during the eight nights of Hanukkah. Its Hebrew letters nun, gimel, hei and shin stand for a great miracle happened there. In Israel the last letter is pe, for here."},
+    {t:"Midwinter Sun (Polska Mix)",f:"cs2-13-midwinter-sun.m4a",len:"2:09",price:"",buy:"",h:"A CeeDaBU original in the style of the polska, a Nordic folk dance in three beats that came to Sweden around the 1600s. Midwinter is the solstice around December 21, the shortest day. In the far north the sun doesn't rise at all for weeks."}
    ]},
   {id:"fivedoors",title:"Five Doors",kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
    blurb:"Five tracks, from calm water to a 140 BPM finish.",

@@ -143,6 +143,16 @@ function buildSetup(songId,genre,speed,lead){
  o.tracks.forEach(function(tr,i){if(DRUM[tr.voice])keep.push(i);else if(!bassRh&&(tr.voice==="sub"||tr.voice==="bass")){var cl=tr.clips[0];if(cl&&cl.some(function(v){return v>=0}))bassRh=cl.slice()}});
  var tracks=keep.map(function(i){return o.tracks[i]}),scenes=o.scenes.map(function(r){return keep.map(function(i){return r[i]})});
  var rest=function(){var a=[];for(var i=0;i<16;i++)a.push(-1);return a},none=function(){return[rest(),rest(),rest(),rest()]};
+ /* a three-beat tune on a four-beat genre: the genre's drums were made for 4 beats a bar, and cutting them to 3 left a
+    second, off-time beat under the tune. Give them a waltz shape instead: kick on 1, clap on 2 and 3, hats kept, bass on 1. */
+ if(sg.beat===3&&o.feel!=="three"&&o.feel!=="tri"){
+  var hit1=function(c){for(var q=0;q<c.length;q++)if(c[q]>=0)return c[q];return -1};
+  tracks.forEach(function(tr){tr.clips=tr.clips.map(function(c){var v=hit1(c),n=rest();if(v<0)return n;
+   if(tr.voice==="kick"||tr.voice==="hkick"){n[0]=v}
+   else if(tr.voice==="clap"){n[4]=v;n[8]=v}
+   else{for(var q=0;q<12;q++)n[q]=c[q]}
+   return n})});
+  bassRh=rest();bassRh[0]=0}
  var ix={mel:tracks.length,chord:tracks.length+1,bass:tracks.length+2};
  tracks.push({eq:"wave",voice:tv,oct:2,vol:.72,clips:none()});
  tracks.push({eq:"heat",voice:tv,oct:2,vol:.5,clips:none()});
