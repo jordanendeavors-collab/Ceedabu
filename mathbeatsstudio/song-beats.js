@@ -100,6 +100,8 @@ function chordRoot(c,rel){var sg=c.sg,sb=rel/c.k+sg.pick;if(sg.chordBar)sb=sg.pi
 function hz(m){return 440*Math.pow(2,(m-69)/12)}
 
 /* song tracks still where we put them? */
+/* Song beats on: the studio holds equation swells flat and softens timpani (Dec 19 drone fix) */
+window.__mbSongActive=function(){try{return valid()}catch(e){return false}};
 function valid(){var ix=SB.idx;if(!SB.on||!ix)return false;var T=S.tracks;
  return T[ix.mel]&&K[T[ix.mel].voice]&&T[ix.chord]&&K[T[ix.chord].voice]&&T[ix.bass]&&T[ix.bass].voice==="sub"}
 function audible(i){var any=S.tracks.some(function(t){return t.solo});var t=S.tracks[i];return any?t.solo:!t.mute}
@@ -127,7 +129,7 @@ window.__mbSong=function(step,t,scene,gbar,s16){
  var br=row(scene,ix.bass);
  if(br&&audible(ix.bass)&&S.tracks[ix.bass].gain){var bm=root;while(bm>40)bm-=12;while(bm<28)bm+=12;
   var hit=false;if(br.c===1)hit=(s16===0);else{var rh=SB.rhythm||[0,-1,-1,-1,-1,-1,-1,-1,0,-1,-1,-1,-1,-1,-1,-1];hit=rh[s16]>=0}
-  if(hit){V.sub(S.tracks[ix.bass],t,hz(bm),.4,0,br.c===1?beatSec*bp/1.6*.9:beatSec/2);out.push({i:ix.bass,f:hz(bm)})}}
+  if(hit){V.sub(S.tracks[ix.bass],t,hz(bm),.4,0,br.c===1?beatSec*.9:beatSec/2);out.push({i:ix.bass,f:hz(bm)})}}
  var cr=row(scene,ix.chord);
  if(cr&&audible(ix.chord)&&S.tracks[ix.chord].gain){var cm=root;while(cm>59)cm-=12;while(cm<48)cm+=12;
   var held=cr.c===1,go=held?(s16===0||(bp===4&&s16===2*sp)):(s16%sp===Math.floor(sp/2));
@@ -156,7 +158,7 @@ function buildSetup(songId,genre,speed,lead){
  var ix={mel:tracks.length,chord:tracks.length+1,bass:tracks.length+2};
  tracks.push({eq:"wave",voice:tv,oct:2,vol:.72,clips:none()});
  tracks.push({eq:"heat",voice:tv,oct:2,vol:.5,clips:none()});
- tracks.push({eq:"kdv",voice:"sub",oct:0,vol:.68,clips:none()});
+ tracks.push({eq:"kdv",voice:"sub",oct:0,vol:.22,clips:none()});
  /* scene 0 intro/outro: chords held. 1 build: tune + stabs. 2 drop: tune + stabs + bass on the genre rhythm. 3 breakdown: tune + held chords + one bass note a bar */
  var want=[{chord:1},{mel:0,chord:0},{mel:0,chord:0,bass:0},{mel:1,chord:1,bass:1}];
  scenes.forEach(function(r,sc){["mel","chord","bass"].forEach(function(n){var w=want[sc]&&want[sc][n];r.push(w!==undefined?{c:w,on:true}:{c:0,on:false})})});

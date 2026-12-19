@@ -141,7 +141,7 @@ function grid(fn,hold){return function(tr,t,f,m,deg,sd){return fn(tr,t,f,.42+.45
 var NEW={
  strings:{n:"Strings",fn:grid(vStrings,7),oct:2,vol:.6,A:[[0,8],[0,2]],d:"a string section built from three bowed tones a few cents apart, spread left to right, with a slow bow and growing vibrato; the equation sets how hard the bow digs in"},
  brass:{n:"Brass",fn:grid(vBrass,3),oct:2,vol:.5,A:[[0,6,10,12],[0,0,0,2]],d:"a horn section: two buzzy tones with a lip scoop up into each note and a filter that opens with the breath"},
- timp:{n:"Timpani",fn:function(tr,t,f,m,deg,sd){return vTimp(tr,t,f,.5+.45*m)},oct:1,vol:.7,A:[[0,8],[0,0]],d:"orchestra kettle drum: a tuned skin with its nearly-in-tune overtones and a felt mallet thump; fast steps make a roll"},
+ timp:{n:"Timpani",fn:function(tr,t,f,m,deg,sd){return vTimp(tr,t,f,(.5+.45*m)*(window.__mbSongActive&&window.__mbSongActive()?.5:1))},oct:1,vol:.7,A:[[0,8],[0,0]],d:"orchestra kettle drum: a tuned skin with its nearly-in-tune overtones and a felt mallet thump; fast steps make a roll"},
  choir:{n:"Choir",fn:grid(vChoir,7),oct:2,vol:.55,A:[[0,8],[0,2]],d:"a sung choir pad made from buzzy tones through vowel filters: even step notes sing ah, odd notes sing oo"},
  ohit:{n:"Orchestra hit",fn:vOhit,oct:2,vol:.45,A:[[0,10],[0,0]],d:"brass and strings together on the note, its fifth and octave, cut short with a timpani under it"},
  upright:{n:"Upright bass",fn:grid(vUpright,2.5),oct:1,vol:.65,A:[[0,4,8,12],[0,1,2,4]],d:"a plucked upright bass: a low string with a wooden thump, for jazz walks and ballads"},

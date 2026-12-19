@@ -902,7 +902,7 @@ function playNote(tr,t,p,step,bar,sd,deg){
    case"kdv":vKdv(tr,t,p,deg,bar,sd*3);break;
   }
  }else{
-  var m=modOf(tr.eq,p);
+  var m=(window.__mbSongActive&&window.__mbSongActive())?.5:modOf(tr.eq,p);
   if(tr.voice==="guitar")vGuitar(tr,t,f,m);
   else if(tr.voice==="trom")vTrom(tr,t,f,m,sd*3);
   else if(tr.voice==="bass")vBass(tr,t,f,m,sd*2);
