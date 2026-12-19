@@ -105,11 +105,11 @@ function panNote(sr,f,vel,hold){var T=Math.max(.5,Math.min(2.2,1.6*Math.sqrt(300
 /* ---------- the instruments ---------- */
 /* lo, hi: playing range in Hz. lvl: output level (matched by ear to the studio piano). roll: chord spread. */
 var INS={
- asax:{n:"Alto saxophone",kind:"wind",lo:138,hi:880,lvl:0.055,roll:.006,
-  p:{tilt:-3.2,form:[[480,220,5],[1450,500,9],[2700,700,4],[3700,800,1.5]],bright:.9,att:.05,rel:.14,scoop:-45,scoopT:.07,vib:14,vibR:5.2,vd:.3,vr:.35,jit:3,breath:.06,bf:2300,bq:.6,bmod:.6,chiff:1.2,dec:.15,sus:.85,fmax:8000,post:[["pk",3000,1,3]]},
+ asax:{n:"Saxophone (alto)",kind:"wind",lo:138,hi:880,lvl:.072,roll:.006,
+  p:{tilt:-4.5,form:[[550,250,7],[1500,600,6],[2700,700,3],[3600,900,1.2]],bright:.8,att:.06,rel:.16,scoop:-70,scoopT:.1,fall:-60,vib:22,vibR:5.6,vd:.18,vr:.25,jit:3,breath:.08,bf:2600,bq:.5,bmod:.9,chiff:1.5,growl:.08,drive:1.6,dec:.12,sus:.85,fmax:8000,post:[["pk",3000,1,2]]},
   d:"alto saxophone: a reed and a cone-shaped brass tube, modelled with its body resonances, a lip scoop into each note, breath noise and late vibrato; louder notes get brighter and edgier"},
- tsax:{n:"Tenor saxophone",kind:"wind",lo:103,hi:660,lvl:0.058,roll:.006,
-  p:{tilt:-3.4,form:[[380,180,6],[1100,380,9],[2400,600,4],[3300,700,1.5]],bright:1,att:.055,rel:.16,scoop:-55,scoopT:.08,vib:16,vibR:4.9,vd:.32,vr:.35,jit:4,breath:.075,bf:1900,bq:.6,bmod:.7,chiff:1.3,growl:.18,dec:.12,sus:.85,fmax:7000},
+ tsax:{n:"Saxophone (tenor)",kind:"wind",lo:103,hi:660,lvl:.075,roll:.006,
+  p:{tilt:-4.8,form:[[420,200,8],[1200,500,6],[2400,700,3],[3300,800,1.2]],bright:.9,att:.065,rel:.18,scoop:-80,scoopT:.11,fall:-70,vib:22,vibR:5.2,vd:.2,vr:.25,jit:4,breath:.09,bf:2100,bq:.5,bmod:.9,chiff:1.6,growl:.2,drive:1.8,dec:.12,sus:.85,fmax:7000},
   d:"tenor saxophone: deeper and huskier than the alto, with a little throat growl on loud notes, breath noise, a lip scoop and late vibrato"},
  clar:{n:"Clarinet",kind:"wind",lo:147,hi:1400,lvl:0.055,roll:.006,
   p:{tilt:-2.2,even:.07,oddCut:1700,form:[[1500,800,1.5],[3000,900,1]],bright:.7,att:.035,rel:.1,scoop:-12,scoopT:.04,vib:5,vibR:5,vd:.35,vr:.4,jit:2,breath:.025,bf:2600,bq:.7,chiff:1,dec:.08,sus:.9,fmax:7000},
@@ -191,6 +191,10 @@ var PAT={asax:[2,.5,[[0,4,6,10,12],[0,2,4,2,0]]],tsax:[2,.5,[[0,4,6,10,12],[0,2,
 Object.keys(INS).forEach(function(k){var I=INS[k],pl=player(k),pt=PAT[k];I.play=pl;
  X.SMV[k]=grid(pl,HOLD[k]||2);X.VOICES[k]=I.n;X.VDESC[k]=I.d+"; the equation sets how hard each note is played";X.VPAT[k]={oct:pt[0],vol:pt[1],A:X.P(pt[2][0],pt[2][1])};
  if(X.KEEP)X.KEEP[k]={n:I.n,f:pl,roll:I.roll}});
+/* list these instruments first (saxophone at the very top) in every instrument menu; same objects, new order */
+function front(o,keep){if(!o)return;var first=(keep||[]).concat(Object.keys(INS)),rest={},k;for(k in o)if(first.indexOf(k)<0)rest[k]=o[k];var mine={};first.forEach(function(q){if(q in o)mine[q]=o[q]});
+ for(k in o)delete o[k];for(k in mine)o[k]=mine[k];for(k in rest)o[k]=rest[k]}
+front(X.VOICES);front(X.KEEP,["piano"]);
 
 /* ================= new starters (Studio genre menu) ================= */
 function K(n,v,oct,vol,a,b,c,eq){return{n:n,v:v,eq:eq||"wave",oct:oct,vol:vol,a:a,b:b,c:c}}
