@@ -257,6 +257,8 @@ details.song summary{cursor:pointer;font-weight:700;color:var(--gold)}
   <button class="pri" id="addBtn">+ Add track</button>
 </div>
 
+<div id="insShelf"></div>
+
 <div id="recbox"></div>
 
 <div class="note">
@@ -1978,7 +1980,7 @@ function applySetup(o){
  recolor();if(ac)S.tracks.forEach(wire);
  syncGlobal();buildSong();build();paintScenes();save()}
 function seekBar(b,quiet){b=Math.max(0,b|0);if(!playing){seekFrom=b;if(!quiet)msg("Press Play to start at bar "+(b+1)+".");return}stepIdx=b*16;if(!quiet)msg("Jumped to bar "+(b+1)+".")}
-window.__mb.applySetup=applySetup;window.__mb.hadSaved=!!had;window.__mb.seekBar=seekBar;window.__mb.songBars=songBars;window.__mb.barsToSec=barsToSec;window.__mb.seekFrom=function(){return seekFrom};window.__mb.build=build;window.__mb.buildSong=buildSong;window.__mb.refresh=refresh;window.__mb.save=save;window.__mb.paintScenes=paintScenes;window.__mb.msg=msg;
+window.__mb.applySetup=applySetup;window.__mb.ensureAudio=function(){ensureAudio();if(ac.state==="suspended")ac.resume();return ac};window.__mb.hadSaved=!!had;window.__mb.seekBar=seekBar;window.__mb.songBars=songBars;window.__mb.barsToSec=barsToSec;window.__mb.seekFrom=function(){return seekFrom};window.__mb.build=build;window.__mb.buildSong=buildSong;window.__mb.refresh=refresh;window.__mb.save=save;window.__mb.paintScenes=paintScenes;window.__mb.msg=msg;
 $("#xpWav").onclick=function(){exportAudio("wav")};$("#xpMp3").onclick=function(){exportAudio("mp3")};
 ["pointerdown","focus"].forEach(function(t){$("#xpLen").addEventListener(t,xpLenLabel)});xpLenLabel();
 window.__mb.renderAudio=renderAudio;window.__mb.wavBlob=wavBlob;window.__mb.mp3Blob=mp3Blob;window.__mb.songSeconds=function(){return barsToSec(songBars())};window.__mb.exportAudio=exportAudio;
@@ -2155,6 +2157,7 @@ MBTour({key:"mbtour-studio",btn:"#tourBtn",auto:true,delay:900,steps:[
 <script src="studio-mode.js"></script>
 <script src="studio-orchestra.js"></script>
 <script src="studio-oldschool.js"></script>
+<script src="studio-instruments.js"></script>
 <script src="studio-lessons.js"></script>
 <script src="album-plans.js"></script>
 <script src="song-beats-tunes.js"></script>
