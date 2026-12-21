@@ -1,4 +1,4 @@
-/* Math Beats Studio: My music (added Dec 11, 2026)
+/* Math Beats Studio: My music
    CeeDaBU's own song beats, made in this studio from public domain tunes (published before 1931).
    Each track plays from a small web copy in /my-music. "Make this beat" loads the same song and genre
    into the studio through song beats, so anyone can change the speed or the genre and make their own. */

@@ -1,4 +1,4 @@
-/* Math Beats Studio: look.css (added Dec 12, 2026)
+/* Math Beats Studio: look.css
    Pictures, color-coded sections and a jump bar so the studio page is easy to scan on a phone.
    Works with look.js and art.js. Light and dark. Studio mode (body.sm) keeps its own layout. */
 :root{--lkMake:#c62828;--lkListen:#a87300;--lkLearn:#0f7c86;--lkStage:#2a5bb8;--lkDesk:#6b4bb8;--lkTracks:#b2457a;--lkLabs:#2f7d3a;--lkTint:.07}

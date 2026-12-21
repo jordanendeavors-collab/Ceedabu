@@ -1,4 +1,4 @@
-/* Math Beats Studio: "Playing now" strip (added Dec 14, 2026)
+/* Math Beats Studio: "Playing now" strip
    One line at the top of the studio that says which beat is playing and what was added on top of it, and a
    short map of the page: pick ONE thing to start from (a genre, a song beat or a saved beat; each replaces
    what's playing), then ADD things on top (orchestra, intro, moving sound, effects, length, lyrics).

@@ -1,4 +1,4 @@
-/* Math Beats Studio: mixer offline helper (added Dec 14, 2026)
+/* Math Beats Studio: mixer offline helper
    Keeps the mixer page and its engine on the phone so it opens with no signal.
    Page files: network first, phone copy if offline. Engine files: phone copy first (they never change
    within a version; bump CACHE to replace them). */

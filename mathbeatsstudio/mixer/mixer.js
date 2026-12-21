@@ -1,4 +1,4 @@
-/* Math Beats Studio: mixer.js (added Dec 14, 2026)
+/* Math Beats Studio: mixer.js
    Page side of the video mixer. ffmpeg.wasm runs in a worker; videos are read straight from
    the phone (WORKERFS), so a 100 MB clip is never copied into the mixer's memory. */
 import { FFmpeg } from "./vendor/index.js";

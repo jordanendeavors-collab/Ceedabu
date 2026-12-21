@@ -1,4 +1,4 @@
-/* CeeDaBU store: the catalog and the store settings (added Dec 12, 2026)
+/* CeeDaBU store: the catalog and the store settings
    This is the one file to edit when something changes in the store.
 
    HOW TO TURN ON BUYING (once you have a payment account):

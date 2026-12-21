@@ -642,11 +642,11 @@ function wire(tr){
  tr.gain.connect(tr.pn);tr.pn.connect(tr.wet);tr.wet.connect(master);
  tr.gain.connect(tr.an);
  apply8d(tr)}
-/* Moving sound (added Dec 13, 2026): a track with a motion (tr.mo, set in studio-orchestra.js) always goes through its
+/* Moving sound: a track with a motion (tr.mo, set in studio-orchestra.js) always goes through its
    panner so it can sweep or circle; circles use the 3D (HRTF) mode, sweeps the light left-right mode. */
 function moving(tr){return !!(tr.mo&&tr.mo!=="still")}
 function apply8d(tr){if(!tr.dry)return;var t=ac.currentTime,mv=moving(tr),hr=S.eightD||(mv&&/circle|spiral/.test(tr.mo));try{tr.pn.panningModel=hr?"HRTF":"equalpower"}catch(e){}tr.dry.gain.setTargetAtTime(S.eightD||mv?0:1,t,.05);tr.wet.gain.setTargetAtTime(S.eightD||mv?(hr?1.25:1.3):0,t,.05)}
-/* Playing on (added Dec 12, 2026): phone speakers can't move air below about 100 Hz. Sub bass sent to them only
+/* Playing on: phone speakers can't move air below about 100 Hz. Sub bass sent to them only
    shakes the speaker and comes out as crackle, so Phone mode filters it out and lifts the low-mids a touch so the
    beat still feels full. Car and Headphones keep the full bass. A browser doesn't say where the sound is going,
    so Auto guesses Phone on a touch screen and Headphones elsewhere; the pick is remembered on this device.
@@ -777,7 +777,7 @@ function vSticks(tr,t,f,m,deg){var hi=deg>=2,fr=hi?2350:1750,o=ac.createOscillat
  var n=ac.createBufferSource();n.buffer=noise();var bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=fr*1.8;bp.Q.value=4;var ng=ac.createGain();ng.gain.setValueAtTime(.3,t);ng.gain.exponentialRampToValueAtTime(.001,t+.02);n.connect(bp);bp.connect(ng);out(tr,ng,0);n.start(t);n.stop(t+.04);return fr}
 function vIronBell(tr,t,f,m,deg){var hi=deg>=2,fr=hi?880:620,bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=fr*2;bp.Q.value=1.2;var g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.12+.35*m);
  [1,2.76,5.4].forEach(function(r,j){var o=ac.createOscillator();o.type=j?"sine":"square";o.frequency.value=fr*r;var og=ac.createGain();og.gain.value=j?.35/j:.5;o.connect(og);og.connect(bp);o.start(t);o.stop(t+.6)});bp.connect(g);out(tr,g,hi?.3:-.1);return fr}
-/* Break kit (added Dec 11, 2026): one track plays a whole chopped breakbeat for jungle, drum and bass and breaks.
+/* Break kit: one track plays a whole chopped breakbeat for jungle, drum and bass and breaks.
    Every sound is built here from noise and tones; no sampled break is used, so nothing needs clearing.
    Step note: 0 kick, 1 ghost snare, 2 snare, 3 closed hat, 4 ride. Higher notes wrap around. */
 function vBreak(tr,t,f,m,deg){var d=((deg%5)+5)%5;
@@ -791,7 +791,7 @@ function vBreak(tr,t,f,m,deg){var d=((deg%5)+5)%5;
  hg.gain.setValueAtTime(0,t);hg.gain.linearRampToValueAtTime(open?.3:.4,t+.002);hg.gain.exponentialRampToValueAtTime(.001,t+(open?.32+.2*m:.035));h.connect(hh);hh.connect(hg);out(tr,hg,open?.25:-.25);h.start(t);h.stop(t+(open?.6:.08));
  if(open){[1,1.48,2.13].forEach(function(r){var q=ac.createOscillator(),qg=ac.createGain();q.type="square";q.frequency.value=3100*r;qg.gain.setValueAtTime(.025,t);qg.gain.exponentialRampToValueAtTime(.001,t+.4);q.connect(qg);out(tr,qg,.25);q.start(t);q.stop(t+.45)})}
  return open?5200:8000}
-/* Piano (added Dec 11, 2026): built from overtones, no samples. One wave holds the string's overtones (each one
+/* Piano: built from overtones, no samples. One wave holds the string's overtones (each one
    quieter than the last), a second copy a hair out of tune makes the two-string shimmer, a filter closes as the note
    fades (high overtones die first, like a real string), a short felt-hammer thump starts the note and a damper
    ends it when the key is let go. Kept to a few audio nodes per note so phones and long saves keep up.
@@ -812,7 +812,7 @@ function vPiano(tr,t,f,vel,dur,pan){
  var hn=ac.createBufferSource();hn.buffer=noise();var hb=ac.createBiquadFilter();hb.type="bandpass";hb.frequency.value=Math.min(4200,Math.max(900,f*3));hb.Q.value=1.4;var hg=ac.createGain();
  hg.gain.setValueAtTime(.045*vel,t);hg.gain.exponentialRampToValueAtTime(.0005,t+.025);hn.connect(hb);hb.connect(hg);hg.connect(lp);
  g.connect(lp);lp.connect(dm);out(tr,dm,pan||0);o.start(t);o2.start(t);o.stop(end);o2.stop(end);hn.start(t);hn.stop(t+.035);return f}
-/* Lead voices (added Dec 12, 2026): the main tempo keeper in Song beats can be any of these, not only the piano.
+/* Lead voices: the main tempo keeper in Song beats can be any of these, not only the piano.
    All built here from tones, noise and a plucked-string model; no recordings. Same call as vPiano:
    vel 0..1, dur = how long the note is held (seconds). Levels are matched to the piano so a change of lead
    never jumps in loudness. */
@@ -978,7 +978,7 @@ function toggleRec(){
  if(S.recLen>0)recTimer=setTimeout(function(){if(mr&&mr.state==="recording")mr.stop()},S.recLen*1000)}
 
 /* ================= save as audio: WAV and MP3 (renders faster than real time, no outside files) =================
-   Added Dec 11, 2026. Builds the song again in an OfflineAudioContext with the same voices, then saves
+   Builds the song again in an OfflineAudioContext with the same voices, then saves
    44.1 kHz 16-bit stereo WAV (what music stores ask for) or a 320 kbps MP3 (lame.min.js, loaded only when asked). */
 var XP={busy:false};
 function feelSkip(step){return(S.feel==="tri"||S.feel==="three")&&step%16>=12}
@@ -2045,7 +2045,7 @@ $("#play").addEventListener("click",function(){if(demo.on)demoEnd()},true);
 <!-- MB-TOUR:START -->
 <script>
 /* MB tour v1: a guided tour that points at each part of the page.
-   Same engine on index.html and studio.html. Edit this master copy in "math beats tour/.source", then rebuild.
+   Same engine on index.html and studio.html, so change both; the steps differ per page. Edit it here, not in the outside tour folder: that copy is older than these pages.
    Offline, no outside files. Saves one "seen" flag on this device (try/catch). */
 function MBTour(o){
  "use strict";

@@ -1,4 +1,4 @@
-/* Math Beats Studio: My beats (added Dec 12, 2026)
+/* Math Beats Studio: My beats
    Named save slots for the studio. The studio itself keeps one working beat ("mbstudio2");
    this keeps as many as the device has room for.
    - Save a beat with a name, then Load, Rename or Delete it later.

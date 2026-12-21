@@ -1,4 +1,4 @@
-/* Math Beats Studio: more song beat tunes (added Dec 12, 2026)
+/* Math Beats Studio: more song beat tunes
    Two kinds of tunes live here.
    1. Public domain: published before 1931 (US public domain as of 2026). Source and year are in each "by" line.
       The notes were written out by hand for this site from the old tunes, not copied from anyone's arrangement
@@ -61,7 +61,7 @@ var TUNES=[
   mel:rep(shOst,8)+" "+rep(shUp,4)+" "+rep(shOst,4),
   chords:rep("G G D# D",4)}),
 
-/* ---------- public domain, added Dec 12, 2026 (second batch) ---------- */
+/* ---------- public domain (second batch) ---------- */
  T({id:"godrest",group:"Christmas",name:"God Rest You Merry, Gentlemen",by:"English traditional carol, printed in Christmas Carols New and Old (Bramley and Stainer), 1871",bpm:100,beat:4,pick:1,chordBar:true,
   mel:"E4:1 E4:1 B4:1 B4:1 A4:1 G4:1 F#4:1 E4:1 D4:1 E4:1 F#4:1 G4:1 A4:1 B4:3 E4:1 E4:1 B4:1 B4:1 A4:1 G4:1 F#4:1 E4:1 D4:1 E4:1 F#4:1 G4:1 A4:1 B4:2 r:1 B4:1 "+
    "C5:1 A4:1 B4:1 C5:1 D5:1 E5:1 B4:1 A4:1 G4:1 E4:1 F#4:1 G4:1 A4:2 G4:1 A4:1 B4:2 C5:1 B4:1 B4:1 A4:1 G4:1 F#4:1 E4:2 G4:.5 F#4:.5 E4:1 A4:2 G4:1 A4:1 B4:1 C5:1 D5:1 E5:1 B4:1 A4:1 G4:1 F#4:1 E4:3",
@@ -98,7 +98,7 @@ var TUNES=[
    return "B3:1 "+A+" "+B+" "+C+" "+D+" E4:2 D4:1 E4:1 F#4:4 F#4:4 "+D+" E4:2 D4:1 C#4:1 B3:4"})(),
   chords:"B B E.B F#.B B B E.B F#.B D D A D D B E.F# B B B B B B E B F# B E B E G A D F# B E B E G F# B"}),
 
-/* ---------- more classics for orchestra + beats (added Dec 13, 2026; all published before 1931, written out by hand) ---------- */
+/* ---------- more classics for orchestra + beats (all published before 1931, written out by hand) ---------- */
  T({id:"mountainking",group:"Classics",name:"In the Hall of the Mountain King",by:"Edvard Grieg, Peer Gynt, 1875 (main theme, written out by hand)",bpm:112,beat:4,pick:0,chordBar:true,
   mel:"A4:.5 B4:.5 C5:.5 D5:.5 E5:.5 C5:.5 E5:1 D#5:.5 B4:.5 D#5:1 D5:.5 A#4:.5 D5:1 A4:.5 B4:.5 C5:.5 D5:.5 E5:.5 C5:.5 E5:.5 A5:.5 G5:.5 E5:.5 C5:.5 E5:.5 G5:2 A4:.5 B4:.5 C5:.5 D5:.5 E5:.5 C5:.5 E5:1 D#5:.5 B4:.5 D#5:1 D5:.5 A#4:.5 D5:1 A4:.5 B4:.5 C5:.5 D5:.5 E5:.5 C5:.5 E5:.5 A5:.5 G5:.5 E5:.5 C5:.5 E5:.5 G5:2 E4:.5 F#4:.5 G#4:.5 A4:.5 B4:.5 G#4:.5 B4:1 C5:.5 G#4:.5 C5:1 B4:.5 G#4:.5 B4:1 E4:.5 F#4:.5 G#4:.5 A4:.5 B4:.5 G#4:.5 B4:.5 E5:.5 D5:.5 B4:.5 G#4:.5 B4:.5 D5:2 A4:.5 B4:.5 C5:.5 D5:.5 E5:.5 C5:.5 E5:1 D#5:.5 B4:.5 D#5:1 D5:.5 A#4:.5 D5:1 A4:.5 B4:.5 C5:.5 D5:.5 E5:.5 C5:.5 E5:.5 A5:.5 G5:.5 E5:.5 C5:.5 E5:.5 G5:2",chords:"A A A C A A A C E E E E A A A C"}),
  T({id:"nachtmusik",group:"Classics",name:"Eine kleine Nachtmusik",by:"Wolfgang Amadeus Mozart, Serenade No. 13, 1787 (opening, written out by hand)",bpm:120,beat:4,pick:0,chordBar:true,

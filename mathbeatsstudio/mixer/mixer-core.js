@@ -1,4 +1,4 @@
-/* Math Beats Studio: mixer-core.js (added Dec 14, 2026)
+/* Math Beats Studio: mixer-core.js
    The parts of the video mixer that decide what ffmpeg is asked to do.
    Plain functions with no page code, so the same file runs in the browser and in tests. */
 
