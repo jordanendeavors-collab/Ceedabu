@@ -38,6 +38,13 @@ window.CEEDABU_STORE={
     {t:"Euler's Night",f:"ss-07-eulers-night-clean.m4a",len:"4:05",v:{reg:"ss-07-eulers-night-reg.m4a"},vlen:{reg:"2:55"},price:"",buy:"",h:"A CeeDaBU original, named for Leonhard Euler, the Swiss mathematician of the 1700s who wrote more mathematics than almost anyone in history. His famous formula ties together e, i and pi: e to the power i pi, plus 1, equals 0. He lost most of his sight later in life and kept working anyway."},
     {t:"Steady State",f:"ss-08-steady-state-clean.m4a",len:"4:41",v:{reg:"ss-08-steady-state-reg.m4a"},vlen:{reg:"2:41"},price:"",buy:"",h:"A CeeDaBU original, named for a steady state, when something keeps flowing but its overall pattern stops changing, like a river holding the same level. It is where the heat equation settles once warming and cooling balance out."}
    ]},
+  {id:"livebandhouse",title:"Live Band House",kind:"EP",year:"2026",genre:"House",
+   blurb:"House music with a live band feel: saxophone, piano, horns and congas, with the swing worked out as a fraction.",
+   art:{seed:2,hue:28},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
+   tracks:[
+    {t:"Two to One",f:"lb-01-two-to-one.m4a",len:"2:46",price:"",buy:"",h:"A CeeDaBU original at 124 beats per minute, named for its swing. The notes come in pairs, and the first of each pair lasts twice as long as the second: two to one. In the saxophone tune, the second bar is the mirror image of the first, and the third bar is the first one moved up a step."},
+    {t:"Two to One (Slow Start)",f:"lb-02-two-to-one-slow-start.m4a",len:"3:14",price:"",buy:"",h:"The same song, starting at 92 beats per minute and climbing to 124. Each beat speeds up by the same ratio instead of the same amount, so the climb feels even."}
+   ]},
   {id:"canon",title:"Canon to Silent Night",kind:"Album",year:"2026",genre:"EDM, Christmas",
    blurb:"Fifteen tracks: classics and carols rebuilt as new beats, five CeeDaBU winter originals, and Silent Night twice to close.",
    art:{seed:6,hue:350},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
