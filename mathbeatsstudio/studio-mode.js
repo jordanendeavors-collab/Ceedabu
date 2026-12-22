@@ -217,7 +217,7 @@ function build(){
  top.innerHTML='<div class="smHead"><b class="smBrand">Studio</b>'+
   '<label class="smk">Genre<select id="smGenre">'+(function(){var h='',f='';GK.forEach(function(k){if(G[k].f!==f){if(f)h+='</optgroup>';f=G[k].f;h+='<optgroup label="'+esc(f)+'">'}h+='<option value="'+k+'">'+esc(G[k].n)+' · '+G[k].bpm+'</option>'});return h+'</optgroup>'})()+'</select></label>'+
   '<button id="smLoad" class="pri" type="button">Load genre</button>'+
-  '<label class="smk">Feel<select id="smFeel"><option value="straight">Straight 4/4</option><option value="swing">Swing</option><option value="tri">12/8 triplets</option><option value="three">3/4 waltz</option></select></label><button id="smRestore" type="button">Restore my setup</button>'+
+  '<label class="smk">Feel<select id="smFeel"><option value="straight">Straight 4/4</option><option value="swing">Swing</option><option value="late">Late swing (2 to 1)</option><option value="tri">12/8 triplets</option><option value="three">3/4 waltz</option></select></label><button id="smRestore" type="button">Restore my setup</button>'+
   '<label class="smk">View<select id="smView"><option value="join">Stage and brain joined</option><option value="split">Stage and brain split</option><option value="stage">Stage only</option></select></label></div>'+
   '<div class="smInfo" id="smInfo"></div>'+
   '<div class="smArrWrap"><div class="smRuler" id="smRuler"></div><div class="smArr" id="smArr" role="listbox" aria-multiselectable="true" aria-label="Song sections"></div></div>'+
@@ -280,7 +280,7 @@ function setOn(v){SM.on=v;document.body.classList.toggle("sm",v);var tg=$("#smTo
  persist();view();info();paint()}
 function view(){document.body.classList.remove("smJoin","smSplit","smStage");document.body.classList.add(SM.view==="split"?"smSplit":SM.view==="stage"?"smStage":"smJoin")}
 function info(){var g=G[SM.genre];$("#smInfo").innerHTML='<b>'+esc(g.n)+'</b> · '+g.bpm+' BPM (usual '+g.lo+' to '+g.hi+')'+(g.from?' · Inspired by '+esc(g.from):'')+(g.feel&&g.feel!=="straight"?' · '+esc(FEELS[g.feel].split(":")[0]):'')+' · '+esc(g.d)+' <span class="smDim">Load genre swaps in its drums, bass, lead, pad and vocal tracks and a full song map. Your current setup is kept, and Restore my setup brings it back.</span>'}
-var FEELS={straight:"Straight: 16 even steps a bar.",swing:"Swing: every second 16th lands a little late.",tri:"12/8 triplets: each beat splits in three, so a bar uses the first 12 steps.",three:"3/4 waltz: three beats a bar, so a bar uses the first 12 steps."};
+var FEELS={straight:"Straight: 16 even steps a bar.",swing:"Swing: every second 16th lands a little late.",late:"Late swing: steps come in pairs, and the first of each pair lasts twice as long as the second.",tri:"12/8 triplets: each beat splits in three, so a bar uses the first 12 steps.",three:"3/4 waltz: three beats a bar, so a bar uses the first 12 steps."};
 var SH=[210,38,0,275];
 function paint(){
  if(!SM.secs)fromSong();
@@ -296,8 +296,8 @@ function paint(){
  $("#smLen").textContent=cur?(SM.sel.length>1?SM.sel.length+" boxes · ":"")+cur.len+" bars":"– bars";
  $("#smScn").innerHTML='Scene '+[0,1,2,3].map(function(k){return'<button type="button" data-sc="'+k+'" class="'+(cur&&cur.sc===k?"act":"")+'" style="--sh:'+SH[k]+'">'+(k+1)+' '+esc(SM.names[k])+'</button>'}).join("");
  if(cur){var o=[].slice.call($("#smName").options).some(function(x){return x.value===cur.n});if(!o){var op=document.createElement("option");op.textContent=cur.n;$("#smName").insertBefore(op,$("#smName").lastChild)}$("#smName").value=cur.n}
- var mins=tot*16*60/S.bpm/4,mm=Math.floor(mins/60),ss=Math.round(mins%60);
- $("#smBar").textContent=tot+" bars · about "+mm+":"+(ss<10?"0":"")+ss+" at "+S.bpm+" BPM";
+ var mins=S.climb?MB.barsToSec(tot):tot*16*60/S.bpm/4,mm=Math.floor(mins/60),ss=Math.round(mins%60);
+ $("#smBar").textContent=tot+" bars · about "+mm+":"+(ss<10?"0":"")+ss+(S.climb?" · climbs from "+Math.round(S.bpm*S.climb.r)+" to ":" at ")+S.bpm+" BPM";
  /* scene buttons in the old bar show the scene names too */
  var sb=document.querySelectorAll("#scenes button");for(var k=0;k<sb.length;k++)sb[k].textContent=SM.on?(k+1)+" "+SM.names[k]:"Scene "+(k+1);
 }

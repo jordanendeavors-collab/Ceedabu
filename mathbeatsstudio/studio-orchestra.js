@@ -357,6 +357,7 @@ function addOrchestra(){
  var was=MB.playing();
  var o={feel:S.feel,rootHz:S.rootHz,tun:S.tun,shiftI:S.shiftI,prog:S.prog.slice(),bpm:S.bpm,bars:S.bars,song:S.song,songOn:S.songOn,scene:S.scene,eightD:S.eightD,body:S.body,
   tracks:S.tracks.map(function(t){return{eq:t.eq,voice:t.voice,oct:t.oct,vol:t.vol,clips:t.clips,mo:t.mo}}),scenes:S.scenes.map(function(r){return r.slice()})};
+ o.tracks.forEach(function(q,i){MB.tkCopy(S.tracks[i],q)});MB.sgCopy(S,o);
  /* what you had keeps its reverb; the new players get theirs, in a hall if the beat was dry */
  var wet=X.rv&&X.rv.any();o.tracks.forEach(function(t,i){t.rv=S.tracks[i].rv||0});o.rv={room:wet?S.rvRoom:"hall",lvl:S.rvLvl,fx:S.rvFx};
  ORCH.forEach(function(q){o.tracks.push({eq:"wave",voice:q.v,oct:q.oct,vol:q.vol,clips:q.cl,mo:q.mo});o.scenes.forEach(function(row,s){var c=q.sc[s];row.push(c>=0?{c:c,on:true}:{c:0,on:false})})});
@@ -384,7 +385,7 @@ function liveSecs(){var SM=SMs();if(!SM)return null;var live=S.song.filter(funct
 function snap(){var secs=liveSecs();if(!secs||!secs.length||!S.scenes[0])return false;IB={s0:copy(S.scenes[0]),first:copy(secs[0]),key:keyOf(),skipped:false,rise:false,genre:ST.state.genre};return true}
 function hashPick(k){var h=0;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return IN_ROLL[h%IN_ROLL.length]}
 function rowsFor(sty){var row=S.tracks.map(function(){return{c:0,on:false}}),any=false;
- function on(i,c){var tr=S.tracks[i];if(!hasNotes(tr,c)){c=hasNotes(tr,0)?0:hasNotes(tr,1)?1:-1}if(c<0)return;row[i]={c:c,on:true};any=true}
+ function on(i,c){var tr=S.tracks[i];if(!hasNotes(tr,c)){c=hasNotes(tr,0)?0:hasNotes(tr,1)?1:-1}if(c<0)return;row[i]={c:c,on:true};var tn=S.scenes[2]&&S.scenes[2][i]&&S.scenes[2][i].seq;if(tn&&c===0)row[i].seq=tn.slice();any=true}
  var R=S.tracks.map(roleOf),firstLead=R.indexOf("lead");
  S.tracks.forEach(function(tr,i){var r=R[i],v=tr.voice;
   if(sty==="drums"){if(r==="drum"&&v!=="timp"&&v!=="ohit")on(i,v==="hat"||v==="traphat"?1:0)}

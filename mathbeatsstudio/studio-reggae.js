@@ -10,7 +10,7 @@ var MB=window.__mb,X=MB&&MB.ext,ST=window.__mbStudio;if(!X||!ST)return;var S=MB.
 function A(){return X.ac()}
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 /* the chord above a step note, in whatever tuning is picked: how far notes two and four steps up are */
-function chord(tr,deg){var b=MB.hz(tr,deg,0);return[1,MB.hz(tr,deg+2,0)/b,MB.hz(tr,deg+4,0)/b]}
+function chord(tr,deg){var q=tr.ro==="chord"&&window.__mbBand?window.__mbBand.ratios():null;if(q)return q;var b=MB.hz(tr,deg,0);return[1,MB.hz(tr,deg+2,0)/b,MB.hz(tr,deg+4,0)/b]}
 
 /* ---------- sounds ---------- */
 /* skank: three guitar strings chopped short by the left hand; bright and dry, no ring */

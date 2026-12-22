@@ -26,7 +26,9 @@ function sbState(){var sb=window.__mbSongBeats;return sb&&sb.state}
 function songName(id){var sb=window.__mbSongBeats;if(!sb||!sb.songs)return"";for(var i=0;i<sb.songs.length;i++)if(sb.songs[i].id===id)return sb.songs[i].name;return""}
 function fmt(s){var m=Math.floor(s/60),x=Math.round(s%60);if(x===60){m++;x=0}return m+":"+(x<10?"0":"")+x}
 function songLen(){if(!S.songOn)return"";var b=0;S.song.forEach(function(e){if(e.sc>=0)b+=e.len});if(!b)return"";try{return fmt(MB.barsToSec(b))}catch(e){return""}}
-function what(){var n=now()||{},sb=sbState(),on=!!(sb&&sb.on);
+function what(){var B=S.band;if(B&&B.id)return{h:B.n,d:B.g==="own"?"our song, in parts":"our song, played as "+(gName(B.g)||"another genre")};
+ var r=what0();if(B&&B.g!=="own"&&gName(B.g))r.d+=", played as "+gName(B.g);return r}
+function what0(){var n=now()||{},sb=sbState(),on=!!(sb&&sb.on);
  if(n.src==="song"||(!n.src&&on)){if(on)return{h:songName(sb.song)+" song beat",d:"over "+(gName(sb.genre)||"a genre")};return{h:"Your own beat",d:"changed from a song beat"}}
  if(n.src==="genre"&&gName(n.k))return{h:gName(n.k),d:"genre starter"};
  if(n.src==="slot"&&n.name)return{h:n.name,d:"saved beat"};
@@ -45,9 +47,9 @@ var card=document.createElement("section");card.id="nowCard";card.className="now
 card.innerHTML='<div class="nowLine"><span class="nowDot" aria-hidden="true"></span><span><span class="nowK">Playing now</span> <b id="nowName"></b> <span id="nowFrom" class="nowDim"></span></span></div>'+
  '<div class="nowLine nowDim" id="nowOn"></div>'+
  '<div class="nowMap"><div class="nowStep"><b>1. Start from one</b> <span class="nowDim">Each one replaces what\'s playing. Your last beat is kept in My beats.</span>'+
- '<div class="nowBtns"><button type="button" data-go="smTop">Genre starter</button><button type="button" data-go="sbCard">Song beat</button><button type="button" data-go="mbCard">Saved beat</button></div></div>'+
+ '<div class="nowBtns"><button type="button" data-go="smTop">Genre starter</button><button type="button" data-go="sbCard">Song beat</button><button type="button" data-go="mbCard">Saved beat</button><button type="button" data-go="sgCard">Our songs, in parts</button></div></div>'+
  '<div class="nowStep"><b>2. Add on top</b> <span class="nowDim">These keep your beat and stack together.</span>'+
- '<div class="nowBtns"><button type="button" data-go="orCard">Orchestra, intro, motion, length</button><button type="button" data-go="rvCard">Reverb</button><button type="button" data-go="lyrBox">Lyrics</button><button type="button" data-go="tracks">Tracks</button></div></div>'+
+ '<div class="nowBtns"><button type="button" data-go="sgCard">Change the genre</button><button type="button" data-go="orCard">Orchestra, intro, motion, length</button><button type="button" data-go="rvCard">Reverb</button><button type="button" data-go="lyrBox">Lyrics</button><button type="button" data-go="tracks">Tracks</button></div></div>'+
  '<div class="nowStep"><b>3. Save it</b> <span class="nowDim">Each save gets its own name with the date and time.</span>'+
  '<div class="nowBtns"><button type="button" data-go="mbCard">Save beat</button><button type="button" data-go="xpBar">WAV or MP3</button></div></div></div>';
 var anchor=$("#smTop")||$("#sbCard");if(!anchor)return;anchor.parentNode.insertBefore(card,anchor);

@@ -71,5 +71,9 @@ body.sm .stagebox.fs~#smDock,body.sm:has(.stagebox.fs) #smDock{display:none}
 /* 12-pulse feels (12/8, 3/4): steps 13 to 16 are skipped, so dim them */
 body.feel12 .cell[data-k="12"],body.feel12 .cell[data-k="13"],body.feel12 .cell[data-k="14"],body.feel12 .cell[data-k="15"]{opacity:.22}
 
+/* a track on triplets uses its first 12 steps; clips that take turns are underlined (Dec 22, 2026) */
+.track.tri12 .cell[data-k="12"],.track.tri12 .cell[data-k="13"],.track.tri12 .cell[data-k="14"],.track.tri12 .cell[data-k="15"]{opacity:.22}
+.track button.clip.inseq{box-shadow:inset 0 -3px 0 var(--gold,#9a6b00)}
+
 /* keep the round Return button off the Play button in the bottom bar (Dec 22, 2026) */
 body.sm .re-fab{bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
