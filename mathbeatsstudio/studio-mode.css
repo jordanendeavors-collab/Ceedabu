@@ -70,3 +70,6 @@ body.sm .stagebox.fs~#smDock,body.sm:has(.stagebox.fs) #smDock{display:none}
 
 /* 12-pulse feels (12/8, 3/4): steps 13 to 16 are skipped, so dim them */
 body.feel12 .cell[data-k="12"],body.feel12 .cell[data-k="13"],body.feel12 .cell[data-k="14"],body.feel12 .cell[data-k="15"]{opacity:.22}
+
+/* keep the round Return button off the Play button in the bottom bar (Dec 22, 2026) */
+body.sm .re-fab{bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
