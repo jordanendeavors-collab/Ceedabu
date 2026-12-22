@@ -216,7 +216,7 @@ function switchTo(g,quiet){
  try{$("#smFeel").value=S.feel;ST.paint()}catch(e){}
  if(g==="own"&&!song&&Object.keys(B.st).length<2)delete S.band;
  if(S.band){if(g==="own"||B.st[g])delete B.sig;else B.sig=sigNow()}
- MB.save();paint();try{if(window.__mbNow)window.__mbNow.mark(window.__mbNow.get()||{src:"mine"})}catch(e){}
+ MB.save();paint();try{window.__mbOrch.paint()}catch(e){}try{if(window.__mbNow)window.__mbNow.mark(window.__mbNow.get()||{src:"mine"})}catch(e){}
  if(was){MB.seekBar(bar,true);MB.start()}
  if(!quiet)say(g==="own"?(song?"Back to live band house, with every change you made there.":"Back to how you had it."):"Now playing as "+G[g].n+", "+S.bpm+" beats a minute.");
  return true}
@@ -282,5 +282,7 @@ paint();
 /* a link like studio.html#open=two-to-one opens that song once; the link is cleared so a reload keeps your changes */
 function fromLink(){var m=/^#open=([a-z-]+)$/.exec(location.hash||"");if(!m||!LIST[m[1]])return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""}
  open(m[1],true);say(LIST[m[1]].n+" is open in parts. Press Play, then change anything.");setTimeout(function(){try{card.scrollIntoView({block:"start"})}catch(e){}},300)}
-fromLink();window.addEventListener("hashchange",fromLink);
+/* wait until My beats is ready, so the beat that was open is kept there first */
+if(document.readyState==="complete")fromLink();else window.addEventListener("load",fromLink);
+window.addEventListener("hashchange",fromLink);
 })();
