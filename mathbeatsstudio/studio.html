@@ -594,9 +594,9 @@ var S={feel:"straight",rootHz:55,tun:"Just minor pentatonic",shiftI:0,prog:[0,0,
    Each track has its own reverb amount (tr.rv, 0 to 1) sent into one shared room (S.rvRoom) with an overall level
    (S.rvLvl). reverb.js makes the rooms. Beats saved before reverb existed carry no amounts, so they stay dry and
    sound the way they did. RVD: the amount each sound starts with; low for kick, bass and held pads on purpose. */
-var RVD={eq:.14,guitar:.22,trom:.22,bass:.05,hum:.18,dna:.26,chain:.24,chladni:.2,zeta:.2,stars:.28,lyrics:.24,kick:.03,clap:.18,hat:.08,perc:.15,sub:.02,lead:.22,pluck:.25,piano:.22,epiano:.2,harp:.28,marimba:.22,mbox:.28,sticks:.15,bell:.24,brk:.08,strings:.26,brass:.22,timp:.12,choir:.3,ohit:.24,upright:.07,jazzkit:.12,b808:.03,traphat:.06,hkick:.03,pad:.15,bowl:.18,strum:.2,fiddle:.24,organ:.16,scratch:.12,beatbox:.1,humbass:.05,dmach:.1,rockgtr:.13,vinyl:.02,asax:.24,tsax:.24,clar:.24,flute:.26,tpt:.22,mtpt:.24,cello:.24,harm:.2,accord:.16,lgtr:.22,ebass:.05,slap:.07,egtr:.18,jgtr:.18,ngtr:.22,banjo:.15,steel:.22,skank:.2,dubskank:.32,bubble:.12,rgbass:.03,melodica:.28,dubsnare:.32,siren:.3};
-var RVEQ={heat:.1,wave:.2,burg:.12,flow:.12,schr:.14,gs:.2,kdv:.06};
-function rvFor(v,eq){return v==="eq"?(RVEQ[eq]===undefined?.14:RVEQ[eq]):RVD[v]===undefined?.18:RVD[v]}
+var RVD={eq:.18,guitar:.28,trom:.28,bass:.05,hum:.22,dna:.33,chain:.3,chladni:.25,zeta:.25,stars:.35,lyrics:.3,kick:.03,clap:.22,hat:.08,perc:.19,sub:.02,lead:.28,pluck:.31,piano:.28,epiano:.25,harp:.35,marimba:.28,mbox:.35,sticks:.19,bell:.3,brk:.08,strings:.33,brass:.28,timp:.15,choir:.38,ohit:.3,upright:.07,jazzkit:.15,b808:.03,traphat:.06,hkick:.03,pad:.19,bowl:.22,strum:.25,fiddle:.3,organ:.2,scratch:.15,beatbox:.12,humbass:.05,dmach:.12,rockgtr:.16,vinyl:.02,asax:.3,tsax:.3,clar:.3,flute:.33,tpt:.28,mtpt:.3,cello:.3,harm:.25,accord:.2,lgtr:.28,ebass:.05,slap:.07,egtr:.22,jgtr:.22,ngtr:.28,banjo:.19,steel:.28,skank:.25,dubskank:.4,bubble:.15,rgbass:.03,melodica:.35,dubsnare:.4,siren:.38};
+var RVEQ={heat:.12,wave:.25,burg:.15,flow:.15,schr:.18,gs:.25,kdv:.06};
+function rvFor(v,eq){return v==="eq"?(RVEQ[eq]===undefined?.18:RVEQ[eq]):RVD[v]===undefined?.22:RVD[v]}
 /* the room that suits a setup: faster beats get shorter rooms, orchestra and slow songs get the hall */
 function rvRoomFor(o){var b=o.bpm||100,big=(o.tracks||[]).some(function(t){return/^(strings|choir|harp|bowl|timp)$/.test(t.voice)});
  if(b>=150)return"small";if(big&&b<=130)return"hall";if(b<80)return"plate";return"live"}
@@ -658,7 +658,7 @@ function wire(tr){
  apply8d(tr)}
 /* the shared room is only built once something uses it, so a dry beat costs nothing extra */
 function rvBus(){if(!window.MBReverb||!ac||!master)return null;if(!rvb||rvb.ctx!==ac)rvb=MBReverb.make(ac,master,S.rvRoom,rvGain());return rvb}
-function rvGain(){return S.rvLvl/.6}
+function rvGain(){return S.rvLvl*3.2}
 function rvSend(tr){if(!tr.gain)return;if(tr.send){tr.send.gain.setTargetAtTime(tr.rv,ac.currentTime,.03);return}
  if(!(tr.rv>0))return;var b=rvBus();if(!b)return;tr.send=ac.createGain();tr.send.gain.value=tr.rv;tr.gain.connect(tr.send);tr.send.connect(b.input)}
 /* for sounds that don't play through a track: risers and drops, tap-to-hear, the Christmas songs */
@@ -878,7 +878,7 @@ VDESC.harp="a plucked harp string that rings out, with a soft round tone under i
 VDESC.marimba="a wooden-bar mallet tone: the bar's note plus its bright fourth-octave overtone, which dies fast; the equation sets how hard each bar is hit";
 VDESC.mbox="a small music-box chime, an octave up, built from two tones; the equation sets how hard each tine is plucked";
 VPAT.epiano={oct:2,vol:.6,A:P([0,3,6,8,11,14],[0,2,4,0,2,4])};VPAT.harp={oct:2,vol:.6,A:P([0,2,4,6,8,10,12,14],[0,2,4,7,4,2,0,2])};
-VPAT.marimba={oct:3,vol:.6,A:P([0,3,6,8,11,14],[0,2,4,0,2,4])};VPAT.mbox={oct:3,vol:.5,A:P([0,4,8,12],[0,2,4,2])};
+VPAT.piano={oct:2,vol:.6,A:P([0,3,6,8,11,14],[0,2,4,0,2,4])};VPAT.marimba={oct:3,vol:.6,A:P([0,3,6,8,11,14],[0,2,4,0,2,4])};VPAT.mbox={oct:3,vol:.5,A:P([0,4,8,12],[0,2,4,2])};
 VDESC.piano="a grand-piano-style tone built from overtones (no recordings): stretched string partials, a soft hammer thump, and a damper when the note ends; the equation sets how hard each key is struck";
 VOICES.sticks="Wood sticks";VOICES.bell="Iron bell";VOICES.brk="Break kit";
 VDESC.brk="a whole chopped breakbeat kit on one track for jungle, drum and bass and breaks, built from synth sounds (no sampled break): step note 0 kick, 1 ghost snare, 2 snare, 3 closed hat, 4 ride; the equation sets how long each hit rings";

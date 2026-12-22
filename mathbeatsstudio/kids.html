@@ -243,7 +243,7 @@ function audio(){if(ac)return ac;var N=w.AudioContext||w.webkitAudioContext;if(!
  noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);var ch=noiseBuf.getChannelData(0);for(var i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
  return ac}
 /* the shared echo: made on this device by reverb.js, nothing below 250 Hz so the drum stays clean */
-var rvb=null,lim0=null,ECHO={live:.3,church:.42};
+var rvb=null,lim0=null,ECHO={live:.55,church:.8};
 function setRoom(k){room=okRoom(k);if(!ac||!out||!w.MBReverb)return;if(!rvb){if(!room)return;rvb=MBReverb.make(ac,lim0,room,ECHO[room]);out.connect(rvb.input);return}
  if(room){rvb.setRoom(room);rvb.setLevel(ECHO[room])}else rvb.setLevel(0)}
 function wake(){var c=audio();if(c&&c.state!=="running"){try{var p=c.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}return c}

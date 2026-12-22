@@ -226,7 +226,7 @@ if(G){Object.keys(NG).forEach(function(k){G[k]=NG[k]});
  /* the Genre menu was built before these existed: build it again with them */
  var sel=$("#smGenre");if(sel){var h='',f='';Object.keys(G).forEach(function(k){if(G[k].f!==f){if(f)h+='</optgroup>';f=G[k].f;h+='<optgroup label="'+esc(f)+'">'}h+='<option value="'+k+'">'+esc(G[k].n)+' · '+G[k].bpm+'</option>'});sel.innerHTML=h+'</optgroup>';
   /* a saved pick of one of the new starters comes back */
-  var sg=ST.state.laterGenre;delete ST.state.laterGenre;
+  var sg=ST.state.laterGenre;/* left in place for the starter files that load after this one */
   if(sg&&NG[sg]){ST.state.genre=sg;try{ST.persist()}catch(e){}}sel.value=ST.state.genre;try{ST.info()}catch(e){}}
  /* motions that come with a starter */
  var ld=$("#smLoad");if(ld)ld.addEventListener("click",function(){var k=ST.state.genre,g=G[k];if(!g||!g.mo||!g.kit)return;
