@@ -164,14 +164,17 @@ if(A)$("#mark").innerHTML=A.svg("cover",{seed:4,hue:42});
 var Q=[];
 C.albums.forEach(function(al,ai){al.tracks.forEach(function(tr,ti){Q.push({ai:ai,ti:ti,al:al,tr:tr,id:"t"+ai+"_"+ti})})});
 
-/* versions: an album can carry EDM and Hip Hop takes of its tracks (tr.v.edm, tr.v.hip); the pick is kept per album */
-var VER=[["orig","Original"],["edm","EDM"],["hip","Hip Hop"]];
+/* versions: an album can carry other takes of its tracks (tr.v.edm, tr.v.reg and so on, named in store-catalog.js); the pick is kept per album */
+var VER=[["orig","Original"]].concat(C.versions||[["edm","EDM"],["hip","Hip Hop"]]);
 function hasVer(al){return al.tracks.some(function(tr){return tr.v})}
-function verOf(al){var m=lsGet("mbver_"+al.id);return m==="edm"||m==="hip"?m:"orig"}
+function hasStyle(al,k){return al.tracks.some(function(tr){return tr.v&&tr.v[k]})}
+function verOf(al){var m=lsGet("mbver_"+al.id);return m&&m!=="orig"&&VER.some(function(v){return v[0]===m})&&hasStyle(al,m)?m:"orig"}
 function fileOf(q){var m=verOf(q.al);return m!=="orig"&&q.tr.v&&q.tr.v[m]||q.tr.f}
 function lenOf(al,tr){var m=verOf(al);return m!=="orig"&&tr.vlen&&tr.vlen[m]||tr.len}
+/* " · Reggae version" when the track playing is not the original */
+function verTag(q){var m=verOf(q.al);if(m==="orig"||!q.tr.v||!q.tr.v[m])return"";for(var i=0;i<VER.length;i++)if(VER[i][0]===m)return" · "+VER[i][1]+" version";return""}
 function verBar(al,ai){if(!hasVer(al))return"";var m=verOf(al);
- return'<div class="ver" role="group" aria-label="Version for '+esc(al.title)+'"><span class="vl">Version</span>'+VER.map(function(v){
+ return'<div class="ver" role="group" aria-label="Version for '+esc(al.title)+'"><span class="vl">Version</span>'+VER.filter(function(v){return v[0]==="orig"||hasStyle(al,v[0])}).map(function(v){
   return'<button type="button" data-ver="'+ai+':'+v[0]+'" aria-pressed="'+(m===v[0])+'">'+v[1]+"</button>"}).join("")+"</div>"}
 function buyBtn(url,price,label,cls){url=safeUrl(url);
  if(!url)return"";
@@ -228,9 +231,9 @@ $("#storyx").onclick=function(){storyOff=true;lsSet("mbstory","0");story(cur>=0?
 $("#stb").onclick=function(){storyOff=false;lsSet("mbstory","1");story(cur>=0?Q[cur]:null)};
 window.addEventListener("resize",storyFit);
 function meta(q){
- $("#nt").textContent=q.tr.t;$("#na").textContent=C.artist+" · "+q.al.title;
+ $("#nt").textContent=q.tr.t;$("#na").textContent=C.artist+" · "+q.al.title+verTag(q);
  if(!navigator.mediaSession||!window.MediaMetadata)return;
- try{navigator.mediaSession.metadata=new MediaMetadata({title:q.tr.t,artist:C.artist,album:q.al.title,
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:q.tr.t,artist:C.artist,album:q.al.title+verTag(q),
   artwork:q.al.cover?[{src:q.al.cover,sizes:"600x600",type:"image/jpeg"}]:[{src:"icon-192.png",sizes:"192x192",type:"image/png"},{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
 function play(i){
  if(i<0||i>=Q.length)return;
@@ -270,7 +273,7 @@ document.addEventListener("click",function(e){
  var vb=e.target.closest("[data-ver]");if(vb){var pv=vb.getAttribute("data-ver").split(":"),al=C.albums[+pv[0]];lsSet("mbver_"+al.id,pv[1]);
   var sec=document.getElementById("al-"+al.id);if(sec){sec.querySelectorAll("[data-ver]").forEach(function(b){b.setAttribute("aria-pressed",String(b===vb))});
    al.tracks.forEach(function(tr,ti){var li=document.getElementById("t"+pv[0]+"_"+ti);if(li)li.querySelector(".tm").textContent=lenOf(al,tr)})}
-  if(cur>=0&&Q[cur].al===al){var d=dur(),f=d?au.currentTime/d:0,was=!au.paused;pend=f;au.src=al.dir+fileOf(Q[cur]);if(was)au.play().catch(fail);paint()}
+  if(cur>=0&&Q[cur].al===al){var d=dur(),f=d?au.currentTime/d:0,was=!au.paused;pend=f;au.src=al.dir+fileOf(Q[cur]);meta(Q[cur]);if(was)au.play().catch(fail);paint()}
   return}
  var b=e.target.closest("[data-q]");if(b){play(qi(b.getAttribute("data-q")));return}
  var a=e.target.closest("[data-playal]");if(a){var ai=+a.getAttribute("data-playal");for(var i=0;i<Q.length;i++)if(Q[i].ai===ai){play(i===cur?i:i);break}}});
