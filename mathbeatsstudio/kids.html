@@ -41,6 +41,7 @@ h1{font:700 clamp(28px,7vw,44px)/1.1 Cambria,Georgia,serif;color:var(--navy);mar
 .stage canvas{display:block;width:100%;height:170px}
 .bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
 #play{background:var(--red);border-color:var(--red);color:#fff;font-size:24px;min-width:170px;min-height:64px;border-radius:20px}
+#rooms button{min-height:52px}
 #play.on{background:var(--navy);border-color:var(--navy);color:var(--bg)}
 .speed{display:flex;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
 .speed button{border:0;background:none;padding:8px 14px;min-height:60px;font-weight:700;color:var(--mute)}
@@ -125,6 +126,11 @@ footer a{color:var(--gold);font-weight:700}
   <button type="button" data-bpm="100" aria-pressed="true">&#128694; Walk</button>
   <button type="button" data-bpm="126" aria-pressed="false">&#128007; Fast</button>
  </div>
+ <div class="speed" id="rooms" role="group" aria-label="Echo">
+  <button type="button" data-rm="" aria-pressed="false">&#128264; No echo</button>
+  <button type="button" data-rm="live" aria-pressed="false">&#127968; Room</button>
+  <button type="button" data-rm="church" aria-pressed="false">&#129415; Cave</button>
+ </div>
 </div>
 
 <section class="card" aria-labelledby="hLoops"><h2 id="hLoops">Pick a loop to start</h2>
@@ -188,6 +194,7 @@ footer a{color:var(--gold);font-weight:700}
 <footer><a href="index.html">Back to Math Beats Studio</a></footer>
 </div>
 
+<script src="reverb.js"></script>
 <script>
 (function(){"use strict";
 var d=document,w=window;
@@ -218,20 +225,27 @@ var LOOPS=[
  {n:"Dance",e:"🕺",beat:["x.x.x.x.","..x...x.",".x.x.x.x"],bells:"E.G.A.GE"}];
 function loopState(L){return{beat:L.beat.map(row),bells:song(L.bells)}}
 
+/* echo room (added Dec 22, 2026): "" no echo, "live" a room, "church" a cave. Beats saved before it stay without echo. */
+var room="live";function okRoom(k){return k==="live"||k==="church"?k:""}
 var st=blank(),bpm=100,picked=-1,undoState=null;
 (function load(){var raw=store("mbkids1");if(!raw){st=loopState(LOOPS[0]);picked=0;return}
- try{var o=JSON.parse(raw);if(o&&o.beat&&o.bells&&o.beat.length===3&&o.bells.length===5){st={beat:o.beat.map(fix),bells:o.bells.map(fix)};if([80,100,126].indexOf(o.bpm)>=0)bpm=o.bpm;picked=typeof o.p==="number"?o.p:-1}}catch(e){st=loopState(LOOPS[0]);picked=0}
+ try{var o=JSON.parse(raw);if(o&&o.beat&&o.bells&&o.beat.length===3&&o.bells.length===5){st={beat:o.beat.map(fix),bells:o.bells.map(fix)};if([80,100,126].indexOf(o.bpm)>=0)bpm=o.bpm;room=okRoom(o.rm);picked=typeof o.p==="number"?o.p:-1}}catch(e){st=loopState(LOOPS[0]);picked=0}
  function fix(r){var a=[];for(var i=0;i<STEPS;i++)a.push(r&&r[i]?1:0);return a}})();
-function save(){store("mbkids1",JSON.stringify({beat:st.beat,bells:st.bells,bpm:bpm,p:picked}))}
+function save(){store("mbkids1",JSON.stringify({beat:st.beat,bells:st.bells,bpm:bpm,p:picked,rm:room||undefined}))}
 
 /* ---------- sound ---------- */
 var ac=null,out=null,noiseBuf=null;
 function audio(){if(ac)return ac;var N=w.AudioContext||w.webkitAudioContext;if(!N)return null;
  try{ac=new N()}catch(e){return null}
  var lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.2;
- out=ac.createGain();out.gain.value=.5;out.connect(lim);lim.connect(ac.destination);
+ out=ac.createGain();out.gain.value=.5;lim0=lim;out.connect(lim);lim.connect(ac.destination);
+ if(room)setRoom(room);
  noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);var ch=noiseBuf.getChannelData(0);for(var i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
  return ac}
+/* the shared echo: made on this device by reverb.js, nothing below 250 Hz so the drum stays clean */
+var rvb=null,lim0=null,ECHO={live:.3,church:.42};
+function setRoom(k){room=okRoom(k);if(!ac||!out||!w.MBReverb)return;if(!rvb){if(!room)return;rvb=MBReverb.make(ac,lim0,room,ECHO[room]);out.connect(rvb.input);return}
+ if(room){rvb.setRoom(room);rvb.setLevel(ECHO[room])}else rvb.setLevel(0)}
 function wake(){var c=audio();if(c&&c.state!=="running"){try{var p=c.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}return c}
 function env(g,t,peak,len){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+len)}
 function noise(t,type,freq,len,peak){var s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;f.type=type;f.frequency.value=freq;env(g,t,peak,len);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+len+.05)}
@@ -254,7 +268,8 @@ function paint(){["beat","bells"].forEach(function(k){pads[k].forEach(function(r
  var on=st.beat[0].reduce(function(a,b){return a+b},0);$("mFrac").textContent=on+"/8";
  $("mFracTxt").textContent=on===4?"of the drum boxes are on. That is the same as half!":on===8?"of the drum boxes are on. That is all of them, one whole!":on===2?"of the drum boxes are on. That is the same as one quarter.":on===0?"of the drum boxes are on. Tap a drum box!":"of the drum boxes are on.";
  $("mBpm").textContent=bpm;
- [].forEach.call(d.querySelectorAll(".speed button"),function(b){b.setAttribute("aria-pressed",+b.getAttribute("data-bpm")===bpm?"true":"false")})}
+ [].forEach.call(d.querySelectorAll(".speed button"),function(b){b.setAttribute("aria-pressed",+b.getAttribute("data-bpm")===bpm?"true":"false")});
+ [].forEach.call($("rooms").children,function(b){b.setAttribute("aria-pressed",b.getAttribute("data-rm")===room?"true":"false")})}
 function remember(){undoState=JSON.stringify({beat:st.beat,bells:st.bells,p:picked});$("undo").disabled=false}
 d.addEventListener("click",function(ev){var p=ev.target.closest&&ev.target.closest(".pad[data-k]");if(!p)return;
  var k=p.getAttribute("data-k"),r=+p.getAttribute("data-r"),i=+p.getAttribute("data-i");
@@ -272,6 +287,7 @@ $("mix").onclick=function(){keepBefore("Kept before Surprise me.");remember();pi
 $("clr").onclick=function(){keepBefore("Kept before Clean up.");remember();st=blank();picked=-1;paint();save()};
 $("undo").onclick=function(){if(!undoState)return;var o=JSON.parse(undoState);st={beat:o.beat,bells:o.bells};picked=o.p;undoState=null;$("undo").disabled=true;paint();save()};
 d.querySelector(".speed").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;bpm=+b.getAttribute("data-bpm");paint();save()};
+$("rooms").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;wake();setRoom(b.getAttribute("data-rm"));paint();save();if(!playing&&ac){hit(1,ac.currentTime+.03);bell(NOTES[2].hz,ac.currentTime+.25)}};
 
 /* ---------- player ---------- */
 var playing=false,step=0,nextT=0,timer=0,shown=[];
@@ -358,7 +374,7 @@ function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return
 function okGrid(a,rows){if(!Array.isArray(a)||a.length!==rows)return false;for(var r=0;r<rows;r++){if(!Array.isArray(a[r])||a[r].length!==STEPS)return false}return true}
 function okBeat(b){return!!(b&&okGrid(b.beat,3)&&okGrid(b.bells,5))}
 function bits(a){return a.map(function(r){var o=[];for(var i=0;i<STEPS;i++)o.push(r[i]?1:0);return o})}
-function cleanBeat(b){return{beat:bits(b.beat),bells:bits(b.bells),bpm:[80,100,126].indexOf(b.bpm)>=0?b.bpm:100}}
+function cleanBeat(b){return{beat:bits(b.beat),bells:bits(b.bells),bpm:[80,100,126].indexOf(b.bpm)>=0?b.bpm:100,rm:okRoom(b.rm)||undefined}}
 function okSlot(x){return x&&typeof x==="object"&&typeof x.name==="string"&&okBeat(x.d)}
 var bkMem=null,bkStoreOK=true;
 function slots(){var j=null;try{j=w.localStorage.getItem(BK)}catch(e){}
@@ -370,8 +386,8 @@ function commit(list){if(writeSlots(list))return true;
  var a=list.filter(function(x){return x.auto}).sort(function(p,q){return p.t-q.t});
  while(a.length){var old=a.shift();list=list.filter(function(x){return x!==old});if(writeSlots(list))return true}
  return false}
-function nowBeat(){return cleanBeat({beat:st.beat,bells:st.bells,bpm:bpm})}
-function keyOf(b){return JSON.stringify([b.beat,b.bells,b.bpm])}
+function nowBeat(){return cleanBeat({beat:st.beat,bells:st.bells,bpm:bpm,rm:room})}
+function keyOf(b){return JSON.stringify([b.beat,b.bells,b.bpm].concat(b.rm?[b.rm]:[]))}
 function dupOf(b,list){var k=keyOf(b);for(var i=0;i<list.length;i++)if(keyOf(list[i].d)===k)return list[i];return null}
 function boxesOn(b){var n=0;b.beat.concat(b.bells).forEach(function(r){r.forEach(function(v){n+=v?1:0})});return n}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -413,7 +429,7 @@ function keepBefore(why){var b=nowBeat();
 
 function openSlot(id){var list=slots(),x=findSlot(list,id);if(!x)return;
  keepBefore("Kept before another saved beat opened.");
- remember();var b=cleanBeat(x.d);st={beat:b.beat,bells:b.bells};bpm=b.bpm;picked=-1;
+ remember();var b=cleanBeat(x.d);st={beat:b.beat,bells:b.bells};bpm=b.bpm;setRoom(b.rm||"");picked=-1;
  paint();save();bsay("Opened “"+x.name+"”. Listen!");bkPaint(id);
  if(!playing)start()}
 function renameSlot(id,name){var list=slots(),x=findSlot(list,id);if(!x)return;
@@ -425,7 +441,7 @@ function deleteSlot(id){var list=slots(),x=findSlot(list,id);if(!x)return;
 /* beat files */
 function fileStamp(){var d=new Date(),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],h=d.getHours(),ap=h<12?"am":"pm";h=h%12||12;var s=M[d.getMonth()]+" "+d.getDate()+" "+h+"-"+("0"+d.getMinutes()).slice(-2)+ap;if(s===fileStamp.last){fileStamp.n=(fileStamp.n||1)+1;return s+" ("+fileStamp.n+")"}fileStamp.last=s;fileStamp.n=1;return s}
 function fileName(n){return(String(n).replace(/[\\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()||"My beat")+" "+fileStamp()+" - Math Beats Kids.json"}
-function fileOf(x){return new Blob([JSON.stringify({app:"Math Beats Studio",kind:"math-beat-kids",v:1,name:x.name,sticker:x.e||"",saved:new Date(x.t).toISOString(),beat:x.d.beat,bells:x.d.bells,bpm:x.d.bpm},null,1)],{type:"application/json"})}
+function fileOf(x){return new Blob([JSON.stringify({app:"Math Beats Studio",kind:"math-beat-kids",v:1,name:x.name,sticker:x.e||"",saved:new Date(x.t).toISOString(),beat:x.d.beat,bells:x.d.bells,bpm:x.d.bpm,rm:x.d.rm},null,1)],{type:"application/json"})}
 function downloadSlot(id){var x=findSlot(slots(),id);if(!x)return;var url=URL.createObjectURL(fileOf(x)),n=fileName(x.name);
  try{var a=d.createElement("a");a.href=url;a.download=n;d.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(url)},4000)}catch(e){}
  bsay("The file “"+n+"” went to Downloads (the Files app on an iPhone). Grown-ups can put it in Drive to keep it safe.")}

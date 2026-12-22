@@ -151,7 +151,7 @@ function setupFor(k){
  function add(name,t){ix[name]=T.length;T.push(t)}
  if(g.kit){g.kit.forEach(function(q){var cl=four(q.a,q.b);if(q.c)cl[2]=p(q.c);add(q.n,track(q.v,q.eq,q.oct,q.vol,cl))});
   var ws=g.want.map(function(w){var row=T.map(function(){return{c:0,on:false}});Object.keys(w).forEach(function(n){if(ix[n]!==undefined)row[ix[n]]={c:w[n],on:true}});return row});
-  return{feel:g.feel||"straight",rootHz:55,tun:g.tun,shiftI:0,prog:g.prog.slice(),bpm:g.bpm,bars:8,song:g.map.map(function(s){return{sc:s[1],len:s[2]}}),songOn:true,scene:0,eightD:false,body:false,tracks:T,scenes:ws}}
+  return{feel:g.feel||"straight",rootHz:55,tun:g.tun,shiftI:0,prog:g.prog.slice(),bpm:g.bpm,bars:8,song:g.map.map(function(s){return{sc:s[1],len:s[2]}}),songOn:true,scene:0,eightD:false,body:false,tracks:T,scenes:ws,rv:g.room?{room:g.room,lvl:.6,fx:.25}:undefined}}
  add("kick",track("kick","kdv",0,.9,four(g.kick[0],g.kick[1]||g.kick[0])));
  add("clap",track("clap","burg",2,.55,four(g.clap[0],ROLL)));
  add("hat",track("hat","gs",4,.32,four(g.hat[0],g.hat[1]||H16)));

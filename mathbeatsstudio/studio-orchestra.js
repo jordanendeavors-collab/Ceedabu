@@ -260,7 +260,7 @@ var IN_KEYS=["own","drums","groove","bass","pad","melody","riser","brk","cold","
 var OR={fxLvl:.7,auto:true,undo:null,intro:"own",ilen:0};
 (function(){var j=lsGet(KEY);if(!j)return;try{var o=JSON.parse(j);if(o&&typeof o==="object"){if(typeof o.fxLvl==="number")OR.fxLvl=Math.max(0,Math.min(1,o.fxLvl));if(typeof o.auto==="boolean")OR.auto=o.auto;if(typeof o.intro==="string"&&IN_KEYS.indexOf(o.intro)>=0)OR.intro=o.intro;if(typeof o.ilen==="number"&&[0,2,4,8,16].indexOf(o.ilen)>=0)OR.ilen=o.ilen}}catch(e){}})();
 function persist(){lsSet(KEY,JSON.stringify({fxLvl:OR.fxLvl,auto:OR.auto,intro:OR.intro,ilen:OR.ilen}))}
-function bus(a,t,lvl){var m=X.master();if(!m)return null;var g=a.createGain();g.gain.value=lvl;g.connect(m);return g}
+function bus(a,t,lvl){var m=X.master();if(!m)return null;var g=a.createGain();g.gain.value=lvl;g.connect(m);if(X.rv)X.rv.tap(g,S.rvFx);return g}
 /* riser: white noise through a filter that sweeps from low to very high, a tone gliding up under it, and the
    whole thing moving left and right faster and faster until the drop */
 function fxRise(t,dur,lvl){var a=A(),o0=bus(a,t,lvl);if(!o0)return;dur=Math.max(.5,dur);var end=t+dur;
@@ -357,6 +357,8 @@ function addOrchestra(){
  var was=MB.playing();
  var o={feel:S.feel,rootHz:S.rootHz,tun:S.tun,shiftI:S.shiftI,prog:S.prog.slice(),bpm:S.bpm,bars:S.bars,song:S.song,songOn:S.songOn,scene:S.scene,eightD:S.eightD,body:S.body,
   tracks:S.tracks.map(function(t){return{eq:t.eq,voice:t.voice,oct:t.oct,vol:t.vol,clips:t.clips,mo:t.mo}}),scenes:S.scenes.map(function(r){return r.slice()})};
+ /* what you had keeps its reverb; the new players get theirs, in a hall if the beat was dry */
+ var wet=X.rv&&X.rv.any();o.tracks.forEach(function(t,i){t.rv=S.tracks[i].rv||0});o.rv={room:wet?S.rvRoom:"hall",lvl:S.rvLvl,fx:S.rvFx};
  ORCH.forEach(function(q){o.tracks.push({eq:"wave",voice:q.v,oct:q.oct,vol:q.vol,clips:q.cl,mo:q.mo});o.scenes.forEach(function(row,s){var c=q.sc[s];row.push(c>=0?{c:c,on:true}:{c:0,on:false})})});
  try{MB.backup()}catch(e){}
  MB.applySetup(o);if(was)MB.start();

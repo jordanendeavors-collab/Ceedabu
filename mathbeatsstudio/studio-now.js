@@ -36,6 +36,7 @@ var ORCH={strings:1,brass:1,timp:1,choir:1,ohit:1};
 function extras(){var out=[],o=window.__mbOrch;
  if(S.tracks.some(function(t){return ORCH[t.voice]}))out.push("orchestra");
  var mv=S.tracks.filter(function(t){return t.mo&&t.mo!=="still"}).length;if(mv)out.push(mv+" moving "+(mv===1?"track":"tracks"));
+ var E=window.MBReverb;if(E&&S.rvLvl>0&&S.tracks.some(function(t){return t.rv>0}))out.push("reverb: "+E.rooms[S.rvRoom].n.toLowerCase());
  if(o&&o.state){var b=o.introBase&&o.introBase();if(b&&b.last&&b.last!=="classic"&&b.key===S.tracks.map(function(t){return t.voice}).join(",")&&o.introStyles[b.last])out.push("intro: "+o.introStyles[b.last].toLowerCase())}
  return out}
 
@@ -46,7 +47,7 @@ card.innerHTML='<div class="nowLine"><span class="nowDot" aria-hidden="true"></s
  '<div class="nowMap"><div class="nowStep"><b>1. Start from one</b> <span class="nowDim">Each one replaces what\'s playing. Your last beat is kept in My beats.</span>'+
  '<div class="nowBtns"><button type="button" data-go="smTop">Genre starter</button><button type="button" data-go="sbCard">Song beat</button><button type="button" data-go="mbCard">Saved beat</button></div></div>'+
  '<div class="nowStep"><b>2. Add on top</b> <span class="nowDim">These keep your beat and stack together.</span>'+
- '<div class="nowBtns"><button type="button" data-go="orCard">Orchestra, intro, motion, length</button><button type="button" data-go="lyrBox">Lyrics</button><button type="button" data-go="tracks">Tracks</button></div></div>'+
+ '<div class="nowBtns"><button type="button" data-go="orCard">Orchestra, intro, motion, length</button><button type="button" data-go="rvCard">Reverb</button><button type="button" data-go="lyrBox">Lyrics</button><button type="button" data-go="tracks">Tracks</button></div></div>'+
  '<div class="nowStep"><b>3. Save it</b> <span class="nowDim">Each save gets its own name with the date and time.</span>'+
  '<div class="nowBtns"><button type="button" data-go="mbCard">Save beat</button><button type="button" data-go="xpBar">WAV or MP3</button></div></div></div>';
 var anchor=$("#smTop")||$("#sbCard");if(!anchor)return;anchor.parentNode.insertBefore(card,anchor);
@@ -60,7 +61,8 @@ function tag(sel,kind,txt){var c=$(sel);if(!c||c.querySelector(":scope > .nowTag
 function tags(){tag("#smTop","st","Start from one: genre starter. Replaces what's playing.");
  tag("#sbCard","st","Start from one: song beat. Replaces what's playing.");
  tag("#mbCard","st","Save here, or start from a saved beat. Opening one replaces what's playing.");
- tag("#orCard","add","Add on top: keeps your beat.")}
+ tag("#orCard","add","Add on top: keeps your beat.");
+ tag("#rvCard","add","Add on top: keeps your beat.")}
 tags();setTimeout(tags,0);
 
 var last="";

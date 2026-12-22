@@ -279,7 +279,7 @@ var ORDER=[["Horns and reeds",["asax","tsax","clar","flute","tpt","mtpt","harm",
 /* a short phrase in each instrument's own range: root, third, fifth, octave, back to the fifth */
 var PHR=[[0,1,.32],[.36,1.25,.32],[.72,1.5,.32],[1.08,2,.6],[1.8,1.5,.5]];
 function hear(k){var I=INS[k],a=null;try{a=MB.ensureAudio?MB.ensureAudio():X.ac()}catch(e){}if(!a)return;var m=X.master&&X.master();if(!m)return;
- var g=a.createGain();g.gain.value=1.6;g.connect(m);var tr={gain:g},base=I.lo*Math.pow(2,Math.floor(Math.log2(Math.sqrt(I.lo*I.hi)/I.lo))),t0=a.currentTime+.08,bass=k==="ebass"||k==="slap";
+ var g=a.createGain();g.gain.value=1.6;g.connect(m);if(X.rv)X.rv.tap(g,X.rv.forVoice(k));var tr={gain:g},base=I.lo*Math.pow(2,Math.floor(Math.log2(Math.sqrt(I.lo*I.hi)/I.lo))),t0=a.currentTime+.08,bass=k==="ebass"||k==="slap";
  PHR.forEach(function(q){I.play(tr,t0+q[0],base*q[1],.72,q[2],0)});setTimeout(function(){try{g.disconnect()}catch(e){}},4000)}
 var pick=lsGet("mbins1")||"asax";if(!INS[pick])pick="asax";
 var box=$("#insShelf");

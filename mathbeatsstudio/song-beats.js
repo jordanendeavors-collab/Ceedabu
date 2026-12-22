@@ -137,12 +137,13 @@ window.__mbSong=function(step,t,scene,gbar,s16){
  return out};
 
 /* ---------- build a setup: the genre's drums + piano tune + sub bass + piano chords ---------- */
-var DRUM={kick:1,clap:1,hat:1,perc:1,sticks:1,bell:1,brk:1,jazzkit:1,traphat:1,hkick:1};
+var DRUM={kick:1,clap:1,hat:1,perc:1,sticks:1,bell:1,brk:1,jazzkit:1,traphat:1,hkick:1,dmach:1,beatbox:1,dubsnare:1};/* the drum machine, beatbox and dub snare joined Dec 22, 2026: before that, tunes over hip hop, live band and reggae had no drums */
+var LOWS={sub:1,bass:1,ebass:1,slap:1,rgbass:1};
 function autoK(sg,drumBpm){var best=1,bd=1e9;[.5,1,2].forEach(function(k){var d=Math.abs(Math.log(drumBpm/k/sg.bpm));if(d<bd-1e-9){bd=d;best=k}});return best}
 function buildSetup(songId,genre,speed,lead){
  lead=lead==="mix"||K[lead]?lead:"mix";var tv=lead==="mix"?"piano":lead;
  var sg=songById(songId),o=ST.setupFor(genre),keep=[],bassRh=null;
- o.tracks.forEach(function(tr,i){if(DRUM[tr.voice])keep.push(i);else if(!bassRh&&(tr.voice==="sub"||tr.voice==="bass")){var cl=tr.clips[0];if(cl&&cl.some(function(v){return v>=0}))bassRh=cl.slice()}});
+ o.tracks.forEach(function(tr,i){if(DRUM[tr.voice])keep.push(i);else if(!bassRh&&LOWS[tr.voice]){var cl=tr.clips[0];if(cl&&cl.some(function(v){return v>=0}))bassRh=cl.slice()}});
  var tracks=keep.map(function(i){return o.tracks[i]}),scenes=o.scenes.map(function(r){return keep.map(function(i){return r[i]})});
  var rest=function(){var a=[];for(var i=0;i<16;i++)a.push(-1);return a},none=function(){return[rest(),rest(),rest(),rest()]};
  /* a three-beat tune on a four-beat genre: the genre's drums were made for 4 beats a bar, and cutting them to 3 left a
