@@ -101,16 +101,21 @@ function barOf(g){var P=plan();if(!P||!P.bars.length)return null;return P.bars[g
 /* studio.html asks these two for every bar and every note. cur is worked out once a bar. */
 var cur=null;
 function scene(g,sc){cur=barOf(g);return cur?cur.sc:sc}
-function rests(tr,i,pat,s16){if(!cur)return false;if(cur.cut&&s16>=steps()-cur.cut)return true;if(!cur.mask||tr.ro==="mine")return false;var k=kindOf(tr);
+function rests(tr,i,pat,s16){if(!cur)return false;if(cur.cut&&s16>=steps()-cur.cut)return true;if(tr.ro==="mine")return false;var k=kindOf(tr);
+ /* the heavy kick stands in for the beat's own, so two low sounds never fight each other */
+ if((cur.big||cur.slam)&&weight()>0&&(k===K||KIT0[tr.voice]&&pat[s16]===0)&&!tr.tri)return true;
+ if(!cur.mask)return false;
  if(k&cur.mask)return!(k===D&&KIT0[tr.voice]&&!(cur.mask&D));
  return!!(cur.mask&K&&KIT0[tr.voice]&&pat[s16]===0)}
 
 /* ================= the sounds ================= */
 function busTo(lvl,wet){var a=X.ac(),m=X.master();if(!a||!m)return null;var g=a.createGain();g.gain.value=lvl;g.connect(m);if(wet&&X.rv&&X.rv.any())X.rv.tap(g,wet);return g}
 function hiss(a,t,dur,type,f,q,peak,dst){var n=a.createBufferSource();n.buffer=X.noise();var fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;var g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(fl);fl.connect(g);g.connect(dst);n.start(t);n.stop(t+dur+.03)}
-/* heavy kick: a fast fall from 170 to 48 Hz, driven a little so a phone speaker shows it, gone in a third of a second */
-function boom(t,v){var o0=busTo(v,0);if(!o0)return;var a=X.ac(),o=a.createOscillator(),pre=a.createGain(),ws=a.createWaveShaper(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(48,t+.085);pre.gain.value=1.7;ws.curve=X.sat();
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(pre);pre.connect(ws);ws.connect(g);g.connect(o0);o.start(t);o.stop(t+.35);hiss(a,t,.018,"highpass",2600,.7,.35,o0)}
+/* heavy kick: a fast fall from 190 to 50 Hz, driven hard so a phone speaker shows it, gone in under half a second */
+function boom(t,v){var o0=busTo(v,0);if(!o0)return;var a=X.ac(),o=a.createOscillator(),pre=a.createGain(),ws=a.createWaveShaper(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(50,t+.075);pre.gain.value=2.4;ws.curve=X.sat();
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.95,t+.002);g.gain.setValueAtTime(.95,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.42);o.connect(pre);pre.connect(ws);ws.connect(g);g.connect(o0);o.start(t);o.stop(t+.45);hiss(a,t,.02,"highpass",2600,.7,.5,o0);duck(t)}
+/* the band steps back behind each heavy kick (songs opened in parts have a place for this) */
+function duck(t){var d=Math.max(.6,S.duck||0);S.tracks.forEach(function(tr){if(!tr.dk||tr.ro==="mine")return;var a=kindOf(tr)===B?1:tr.ro==="chord"?.72:tr.ro==="tune"?.3:tr.ro==="drum"?.25:.5;tr.dk.gain.setTargetAtTime(1-Math.min(.8,d*a),t,.004);tr.dk.gain.setTargetAtTime(1,t+.1,.091)})}
 /* wide snare: a short wooden knock under a bright burst */
 function crack(t,v){var o0=busTo(v,.18);if(!o0)return;var a=X.ac(),o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.setValueAtTime(235,t);o.frequency.exponentialRampToValueAtTime(165,t+.06);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(g);g.connect(o0);o.start(t);o.stop(t+.15);
  hiss(a,t,.2,"bandpass",2300,.6,.75,o0);hiss(a,t+.004,.09,"highpass",5200,.7,.3,o0)}
@@ -145,12 +150,12 @@ window.__mbFx=function(step,t,sc,g,s16,sd){
  if(!big&&!slam)return;var w=weight();if(w<=0)return;
  if(hc.g!==g||hc.sc!==sc||s16===0)hc={g:g,sc:sc,h:hitsIn(sc,g)};
  var h=hc.h,fill=big&&x&&x.fill&&s16>=N-b;
- if(h.k[s16])boom(t,(slam?1:1.25)*w);
+ if(h.k[s16])boom(t,(slam?1.45:1.75)*w);
  if(!big)return;
  if(fill){tom(t,.95*w,[196,165,131,98][Math.min(3,Math.floor((s16-(N-b))*4/b))]);return}
- if(h.s[s16])crack(t,.9*w);
- /* one push before the bar turns, every other bar, unless the kick is already on every beat */
- if(!h.four&&g%2===1&&s16===N-b/2-(b===3?.5:0)&&!h.k[s16])boom(t,.8*w)};
+ if(h.s[s16])crack(t,1.4*w);
+ /* extra kicks that push into the next bar: one every other bar, two every fourth. Nothing gets busier on a steady kick than this */
+ var p1=N-(b===3?1:2),p2=N-(b===3?2:5);if(!h.k[s16]&&(s16===p1&&g%2===1||s16===p2&&g%4===3))boom(t,1.3*w)};
 /* song beats play their tune through this: rest the same parts here */
 var songWas=window.__mbSong;
 if(songWas)window.__mbSong=function(step,t,sc,g,s16){var q=S.songOn&&cur&&sb();if(!q||!q.idx||!(cur.cut||cur.mask))return songWas.apply(this,arguments);
