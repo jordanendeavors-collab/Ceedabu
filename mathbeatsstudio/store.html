@@ -78,6 +78,21 @@ ol.tl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)
 .trk .tb.off{border:0;background:none;color:var(--mute);font-weight:400;padding:0;min-height:0}
 .note{font-size:14px;color:var(--mute);margin:20px 0 0}
 #msg{min-height:1.4em;color:var(--red);font-size:14px;margin:4px 0}
+/* song search (added Dec 22, 2026) */
+.find{margin:0 0 14px}
+.find label{display:block;font-weight:700;margin:0 0 4px}
+.find .fb{position:relative}
+.find input{width:100%;min-height:50px;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 52px 8px 14px;-webkit-appearance:none;appearance:none}
+.find input::-webkit-search-cancel-button{display:none}
+.find input::placeholder{color:var(--mute);opacity:1}
+.find input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.find .fx{position:absolute;right:3px;top:3px;width:44px;height:44px;border:0;border-radius:11px;background:none;font-size:18px;color:var(--mute)}
+.find .fx:focus-visible{outline:3px solid var(--gold);outline-offset:-2px}
+.find .fs{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.find .fs b{color:var(--ink)}
+.trk .ha{display:none;font-size:13px;font-weight:700;color:var(--gold)}
+#hits .trk .ha{display:block}
+#hits{margin-top:8px}
 /* player bar */
 .pl{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.12);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
 .pl .in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
@@ -121,6 +136,12 @@ ol.tl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)
   <div><h1 id="artist">CeeDaBU</h1><p id="tag">Music made in Math Beats Studio</p></div>
 </header>
 
+<div class="find" role="search">
+  <label for="find">Find a song</label>
+  <div class="fb"><input type="search" id="find" placeholder="Type part of a name, like noel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="fx" id="findx" aria-label="Clear the search" hidden>✕</button></div>
+  <p class="fs" id="finds" role="status" aria-live="polite" hidden></p>
+  <ol class="tl" id="hits" hidden></ol>
+</div>
 <div id="msg" role="status" aria-live="polite"></div>
 <main id="albums"></main>
 
@@ -215,18 +236,56 @@ function render(){
    "</div></div>"+
    (al.shelf?'<details class="more"><summary>Show the '+nTr+" tracks</summary>":"")+'<ol class="tl">'+al.tracks.map(function(tr,ti){var id="t"+ai+"_"+ti,tb=buyBtn(tr.buy,tr.price,"Buy","tb");
     return'<li class="trk" id="'+id+'"><button class="pb" data-q="'+id+'" aria-label="Play '+esc(tr.t)+'">▶</button>'+
-     '<div class="tn"><div class="tt">'+(nTr>1?(ti+1)+". ":"")+esc(tr.t)+'</div><div class="tm">'+esc(lenOf(al,tr))+'</div><div class="bar"><i></i></div>'+one(al,ai,tr,ti)+(tr.st?'<a class="stl" href="studio.html#open='+esc(tr.st)+'">Open in the studio and change it</a>':"")+'</div>'+
+     '<div class="tn"><div class="tt">'+(nTr>1?(ti+1)+". ":"")+esc(tr.t)+'</div><div class="ha">'+esc(al.title)+'</div><div class="tm">'+esc(lenOf(al,tr))+'</div><div class="bar"><i></i></div>'+one(al,ai,tr,ti)+(tr.st?'<a class="stl" href="studio.html#open='+esc(tr.st)+'">Open in the studio and change it</a>':"")+'</div>'+
      (tb||"<span></span>")+quick(al,ai,tr,ti)+(tr.h?'<details class="hist"><summary>The story</summary><p>'+esc(tr.h)+"</p></details>":"")+"</li>"}).join("")+"</ol>"+(al.shelf?"</details>":"")+"</section>"});
  $("#albums").innerHTML=h}
 render();
-/* a link like store.html#al-momentum opens that album */
-function goHash(){var id=(location.hash||"").slice(1);if(!/^al-[a-z0-9]+$/.test(id))return;var el=document.getElementById(id);if(!el)return;
+/* song search: a match's own row moves up into the results, so its play button, style buttons and studio link are the same ones,
+   and it goes back to its place when the search is cleared. Capitals, accents and apostrophes don't matter. */
+function plain(t){t=String(t||"").toLowerCase();try{t=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(e){}
+ return t.replace(/\u00f8/g,"o").replace(/\u00e6/g,"ae").replace(/\u00df/g,"ss").replace(/['\u2018\u2019\u02bc`\u00b4]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
+Q.forEach(function(q){q.st=plain(q.tr.t);q.sa=plain(q.al.title);q.sh=plain(q.tr.h);
+ q.sv=plain(VER.filter(function(v){return q.tr.v&&q.tr.v[v[0]]}).map(function(v){return v[1]}).join(" "))});
+/* how many letters apart two words are, for small typing slips */
+function apart(a,b){if(Math.abs(a.length-b.length)>2)return 9;var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;
+ var pp=[];for(i=1;i<=a.length;i++){var c=[i];for(j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1)}pp=p;p=c}return p[b.length]}
+function search(t){var full=plain(t),w=full.split(" ").filter(Boolean),how="name",hit;if(!w.length)return null;
+ var all=function(f){return Q.filter(function(q){return w.every(function(x){return f(q,x)})})};
+ /* by song name first, then the album or style with it, then the story, then a name that is a letter or two off */
+ hit=all(function(q,x){return q.st.indexOf(x)>=0});
+ if(hit.length){var rank=function(q){return q.st===full?-1:q.st.indexOf(full)===0?0:w.every(function(x){return(" "+q.st).indexOf(" "+x)>=0})?1:2};
+  hit=hit.map(function(q,i){return[rank(q),i,q]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(x){return x[2]})}
+ var more=all(function(q,x){return q.st.indexOf(x)>=0||(" "+q.sa).indexOf(" "+x)>=0||(" "+q.sv).indexOf(" "+x)>=0}).filter(function(q){return hit.indexOf(q)<0});
+ var named=function(q){return w.filter(function(x){return q.st.indexOf(x)>=0}).length};
+ hit=hit.concat(more.map(function(q,i){return[named(q),i,q]}).sort(function(a,b){return b[0]-a[0]||a[1]-b[1]}).map(function(x){return x[2]}));
+ if(!hit.length){how="story";hit=Q.filter(function(q){return(" "+q.sh).indexOf(" "+full)>=0});if(!hit.length)hit=all(function(q,x){return(" "+q.st+" "+q.sh).indexOf(" "+x)>=0})}
+ if(!hit.length){how="near";hit=all(function(q,x){return x.length>3&&q.st.split(" ").some(function(y){return y.length>2&&apart(x,y)<=(x.length>6?2:1)})})}
+ return{hit:hit,how:how}}
+var up=[];
+function homeRows(){up.forEach(function(ai){var ol=document.querySelector("#al-"+C.albums[ai].id+" ol.tl");C.albums[ai].tracks.forEach(function(tr,ti){ol.appendChild(document.getElementById("t"+ai+"_"+ti))})});up=[]}
+function find(t){var r=search(t),s=$("#finds"),h=$("#hits"),n;homeRows();$("#findx").hidden=!t;
+ $("#albums").hidden=!!r;s.hidden=!r;h.hidden=!r||!r.hit.length;
+ if(!r){if(cur>=0){var li=document.getElementById(Q[cur].id),dd=li&&li.closest("details.more");if(dd)dd.open=true}return}
+ r.hit.forEach(function(q){if(up.indexOf(q.ai)<0)up.push(q.ai);h.appendChild(document.getElementById(q.id))});n=r.hit.length;var nm="\u201c"+esc(t.trim())+"\u201d";
+ s.innerHTML=!n?"<b>No song matches "+nm+".</b> Try one word from the name, or clear the search to see every album.":
+  r.how==="near"?"<b>No song is spelled "+nm+".</b> "+(n===1?"This one is close:":"These "+n+" are close:"):
+  r.how==="story"?"<b>No song is named "+nm+".</b> "+(n===1?"This one has it in its story:":"These "+n+" have it in their stories:"):
+  "<b>"+n+(n===1?" song":" songs")+"</b> for "+nm}
+$("#find").addEventListener("input",function(){find(this.value)});
+$("#find").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();this.blur()}else if(e.key==="Escape"&&this.value){e.preventDefault();this.value="";find("")}});
+$("#findx").onclick=function(){$("#find").value="";find("");$("#find").focus()};
+/* a link like store.html#al-momentum opens that album, and store.html#find=noel opens the search */
+function goHash(){var id=(location.hash||"").slice(1),fm=/^find=(.{1,80})$/.exec(id);
+ if(fm){try{fm=decodeURIComponent(fm[1].replace(/\+/g," "))}catch(e){return}$("#find").value=fm;find(fm);return}
+ if(/^al-/.test(id)&&$("#find").value){$("#find").value="";find("")}
+ if(!/^al-[a-z0-9]+$/.test(id))return;var el=document.getElementById(id);if(!el)return;
  var d=el.querySelector("details");if(d)d.open=true;el.classList.add("hit");setTimeout(function(){el.classList.remove("hit")},2500);
  try{el.scrollIntoView({block:"start"})}catch(e){el.scrollIntoView()}}
-goHash();window.addEventListener("hashchange",goHash);
 
 /* player */
-var au=new Audio(),cur=-1,lim=C.listen==="full"?0:(+C.listen||0),dragging=false,pend=null;
+var cur=-1;
+goHash();window.addEventListener("hashchange",goHash);
+var au=new Audio(),lim=C.listen==="full"?0:(+C.listen||0),dragging=false,pend=null;
 function dur(){var d=au.duration;if(!isFinite(d)||!(d>0))return 0;return lim?Math.min(lim,d):d}
 function seekTo(t){var d=dur();if(!d)return false;t=Math.max(0,Math.min(d-0.25,t));try{au.currentTime=t}catch(e){}$("#cur").textContent=fmt(t);$("#seek").value=Math.round(t/d*1000);
  var b=cur>=0?document.getElementById(Q[cur].id):null;if(b)b.querySelector(".bar i").style.width=(100*t/d).toFixed(1)+"%";return true}
