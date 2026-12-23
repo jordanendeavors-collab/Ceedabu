@@ -31,6 +31,7 @@ function what(){var B=S.band;if(B&&B.id)return{h:B.n,d:B.g==="own"?"our song, in
 function what0(){var n=now()||{},sb=sbState(),on=!!(sb&&sb.on);
  if(n.src==="song"||(!n.src&&on)){if(on)return{h:songName(sb.song)+" song beat",d:"over "+(gName(sb.genre)||"a genre")};return{h:"Your own beat",d:"changed from a song beat"}}
  if(n.src==="genre"&&gName(n.k))return{h:gName(n.k),d:"genre starter"};
+ if(n.src==="album"&&n.name)return{h:n.name,d:n.d||"album song"};
  if(n.src==="slot"&&n.name)return{h:n.name,d:"saved beat"};
  if(n.src==="starlight")return{h:"Starlight Equation",d:"the demo song"};
  return{h:"Your own beat",d:"built by hand"}}

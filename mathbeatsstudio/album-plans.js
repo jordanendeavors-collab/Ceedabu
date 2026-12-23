@@ -50,25 +50,26 @@ var PLANS=[
   T("Run the Race","dnb",174,MIN7,51.91,"Run with patience the race. (Hebrews 12:1, KJV)","Hebrews 12 hook")]}
 ];
 /* build a studio setup for one plan track */
-function setupOf(tr){
+/* struck: opened from the Music Catalog, the equation leads play on piano so no note is held; the voice menu brings the equation back */
+function setupOf(tr,struck){
  var o=ST.setupFor(tr.g);
  o.bpm=tr.bpm;o.rootHz=tr.hz;o.tun=tr.tun;
  var n=o.tracks.length,lead=o.tracks[n-3],voc=o.tracks[n-1];
  /* Equations of Light: the lead is played by the track's own equation */
- if(tr.eq&&lead){lead.voice="eq";lead.eq=tr.eq;lead.vol=Math.max(lead.vol,.45)}
+ if(tr.eq&&lead){lead.voice="eq";lead.eq=tr.eq;lead.vol=Math.max(lead.vol,.45);if(struck){lead.voice="piano";lead.vol=.42}}
  if(voc&&voc.voice==="lyrics"){if(tr.hook)o.lyrText=tr.hook.replace(/\s*\([^)]*KJV\)\s*$/,"");else voc.vol=0}
  return o}
-function load(pi,ti){
+function load(pi,ti,noPlay){
  var pl=PLANS[pi],tr=pl.tr[ti],g=ST.genres[tr.g];
  try{MB.backup()}catch(e){}
- MB.applySetup(setupOf(tr));
+ MB.applySetup(setupOf(tr,noPlay));
  var SM=ST.state;SM.genre=tr.g;SM.names=(g.scn||["Intro","Build","Drop","Breakdown"]).slice();
  SM.secs=g.map.map(function(s){return{n:s[0],sc:s[1],len:s[2]}});SM.sel=[0];
  try{localStorage.setItem("mbstudiomode1",JSON.stringify({on:SM.on,view:SM.view,genre:SM.genre,secs:SM.secs,names:SM.names}))}catch(e){}
  try{ST.paint()}catch(e){}
  try{var gs=$("#smGenre");if(gs)gs.value=tr.g}catch(e){}
  var m=$("#apMsg");if(m)m.textContent=tr.t+" loaded: "+g.n+", "+tr.bpm+" BPM. "+(tr.hook?"The hook is in the lyric lab; type your own words there.":"Instrumental: the lyric track is muted.")+" Press Play.";
- try{$("#play").click()}catch(e){}}
+ if(!noPlay)try{$("#play").click()}catch(e){}}
 function info(){var v=$("#apPick").value.split("."),pl=PLANS[+v[0]],tr=pl.tr[+v[1]],g=ST.genres[tr.g];
  $("#apInfo").innerHTML='<b>'+esc(pl.n)+'</b>: '+esc(pl.d)+'<br><b>'+(+v[1]+1)+'. '+esc(tr.t)+'</b> · '+esc(g.n)+' · '+tr.bpm+' BPM · '+esc(tr.tun.replace(/ \(.*\)/,""))+(tr.eq?' · lead played by its own equation':'')+'<br>Lyric angle: '+esc(tr.a)+(tr.hook?'. Starter hook: “'+esc(tr.hook)+'”':'')}
 function build(){
