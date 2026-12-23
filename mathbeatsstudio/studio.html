@@ -985,7 +985,7 @@ function hushOld(o){if(o.bgv)return;var hx=function(c,s){return!!c&&c.length===s
   if(t.voice==="eq"||t.voice==="hum"||t.voice==="pad"&&hx(a,"0...............")&&hx(b,"2...............")){t.held=1;t.quiet=1}})}
 function heldState(){var h=S.tracks.filter(function(t){return t.held});return{n:h.length,off:h.filter(function(t){return t.quiet||t.tight}).length,pads:h.filter(function(t){return!shortens(t)})}}
 function heldSet(on){S.tracks.forEach(function(t){if(!t.held)return;if(shortens(t)){if(on)delete t.tight;else t.tight=1}else if(on){delete t.quiet;t.mute=false}else t.quiet=1});refresh();save()}
-var TKF=["held","quiet","tight","ro","tid","nm","stay","low","from","tri","tri0","fol","hold","win","noroot","pw","av","o0","c16","c12"],SGF=["ch","climb","duck","band"];
+var TKF=["held","quiet","tight","ro","tid","nm","stay","low","from","tri","tri0","fol","hold","win","noroot","pw","av","o0","c16","c12"],SGF=["ch","climb","duck","band","mix"];
 function tkCopy(a,b){TKF.forEach(function(k){if(a[k]!==undefined&&a[k]!==null)b[k]=a[k]});return b}
 function sgCopy(a,b,clear){SGF.forEach(function(k){if(a[k]!==undefined&&a[k]!==null)b[k]=a[k];else if(clear)delete b[k]});return b}
 function linkFollow(){S.tracks.forEach(function(t){if(!t.fol)return;var l=S.tracks.filter(function(q){return q!==t&&q.tid===t.fol})[0];if(l)t.clips=l.clips})}
@@ -1002,18 +1002,20 @@ function duckBand(t){S.tracks.forEach(function(tr){if(!tr.dk)return;var r=tr.ro,
 function anySolo(){return S.tracks.some(function(t){return t.solo})}
 function audible(i){var t=S.tracks[i];return anySolo()?t.solo:!t.mute&&!t.quiet}
 function schedule(step,t){
- var cyc=16*S.bars,sx=step%cyc,p=sx/cyc,s16=step%16,gbar=Math.floor(step/16),sd=60/bpmAt(step)/4,kicked=false,sbar=S.songOn&&songTot()?gbar%songTot():gbar;
+ var cyc=16*S.bars,sx=step%cyc,p=sx/cyc,s16=step%16,gbar=Math.floor(step/16),sd=60/bpmAt(step)/4,kicked=false,sbar=S.songOn&&songTot()?gbar%songTot():gbar,MX=S.mix&&S.songOn?window.__mbMix:null;
  if(s16===0){
   if(S.songOn){var tot=0;S.song.forEach(function(e){if(e.sc>=0)tot+=e.len});
    if(tot>0){var b=gbar%tot,acc=0;for(var q=0;q<S.song.length;q++){var e=S.song[q];if(e.sc<0)continue;if(b<acc+e.len){run.scene=e.sc;break}acc+=e.len}}}
-  else if(run.pending!==null){run.scene=run.pending;run.pending=null}}
+  else if(run.pending!==null){run.scene=run.pending;run.pending=null}
+  /* mixes and your own drops (studio-mixes.js) can change which scene a bar plays */
+  if(MX)run.scene=MX.scene(gbar,run.scene)}
  if(sx===0)gsReset();
  gsStep(6);
  var hits=[],notes=[];
  S.tracks.forEach(function(tr,i){
   if(!tr.gain)return;var sc=S.scenes[run.scene]&&S.scenes[run.scene][i];if(!sc||!sc.on||!audible(i))return;
   if(tr.from&&S.songOn&&sbar<tr.from)return;
-  var pat=clipAt(tr,sc,gbar);if(!pat)return;
+  var pat=clipAt(tr,sc,gbar);if(!pat||MX&&MX.rests(tr,i,pat,s16))return;
   if(tr.tri&&!feel12()){if(s16%4)return;for(var tq=0;tq<3;tq++){var tk=s16/4*3+tq,td=pat[tk];if(td>=0){var tf=trPlay(tr,t+tq*sd*4/3,p,tk,gbar,sd,td,pat);hits.push(i);notes.push({i:i,f:tf,b:null,sy:null})}}return}
   var deg=pat[s16];if(deg<0)return;
   if(tr.voice==="kick"||tr.voice==="hkick"||(tr.voice==="dmach"&&deg===0)||(tr.voice==="beatbox"&&deg===0))kicked=true;
@@ -2270,6 +2272,7 @@ MBTour({key:"mbtour-studio",btn:"#tourBtn",auto:true,delay:900,steps:[
 <script src="song-beats-tunes.js"></script>
 <script src="song-beats.js"></script>
 <script src="studio-songs.js"></script>
+<script src="studio-mixes.js"></script>
 <script src="my-music.js"></script>
 <script src="album-clips.js"></script>
 <script src="media-session.js"></script>
