@@ -27,7 +27,7 @@ window.CEEDABU_STORE={
  /* these versions are as long as the original beat for beat, so a quick change keeps the exact second */
  same:["sax","tpt","gtr","pno","drums","tribal"],
  albums:[
-  {id:"steady",title:"Steady State",kind:"Album",year:"2026",genre:"Focus EDM",
+  {id:"steady",title:"Steady State",each:true,kind:"Album",year:"2026",genre:"Focus EDM",
    blurb:"Eight original focus tracks, 96 to 128 BPM, built on math ideas from prime numbers to Euler.",
    art:{seed:0,hue:200},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -53,7 +53,7 @@ window.CEEDABU_STORE={
     {t:"Seven to Four",f:"lb-07-seven-to-four.m4a",st:"seven-to-four",len:"2:49",v:{sax:"lb-07-seven-to-four-sax.m4a",pno:"lb-07-seven-to-four-pno.m4a",drums:"lb-07-seven-to-four-drums.m4a",tribal:"lb-07-seven-to-four-tribal.m4a",edm:"lb-07-seven-to-four-edm.m4a",hip:"lb-07-seven-to-four-hip.m4a",reg:"lb-07-seven-to-four-reg.m4a",grunge:"lb-07-seven-to-four-grunge.m4a"},vlen:{sax:"2:50",pno:"2:50",drums:"2:47",tribal:"2:47",edm:"2:57",hip:"2:12",reg:"2:34",grunge:"1:52"},price:"",buy:"",h:"A CeeDaBU original in E minor at 110 beats per minute, led by a guitar. The riff is seven steps long and plays over bars of sixteen, so it lands in a new place each time around. It opens with a minor seventh, a jump close to seven to four. A saxophone answers."},
     {t:"Double Up",f:"lb-08-double-up.m4a",st:"double-up",len:"2:52",v:{sax:"lb-08-double-up-sax.m4a",gtr:"lb-08-double-up-gtr.m4a",drums:"lb-08-double-up-drums.m4a",tribal:"lb-08-double-up-tribal.m4a",edm:"lb-08-double-up-edm.m4a",hip:"lb-08-double-up-hip.m4a",reg:"lb-08-double-up-reg.m4a",grunge:"lb-08-double-up-grunge.m4a"},vlen:{sax:"2:53",gtr:"2:53",drums:"2:50",tribal:"2:50",edm:"2:47",hip:"2:12",reg:"2:27",grunge:"2:24"},price:"",buy:"",h:"A CeeDaBU original in B minor, led by a piano. Everything doubles: the tune plays 2 notes in a bar, then 4, then 8, then 16, the jumps are octaves, and the speed climbs from 65 to 130 beats per minute."}
    ]},
-  {id:"canon",title:"Canon to Silent Night",kind:"Album",year:"2026",genre:"EDM, Christmas",
+  {id:"canon",title:"Canon to Silent Night",each:true,kind:"Album",year:"2026",genre:"EDM, Christmas",
    blurb:"Fifteen tracks: classics and carols rebuilt as new beats, five CeeDaBU winter originals, and Silent Night twice to close.",
    art:{seed:6,hue:350},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -79,7 +79,7 @@ window.CEEDABU_STORE={
    tracks:[
     {t:"Silent Night (Math Beats Edit)",f:"ss-silent-night-math-beats-edit-clean.m4a",st:"ss-silent",len:"2:43",v:{band:"tune-silent-band.m4a",edm:"tune-silent-edm.m4a",hip:"tune-silent-hip.m4a",reg:"tune-silent-reg.m4a",orch:"tune-silent-orch.m4a",classic:"tune-silent-classic.m4a",newage:"tune-silent-newage.m4a",grunge:"tune-silent-grunge.m4a"},vlen:{band:"3:28",edm:"2:55",hip:"1:44",reg:"2:28",orch:"1:47",classic:"2:22",newage:"2:17",grunge:"2:24"},price:"",buy:"",h:"Silent Night was first sung on Christmas Eve 1818 in St. Nicholas Church in Oberndorf, Austria. Joseph Mohr wrote the words and Franz Xaver Gruber wrote the music, played that night on a guitar. It has since been translated into hundreds of languages."}
    ]},
-  {id:"carolremix",title:"Carol Remixes",kind:"EP",year:"2026",genre:"Hardcore, Drum and Bass, Christmas",shelf:"Carols and Classics",
+  {id:"carolremix",title:"Carol Remixes",each:true,kind:"EP",year:"2026",genre:"Hardcore, Drum and Bass, Christmas",shelf:"Carols and Classics",
    blurb:"Six carol remixes: three hardcore, two drum and bass, and a soft Silent Night to close.",
    cover:"store-art/carol-remixes.jpg",art:{seed:2,hue:0},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -90,7 +90,7 @@ window.CEEDABU_STORE={
     {t:"Deck the Halls (Drum and Bass Low Key Mix)",f:"cr-05-deck-the-halls-drum-and-bass-low-key-mix-clean.m4a",st:"cr-05",len:"2:30",v:{band:"tune-deck-band-2.m4a",edm:"tune-deck-edm-2.m4a",hip:"tune-deck-hip-2.m4a",reg:"tune-deck-reg-2.m4a",orch:"tune-deck-orch-2.m4a",classic:"tune-deck-classic-2.m4a",newage:"tune-deck-newage-2.m4a",grunge:"tune-deck-grunge-2.m4a"},vlen:{band:"3:17",edm:"2:19",hip:"2:21",reg:"2:31",orch:"2:17",classic:"1:49",newage:"2:37",grunge:"2:23"},price:"",buy:"",h:"When Thomas Oliphant wrote the English words in 1862, one line went: Fill the mead cup, drain the barrel. Later songbooks changed it to the line most people sing now: Don we now our gay apparel. The tune itself is the old Welsh New Year's song Nos Galan."},
     {t:"Silent Night (Snowfall Mix)",f:"cs2-15-silent-night-snowfall-clean.m4a",st:"cs2-15",len:"2:46",v:{band:"tune-silent-band-2.m4a",edm:"tune-silent-edm-2.m4a",hip:"tune-silent-hip-2.m4a",reg:"tune-silent-reg-2.m4a",orch:"tune-silent-orch-2.m4a",classic:"tune-silent-classic-2.m4a",newage:"tune-silent-newage-2.m4a",grunge:"tune-silent-grunge-2.m4a"},vlen:{band:"3:42",edm:"2:47",hip:"1:59",reg:"2:33",orch:"2:03",classic:"2:22",newage:"2:17",grunge:"2:24"},price:"",buy:"",h:"On Christmas Eve 1914, during the First World War, soldiers on both sides of the Western Front sang Silent Night across the trenches, and in places a short truce followed. In 2011 Austria added the carol to its list of living cultural heritage."}
    ]},
-  {id:"classics",title:"Classics (Beat Versions)",kind:"Album",year:"2026",genre:"EDM, Classical",shelf:"Carols and Classics",
+  {id:"classics",title:"Classics (Beat Versions)",each:true,kind:"Album",year:"2026",genre:"EDM, Classical",shelf:"Carols and Classics",
    blurb:"Eight famous classical tunes, from Greensleeves to The Nutcracker, each on a new beat.",
    cover:"store-art/classics-beat-versions.jpg",art:{seed:4,hue:230},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -103,7 +103,7 @@ window.CEEDABU_STORE={
     {t:"Ode to Joy (Trance Beat)",f:"cs2-02-ode-to-joy-clean.m4a",st:"cs2-02",len:"1:33",v:{band:"tune-ode-band.m4a",edm:"tune-ode-edm.m4a",hip:"tune-ode-hip.m4a",reg:"tune-ode-reg.m4a",orch:"tune-ode-orch.m4a",classic:"tune-ode-classic.m4a",newage:"tune-ode-newage.m4a",grunge:"tune-ode-grunge.m4a"},vlen:{band:"3:10",edm:"2:24",hip:"2:12",reg:"2:16",orch:"1:53",classic:"2:15",newage:"2:29",grunge:"2:15"},price:"",buy:"",h:"Ode to Joy is the finale of Beethoven's Ninth Symphony, first played in Vienna on May 7, 1824. Beethoven was almost completely deaf when he wrote it. The words come from Friedrich Schiller's 1785 poem, and the tune is now the anthem of Europe."},
     {t:"Dance of the Sugar Plum Fairy (Future Bass Beat)",f:"cl-03-dance-of-the-sugar-plum-fairy-future-bass-beat-clean.m4a",st:"cl-03",len:"2:04",v:{band:"tune-sugarplum-band.m4a",edm:"tune-sugarplum-edm.m4a",hip:"tune-sugarplum-hip.m4a",reg:"tune-sugarplum-reg.m4a",orch:"tune-sugarplum-orch.m4a",classic:"tune-sugarplum-classic.m4a",newage:"tune-sugarplum-newage.m4a",grunge:"tune-sugarplum-grunge.m4a"},vlen:{band:"3:12",edm:"1:53",hip:"2:05",reg:"2:47",orch:"2:11",classic:"1:59",newage:"2:09",grunge:"2:26"},price:"",buy:"",h:"Pyotr Ilyich Tchaikovsky wrote this dance for the ballet The Nutcracker, first staged in St. Petersburg, Russia, in December 1892. He used a new instrument he had found in Paris, the celesta, which sounds like tiny bells."}
    ]},
-  {id:"holiday",title:"Holiday Carols (Beat Versions)",kind:"Album",year:"2026",genre:"EDM, Christmas, Hanukkah",shelf:"Carols and Classics",
+  {id:"holiday",title:"Holiday Carols (Beat Versions)",each:true,kind:"Album",year:"2026",genre:"EDM, Christmas, Hanukkah",shelf:"Carols and Classics",
    blurb:"Nineteen carols and holiday songs, each in its own dance style.",
    cover:"store-art/holiday-carols-beat-versions.jpg",art:{seed:6,hue:10},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -127,7 +127,7 @@ window.CEEDABU_STORE={
     {t:"Up on the Housetop (Jungle Beat)",f:"hc-18-up-on-the-housetop-jungle-beat-clean.m4a",st:"hc-18",len:"1:42",v:{band:"tune-housetop-band.m4a",edm:"tune-housetop-edm.m4a",hip:"tune-housetop-hip.m4a",reg:"tune-housetop-reg.m4a",orch:"tune-housetop-orch.m4a",classic:"tune-housetop-classic.m4a",newage:"tune-housetop-newage.m4a",grunge:"tune-housetop-grunge.m4a"},vlen:{band:"2:53",edm:"2:24",hip:"2:12",reg:"2:23",orch:"1:53",classic:"2:15",newage:"2:29",grunge:"2:15"},price:"",buy:"",h:"Benjamin R. Hanby of Ohio wrote Up on the Housetop in 1864. It is one of the first songs about Santa Claus landing on a roof with his reindeer and coming down the chimney."},
     {t:"We Three Kings (Techno Beat)",f:"hc-19-we-three-kings-techno-beat-clean.m4a",st:"hc-19",len:"3:05",v:{band:"tune-kings-band.m4a",edm:"tune-kings-edm.m4a",hip:"tune-kings-hip.m4a",reg:"tune-kings-reg.m4a",orch:"tune-kings-orch.m4a",classic:"tune-kings-classic.m4a",newage:"tune-kings-newage.m4a",grunge:"tune-kings-grunge.m4a"},vlen:{band:"3:11",edm:"2:48",hip:"2:12",reg:"2:07",orch:"2:19",classic:"2:07",newage:"2:58",grunge:"2:09"},price:"",buy:"",h:"John Henry Hopkins Jr. wrote both the words and the tune of We Three Kings in 1857, for a Christmas pageant in New York. It tells of the wise men from the East and their gifts of gold, frankincense and myrrh."}
    ]},
-  {id:"nordic",title:"Nordic and Old World Carols",kind:"Album",year:"2026",genre:"Folk EDM, Christmas",shelf:"Carols and Classics",
+  {id:"nordic",title:"Nordic and Old World Carols",each:true,kind:"Album",year:"2026",genre:"Folk EDM, Christmas",shelf:"Carols and Classics",
    blurb:"Eleven old carols and dances from Sweden, Norway, Finland and beyond, oldest first.",
    cover:"store-art/nordic-and-old-world-carols.jpg",art:{seed:8,hue:150},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -143,7 +143,7 @@ window.CEEDABU_STORE={
     {t:"Nu är det jul igen (Ring Dance Mix)",f:"no-06-nu-ar-det-jul-igen-ring-dance-mix-clean.m4a",st:"no-06",len:"3:11",v:{band:"tune-nujul-band.m4a",edm:"tune-nujul-edm.m4a",hip:"tune-nujul-hip.m4a",reg:"tune-nujul-reg.m4a",orch:"tune-nujul-orch.m4a",classic:"tune-nujul-classic.m4a",newage:"tune-nujul-newage.m4a",grunge:"tune-nujul-grunge.m4a"},vlen:{band:"2:50",edm:"1:43",hip:"2:10",reg:"2:47",orch:"2:13",classic:"2:01",newage:"2:27",grunge:"2:14"},price:"",buy:"",h:"Nu är det jul igen means now it is Christmas again. Nobody knows who wrote this old Swedish song. Families hold hands and dance in a ring around the tree, and the words joke that Christmas lasts until Easter, then correct themselves: Lent comes in between."},
     {t:"Midwinter Sun (Polska Mix)",f:"cs2-13-midwinter-sun-clean.m4a",st:"cs2-13",len:"2:04",v:{band:"tune-midwinter-band.m4a",edm:"cs2-13-midwinter-sun-edm.m4a",hip:"cs2-13-midwinter-sun-hip.m4a",reg:"tune-midwinter-reg.m4a",orch:"tune-midwinter-orch.m4a",classic:"tune-midwinter-classic.m4a",newage:"tune-midwinter-newage.m4a",grunge:"tune-midwinter-grunge.m4a"},vlen:{band:"3:13",edm:"2:33",hip:"3:06",reg:"2:18",orch:"2:14",classic:"2:02",newage:"1:58",grunge:"2:24"},price:"",buy:"",h:"A CeeDaBU original in the style of the polska, a Nordic folk dance in three beats that came to Sweden around the 1600s. Midwinter is the solstice around December 21, the shortest day. In the far north the sun doesn't rise at all for weeks."}
    ]},
-  {id:"wintereq",title:"Winter Equations (Beat Versions)",kind:"EP",year:"2026",genre:"EDM, Holiday",shelf:"Carols and Classics",
+  {id:"wintereq",title:"Winter Equations (Beat Versions)",each:true,kind:"EP",year:"2026",genre:"EDM, Holiday",shelf:"Carols and Classics",
    blurb:"Five CeeDaBU winter originals in new beat versions.",
    cover:"store-art/winter-equations-beat-versions.jpg",art:{seed:1,hue:190},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -153,7 +153,7 @@ window.CEEDABU_STORE={
     {t:"Spinning Top (Happy Hardcore Beat)",f:"cs2-10-spinning-top-clean.m4a",st:"cs2-10",len:"1:48",v:{band:"tune-spinningtop-band.m4a",edm:"cs2-10-spinning-top-edm.m4a",hip:"cs2-10-spinning-top-hip.m4a",reg:"tune-spinningtop-reg.m4a",orch:"tune-spinningtop-orch.m4a",classic:"tune-spinningtop-classic.m4a",newage:"tune-spinningtop-newage.m4a",grunge:"tune-spinningtop-grunge.m4a"},vlen:{band:"3:10",edm:"2:30",hip:"1:55",reg:"2:31",orch:"1:54",classic:"2:17",newage:"2:44",grunge:"2:14"},price:"",buy:"",h:"A CeeDaBU original, inspired by the dreidel, the four-sided top spun during the eight nights of Hanukkah. Its Hebrew letters nun, gimel, hei and shin stand for a great miracle happened there. In Israel the last letter is pe, for here."},
     {t:"Midwinter Sun (Polska Mix)",f:"cs2-13-midwinter-sun-clean.m4a",st:"cs2-13",len:"2:04",v:{band:"tune-midwinter-band.m4a",edm:"cs2-13-midwinter-sun-edm.m4a",hip:"cs2-13-midwinter-sun-hip.m4a",reg:"tune-midwinter-reg.m4a",orch:"tune-midwinter-orch.m4a",classic:"tune-midwinter-classic.m4a",newage:"tune-midwinter-newage.m4a",grunge:"tune-midwinter-grunge.m4a"},vlen:{band:"3:13",edm:"2:33",hip:"3:06",reg:"2:18",orch:"2:14",classic:"2:02",newage:"1:58",grunge:"2:24"},price:"",buy:"",h:"A CeeDaBU original in the style of the polska, a Nordic folk dance in three beats that came to Sweden around the 1600s. Midwinter is the solstice around December 21, the shortest day. In the far north the sun doesn't rise at all for weeks."}
    ]},
-  {id:"fivedoors",title:"Five Doors",kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
+  {id:"fivedoors",title:"Five Doors",each:true,kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
    blurb:"Five tracks, from calm water to a 140 BPM finish.",
    cover:"store-art/five-doors.jpg",art:{seed:7,hue:0},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -163,7 +163,7 @@ window.CEEDABU_STORE={
     {t:"Open Door",f:"fd-04-open-door.m4a",st:"fd-04",len:"4:12",v:{edm:"fd-04-open-door-edm.m4a",hip:"fd-04-open-door-hip.m4a",reg:"fd-04-open-door-reg.m4a"},vlen:{edm:"6:08",hip:"3:17",reg:"2:15"},price:"",buy:"",h:"A CeeDaBU original, with a hook that echoes Revelation 3:8 from the King James Bible of 1611: I have set before thee an open door, and no man can shut it."},
     {t:"Breakthrough at 140",f:"fd-05-breakthrough-at-140.m4a",st:"fd-05",len:"2:45",v:{edm:"fd-05-breakthrough-at-140-edm.m4a",hip:"fd-05-breakthrough-at-140-hip.m4a",reg:"fd-05-breakthrough-at-140-reg.m4a"},vlen:{edm:"3:44",hip:"3:46",reg:"2:46"},price:"",buy:"",h:"A CeeDaBU original at 140 beats per minute, the speed of dubstep. Dubstep grew up in south London in the early 2000s, with heavy bass under a half-time drum beat that feels slower than the tempo."}
    ]},
-  {id:"psalm150",title:"Psalm 150 Sessions",kind:"Album",year:"2026",genre:"Electronic, Christian",shelf:true,
+  {id:"psalm150",title:"Psalm 150 Sessions",each:true,kind:"Album",year:"2026",genre:"Electronic, Christian",shelf:true,
    blurb:"Seven tracks built around Psalm 150: drums, timbrel and everything that has breath.",
    cover:"store-art/psalm-150-sessions.jpg",art:{seed:8,hue:40},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -175,7 +175,7 @@ window.CEEDABU_STORE={
     {t:"Rise",f:"ps-06-rise.m4a",st:"ps-06",len:"6:06",v:{edm:"ps-06-rise-edm.m4a",hip:"ps-06-rise-hip.m4a",reg:"ps-06-rise-reg.m4a"},vlen:{edm:"5:36",hip:"3:46",reg:"2:41"},price:"",buy:"",h:"A CeeDaBU original, the sunrise of Psalm 150 Sessions. The hook, rise up, the night is over, echoes Romans 13:12 from the King James Bible of 1611: The night is far spent, the day is at hand. The Book of Psalms is split into five books, and each one ends with a short burst of praise. Psalm 150 is the last and biggest, and it closes the whole book."},
     {t:"Everything That Has Breath",f:"ps-07-everything-that-has-breath.m4a",st:"ps-07",len:"3:08",v:{edm:"ps-07-everything-that-has-breath-edm.m4a",hip:"ps-07-everything-that-has-breath-hip.m4a",reg:"ps-07-everything-that-has-breath-reg.m4a"},vlen:{edm:"3:44",hip:"3:17",reg:"2:50"},price:"",buy:"",h:"A CeeDaBU original, with a hook from the very last verse of the Book of Psalms, Psalm 150:6 from the King James Bible of 1611: Let every thing that hath breath praise the Lord."}
    ]},
-  {id:"equations",title:"Equations of Light",kind:"Album",year:"2026",genre:"Electronic, Dance",shelf:true,
+  {id:"equations",title:"Equations of Light",each:true,kind:"Album",year:"2026",genre:"Electronic, Dance",shelf:true,
    blurb:"Seven tracks named for the equations behind them, from heat and waves to quantum.",
    cover:"store-art/equations-of-light.jpg",art:{seed:9,hue:80},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -187,7 +187,7 @@ window.CEEDABU_STORE={
     {t:"Soliton",f:"eol-06-soliton.m4a",st:"eol-06",len:"5:34",v:{band:"eol-06-soliton-band.m4a",edm:"eol-06-soliton-edm.m4a",hip:"eol-06-soliton-hip.m4a",reg:"eol-06-soliton-reg.m4a"},vlen:{band:"3:05",edm:"4:06",hip:"3:46",reg:"2:41"},price:"",buy:"",h:"Named for the KdV equation, which describes a single wave that travels a long way without falling apart. In 1834 John Scott Russell followed such a wave on horseback along a canal near Edinburgh. In 1895 Korteweg and de Vries wrote the equation that explains it."},
     {t:"Quantum",f:"eol-07-quantum.m4a",st:"eol-07",len:"4:52",v:{band:"eol-07-quantum-band.m4a",edm:"eol-07-quantum-edm.m4a",hip:"eol-07-quantum-hip.m4a",reg:"eol-07-quantum-reg.m4a"},vlen:{band:"3:11",edm:"5:01",hip:"3:01",reg:"2:55"},price:"",buy:"",h:"Named for the Schrödinger equation, which describes how tiny particles like electrons behave as waves. The Austrian physicist Erwin Schrödinger published it in 1926."}
    ]},
-  {id:"basstestimony",title:"Bass Testimony",kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
+  {id:"basstestimony",title:"Bass Testimony",each:true,kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
    blurb:"Six bass tracks, three minutes each.",
    cover:"store-art/bass-testimony.jpg",art:{seed:0,hue:120},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -198,7 +198,7 @@ window.CEEDABU_STORE={
     {t:"Weight",f:"bt-05-weight.m4a",st:"bt-05",len:"2:58",v:{edm:"bt-05-weight-edm.m4a",hip:"bt-05-weight-hip.m4a",reg:"bt-05-weight-reg.m4a"},vlen:{edm:"3:32",hip:"3:46",reg:"2:56"},price:"",buy:"",h:"A CeeDaBU original, inspired by Hebrews 12:1, which in the King James Bible says: let us lay aside every weight."},
     {t:"Home",f:"bt-06-home.m4a",st:"bt-06",len:"2:38",v:{edm:"bt-06-home-edm.m4a",hip:"bt-06-home-hip.m4a",reg:"bt-06-home-reg.m4a"},vlen:{edm:"4:14",hip:"3:46",reg:"2:50"},price:"",buy:"",h:"A CeeDaBU original that closes Bass Testimony. In Luke 15, Jesus tells of a son who leaves home and spends everything, and when he comes back, his father runs out to meet him."}
    ]},
-  {id:"breakbeat",title:"Breakbeat Revival",kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
+  {id:"breakbeat",title:"Breakbeat Revival",each:true,kind:"EP",year:"2026",genre:"Electronic, Christian",shelf:true,
    blurb:"Five breakbeat tracks.",
    cover:"store-art/breakbeat-revival.jpg",art:{seed:1,hue:160},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -208,7 +208,7 @@ window.CEEDABU_STORE={
     {t:"Living Water",f:"br-04-living-water.m4a",st:"br-04",len:"4:03",v:{edm:"br-04-living-water-edm.m4a",hip:"br-04-living-water-hip.m4a",reg:"br-04-living-water-reg.m4a"},vlen:{edm:"4:14",hip:"4:39",reg:"2:33"},price:"",buy:"",h:"A CeeDaBU original, inspired by John 4, where Jesus meets a woman at a well in Samaria and tells her about living water."},
     {t:"Run the Race",f:"br-05-run-the-race.m4a",st:"br-05",len:"3:41",v:{edm:"br-05-run-the-race-edm.m4a",hip:"br-05-run-the-race-hip.m4a",reg:"br-05-run-the-race-reg.m4a"},vlen:{edm:"4:10",hip:"3:17",reg:"2:49"},price:"",buy:"",h:"A CeeDaBU original, with a hook from Hebrews 12:1 from the King James Bible of 1611: let us run with patience the race that is set before us."}
    ]},
-  {id:"stillpoint",title:"Still Point",kind:"Album",year:"2026",genre:"Math Beats mood: Relax",shelf:true,
+  {id:"stillpoint",title:"Still Point",each:true,kind:"Album",year:"2026",genre:"Math Beats mood: Relax",shelf:true,
    blurb:"Seven calm tracks with piano, for winding down.",
    cover:"store-art/still-point.jpg",art:{seed:2,hue:200},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -220,7 +220,7 @@ window.CEEDABU_STORE={
     {t:"Long Exhale",f:"sp-06-long-exhale-clean.m4a",st:"sp-06",len:"4:14",v:{edm:"sp-06-long-exhale-edm.m4a",hip:"sp-06-long-exhale-hip.m4a",reg:"sp-06-long-exhale-reg.m4a"},vlen:{edm:"2:18",hip:"3:19",reg:"2:19"},price:"",buy:"",h:"A CeeDaBU original. A piano note fades along a curve called exponential decay: it loses about the same share of its loudness every second, like a long, slow breath out."},
     {t:"Still Point",f:"sp-07-still-point-clean.m4a",st:"sp-07",len:"4:22",v:{edm:"sp-07-still-point-edm.m4a",hip:"sp-07-still-point-hip.m4a",reg:"sp-07-still-point-reg.m4a"},vlen:{edm:"2:18",hip:"3:19",reg:"2:14"},price:"",buy:"",h:"The center of a spinning wheel is the one spot that doesn't move. The name also echoes the still point of the turning world, a line in T. S. Eliot's 1936 poem Burnt Norton."}
    ]},
-  {id:"risingsequence",title:"Rising Sequence",kind:"Album",year:"2026",genre:"Math Beats mood: Inspired",shelf:true,
+  {id:"risingsequence",title:"Rising Sequence",each:true,kind:"Album",year:"2026",genre:"Math Beats mood: Inspired",shelf:true,
    blurb:"Seven tracks that build and lift, with piano.",
    cover:"store-art/rising-sequence.jpg",art:{seed:3,hue:240},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -232,7 +232,7 @@ window.CEEDABU_STORE={
     {t:"Upper Bound",f:"rs-06-upper-bound-clean.m4a",st:"rs-06",len:"3:56",v:{edm:"rs-06-upper-bound-edm.m4a",hip:"rs-06-upper-bound-hip.m4a",reg:"rs-06-upper-bound-reg.m4a"},vlen:{edm:"2:42",hip:"5:02",reg:"2:50"},price:"",buy:"",h:"An upper bound is a number that a whole set of values never goes past. The speed of light, about 300,000 kilometers per second, is the upper bound on how fast anything can travel, as Albert Einstein showed in 1905."},
     {t:"Higher Order",f:"rs-07-higher-order-clean.m4a",st:"rs-07",len:"4:00",v:{edm:"rs-07-higher-order-edm.m4a",hip:"rs-07-higher-order-hip.m4a",reg:"rs-07-higher-order-reg.m4a"},vlen:{edm:"2:42",hip:"5:02",reg:"2:55"},price:"",buy:"",h:"Higher order means the change of a change. Speed is how position changes, and acceleration is how speed changes. Isaac Newton built this into calculus, which he called fluxions, in the 1660s."}
    ]},
-  {id:"momentum",title:"Momentum",kind:"Album",year:"2026",genre:"Math Beats mood: Get Going",shelf:true,
+  {id:"momentum",title:"Momentum",each:true,kind:"Album",year:"2026",genre:"Math Beats mood: Get Going",shelf:true,
    blurb:"Seven driving tracks with piano, for getting moving.",
    cover:"store-art/momentum.jpg",art:{seed:4,hue:280},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
@@ -244,7 +244,7 @@ window.CEEDABU_STORE={
     {t:"Torque",f:"mo-06-torque-clean.m4a",st:"mo-06",len:"4:00",v:{edm:"mo-06-torque-edm.m4a",hip:"mo-06-torque-hip.m4a",reg:"mo-06-torque-reg.m4a"},vlen:{edm:"3:31",hip:"4:50",reg:"2:41"},price:"",buy:"",h:"Torque is a twisting push, like a wrench turning a bolt. Archimedes worked out the law of the lever around 250 BC: a longer handle turns with less effort. A saying credited to him goes, give me a place to stand and I will move the Earth."},
     {t:"Momentum",f:"mo-07-momentum-clean.m4a",st:"mo-07",len:"3:56",v:{edm:"mo-07-momentum-edm.m4a",hip:"mo-07-momentum-hip.m4a",reg:"mo-07-momentum-reg.m4a"},vlen:{edm:"3:31",hip:"4:50",reg:"2:45"},price:"",buy:"",h:"Momentum is mass times speed, and when things collide it is passed along, never lost. René Descartes wrote about a quantity of motion in 1644, and Isaac Newton made it part of his laws in 1687."}
    ]},
-  {id:"groundstate",title:"Ground State",kind:"Album",year:"2026",genre:"Math Beats mood: Grounded",shelf:true,
+  {id:"groundstate",title:"Ground State",each:true,kind:"Album",year:"2026",genre:"Math Beats mood: Grounded",shelf:true,
    blurb:"Seven steady tracks with piano, for feeling grounded.",
    cover:"store-art/ground-state.jpg",art:{seed:5,hue:320},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[

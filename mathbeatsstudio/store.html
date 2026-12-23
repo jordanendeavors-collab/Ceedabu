@@ -177,13 +177,15 @@ C.albums.forEach(function(al,ai){al.tracks.forEach(function(tr,ti){Q.push({ai:ai
 var VER=[["orig","Original"]].concat(C.versions||[["edm","EDM"],["hip","Hip Hop"]]);
 function hasVer(al){return al.tracks.some(function(tr){return tr.v})}
 function hasStyle(al,k){return al.tracks.some(function(tr){return tr.v&&tr.v[k]})}
-function verOf(al,tr){var m=al.each&&tr&&lsGet("mbver_"+tr.f);if(m)return m!=="orig"&&tr.v&&tr.v[m]?m:"orig";m=lsGet("mbver_"+al.id);return m&&m!=="orig"&&VER.some(function(v){return v[0]===m})&&hasStyle(al,m)?m:"orig"}
+/* where a song's own pick is kept: per album, since some songs are on two albums */
+function vkey(al,tr){return"mbver_"+(al.id==="livebandhouse"?"":al.id+".")+tr.f}
+function verOf(al,tr){var m=al.each&&tr&&lsGet(vkey(al,tr));if(m)return m!=="orig"&&tr.v&&tr.v[m]?m:"orig";m=lsGet("mbver_"+al.id);return m&&m!=="orig"&&VER.some(function(v){return v[0]===m})&&(al.each&&tr?tr.v&&tr.v[m]:hasStyle(al,m))?m:"orig"}
 function fileOf(q){var m=verOf(q.al,q.tr);return m!=="orig"&&q.tr.v&&q.tr.v[m]||q.tr.f}
 function lenOf(al,tr){var m=verOf(al,tr);return m!=="orig"&&tr.vlen&&tr.vlen[m]||tr.len}
 /* " · Reggae version" when the track playing is not the original */
 function verTag(q){var m=verOf(q.al,q.tr);if(m==="orig"||!q.tr.v||!q.tr.v[m])return"";for(var i=0;i<VER.length;i++)if(VER[i][0]===m)return" · "+VER[i][1]+" version";return""}
 function verBar(al,ai){if(!hasVer(al))return"";var m=verOf(al);
- return'<div class="ver" role="group" aria-label="Version for '+esc(al.title)+'"><span class="vl">'+(al.each?"Every song":"Version")+'</span>'+VER.filter(function(v){return v[0]==="orig"||(al.each?al.tracks.every(function(tr){return tr.v&&tr.v[v[0]]}):hasStyle(al,v[0]))}).map(function(v){
+ return'<div class="ver" role="group" aria-label="Version for '+esc(al.title)+'"><span class="vl">'+(al.each?"Every song":"Version")+'</span>'+VER.filter(function(v){return v[0]==="orig"||(al.each&&(C.same||[]).indexOf(v[0])>=0?al.tracks.every(function(tr){return tr.v&&tr.v[v[0]]}):hasStyle(al,v[0]))}).map(function(v){
   return'<button type="button" data-ver="'+ai+':'+v[0]+'" aria-pressed="'+(m===v[0])+'">'+v[1]+"</button>"}).join("")+"</div>"}
 /* a style that only some songs of an album have, like Band: those songs carry their own button for it */
 function one(al,ai,tr,ti){if(al.each||!tr.v)return"";return VER.filter(function(v){return tr.v[v[0]]&&!al.tracks.every(function(x){return x.v&&x.v[v[0]]})}).map(function(v){
@@ -281,7 +283,7 @@ function mark(al,ai,tr,ti){var li=document.getElementById("t"+ai+"_"+ti);if(!li)
  li.querySelectorAll("[data-qv]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-qv")===ai+":"+ti+":"+m));b.classList.remove("wait")})}
 function drop(){swp++;if(nxt){try{nxt.pause();nxt.removeAttribute("src");nxt.load()}catch(e){}nxt=null}}
 function quickTo(ai,ti,v){var al=C.albums[ai],tr=al.tracks[ti],id="t"+ai+"_"+ti,from=verOf(al,tr),live=cur>=0&&Q[cur].id===id;
- lsSet("mbver_"+tr.f,v);drop();mark(al,ai,tr,ti);
+ lsSet(vkey(al,tr),v);drop();mark(al,ai,tr,ti);
  if(!live){play(qi(id));return}
  if(from===v){if(au.paused)au.play().catch(fail);return}
  var q=Q[cur],t0=au.currentTime||0,d0=au.duration||0,url=al.dir+fileOf(q);meta(q);
@@ -319,7 +321,7 @@ $("#next").onclick=function(){play(Math.min(Q.length-1,cur+1))};
 document.addEventListener("click",function(e){
  var ob=e.target.closest("[data-one]");if(ob){var po=ob.getAttribute("data-one").split(":"),pick=document.querySelector('[data-ver="'+po[0]+":"+po[2]+'"]'),pb=document.querySelector('[data-q="t'+po[0]+"_"+po[1]+'"]'),here=cur>=0&&Q[cur].id==="t"+po[0]+"_"+po[1];if(here&&verOf(C.albums[+po[0]])===po[2]){pb.click();return}if(pick)pick.click();if(pb&&(!here||au.paused))pb.click();return}
  var qb=e.target.closest("[data-qv]");if(qb){var pq=qb.getAttribute("data-qv").split(":");quickTo(+pq[0],+pq[1],pq[2]);return}
- var vb=e.target.closest("[data-ver]");if(vb){var pv=vb.getAttribute("data-ver").split(":"),al=C.albums[+pv[0]];drop();lsSet("mbver_"+al.id,pv[1]);if(al.each)al.tracks.forEach(function(tr){lsSet("mbver_"+tr.f,pv[1])});
+ var vb=e.target.closest("[data-ver]");if(vb){var pv=vb.getAttribute("data-ver").split(":"),al=C.albums[+pv[0]];drop();lsSet("mbver_"+al.id,pv[1]);if(al.each)al.tracks.forEach(function(tr){lsSet(vkey(al,tr),pv[1])});
   var sec=document.getElementById("al-"+al.id);if(sec){sec.querySelectorAll("[data-ver]").forEach(function(b){b.setAttribute("aria-pressed",String(b===vb))});
    al.tracks.forEach(function(tr,ti){var li=document.getElementById("t"+pv[0]+"_"+ti);if(li)li.querySelector(".tm").textContent=lenOf(al,tr);if(al.each)mark(al,+pv[0],tr,ti)})}
   if(cur>=0&&Q[cur].al===al){var d=dur(),f=d?au.currentTime/d:0,was=!au.paused;pend=f;au.src=al.dir+fileOf(Q[cur]);meta(Q[cur]);if(was)au.play().catch(fail);paint()}
