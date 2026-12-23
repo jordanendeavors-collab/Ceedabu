@@ -514,7 +514,8 @@ var TUNINGS={
  "Just major scale (7 stations)":{r:[1,9/8,5/4,4/3,3/2,5/3,15/8]},
  "Just minor scale (7 stations)":{r:[1,9/8,6/5,4/3,3/2,8/5,9/5]},
  "12-TET minor scale":{r:[0,2,3,5,7,8,10].map(function(x){return Math.pow(2,x/12)}),snap:true},
- "12-TET Dorian scale":{r:[0,2,3,5,7,9,10].map(function(x){return Math.pow(2,x/12)}),snap:true}
+ "12-TET Dorian scale":{r:[0,2,3,5,7,9,10].map(function(x){return Math.pow(2,x/12)}),snap:true},
+ "12-TET major scale":{r:[0,2,4,5,7,9,11].map(function(x){return Math.pow(2,x/12)}),snap:true}
 };
 var SH=[["1",1],["9/8",9/8],["6/5",6/5],["5/4",5/4],["4/3",4/3],["3/2",3/2],["8/5",8/5],["5/3",5/3],["9/5",9/5],["15/8",15/8],["2",2],["1/2",.5],["3/4",.75],["2/3",2/3]];
 var EQ={
@@ -617,8 +618,8 @@ function ratioOf(d){var t=T();if(t.modes)return d+1;var L=t.r.length,o=Math.floo
 function degMax(){var t=T();return t.modes?t.n:2*t.r.length+1}
 /* the bar's root, as a ratio over the key. The two snap tunings (added Dec 22, 2026) put it on the piano's 12 equal steps */
 function progR(bar){var x=SH[S.prog[bar&3]][1];return T().snap?Math.pow(2,Math.round(12*Math.log2(x))/12):x}
-/* tr.stay: a tune that keeps its own notes while the chords move under it. tr.low: a bass that takes a high root an octave down */
-function hzOf(tr,d,bar){var p=tr.stay?1:progR(bar);if(tr.low&&p>1.7)p/=2;return S.rootHz*SH[S.shiftI][1]*p*ratioOf(d)*Math.pow(2,tr.oct)}
+/* tr.stay: a tune that keeps its own notes while the chords move under it. tr.low: a bass that takes a high root an octave down (2: from a fourth up) */
+function hzOf(tr,d,bar){var p=tr.stay?1:progR(bar);if(tr.low&&p>(tr.low===2?1.3:1.7))p/=2;return S.rootHz*SH[S.shiftI][1]*p*ratioOf(d)*Math.pow(2,tr.oct)}
 function noteOf(f,cents){var n=12*Math.log2(f/440)+69,r=Math.round(n),c=Math.round((n-r)*100);var s=NN[((r%12)+12)%12]+(Math.floor(r/12)-1);if(cents&&Math.abs(c)>=5)s+=(c>0?"+":"")+c+"¢";return s}
 function fmtHz(f){return f<100?f.toFixed(1):f<1000?String(Math.round(f)):(f/1000).toFixed(2)+"k"}
 

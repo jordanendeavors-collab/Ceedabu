@@ -19,9 +19,9 @@ var REST=p("");
 /* ================= chords =================
    Each of the four bars has a root (the four progression menus) and a kind. A chord track plays the bar's chord:
    step 0 the chord, 1 the next bar's chord a moment early, 2 the chord with its top notes doubled, 3 and up its notes one at a time. */
-var KIND={m9:[3,7,10,14],"9":[4,7,10,14],maj9:[4,7,11,14],"7#9":[4,10,15],"13":[4,10,14,21],m7:[0,3,7,10],"7":[0,4,7,10],maj7:[0,4,7,11],m:[0,3,7],maj:[0,4,7],sus4:[0,5,7],"5":[0,7]};
-var KN={m9:"minor 9",m7:"minor 7",m:"minor",maj9:"major 9",maj7:"major 7",maj:"major","9":"9","7":"7","7#9":"7 sharp 9","13":"13",sus4:"sus 4","5":"power (root and fifth)"};
-var SUF={m9:"m9",m7:"m7",m:"m",maj9:"maj9",maj7:"maj7",maj:"","9":"9","7":"7","7#9":"7#9","13":"13",sus4:"sus4","5":"5"};
+var KIND={m9:[3,7,10,14],"9":[4,7,10,14],maj9:[4,7,11,14],"7#9":[4,10,15],"7b9":[4,7,10,13],"13":[4,10,14,21],m7:[0,3,7,10],"7":[0,4,7,10],maj7:[0,4,7,11],m:[0,3,7],maj:[0,4,7],sus4:[0,5,7],"5":[0,7]};
+var KN={m9:"minor 9",m7:"minor 7",m:"minor",maj9:"major 9",maj7:"major 7",maj:"major","9":"9","7":"7","7#9":"7 sharp 9","7b9":"7 flat 9","13":"13",sus4:"sus 4","5":"power (root and fifth)"};
+var SUF={m9:"m9",m7:"m7",m:"m",maj9:"maj9",maj7:"maj7",maj:"","9":"9","7":"7","7#9":"7#9","7b9":"7b9","13":"13",sus4:"sus4","5":"5"};
 var NN=["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
 function hz(m){return 440*Math.pow(2,(m-69)/12)}
 function rootM(bar){return 69+12*Math.log2(S.rootHz*MB.SH[S.shiftI][1]*MB.progR(bar)/440)}
@@ -56,15 +56,17 @@ function play(tr,t,cell,bar,sd,deg,pat){cur=bar;var r=tr.ro;if(r==="drum")return
 /* ================= the songs ================= */
 function T(tid,nm,ro,v,oct,vol,clips,rows,x){var o={tid:tid,nm:nm,ro:ro,voice:v,eq:"wave",oct:oct,vol:vol,clips:clips.map(p)};while(o.clips.length<4)o.clips.push(REST.slice());for(var k in x||{})o[k]=x[k];o.rows=rows;return o}
 var ALL4=[0,1,2,3],FILL=[0,0,0,0,0,0,0,1];
-/* the drums and percussion both songs share. Rows: intro and outro, rise, full band, quiet part. null = this track rests there */
-function band(){return[
+/* the drums and percussion the songs share; a song can bring its own conga line, open hats and a clave. Rows: intro and outro, rise, full band, quiet part. null = this track rests there */
+function band(L){var b=[
  T("kick","Kick","drum","kick",0,.86,["0...0...0...0...","0...0...0......."],[null,0,FILL,null]),
  T("clap","Clap","drum","clap",2,.92,["....0.......0...","....0.......0..0"],[null,null,FILL,null]),
- T("hatop","Open hat","drum","hat",4,.52,["..2...2...2...2."],[null,null,0,null]),
+ T("hatop","Open hat","drum","hat",4,.52,[L.hat||"..2...2...2...2."],[null,null,0,null]),
  T("shaker","Shaker","drum","hat",4,.34,["0..00..00..00..0","..0...0...0...0."],[null,1,0,null]),
- T("congas","Congas","drum","perc",2,.3,["3...4.13..4..3.1","3...4..3..4..3.."],[1,1,0,null]),
+ T("congas","Congas","drum","perc",2,.3,L.congas?[L.congas,L.congas]:["3...4.13..4..3.1","3...4..3..4..3.."],[1,1,0,null]),
  T("snaps","Finger snaps","drum","dmach",2,.95,["....6.......6..."],[0,null,null,0]),
- T("build","Snare build","drum","clap",2,.3,["2...2...2...2...","2.2.2.2.2.2.2.2.","2222222222222222"],[null,[0,1,2,2],null,null])]}
+ T("build","Snare build","drum","clap",2,.3,["2...2...2...2...","2.2.2.2.2.2.2.2.","2222222222222222"],[null,[0,1,2,2],null,null])];
+ if(L.clave)b.push(T("clave","Clave","drum","sticks",3,.55,["2.....2.....2...","....2...2......."],[null,null,[0,1],null]));
+ return b}
 var LIST={
  "two-to-one":{n:"Two to One",key:"A minor",hz:55,tun:"12-TET minor scale",prog:[0,4,6,5],ch:["m9","9","maj9","7#9"],bpm:124,
   say:"The second note of each pair lands late: two to one. In the sax tune, bar 2 is bar 1 upside down and bar 3 is bar 1 one step higher.",
@@ -86,16 +88,65 @@ var LIST={
    T("tenor","Tenor sax, one octave down","tune","tsax",1,.36,["7.b.a.9....7"],[null,null,[0,1,2,3,0,1,2,4],null],{stay:1,tri:1,fol:"sax",from:at.drop2}),
    T("horns","Horns","chord","tpt",2,.5,["........0.0.","......0.0.0."],[null,null,[0,0,-1,1],null],{win:63,noroot:1,hold:1.2,tri:1,from:at.drop2}),
    T("solo","Saxophone (asks)","tune","asax",2,.36,["9...7.b.....","a...8.6.....","9...a.b.....","b..a..9..8..","8..........."],[null,null,null,[0,-1,1,-1,2,-1,3,4]],{stay:1,tri:1}),
-   T("answers","Piano (answers)","tune","piano",2,.42,["8.a.d.c.....","b.9.8.7.....","a.c.e.c....."],[null,null,null,[-1,0,-1,1,-1,2,-1,-1]],{stay:1,tri:1})]}}
+   T("answers","Piano (answers)","tune","piano",2,.42,["8.a.d.c.....","b.9.8.7.....","a.c.e.c....."],[null,null,null,[-1,0,-1,1,-1,2,-1,-1]],{stay:1,tri:1})]}},
+ "four-to-three":{low:2,n:"Four to Three",key:"G minor",hz:97.999,tun:"12-TET minor scale",prog:[0,6,4,5],ch:["m9","maj9","m9","7#9"],bpm:126,feel:"swing",congas:"3..4..3..1..4..5",
+  say:"Four even notes over three beats, and each of the first three bars opens with a fourth, 4 to 3 in pitch.",
+  secs:function(n){return[["Intro",0,n],["Groove",2,8],["Rise",1,4],["Drop",2,16],["Quiet part",3,16],["Rise 2",1,8],["Drop 2",2,16],["Outro",0,8]]},
+  parts:function(at){return[
+   T("bass","Bass","bass","ebass",0,.62,["..00..7.4.04..72","..00..7.4.04..75","..00..7.4.04..72","..00..7.4.04..70"],[null,null,ALL4,null],{low:2}),
+   T("keys","Piano","chord","piano",2,.37,["0..0..0.0..0..0.","2..2..2.2..2..2.","3..5..6..4..5.7."],[0,0,1,2],{win:54,hold:1.6}),
+   T("sax","Trumpet","tune","tpt",2,.64,["4..7..6..4..2...","2..5..4..2..0...","3..6..5..3..4.5.","4.....3.1.......","4..6..8..6......","2...............","4...............","5.......5......."],[null,[5,6,7,4],[0,1,2,3,0,1,2,4],null],{stay:1,from:at.rise}),
+   T("tenor","Tenor sax, one octave down","tune","tsax",1,.36,["4..7..6..4..2..."],[null,null,[0,1,2,3,0,1,2,4],null],{stay:1,fol:"sax",from:at.drop2}),
+   T("horns","Horns","chord","tpt",2,.50,["..............0.",".............00."],[null,null,[0,0,-1,1],null],{win:67,noroot:1,hold:1.2,from:at.drop2}),
+   T("solo","Muted trumpet (quiet part)","tune","mtpt",2,.36,["4.....4.2.......","....1..3..6.....","4.....3.1.......","....2..4..8.....","4.....4.3.......","....1..3..7.....","7...............","4..6..4........."],[null,null,null,[0,1,2,3,4,5,6,7]],{stay:1})]}},
+ "five-to-eight":{low:2,n:"Five to Eight",key:"D minor",hz:73.416,tun:"12-TET minor scale",prog:[0,8,6,5],ch:["m9","13","maj9","7b9"],bpm:118,feel:"swing",congas:"..43..3...43.11.",clave:1,
+  say:"Five hits spread over eight steps, close to the clave. The tune opens with a minor sixth, about 8 to 5 in pitch.",
+  secs:function(n){return[["Intro",0,n],["Groove",2,8],["Rise",1,4],["Drop",2,16],["Quiet part",3,16],["Rise 2",1,8],["Drop 2",2,16],["Outro",0,4]]},
+  parts:function(at){return[
+   T("bass","Bass","bass","ebass",0,.62,["0..0..4...7.6...","0..0..4...7.6...","0..0..4...7.4...","0..0..4...7.3..."],[null,null,ALL4,null],{low:2}),
+   T("keys","Piano","chord","piano",2,.37,["0..00.0.0.0.00.1","2..22.2.2.2.22.1","3.45.67.5.45.64."],[0,0,1,2],{win:53,hold:1.6}),
+   T("sax","Clarinet","tune","clar",2,.64,["4.98.76.7.......","1.67.87.6.......","7.cb.a9.7.......","8.98.75.4.......","8.98.75.4.78.a8.","2...............","5...............","6.......6......."],[null,[5,6,7,4],[0,1,2,3,0,1,2,4],null],{stay:1,from:at.rise}),
+   T("tenor","Flute, one octave up","tune","flute",3,.36,["4.98.76.7......."],[null,null,[0,1,2,3,0,1,2,4],null],{stay:1,fol:"sax",from:at.drop2}),
+   T("horns","Horns","chord","tpt",2,.50,["..............0.",".............00.","...........0...."],[null,null,[0,1,0,2],null],{win:65,noroot:1,hold:1.2,from:at.drop2}),
+   T("solo","Clarinet (quiet part)","tune","clar",2,.36,["7.......6.4.....","....4.6.8.......","6.......4.3.....","....2.4.8.......","7.......5.3.....","....4.7.8.......","9...............","8.6.4..........."],[null,null,null,[0,1,2,3,4,5,6,7]],{stay:1})]}},
+ "golden-step":{n:"Golden Step",key:"F major",hz:43.654,tun:"12-TET major scale",prog:[4,5,3,7],ch:["maj9","13","m7","m9"],bpm:122,feel:"swing",congas:"554.3..1....4.3.",
+  say:"The notes last 1, 1, 2, 3 and 5 steps, the first Fibonacci numbers.",
+  secs:function(n){return[["Intro",0,n],["Groove",2,8],["Rise",1,4],["Drop",2,16],["Quiet part",3,8],["Rise 2",1,8],["Drop 2",2,24],["Outro",0,8]]},
+  parts:function(at){return[
+   T("bass","Bass","bass","ebass",0,.62,["..07..07..07..45","..07..07..07..42","..07..07..07..40","..07..07..07..44"],[null,null,ALL4,null],{low:1}),
+   T("keys","Piano","chord","piano",2,.37,["0..0..0.0..0..0.","2..2..2.2..2..2.","345.6..7....5.4."],[0,0,1,2],{win:55,hold:1.6}),
+   T("sax","Flute","tune","flute",3,.68,["478.b..9....7...","468.b..8....6...","68b.d..b....8...","b98.7..5........","579.b..c....b.9.","2...............","3...............","4.......4......."],[null,[5,6,7,4],[0,1,2,3,0,1,2,4],null],{stay:1,from:at.rise}),
+   T("tenor","Clarinet, one octave down","tune","clar",2,.36,["478.b..9....7..."],[null,null,[0,1,2,3,0,1,2,4],null],{stay:1,fol:"sax",from:at.drop2}),
+   T("horns","Harp","chord","harp",2,.50,[".........3456789"],[null,null,[-1,0,-1,0],null],{win:69,noroot:1,from:at.drop2}),
+   T("solo","Flute (quiet part)","tune","flute",3,.36,["578.9..a........","....8.6.4.......","579.b..9........","....7.6.4.......","78a.c..a........","....8.b.d.......","c...b...9.......","8..9..b........."],[null,null,null,[0,1,2,3,4,5,6,7]],{stay:1})]}},
+ "seven-to-four":{low:2,n:"Seven to Four",key:"E minor",hz:82.407,tun:"12-TET Dorian scale",prog:[0,4,6,5],ch:["m9","13","maj9","7#9"],bpm:110,feel:"late",congas:"3.54...1.3.5..4.",hat:"..2.......2.....",
+  say:"The guitar riff is seven steps long over bars of sixteen, so it lands in a new place each time around.",
+  secs:function(n){return[["Intro",0,n],["Groove",2,8],["Rise",1,4],["Drop",2,16],["Quiet part",3,12],["Rise 2",1,4],["Drop 2",2,16],["Outro",0,8]]},
+  parts:function(at){return[
+   T("bass","Bass","bass","ebass",0,.62,["..0...04..7..400","..0...04..7..406","..0...04..7..406","..0...04..7..400"],[null,null,ALL4,null],{low:2}),
+   T("keys","Piano","chord","piano",2,.37,["0......0..0....1","0......0..0....1","3..4.5.6..7.6.5."],[0,0,1,2],{win:53,hold:3.6}),
+   T("sax","Guitar riff, seven steps long","tune","egtr",1,.92,["7.db.9.7.db.9.7.","ge.c.a.ge.c.a.ge",".9.7.db.9.7.db.9",".7.db.a.7.db.a..","9...............","b...............","d.......d.......","a...d...f......."],[null,[4,5,6,7],ALL4,null],{stay:1,from:at.rise}),
+   T("answers","Saxophone (answers)","tune","asax",1,.42,["....b.d.e.......","....e.c.b.......","....b.d.g.....e.","d...d.b.8......."],[null,null,ALL4,null],{stay:1,from:at.drop+8}),
+   T("solo","Guitar (quiet part)","tune","egtr",1,.36,["e.....d.b.......","a.c.f...........","d.....b.a.......","9.b.f...........","b.....b.a.......","8.a.c...........","e...............","g.f.d.b........."],[null,null,null,[0,1,2,3,4,5,6,7]],{stay:1})]}},
+ "double-up":{n:"Double Up",key:"B minor",hz:61.735,tun:"12-TET minor scale",prog:[0,6,2,8],ch:["m9","maj9","maj9","13"],bpm:130,feel:"swing",intro:4,climb:.5,congas:"3...4...3.1.4.1.",
+  say:"The tune plays 2 notes in a bar, then 4, then 8, then 16, and the speed doubles from 65 to 130.",
+  secs:function(n){return[["Intro",0,n],["Groove",2,4],["Rise",1,8],["Drop",2,16],["Quiet part",3,16],["Rise 2",1,8],["Drop 2",2,16],["Outro",0,8]]},
+  parts:function(at){return[
+   T("bass","Bass","bass","ebass",0,.62,["..0.0.0.7.0.4.72","..0.0.0.7.0.4.71","..0.0.0.7.0.4.71","..0.0.0.7.0.4.72"],[null,null,ALL4,null],{low:1}),
+   T("keys","Piano","chord","piano",2,.37,["..0..00...0..00.","..0..00...0..00.","3.4.5.6.7.6.5.4."],[0,0,1,2],{win:55,hold:1.6}),
+   T("sax","Piano tune","tune","piano",2,.56,["7.......e.......","7...e...d...b...","6.d.b.a.9.8.9.b.","6dba8abdedba878a","8fedbdefgfedbabd","6...............","7...............","8.......8......."],[null,[5,6,7,4],[0,1,2,3,0,1,2,4],null],{stay:1,from:at.rise}),
+   T("tenor","Saxophone, same tune","tune","asax",2,.36,["7.......e......."],[null,null,[0,1,2,3,0,1,2,4],null],{stay:1,fol:"sax",from:at.drop2}),
+   T("horns","Horns","chord","tpt",2,.50,["....0.......0...","..............0."],[null,null,[0,1,-1,1],null],{win:66,noroot:1,hold:1.2,from:at.drop2}),
+   T("solo","Saxophone (quiet part)","tune","asax",2,.36,["b...............","b.......8.......","9...a...b...d...","b...............","a.......7.......","7...8...a...b...","9...............","....8...7......."],[null,null,null,[0,1,2,3,4,5,6,7]],{stay:1})]}}
 };
 LIST["slow-start"]=Object.assign({},LIST["two-to-one"],{n:"Two to One (Slow Start)",climb:92/124,intro:16,say:"The same song from 92 beats a minute up to 124. Each beat speeds up by the same ratio."});
-var ORDER=["two-to-one","slow-start","three-to-two"];
+var ORDER=["two-to-one","slow-start","three-to-two","four-to-three","five-to-eight","golden-step","seven-to-four","double-up"];
 
 function rowsOf(t){return t.rows.map(function(r){return r===null?{c:0,on:false}:Array.isArray(r)?{c:Math.max(0,r[0]),on:true,seq:r.slice()}:{c:r,on:true}})}
 function setup(id){var L=LIST[id],n=L.intro||8,secs=L.secs(n),acc=0,at={};secs.forEach(function(q){if(q[0]==="Rise")at.rise=acc;if(q[0]==="Drop")at.drop=acc;if(q[0]==="Drop 2")at.drop2=acc;acc+=q[2]});
- var tr=band().concat(L.parts(at)),rows=tr.map(rowsOf),hv={};
+ var tr=band(L).concat(L.parts(at)),rows=tr.map(rowsOf),hv={};
  tr.forEach(function(t){delete t.rows;if(t.ro==="tune"||t.tid==="horns"){t.av=t.voice;t.o0=t.oct-off(t.voice);hv[t.tid]=t.voice}});
- return{secs:secs,o:{feel:"late",rootHz:L.hz,tun:L.tun,shiftI:0,prog:L.prog.slice(),bpm:L.bpm,bars:8,song:secs.map(function(q){return{sc:q[1],len:q[2]}}),songOn:true,scene:0,eightD:false,body:false,
+ return{secs:secs,o:{feel:L.feel||"late",rootHz:L.hz,tun:L.tun,shiftI:0,prog:L.prog.slice(),bpm:L.bpm,bars:8,song:secs.map(function(q){return{sc:q[1],len:q[2]}}),songOn:true,scene:0,eightD:false,body:false,
   tracks:tr,scenes:[0,1,2,3].map(function(s){return rows.map(function(r){return r[s]})}),rv:{room:"live",lvl:.55,fx:.2},
   ch:L.ch.slice(),climb:L.climb?{r:+L.climb.toFixed(5),a:8,b:at.drop}:undefined,duck:.58,band:{id:id,n:L.n,g:"own",hv:hv,st:{}}}}}
 
@@ -161,7 +212,7 @@ function fifths(clip,tun){var tn=MB.tunings[tun]||MB.tunings["Just minor pentato
 function make(g,song){var o=ST.setupFor(g),q=spec(g),out=[];
  o.tracks.forEach(function(t,i){var v=t.voice,ro=DRUMS[v]?"drum":LOWS[v]?"bass":song&&SELF[v]?"chord":"";if(!ro)return;
   var c={ro:ro,voice:v,eq:t.eq,oct:t.oct,vol:t.vol,clips:t.clips.map(function(x){return ro==="bass"||TUNED[v]?fifths(x,o.tun):ro==="chord"?x.map(function(d){return d<0?-1:0}):x.slice()}),mo:t.mo};
-  if(ro==="bass"&&song)c.low=1;var lt=song&&LOWTRIM[g];if(lt&&ro!=="chord")c.vol=+Math.min(1,t.vol*Math.pow(10,lt[ro==="bass"?0:1]/20)).toFixed(3);c.rows=o.scenes.map(function(r){return copy(r[i])});out.push(c)});
+  if(ro==="bass"&&song)c.low=song;var lt=song&&LOWTRIM[g];if(lt&&ro!=="chord")c.vol=+Math.min(1,t.vol*Math.pow(10,lt[ro==="bass"?0:1]/20)).toFixed(3);c.rows=o.scenes.map(function(r){return copy(r[i])});out.push(c)});
  var bs=out.filter(function(c){return c.ro==="bass"});if(bs.length&&!bs.some(function(c){return c.rows[2].on}))bs[0].rows[2]={c:0,on:true};
  if(song){var C=COMP[q.comp];
   if(q.comp==="own"){var home=S.band.g==="own"?S.tracks.map(function(t,i){return grab(i)}):S.band.st.own?S.band.st.own.T:[];home=home.filter(function(t){return t.tid==="keys"})[0];if(home)out.push(copy(home))}
@@ -198,7 +249,7 @@ function switchTo(g,quiet){
  /* a genre you only listened to is not kept: it is built again next time, so saved beats stay small */
  var left={T:gen,bpm:S.bpm,feel:S.feel,duck:S.duck||0,rv:{room:S.rvRoom,lvl:S.rvLvl,fx:S.rvFx}};
  if(B.g==="own"||sig(left)!==B.sig)B.st[B.g]=left;
- var N=copy(B.st[g]||make(g,song)),sp=spec(g),dry=!X.rv.any();
+ var N=copy(B.st[g]||make(g,song&&(LIST[B.id]&&LIST[B.id].low||1))),sp=spec(g),dry=!X.rv.any();
  stay.forEach(function(t){
   t.w16=!!t.c16;refit(t,feel0,N.feel);delete t.w16;
   if(!song||!t.av)return;var want=g==="own"?B.hv[t.tid]||t.av:t.tid==="horns"?sp.horn:t.tid==="answers"?(sp.comp==="none"?"hum":"piano"):sp.lead;
