@@ -62,6 +62,8 @@ ol.tl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)
 .trk .tn{min-width:0}
 .trk .tt{font-weight:700;overflow-wrap:anywhere}
 .trk .tm{font-size:13px;color:var(--mute)}
+.one{display:inline-block;margin:6px 8px 0 0;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:14px;touch-action:manipulation}
+.one:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .trk .stl{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .trk .bar{position:relative;height:22px;margin-top:-2px;cursor:pointer;touch-action:pan-y}
 .trk .bar::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:var(--line)}
@@ -177,6 +179,9 @@ function verTag(q){var m=verOf(q.al);if(m==="orig"||!q.tr.v||!q.tr.v[m])return""
 function verBar(al,ai){if(!hasVer(al))return"";var m=verOf(al);
  return'<div class="ver" role="group" aria-label="Version for '+esc(al.title)+'"><span class="vl">Version</span>'+VER.filter(function(v){return v[0]==="orig"||hasStyle(al,v[0])}).map(function(v){
   return'<button type="button" data-ver="'+ai+':'+v[0]+'" aria-pressed="'+(m===v[0])+'">'+v[1]+"</button>"}).join("")+"</div>"}
+/* a style that only some songs of an album have, like Band: those songs carry their own button for it */
+function one(al,ai,tr,ti){if(al.each||!tr.v)return"";return VER.filter(function(v){return tr.v[v[0]]&&!al.tracks.every(function(x){return x.v&&x.v[v[0]]})}).map(function(v){
+ return'<button type="button" class="one" data-one="'+ai+":"+ti+":"+v[0]+'" aria-label="Play the '+esc(v[1]+" version of "+tr.t)+'">▶ '+v[1]+" version</button>"}).join("")}
 function buyBtn(url,price,label,cls){url=safeUrl(url);
  if(!url)return"";
  return'<a class="btn '+(cls||"")+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+(price?" · "+esc(price):"")+"</a>"}
@@ -198,7 +203,7 @@ function render(){
    "</div></div>"+
    (al.shelf?'<details class="more"><summary>Show the '+nTr+" tracks</summary>":"")+'<ol class="tl">'+al.tracks.map(function(tr,ti){var id="t"+ai+"_"+ti,tb=buyBtn(tr.buy,tr.price,"Buy","tb");
     return'<li class="trk" id="'+id+'"><button class="pb" data-q="'+id+'" aria-label="Play '+esc(tr.t)+'">▶</button>'+
-     '<div class="tn"><div class="tt">'+(nTr>1?(ti+1)+". ":"")+esc(tr.t)+'</div><div class="tm">'+esc(lenOf(al,tr))+'</div><div class="bar"><i></i></div>'+(tr.st?'<a class="stl" href="studio.html#open='+esc(tr.st)+'">Open in the studio and change it</a>':"")+'</div>'+
+     '<div class="tn"><div class="tt">'+(nTr>1?(ti+1)+". ":"")+esc(tr.t)+'</div><div class="tm">'+esc(lenOf(al,tr))+'</div><div class="bar"><i></i></div>'+one(al,ai,tr,ti)+(tr.st?'<a class="stl" href="studio.html#open='+esc(tr.st)+'">Open in the studio and change it</a>':"")+'</div>'+
      (tb||"<span></span>")+(tr.h?'<details class="hist"><summary>The story</summary><p>'+esc(tr.h)+"</p></details>":"")+"</li>"}).join("")+"</ol>"+(al.shelf?"</details>":"")+"</section>"});
  $("#albums").innerHTML=h}
 render();
@@ -271,6 +276,7 @@ $("#pp").onclick=function(){if(cur<0)play(0);else play(cur)};
 $("#prev").onclick=function(){if(au.currentTime>3){au.currentTime=0;return}play(Math.max(0,cur-1))};
 $("#next").onclick=function(){play(Math.min(Q.length-1,cur+1))};
 document.addEventListener("click",function(e){
+ var ob=e.target.closest("[data-one]");if(ob){var po=ob.getAttribute("data-one").split(":"),pick=document.querySelector('[data-ver="'+po[0]+":"+po[2]+'"]'),pb=document.querySelector('[data-q="t'+po[0]+"_"+po[1]+'"]'),here=cur>=0&&Q[cur].id==="t"+po[0]+"_"+po[1];if(here&&verOf(C.albums[+po[0]])===po[2]){pb.click();return}if(pick)pick.click();if(pb&&(!here||au.paused))pb.click();return}
  var vb=e.target.closest("[data-ver]");if(vb){var pv=vb.getAttribute("data-ver").split(":"),al=C.albums[+pv[0]];lsSet("mbver_"+al.id,pv[1]);
   var sec=document.getElementById("al-"+al.id);if(sec){sec.querySelectorAll("[data-ver]").forEach(function(b){b.setAttribute("aria-pressed",String(b===vb))});
    al.tracks.forEach(function(tr,ti){var li=document.getElementById("t"+pv[0]+"_"+ti);if(li)li.querySelector(".tm").textContent=lenOf(al,tr)})}
