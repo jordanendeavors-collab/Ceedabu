@@ -138,15 +138,15 @@ $("#al").innerHTML=AL.map(function(a,i){return'<option value="'+i+'">'+a.title.r
 var VER=[["orig","Original"]].concat(C.versions||[["edm","EDM"],["hip","Hip Hop"]]);
 function hasVer(al){return al.tracks.some(function(tr){return tr.v})}
 function hasStyle(al,k){return al.tracks.some(function(tr){return tr.v&&tr.v[k]})}
-function verOf(al){var m=lsGet("mbver_"+al.id);return m&&m!=="orig"&&VER.some(function(v){return v[0]===m})&&hasStyle(al,m)?m:"orig"}
-function fileOf(c){var m=verOf(c.al);return m!=="orig"&&c.tr.v&&c.tr.v[m]||c.tr.f}
-function fillVer(){var al=AL[ai],w=$("#verw");w.hidden=!hasVer(al);
- $("#ver").innerHTML=VER.filter(function(v){return v[0]==="orig"||hasStyle(al,v[0])}).map(function(v){return'<option value="'+v[0]+'">'+v[1]+"</option>"}).join("");$("#ver").value=verOf(al)}
+function verOf(al,tr){var m=al.each&&tr&&lsGet("mbver_"+tr.f);if(m)return m!=="orig"&&tr.v&&tr.v[m]?m:"orig";m=lsGet("mbver_"+al.id);return m&&m!=="orig"&&VER.some(function(v){return v[0]===m})&&hasStyle(al,m)?m:"orig"}
+function fileOf(c){var m=verOf(c.al,c.tr);return m!=="orig"&&c.tr.v&&c.tr.v[m]||c.tr.f}
+function fillVer(){var al=AL[ai],tr=al.tracks[ti],w=$("#verw");w.hidden=!hasVer(al);
+ $("#ver").innerHTML=VER.filter(function(v){return v[0]==="orig"||(al.each?tr.v&&tr.v[v[0]]:hasStyle(al,v[0]))}).map(function(v){return'<option value="'+v[0]+'">'+v[1]+"</option>"}).join("");$("#ver").value=verOf(al,tr)}
 function fillTracks(){$("#tr").innerHTML=AL[ai].tracks.map(function(t,i){return'<option value="'+i+'">'+(i+1)+". "+t.t.replace(/[<&]/g,"")+"</option>"}).join("");$("#al").value=ai;$("#tr").value=ti;fillVer()}
 fillTracks();
 $("#al").onchange=function(){ai=+this.value;ti=0;fillTracks();load(false)};
-$("#tr").onchange=function(){ti=+this.value;load(false)};
-$("#ver").onchange=function(){var was=playing(),t=au.currentTime||0,d=au.duration||0,f=d?t/d:0;lsSet("mbver_"+AL[ai].id,this.value);load(false);
+$("#tr").onchange=function(){ti=+this.value;fillVer();load(false)};
+$("#ver").onchange=function(){var was=playing(),t=au.currentTime||0,d=au.duration||0,f=d?t/d:0;lsSet("mbver_"+(AL[ai].each?AL[ai].tracks[ti].f:AL[ai].id),this.value);load(false);
  if(f>0)au.addEventListener("loadedmetadata",function once(){au.removeEventListener("loadedmetadata",once);try{au.currentTime=f*(au.duration||0)}catch(e){}});if(was)go()};
 function cur(){return{al:AL[ai],tr:AL[ai].tracks[ti]}}
 
@@ -169,7 +169,7 @@ au.addEventListener("loadedmetadata",function(){$("#dur").textContent=fmt(au.dur
 au.addEventListener("timeupdate",function(){var d=au.duration||0;$("#cur").textContent=fmt(au.currentTime);if(d&&!seeking)$("#seek").value=Math.round(1000*au.currentTime/d)});
 au.addEventListener("ended",function(){if(mr&&mr.state==="recording"){mr.stop();return}
  if(O.cont==="one")return;
- if(ti+1<AL[ai].tracks.length){ti++;$("#tr").value=ti;load(true)}
+ if(ti+1<AL[ai].tracks.length){ti++;$("#tr").value=ti;fillVer();load(true)}
  else if(O.cont==="all"){ai=(ai+1)%AL.length;ti=0;fillTracks();load(true)}});
 au.addEventListener("error",function(){msg("This track didn't load. Check the connection and try again.")});
 var seeking=false;

@@ -54,6 +54,11 @@ details.more summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
 .ver button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:14px}
 .ver button[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
 .ver button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.qv{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin:8px 0 2px}
+.qv button{min-height:40px;padding:0 4px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;touch-action:manipulation}
+.qv button[aria-pressed="true"]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.qv button.wait{outline:2px dashed var(--gold);outline-offset:-3px}
+.qv button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .also a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-size:14px;font-weight:700}
 ol.tl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
 .trk{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -167,21 +172,26 @@ if(A)$("#mark").innerHTML=A.svg("cover",{seed:4,hue:42});
 var Q=[];
 C.albums.forEach(function(al,ai){al.tracks.forEach(function(tr,ti){Q.push({ai:ai,ti:ti,al:al,tr:tr,id:"t"+ai+"_"+ti})})});
 
-/* versions: an album can carry other takes of its tracks (tr.v.edm, tr.v.reg and so on, named in store-catalog.js); the pick is kept per album */
+/* versions: an album can carry other takes of its tracks (tr.v.edm, tr.v.reg and so on, named in store-catalog.js); the pick is kept per album.
+   An album marked each:true also has a row of quick-change buttons on every song, and the pick is kept per song. */
 var VER=[["orig","Original"]].concat(C.versions||[["edm","EDM"],["hip","Hip Hop"]]);
 function hasVer(al){return al.tracks.some(function(tr){return tr.v})}
 function hasStyle(al,k){return al.tracks.some(function(tr){return tr.v&&tr.v[k]})}
-function verOf(al){var m=lsGet("mbver_"+al.id);return m&&m!=="orig"&&VER.some(function(v){return v[0]===m})&&hasStyle(al,m)?m:"orig"}
-function fileOf(q){var m=verOf(q.al);return m!=="orig"&&q.tr.v&&q.tr.v[m]||q.tr.f}
-function lenOf(al,tr){var m=verOf(al);return m!=="orig"&&tr.vlen&&tr.vlen[m]||tr.len}
+function verOf(al,tr){var m=al.each&&tr&&lsGet("mbver_"+tr.f);if(m)return m!=="orig"&&tr.v&&tr.v[m]?m:"orig";m=lsGet("mbver_"+al.id);return m&&m!=="orig"&&VER.some(function(v){return v[0]===m})&&hasStyle(al,m)?m:"orig"}
+function fileOf(q){var m=verOf(q.al,q.tr);return m!=="orig"&&q.tr.v&&q.tr.v[m]||q.tr.f}
+function lenOf(al,tr){var m=verOf(al,tr);return m!=="orig"&&tr.vlen&&tr.vlen[m]||tr.len}
 /* " · Reggae version" when the track playing is not the original */
-function verTag(q){var m=verOf(q.al);if(m==="orig"||!q.tr.v||!q.tr.v[m])return"";for(var i=0;i<VER.length;i++)if(VER[i][0]===m)return" · "+VER[i][1]+" version";return""}
+function verTag(q){var m=verOf(q.al,q.tr);if(m==="orig"||!q.tr.v||!q.tr.v[m])return"";for(var i=0;i<VER.length;i++)if(VER[i][0]===m)return" · "+VER[i][1]+" version";return""}
 function verBar(al,ai){if(!hasVer(al))return"";var m=verOf(al);
- return'<div class="ver" role="group" aria-label="Version for '+esc(al.title)+'"><span class="vl">Version</span>'+VER.filter(function(v){return v[0]==="orig"||hasStyle(al,v[0])}).map(function(v){
+ return'<div class="ver" role="group" aria-label="Version for '+esc(al.title)+'"><span class="vl">'+(al.each?"Every song":"Version")+'</span>'+VER.filter(function(v){return v[0]==="orig"||(al.each?al.tracks.every(function(tr){return tr.v&&tr.v[v[0]]}):hasStyle(al,v[0]))}).map(function(v){
   return'<button type="button" data-ver="'+ai+':'+v[0]+'" aria-pressed="'+(m===v[0])+'">'+v[1]+"</button>"}).join("")+"</div>"}
 /* a style that only some songs of an album have, like Band: those songs carry their own button for it */
 function one(al,ai,tr,ti){if(al.each||!tr.v)return"";return VER.filter(function(v){return tr.v[v[0]]&&!al.tracks.every(function(x){return x.v&&x.v[v[0]]})}).map(function(v){
  return'<button type="button" class="one" data-one="'+ai+":"+ti+":"+v[0]+'" aria-label="Play the '+esc(v[1]+" version of "+tr.t)+'">▶ '+v[1]+" version</button>"}).join("")}
+/* the quick-change buttons on one song. A tap plays that song that way; if it is already playing, the music changes and keeps its place */
+function quick(al,ai,tr,ti){if(!al.each||!tr.v)return"";var m=verOf(al,tr);
+ return'<div class="qv" role="group" aria-label="Change '+esc(tr.t)+'">'+VER.filter(function(v){return v[0]==="orig"||tr.v[v[0]]}).map(function(v){
+  return'<button type="button" data-qv="'+ai+":"+ti+":"+v[0]+'" aria-pressed="'+(m===v[0]||m==="orig"&&v[0]==="orig")+'">'+v[1]+"</button>"}).join("")+"</div>"}
 function buyBtn(url,price,label,cls){url=safeUrl(url);
  if(!url)return"";
  return'<a class="btn '+(cls||"")+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+(price?" · "+esc(price):"")+"</a>"}
@@ -204,7 +214,7 @@ function render(){
    (al.shelf?'<details class="more"><summary>Show the '+nTr+" tracks</summary>":"")+'<ol class="tl">'+al.tracks.map(function(tr,ti){var id="t"+ai+"_"+ti,tb=buyBtn(tr.buy,tr.price,"Buy","tb");
     return'<li class="trk" id="'+id+'"><button class="pb" data-q="'+id+'" aria-label="Play '+esc(tr.t)+'">▶</button>'+
      '<div class="tn"><div class="tt">'+(nTr>1?(ti+1)+". ":"")+esc(tr.t)+'</div><div class="tm">'+esc(lenOf(al,tr))+'</div><div class="bar"><i></i></div>'+one(al,ai,tr,ti)+(tr.st?'<a class="stl" href="studio.html#open='+esc(tr.st)+'">Open in the studio and change it</a>':"")+'</div>'+
-     (tb||"<span></span>")+(tr.h?'<details class="hist"><summary>The story</summary><p>'+esc(tr.h)+"</p></details>":"")+"</li>"}).join("")+"</ol>"+(al.shelf?"</details>":"")+"</section>"});
+     (tb||"<span></span>")+quick(al,ai,tr,ti)+(tr.h?'<details class="hist"><summary>The story</summary><p>'+esc(tr.h)+"</p></details>":"")+"</li>"}).join("")+"</ol>"+(al.shelf?"</details>":"")+"</section>"});
  $("#albums").innerHTML=h}
 render();
 /* a link like store.html#al-momentum opens that album */
@@ -220,6 +230,8 @@ function seekTo(t){var d=dur();if(!d)return false;t=Math.max(0,Math.min(d-0.25,t
  var b=cur>=0?document.getElementById(Q[cur].id):null;if(b)b.querySelector(".bar i").style.width=(100*t/d).toFixed(1)+"%";return true}
 function skip(s){if(cur<0)return;seekTo(au.currentTime+s)}
 au.preload="none";au.setAttribute("playsinline","");
+/* every listener checks that its player is the live one, because a quick change starts the next version on a second player first */
+function on(a,n,f){a.addEventListener(n,function(){if(a===au)f()})}
 function qi(id){for(var i=0;i<Q.length;i++)if(Q[i].id===id)return i;return-1}
 function paint(){
  var on=cur>=0&&!au.paused;
@@ -245,19 +257,48 @@ function play(i){
  if(i<0||i>=Q.length)return;
  if(i===cur){if(au.paused){au.play().catch(fail)}else au.pause();return}
  var old=cur>=0?document.getElementById(Q[cur].id):null;if(old)old.querySelector(".bar i").style.width="0";
- cur=i;pend=null;var q=Q[i];msg("");var li0=document.getElementById(q.id),dd=li0&&li0.closest("details");if(dd)dd.open=true;au.src=q.al.dir+fileOf(q);meta(q);$("#pl").hidden=false;story(q);
+ drop();cur=i;pend=null;var q=Q[i];msg("");var li0=document.getElementById(q.id),dd=li0&&li0.closest("details");if(dd)dd.open=true;au.src=q.al.dir+fileOf(q);meta(q);$("#pl").hidden=false;story(q);
  au.play().catch(fail);paint()}
 function fail(e){if(e&&e.name==="AbortError")return;msg("That track didn't start. Check the connection and tap play again.");paint()}
-au.addEventListener("play",paint);au.addEventListener("pause",paint);
-au.addEventListener("error",function(){if(cur>=0)msg("That track didn't load. Check the connection and tap play again.");paint()});
-au.addEventListener("ended",function(){if(cur+1<Q.length&&Q[cur+1].ai===Q[cur].ai)play(cur+1);else{paint()}});
-au.addEventListener("loadedmetadata",function(){$("#dur").textContent=fmt(dur());if(pend!=null){var f=pend;pend=null;seekTo(f*dur())}});
-au.addEventListener("timeupdate",function(){
+function wire(a){
+on(a,"play",paint);on(a,"pause",paint);
+on(a,"error",function(){if(cur>=0)msg("That track didn't load. Check the connection and tap play again.");paint()});
+on(a,"ended",function(){if(cur+1<Q.length&&Q[cur+1].ai===Q[cur].ai)play(cur+1);else{paint()}});
+on(a,"loadedmetadata",function(){$("#dur").textContent=fmt(dur());if(pend!=null){var f=pend;pend=null;seekTo(f*dur())}});
+on(a,"timeupdate",function(){
  if(cur<0)return;var d=lim?Math.min(lim,au.duration||lim):au.duration;
  if(lim&&au.currentTime>=lim){au.pause();au.currentTime=0;msg("That's the preview. Buy the track to hear all of it.");return}
  var f=d?au.currentTime/d:0,b=document.getElementById(Q[cur].id);if(b)b.querySelector(".bar i").style.width=(100*f).toFixed(1)+"%";
  if(!dragging)$("#seek").value=Math.round(f*1000);$("#cur").textContent=fmt(au.currentTime);
- if(navigator.mediaSession&&navigator.mediaSession.setPositionState&&isFinite(d)&&d>0)try{navigator.mediaSession.setPositionState({duration:d,position:Math.min(d,au.currentTime),playbackRate:1})}catch(e){}});
+ if(navigator.mediaSession&&navigator.mediaSession.setPositionState&&isFinite(d)&&d>0)try{navigator.mediaSession.setPositionState({duration:d,position:Math.min(d,au.currentTime),playbackRate:1})}catch(e){}})}
+wire(au);
+/* quick change: the new version starts silent on a second player, moves to the same place in the song, and only then takes over,
+   so the music never stops. Versions marked in "same" are as long as the original beat for beat and keep the exact second;
+   the others are other arrangements, so they keep the same share of the song. */
+var swp=0,nxt=null;
+function place(from,to,t,d1,d2){var same=C.same||[],s=function(k){return k==="orig"||same.indexOf(k)>=0};return s(from)&&s(to)?t:d1?t/d1*d2:0}
+function mark(al,ai,tr,ti){var li=document.getElementById("t"+ai+"_"+ti);if(!li)return;var m=verOf(al,tr);li.querySelector(".tm").textContent=lenOf(al,tr);
+ li.querySelectorAll("[data-qv]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-qv")===ai+":"+ti+":"+m));b.classList.remove("wait")})}
+function drop(){swp++;if(nxt){try{nxt.pause();nxt.removeAttribute("src");nxt.load()}catch(e){}nxt=null}}
+function quickTo(ai,ti,v){var al=C.albums[ai],tr=al.tracks[ti],id="t"+ai+"_"+ti,from=verOf(al,tr),live=cur>=0&&Q[cur].id===id;
+ lsSet("mbver_"+tr.f,v);drop();mark(al,ai,tr,ti);
+ if(!live){play(qi(id));return}
+ if(from===v){if(au.paused)au.play().catch(fail);return}
+ var q=Q[cur],t0=au.currentTime||0,d0=au.duration||0,url=al.dir+fileOf(q);meta(q);
+ var plain=function(){drop();mark(al,ai,tr,ti);var a=au,t=a.currentTime||t0;pend=null;a.src=url;on1(a,"loadedmetadata",function(){try{a.currentTime=Math.min(a.duration-.5,place(from,v,t,d0,a.duration))}catch(e){}});a.play().catch(fail);paint()};
+ if(au.paused||!d0){plain();return}
+ var n=new Audio(),me=++swp,lag=.12,tries=0,b=document.querySelector('[data-qv="'+ai+":"+ti+":"+v+'"]');nxt=n;if(b)b.classList.add("wait");
+ n.preload="auto";n.setAttribute("playsinline","");n.muted=true;n.src=url;wire(n);
+ var want=function(){return place(from,v,au.currentTime,d0,n.duration)},go=function(){tries++;var at=want()+lag,s=Date.now();
+   on1(n,"seeked",function(){if(me!==swp)return;var w=function(){if(me!==swp)return;var off=n.currentTime-want();
+     if(Math.abs(off)>.05&&tries<4){lag=Math.max(0,Math.min(1.5,lag-off));go();return}take()};if(n.readyState>=3)setTimeout(w,60);else on1(n,"canplay",w)});
+   try{n.currentTime=Math.max(0,Math.min(n.duration-.5,at))}catch(e){plain()}};
+ var take=function(){var old=au;swp++;nxt=null;n.muted=false;au=n;try{old.pause();old.removeAttribute("src");old.load()}catch(e){}$("#dur").textContent=fmt(dur());mark(al,ai,tr,ti);paint()};
+ n.addEventListener("error",function(){if(me===swp){drop();mark(al,ai,tr,ti);plain()}});
+ setTimeout(function(){if(me===swp)plain()},7000);
+ var p=n.play();if(p&&p.catch)p.catch(function(){if(me===swp)plain()});
+ if(n.readyState>=1)go();else on1(n,"loadedmetadata",function(){if(me===swp)go()})}
+function on1(a,n,f){a.addEventListener(n,function g(){a.removeEventListener(n,g);f()})}
 $("#seek").addEventListener("input",function(){dragging=true;var d=dur();if(d){$("#cur").textContent=fmt(d*(+this.value/1000))}});
 $("#seek").addEventListener("change",function(){dragging=false;var d=dur();if(d)seekTo(d*(+this.value/1000))});
 $("#back15").onclick=function(){skip(-15)};$("#fwd15").onclick=function(){skip(15)};
@@ -277,9 +318,10 @@ $("#prev").onclick=function(){if(au.currentTime>3){au.currentTime=0;return}play(
 $("#next").onclick=function(){play(Math.min(Q.length-1,cur+1))};
 document.addEventListener("click",function(e){
  var ob=e.target.closest("[data-one]");if(ob){var po=ob.getAttribute("data-one").split(":"),pick=document.querySelector('[data-ver="'+po[0]+":"+po[2]+'"]'),pb=document.querySelector('[data-q="t'+po[0]+"_"+po[1]+'"]'),here=cur>=0&&Q[cur].id==="t"+po[0]+"_"+po[1];if(here&&verOf(C.albums[+po[0]])===po[2]){pb.click();return}if(pick)pick.click();if(pb&&(!here||au.paused))pb.click();return}
- var vb=e.target.closest("[data-ver]");if(vb){var pv=vb.getAttribute("data-ver").split(":"),al=C.albums[+pv[0]];lsSet("mbver_"+al.id,pv[1]);
+ var qb=e.target.closest("[data-qv]");if(qb){var pq=qb.getAttribute("data-qv").split(":");quickTo(+pq[0],+pq[1],pq[2]);return}
+ var vb=e.target.closest("[data-ver]");if(vb){var pv=vb.getAttribute("data-ver").split(":"),al=C.albums[+pv[0]];drop();lsSet("mbver_"+al.id,pv[1]);if(al.each)al.tracks.forEach(function(tr){lsSet("mbver_"+tr.f,pv[1])});
   var sec=document.getElementById("al-"+al.id);if(sec){sec.querySelectorAll("[data-ver]").forEach(function(b){b.setAttribute("aria-pressed",String(b===vb))});
-   al.tracks.forEach(function(tr,ti){var li=document.getElementById("t"+pv[0]+"_"+ti);if(li)li.querySelector(".tm").textContent=lenOf(al,tr)})}
+   al.tracks.forEach(function(tr,ti){var li=document.getElementById("t"+pv[0]+"_"+ti);if(li)li.querySelector(".tm").textContent=lenOf(al,tr);if(al.each)mark(al,+pv[0],tr,ti)})}
   if(cur>=0&&Q[cur].al===al){var d=dur(),f=d?au.currentTime/d:0,was=!au.paused;pend=f;au.src=al.dir+fileOf(Q[cur]);meta(Q[cur]);if(was)au.play().catch(fail);paint()}
   return}
  var b=e.target.closest("[data-q]");if(b){play(qi(b.getAttribute("data-q")));return}
