@@ -608,7 +608,7 @@ function defaults(){
  var on=[[1,1,0,0,0,0,1],[1,1,1,0,1,0,1],[1,1,1,1,1,1,1],[1,0,0,1,0,1,1]];
  var cl=[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,1,1,0,0,0,0],[0,0,0,0,0,0,0]];
  S.scenes=on.map(function(r,s){return r.map(function(v,i){return {c:cl[s][i],on:!!v}})});
- recolor()}
+ S.tracks.forEach(function(t){if(isHeld(t)||t.eq==="kdv"){t.held=1;t.quiet=1}});recolor()}
 function recolor(){S.tracks.forEach(function(t,i){t.hue=(S.body&&t.station>=0)?BODY[t.station].h:HUES[i%HUES.length];if(t.el)t.el.style.setProperty("--h",t.hue)})}
 
 /* ================= tuning ================= */
@@ -793,7 +793,7 @@ function vPerc(tr,t,f,m,deg){var base=[98,131,165,196,262,330][((deg%6)+6)%6],o=
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.003);g.gain.exponentialRampToValueAtTime(.001,t+.18+.25*m);o.connect(g);out(tr,g,deg%2?.35:-.35);o.start(t);o.stop(t+.5);
  var n=ac.createBufferSource();n.buffer=noise();var bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=base*6;bp.Q.value=3;var ng=ac.createGain();ng.gain.setValueAtTime(.25,t);ng.gain.exponentialRampToValueAtTime(.001,t+.03);n.connect(bp);bp.connect(ng);out(tr,ng,0);n.start(t);n.stop(t+.05);return base}
 function vSub(tr,t,f,m,deg,sd){var o=ac.createOscillator();o.type="sine";o.frequency.value=f;var pre=ac.createGain();pre.gain.value=1.3+m;var ws=ac.createWaveShaper();ws.curve=sat();var lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=180+m*220;
- var g=ac.createGain();env(g,t,.006,.55,sd*1.6,.08);o.connect(pre);pre.connect(ws);ws.connect(lp);lp.connect(g);out(tr,g,0);o.start(t);o.stop(t+sd*1.6+.2);return f}
+ var g=ac.createGain();var L=tr.tight?.75:1.6;env(g,t,.006,.55,sd*L,tr.tight?.04:.08);o.connect(pre);pre.connect(ws);ws.connect(lp);lp.connect(g);out(tr,g,0);o.start(t);o.stop(t+sd*1.6+.2);return f}
 function vLead(tr,t,f,m,deg,sd){var lp=ac.createBiquadFilter();lp.type="lowpass";lp.Q.value=3;lp.frequency.setValueAtTime(900+m*5200,t);lp.frequency.exponentialRampToValueAtTime(600+m*2400,t+sd*3);var g=ac.createGain();env(g,t,.01,.11,sd*2.2,.18);
  [-24,-14,-6,0,6,14,24].forEach(function(dc,k){var o=ac.createOscillator();o.type="sawtooth";o.frequency.value=f;o.detune.value=dc;var pg=ac.createGain();pg.gain.value=k===3?.35:.2;o.connect(pg);if(ac.createStereoPanner){var pn=ac.createStereoPanner();pn.pan.value=(k-3)/4;pg.connect(pn);pn.connect(lp)}else pg.connect(lp);o.start(t);o.stop(t+sd*2.2+.3)});
  lp.connect(g);out(tr,g,0);return f}
@@ -935,7 +935,7 @@ function playNote(tr,t,p,step,bar,sd,deg){
   var m=(window.__mbSongActive&&window.__mbSongActive())?.5:modOf(tr.eq,p);
   if(tr.voice==="guitar")vGuitar(tr,t,f,m);
   else if(tr.voice==="trom")vTrom(tr,t,f,m,sd*3);
-  else if(tr.voice==="bass")vBass(tr,t,f,m,sd*2);
+  else if(tr.voice==="bass")vBass(tr,t,f,m,tr.tight?sd*1.1:sd*2);
   else if(tr.voice==="hum")vHum(tr,t,f,m,sd*6);
   else if(SMV[tr.voice]){res=SMV[tr.voice](tr,t,f,m,deg,sd)||f}
   else if(tr.voice==="stars"){var cs=conOf(tr),ord=conOrder(cs);if(!ord.length){res=0;f=0}else{var kk=(S.conOrd==="random")?ord[Math.floor(Math.random()*ord.length)]:ord[tr.si%ord.length];tr.si++;var st=cs.s[kk];f=starPlay(tr,t,st,bar,deg,starOv(cs,kk));res=f;starHits.push({t:t,k:kk,c:cs});if(starHits.length>40)starHits.shift();lastBase=st[4]+" (mag "+st[2]+")"}}
@@ -956,7 +956,36 @@ function playNote(tr,t,p,step,bar,sd,deg){
    tr.tri: the track's first 12 steps are triplets over the four beats, whatever the song's feel is.
    tr.fol: plays another track's clips. S.ch: the kind of chord on each of the four bars. S.climb: a slow start that
    speeds up by equal ratios. S.duck: how far the band steps back after each kick. S.band: which song, which genre. */
-var TKF=["ro","tid","nm","stay","low","from","tri","tri0","fol","hold","win","noroot","pw","av","o0","c16","c12"],SGF=["ch","climb","duck","band"];
+/* held sounds (Dec 22, 2026): a pad, a drone, a low hum or a long bass that nobody asked for starts asleep. A starter,
+   an album plan or the blank studio marks it held + quiet, and it plays only after the person turns it on (the Held
+   sounds switch, the track's Mute button, or tapping a note on it). A sound the person adds is never marked.
+   tight: a starter's bass lets go between notes, so it pulses instead of droning. */
+function heldNotes(t){var c=t.clips&&t.clips[0]||[],n=0;c.forEach(function(v){if(v>=0)n++});return n}
+function isHeld(t){var n=heldNotes(t),v=t.voice;if(t.ro||!n)return false;
+ if(v==="eq")return t.eq==="heat"&&n<=2||t.eq==="flow"&&n<=1;
+ return(v==="pad"||v==="choir"||v==="organ")&&n<=2||v==="hum"&&t.oct<=1&&n<=3}
+var LOWV={sub:1,bass:1,b808:1};
+function shortens(t){return LOWV[t.voice]||t.voice==="strings"||t.voice==="organ"&&heldNotes(t)>2}
+function hush(o){var any=false;(o.tracks||[]).forEach(function(t){if(t.ro)return;
+  if(isHeld(t)){t.held=1;t.quiet=1;any=true}
+  else if(LOWV[t.voice]||t.voice==="organ"){t.held=1;t.tight=1}
+  /* long string chords become short strokes, one a beat, so the strings stay but nothing is held */
+  else if(t.voice==="strings"&&heldNotes(t)<=3){t.held=1;t.tight=1;t.clips=t.clips.map(function(c){var n=0,v=-1;c.forEach(function(x){if(x>=0)n++});if(!n||n>3)return c;
+    return c.map(function(x,i){if(x>=0)v=x;return x>=0||(i%4===0&&v>=0)?v:-1})})}});
+ /* a part that had nothing but the held sound gets the starter's own lead, so it isn't silent */
+ if(any)o.scenes.forEach(function(r){if(r.some(function(q,i){return q&&q.on&&o.tracks[i]&&!o.tracks[i].quiet}))return;
+  var pick=-1;o.tracks.forEach(function(t,i){if(pick<0&&!t.quiet&&t.voice!=="lyrics"&&!LOWV[t.voice]&&!/^(kick|hkick|clap|hat|traphat|perc|brk)$/.test(t.voice)&&heldNotes(t))pick=i});
+  if(pick>=0)r[pick]={c:1,on:true}});
+ return o}
+/* beats saved before this: the pads and drones a starter put in, by their exact pattern, open asleep too */
+function hushOld(o){if(o.bgv)return;var hx=function(c,s){return!!c&&c.length===s.length&&c.every(function(v,i){return v===(s.charAt(i)==="."?-1:+s.charAt(i))})};
+ var first=o.tracks[0],blank=first&&first.voice==="eq"&&first.eq==="heat"&&o.tracks.some(function(t){return t.voice==="eq"&&t.eq==="schr"});
+ o.tracks.forEach(function(t){var a=t.clips&&t.clips[0],b=t.clips&&t.clips[1];if(!isHeld(t))
+   {if(blank&&t.voice==="eq"&&t.eq==="kdv"&&t.oct===1&&hx(a,"0.....0.2.....0.")){t.held=1;t.quiet=1}return}
+  if(t.voice==="eq"||t.voice==="hum"||t.voice==="pad"&&hx(a,"0...............")&&hx(b,"2...............")){t.held=1;t.quiet=1}})}
+function heldState(){var h=S.tracks.filter(function(t){return t.held});return{n:h.length,off:h.filter(function(t){return t.quiet||t.tight}).length,pads:h.filter(function(t){return!shortens(t)})}}
+function heldSet(on){S.tracks.forEach(function(t){if(!t.held)return;if(shortens(t)){if(on)delete t.tight;else t.tight=1}else if(on){delete t.quiet;t.mute=false}else t.quiet=1});refresh();save()}
+var TKF=["held","quiet","tight","ro","tid","nm","stay","low","from","tri","tri0","fol","hold","win","noroot","pw","av","o0","c16","c12"],SGF=["ch","climb","duck","band"];
 function tkCopy(a,b){TKF.forEach(function(k){if(a[k]!==undefined&&a[k]!==null)b[k]=a[k]});return b}
 function sgCopy(a,b,clear){SGF.forEach(function(k){if(a[k]!==undefined&&a[k]!==null)b[k]=a[k];else if(clear)delete b[k]});return b}
 function linkFollow(){S.tracks.forEach(function(t){if(!t.fol)return;var l=S.tracks.filter(function(q){return q!==t&&q.tid===t.fol})[0];if(l)t.clips=l.clips})}
@@ -971,7 +1000,7 @@ function duckBand(t){S.tracks.forEach(function(tr){if(!tr.dk)return;var r=tr.ro,
  tr.dk.gain.setTargetAtTime(1-d,t,.004);tr.dk.gain.setTargetAtTime(1,t+.1,.091)})}
 /* ================= scheduler ================= */
 function anySolo(){return S.tracks.some(function(t){return t.solo})}
-function audible(i){var t=S.tracks[i];return anySolo()?t.solo:!t.mute}
+function audible(i){var t=S.tracks[i];return anySolo()?t.solo:!t.mute&&!t.quiet}
 function schedule(step,t){
  var cyc=16*S.bars,sx=step%cyc,p=sx/cyc,s16=step%16,gbar=Math.floor(step/16),sd=60/bpmAt(step)/4,kicked=false,sbar=S.songOn&&songTot()?gbar%songTot():gbar;
  if(s16===0){
@@ -1157,7 +1186,7 @@ function refresh(){
   el.querySelectorAll(".clip").forEach(function(b){b.classList.toggle("inseq",!!sc.seq&&sc.seq.indexOf(+b.dataset.c)>=0)});
   el.querySelector('[data-a=turn]').classList.toggle("act",!!sc.seq);var tb3=el.querySelector('[data-a=tri]');if(tb3)tb3.classList.toggle("act",!!tr.tri);el.classList.toggle("tri12",!!tr.tri);
   el.querySelector('[data-a=power]').classList.toggle("act",sc.on);el.querySelector('[data-a=power]').textContent=sc.on?"On":"Off";
-  el.querySelector('[data-a=mute]').classList.toggle("act",tr.mute);el.querySelector('[data-a=solo]').classList.toggle("act",tr.solo);
+  el.querySelector('[data-a=mute]').classList.toggle("act",tr.mute||!!tr.quiet);el.querySelector('[data-a=solo]').classList.toggle("act",tr.solo);
   el.querySelector(".oct").textContent="octave "+(tr.oct>=0?"+":"")+tr.oct+" · "+fmtHz(hzOf(tr,0,bar))+" Hz base";
   el.style.opacity=sc.on?1:.55;
   for(var k=0;k<16;k++){var c=tr.cells[k],dg=pat[k];c.classList.toggle("on",dg>=0);
@@ -1175,7 +1204,7 @@ function audition(i,deg){
  if(pf>0)brainNote(tr,i,{f:pf,sy:tr.voice==="lyrics"?lastSyl:null},0);
  var f=hzOf(tr,deg,bar);msg(trName(tr)+": "+f.toFixed(2)+" Hz ("+noteOf(f,true)+")")}
 function save(){
- var rva=rvAny(),o={feel:S.feel,rootHz:S.rootHz,tun:S.tun,shiftI:S.shiftI,prog:S.prog,bpm:S.bpm,bars:S.bars,lab:S.lab,eightD:S.eightD,aspect:S.aspect,hd:S.hd,song:S.song,scene:S.scene,scenes:S.scenes,body:S.body,bdir:S.bdir,dnaSeq:S.dnaSeq,dnaPair:S.dnaPair,dnaSeg:S.dnaSeg,dnaGrow:S.dnaGrow,dnaMode:S.dnaMode,conSel:S.conSel,conOrd:S.conOrd,lyrText:S.lyrText,lyrMap:S.lyrMap,starDeg:S.starDeg,stageBrain:S.stageBrain,
+ var rva=rvAny(),o={bgv:1,feel:S.feel,rootHz:S.rootHz,tun:S.tun,shiftI:S.shiftI,prog:S.prog,bpm:S.bpm,bars:S.bars,lab:S.lab,eightD:S.eightD,aspect:S.aspect,hd:S.hd,song:S.song,scene:S.scene,scenes:S.scenes,body:S.body,bdir:S.bdir,dnaSeq:S.dnaSeq,dnaPair:S.dnaPair,dnaSeg:S.dnaSeg,dnaGrow:S.dnaGrow,dnaMode:S.dnaMode,conSel:S.conSel,conOrd:S.conOrd,lyrText:S.lyrText,lyrMap:S.lyrMap,starDeg:S.starDeg,stageBrain:S.stageBrain,
   tracks:S.tracks.map(function(t){return{eq:t.eq,voice:t.voice,oct:t.oct,vol:t.vol,clips:t.clips,station:t.station,con:t.con,mo:t.mo,rv:rva?t.rv:undefined}}),rv:rva?{room:S.rvRoom,lvl:S.rvLvl,fx:S.rvFx}:undefined};
  o.tracks.forEach(function(q,i){tkCopy(S.tracks[i],q)});sgCopy(S,o);
  lsSet("mbstudio2",JSON.stringify(o))}
@@ -1183,7 +1212,7 @@ function rvNum(v,d){return typeof v==="number"&&isFinite(v)?Math.max(0,Math.min(
 function rvState(q,d){q=q&&typeof q==="object"?q:d;S.rvRoom=window.MBReverb&&MBReverb.rooms[q.room]?q.room:d.room;S.rvLvl=rvNum(q.lvl,d.lvl);S.rvFx=rvNum(q.fx,d.fx)}
 function load(){
  var j=lsGet("mbstudio2");if(!j)return false;
- try{var o=JSON.parse(j);if(!o.tracks||!o.tracks.length||!o.scenes||o.scenes.length!==4)return false;
+ try{var o=JSON.parse(j);if(!o.tracks||!o.tracks.length||!o.scenes||o.scenes.length!==4)return false;hushOld(o);
   ["feel","rootHz","tun","shiftI","prog","bpm","bars","lab","eightD","aspect","hd","song","scene","body","bdir","dnaSeq","dnaPair","dnaSeg","dnaGrow","dnaMode","conSel","conOrd","lyrText","lyrMap","starDeg","stageBrain"].forEach(function(k){if(o[k]!==undefined)S[k]=o[k]});
   if(!TUNINGS[S.tun])S.tun="Just minor pentatonic";
   if(["straight","swing","late","tri","three"].indexOf(S.feel)<0)S.feel="straight";
@@ -1207,11 +1236,11 @@ $("#tracks").addEventListener("click",function(e){
   var k=+b.dataset.k,pat=curPat(i),d=pat[k],max=degMax();
   if(S.edit==="draw"){pat[k]=d>=0?-1:tr.defDeg}
   else{var dir=S.edit==="up"?1:-1;if(d<0)pat[k]=tr.defDeg;else{var nd=d+dir;pat[k]=(nd<0||nd>=max)?-1:nd}}
-  if(pat[k]>=0)audition(i,pat[k]);refresh();save();return}
+  if(pat[k]>=0){if(tr.quiet)delete tr.quiet;audition(i,pat[k])}refresh();save();return}
  if(b.classList.contains("clip")){sc.c=+b.dataset.c;refresh();save();return}
  var a=b.dataset.a,pt=curPat(i);
  if(a==="power"){sc.on=!sc.on}
- else if(a==="mute"){tr.mute=!tr.mute}
+ else if(a==="mute"){if(tr.quiet){delete tr.quiet;tr.mute=false;msg(trName(tr)+" is on. It holds long notes under the beat.")}else tr.mute=!tr.mute}
  else if(a==="solo"){tr.solo=!tr.solo}
  else if(a==="copy"){clipboard=pt.slice();msg("Clip copied.")}
  else if(a==="paste"){if(clipboard){for(var q=0;q<16;q++)pt[q]=clipboard[q]}else msg("Nothing copied yet.")}
@@ -1230,7 +1259,7 @@ $("#tracks").addEventListener("change",function(e){if(e.target.dataset.a==="rv")
 /* keep every reverb slider and number on the page in step */
 function rvPaint(){S.tracks.forEach(function(tr){if(!tr.el)return;var v=Math.round(tr.rv*100),r=tr.el.querySelector('[data-a=rv]'),n=tr.el.querySelector(".rvV");if(r&&+r.value!==v)r.value=v;if(n)n.textContent=v+"%"});if(window.__mbRvPaint)try{window.__mbRvPaint()}catch(e){}}
 $("#tracks").addEventListener("change",function(e){var b=e.target;if(!b.dataset.f)return;var i=+b.closest(".track").dataset.i,tr=S.tracks[i];
- if(b.dataset.f==="voice"){var rd=tr.rv===rvFor(tr.voice,tr.eq);tr.voice=b.value;if(rd){tr.rv=rvFor(tr.voice,tr.eq);rvSend(tr)}var o=b.value==="eq"?BASE.filter(function(x){return x.eq===tr.eq})[0]:VPAT[b.value];tr.oct=o.oct}
+ if(b.dataset.f==="voice"){var rd=tr.rv===rvFor(tr.voice,tr.eq);tr.voice=b.value;delete tr.held;delete tr.quiet;delete tr.tight;if(rd){tr.rv=rvFor(tr.voice,tr.eq);rvSend(tr)}var o=b.value==="eq"?BASE.filter(function(x){return x.eq===tr.eq})[0]:VPAT[b.value];tr.oct=o.oct}
  else if(b.dataset.f==="station"){tr.station=+b.value;recolor()}
  else if(b.dataset.f==="con"){tr.con=b.value==="sel"?null:b.value}
  else tr.eq=b.value;
@@ -2056,7 +2085,7 @@ function applySetup(o){
  recolor();if(ac)S.tracks.forEach(wire);
  syncGlobal();buildSong();build();paintScenes();save()}
 function seekBar(b,quiet){b=Math.max(0,b|0);if(!playing){seekFrom=b;if(!quiet)msg("Press Play to start at bar "+(b+1)+".");return}stepIdx=b*16;if(!quiet)msg("Jumped to bar "+(b+1)+".")}
-window.__mb.applySetup=applySetup;window.__mb.ensureAudio=function(){ensureAudio();if(ac.state==="suspended")ac.resume();return ac};window.__mb.hadSaved=!!had;window.__mb.seekBar=seekBar;window.__mb.songBars=songBars;window.__mb.barsToSec=barsToSec;window.__mb.seekFrom=function(){return seekFrom};window.__mb.build=build;window.__mb.buildSong=buildSong;window.__mb.refresh=refresh;window.__mb.save=save;window.__mb.paintScenes=paintScenes;window.__mb.msg=msg;
+window.__mb.hush=hush;window.__mb.isHeld=isHeld;window.__mb.heldState=heldState;window.__mb.heldSet=heldSet;window.__mb.applySetup=applySetup;window.__mb.ensureAudio=function(){ensureAudio();if(ac.state==="suspended")ac.resume();return ac};window.__mb.hadSaved=!!had;window.__mb.seekBar=seekBar;window.__mb.songBars=songBars;window.__mb.barsToSec=barsToSec;window.__mb.seekFrom=function(){return seekFrom};window.__mb.build=build;window.__mb.buildSong=buildSong;window.__mb.refresh=refresh;window.__mb.save=save;window.__mb.paintScenes=paintScenes;window.__mb.msg=msg;
 $("#xpWav").onclick=function(){exportAudio("wav")};$("#xpMp3").onclick=function(){exportAudio("mp3")};
 ["pointerdown","focus"].forEach(function(t){$("#xpLen").addEventListener(t,xpLenLabel)});xpLenLabel();
 window.__mb.renderAudio=renderAudio;window.__mb.wavBlob=wavBlob;window.__mb.mp3Blob=mp3Blob;window.__mb.songSeconds=function(){return barsToSec(songBars())};window.__mb.exportAudio=exportAudio;
@@ -2077,7 +2106,7 @@ var demo={on:false,t:[],prev:null,i:-1};
 var DEMO=[
  [0,"1 of 5 · Equations make the sound","Each row is an equation: heat flow, waves, flowing fluid. Its curve sets the pitch, in Hz. The lights draw the same curve."],
  [1,"2 of 5 · Add layers","Scene 2 brings in more instruments. Scenes switch on the beat, so the music never stops."],
- [2,"3 of 5 · Everything at once","All seven tracks play with 8D swirl (use headphones). Watch the lights follow what you hear."],
+ [2,"3 of 5 · Everything at once","Every track that is on plays with 8D swirl (use headphones). Watch the lights follow what you hear."],
  [3,"4 of 5 · Build a song","Switch scenes live, or turn on Song mode to chain them in order."],
  [3,"5 of 5 · Your turn","Tap cells to change notes, change the root Hz, pick another voice, or record a video. Music and sonification, not a proof."]
 ];

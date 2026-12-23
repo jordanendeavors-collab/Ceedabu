@@ -216,20 +216,22 @@ function switchTo(g,quiet){
  try{$("#smFeel").value=S.feel;ST.paint()}catch(e){}
  if(g==="own"&&!song&&Object.keys(B.st).length<2)delete S.band;
  if(S.band){if(g==="own"||B.st[g])delete B.sig;else B.sig=sigNow()}
- MB.save();paint();try{window.__mbOrch.paint()}catch(e){}try{if(window.__mbNow)window.__mbNow.mark(window.__mbNow.get()||{src:"mine"})}catch(e){}
+ MB.save();paint();orchPaint();try{if(window.__mbNow)window.__mbNow.mark(window.__mbNow.get()||{src:"mine"})}catch(e){}
  if(was){MB.seekBar(bar,true);MB.start()}
  if(!quiet)say(g==="own"?(song?"Back to live band house, with every change you made there.":"Back to how you had it."):"Now playing as "+G[g].n+", "+S.bpm+" beats a minute.");
  return true}
 
 function sig(q){return JSON.stringify([q.bpm,q.feel,q.duck,q.rv.room,q.T.map(function(t){return[t.voice,t.oct,+t.vol.toFixed(3),t.rv,t.clips,t.rows,!!t.mu,!!t.so,t.mo,t.tri,t.from]})])}
 function sigNow(){var gen=[];S.tracks.forEach(function(t,i){if(ofGenre(t))gen.push(grab(i))});return sig({bpm:S.bpm,feel:S.feel,duck:S.duck||0,rv:{room:S.rvRoom},T:gen})}
+/* the Song length line in the orchestra card follows what is open */
+function orchPaint(){try{window.__mbOrch.paint()}catch(e){}}
 function open(id,noPlay){var L=LIST[id];if(!L)return false;try{MB.backup()}catch(e){}
  var q=setup(id);MB.applySetup(q.o);
  var SM=ST.state;SM.names=["Intro and outro","Rise","Full band","Quiet part"];SM.secs=q.secs.map(function(x){return{n:x[0],sc:x[1],len:x[2]}});SM.sel=[0];
  if(!SM.on){var tg=$("#smToggle");if(tg)tg.click()}
  try{$("#smFeel").value=S.feel;ST.persist();ST.paint()}catch(e){}
  try{if(window.__mbNow)window.__mbNow.mark({src:"band"})}catch(e){}
- paint();say(L.n+" is open, "+S.tracks.length+" tracks. Everything below is yours to change.");
+ paint();orchPaint();say(L.n+" is open, "+S.tracks.length+" tracks. Everything below is yours to change.");
  if(!noPlay)try{MB.start()}catch(e){}
  return true}
 
@@ -271,7 +273,7 @@ card.addEventListener("click",function(e){var b=e.target.closest&&e.target.close
 $("#sgCh").addEventListener("change",function(e){var t=e.target,b=+t.dataset.b;if(t.dataset.w==="r")S.prog[b]=+t.value;else{S.ch=(S.ch||[]).slice();S.ch[b]=t.value}
  MB.syncGlobal();MB.refresh();MB.save();paint();say("Bar "+(b+1)+" is now "+chName(b)+". The bass, the piano and the horns follow it.")});
 $("#sgSlow").onchange=function(){if(this.checked){var acc=0,b=0;S.song.forEach(function(q,i){if(q.sc===2&&!b&&acc>=12)b=acc;acc+=q.sc>=0?q.len:0});if(!b)b=Math.min(16,acc);S.climb={r:.742,a:Math.max(0,Math.min(8,b-8)),b:b};say("Slow start on: from "+Math.round(S.bpm*S.climb.r)+" up to "+S.bpm+" beats a minute by bar "+(b+1)+".")}
- else{S.climb=null;delete S.climb;say("Slow start off: "+S.bpm+" beats a minute all the way.")}MB.save();try{ST.paint()}catch(e){}};
+ else{S.climb=null;delete S.climb;say("Slow start off: "+S.bpm+" beats a minute all the way.")}MB.save();try{ST.paint()}catch(e){}orchPaint()};
 $("#sgDuck").oninput=function(){S.duck=this.value/125};$("#sgDuck").onchange=function(){MB.save()};
 /* anything else that loads a beat puts the card back in step */
 var ap=MB.applySetup;MB.applySetup=function(){var r=ap.apply(this,arguments);try{paint()}catch(e){}return r};

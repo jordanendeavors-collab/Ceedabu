@@ -146,7 +146,9 @@ var GK=Object.keys(G);
 
 function track(voice,eq,oct,vol,clips){return{eq:eq,voice:voice,oct:oct,vol:vol,clips:clips}}
 function four(a,b){var A=p(a),B=b?p(b):A.slice(),C=A.map(function(v,i){return i===0?(v>=0?v:0):-1});return[A,B,C,p("")]}
-function setupFor(k){
+/* a starter's pads, drones and long bass start asleep (see held sounds in studio.html) */
+function setupFor(k){return MB.hush(setupRaw(k))}
+function setupRaw(k){
  var g=G[k],T=[],ix={};
  function add(name,t){ix[name]=T.length;T.push(t)}
  if(g.kit){g.kit.forEach(function(q){var cl=four(q.a,q.b);if(q.c)cl[2]=p(q.c);add(q.n,track(q.v,q.eq,q.oct,q.vol,cl))});

@@ -104,7 +104,7 @@ function hz(m){return 440*Math.pow(2,(m-69)/12)}
 window.__mbSongActive=function(){try{return valid()}catch(e){return false}};
 function valid(){var ix=SB.idx;if(!SB.on||!ix)return false;var T=S.tracks;
  return T[ix.mel]&&K[T[ix.mel].voice]&&T[ix.chord]&&K[T[ix.chord].voice]&&T[ix.bass]&&T[ix.bass].voice==="sub"}
-function audible(i){var any=S.tracks.some(function(t){return t.solo});var t=S.tracks[i];return any?t.solo:!t.mute}
+function audible(i){var any=S.tracks.some(function(t){return t.solo});var t=S.tracks[i];return any?t.solo:!t.mute&&!t.quiet}
 function row(scene,i){var r=S.scenes[scene]&&S.scenes[scene][i];return r&&r.on?r:null}
 
 /* ---------- the hook: called by the studio for every step, live and when saving audio ---------- */

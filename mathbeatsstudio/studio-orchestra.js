@@ -30,7 +30,7 @@ function vel01(v){return Math.max(.05,Math.min(1,v||.6))}
 /* strings: three bowed-string tones a few cents apart, spread across the stereo field, a slow bow attack,
    vibrato that grows in, and a filter that keeps the bright edge gentle. vel 0..1, dur = how long it is held */
 function vStrings(tr,t,f,vel,dur,pan){var a=A();vel=vel01(vel);dur=Math.max(.1,dur||.6);
- var att=.08+.16*(1-vel),rel=.5,end=t+att+dur+rel,pk=.07*(.55+vel);
+ var sh=tr&&tr.tight,att=sh?.03:.08+.16*(1-vel),rel=sh?.12:.5,end=t+att+dur+rel,pk=.07*(.55+vel);
  var lp=a.createBiquadFilter();lp.type="lowpass";lp.Q.value=.6;lp.frequency.setValueAtTime(Math.min(11000,f*(2.5+4*vel)+500),t);
  var g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+att);g.gain.setValueAtTime(pk,t+att+dur);g.gain.linearRampToValueAtTime(0,end);
  var vib=a.createOscillator();vib.frequency.value=5.3;var vg=a.createGain();vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(10,t+Math.min(.7,att+dur*.6));vib.connect(vg);
@@ -94,7 +94,7 @@ function vJazz(tr,t,f,m,deg){var a=A(),d=((deg%5)+5)%5;
 function v808(tr,t,f,vel,dur,pan){var a=A();vel=vel01(vel);dur=Math.max(.2,dur||.8);while(f>110)f/=2;
  var o=a.createOscillator();o.type="sine";o.frequency.setValueAtTime(f*2.2,t);o.frequency.exponentialRampToValueAtTime(f,t+.05);
  var pre=a.createGain();pre.gain.value=1.6;var ws=a.createWaveShaper();ws.curve=X.sat();var lp=a.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;
- var g=a.createGain(),pk=.62*vel,end=t+dur+.35;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.004);g.gain.setTargetAtTime(pk*.55,t+.02,.3);g.gain.setValueAtTime(pk*.55*Math.exp(-(dur-.02)/.3),t+dur);g.gain.linearRampToValueAtTime(0,end);
+ var g=a.createGain(),pk=.62*vel,end=t+dur+(tr&&tr.tight?.12:.35);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.004);g.gain.setTargetAtTime(pk*.55,t+.02,.3);g.gain.setValueAtTime(pk*.55*Math.exp(-(dur-.02)/.3),t+dur);g.gain.linearRampToValueAtTime(0,end);
  o.connect(pre);pre.connect(ws);ws.connect(lp);lp.connect(g);out(tr,g,pan||0);o.start(t);o.stop(end+.02);return f}
 /* trap hats: step note 0 one hit, 1 two fast hits, 2 three (a triplet roll), 3 four (a full roll), 4 open hat */
 function vTrapHat(tr,t,f,m,deg,sd){var a=A(),d=((deg%5)+5)%5,n=d===4?1:d+1,gap=(sd||.1)/n;
@@ -139,21 +139,21 @@ function vOrgan(tr,t,f,vel,dur,pan){var a=A();vel=vel01(vel);dur=Math.max(.08,du
 /* ---------- register the sounds with the studio ---------- */
 function grid(fn,hold){return function(tr,t,f,m,deg,sd){return fn(tr,t,f,.42+.45*m,sd*hold,0,deg)}}
 var NEW={
- strings:{n:"Strings",fn:grid(vStrings,7),oct:2,vol:.6,A:[[0,8],[0,2]],d:"a string section built from three bowed tones a few cents apart, spread left to right, with a slow bow and growing vibrato; the equation sets how hard the bow digs in"},
+ strings:{n:"Strings",fn:function(tr,t,f,m,deg,sd){return grid(vStrings,tr.tight?1.6:7)(tr,t,f,m,deg,sd)},oct:2,vol:.6,A:[[0,8],[0,2]],d:"a string section built from three bowed tones a few cents apart, spread left to right, with a slow bow and growing vibrato; the equation sets how hard the bow digs in"},
  brass:{n:"Brass",fn:grid(vBrass,3),oct:2,vol:.5,A:[[0,6,10,12],[0,0,0,2]],d:"a horn section: two buzzy tones with a lip scoop up into each note and a filter that opens with the breath"},
  timp:{n:"Timpani",fn:function(tr,t,f,m,deg,sd){return vTimp(tr,t,f,(.5+.45*m)*(window.__mbSongActive&&window.__mbSongActive()?.5:1))},oct:1,vol:.7,A:[[0,8],[0,0]],d:"orchestra kettle drum: a tuned skin with its nearly-in-tune overtones and a felt mallet thump; fast steps make a roll"},
  choir:{n:"Choir",fn:grid(vChoir,7),oct:2,vol:.55,A:[[0,8],[0,2]],d:"a sung choir pad made from buzzy tones through vowel filters: even step notes sing ah, odd notes sing oo"},
  ohit:{n:"Orchestra hit",fn:vOhit,oct:2,vol:.45,A:[[0,10],[0,0]],d:"brass and strings together on the note, its fifth and octave, cut short with a timpani under it"},
  upright:{n:"Upright bass",fn:grid(vUpright,2.5),oct:1,vol:.65,A:[[0,4,8,12],[0,1,2,4]],d:"a plucked upright bass: a low string with a wooden thump, for jazz walks and ballads"},
  jazzkit:{n:"Jazz brush kit",fn:vJazz,oct:2,vol:.5,A:[[0,4,6,8,12,14],[3,3,3,3,3,3]],d:"a whole brush kit on one track: step note 0 soft kick, 1 brush tap, 2 brush swish, 3 ride cymbal, 4 ride bell"},
- b808:{n:"808 bass",fn:grid(v808,6),oct:0,vol:.7,A:[[0,6,10],[0,0,0]],d:"a long low boom that drops into its note, for trap; the step note sets the pitch"},
+ b808:{n:"808 bass",fn:function(tr,t,f,m,deg,sd){return grid(v808,tr.tight?1.8:6)(tr,t,f,m,deg,sd)},oct:0,vol:.7,A:[[0,6,10],[0,0,0]],d:"a long low boom that drops into its note, for trap; the step note sets the pitch"},
  traphat:{n:"Trap hats",fn:vTrapHat,oct:4,vol:.32,A:[[0,2,4,6,8,10,12,14],[0,0,0,0,0,1,0,2]],d:"trap hi-hats: step note 0 one hit, 1 two fast hits, 2 a triplet roll, 3 a full roll, 4 open hat"},
  hkick:{n:"Hardcore kick",fn:vHkick,oct:0,vol:.75,A:[[0,4,8,12],[0,0,0,2]],d:"a hard distorted kick that starts high and slams down; step note 2 or higher adds the long ringing tail"},
  pad:{n:"Warm pad",fn:grid(vPad,14),oct:2,vol:.55,A:[[0],[0]],d:"a soft, slow-swelling pad with an octave below and a gentle moving filter, for new age and ballads"},
  bowl:{n:"Singing bowl",fn:function(tr,t,f,m,deg,sd){return vBowl(tr,t,f,.5+.4*m)},oct:3,vol:.5,A:[[0],[0]],d:"a metal singing bowl: out-of-tune overtones that beat slowly as they ring for seconds"},
  strum:{n:"Strummed guitar",fn:grid(vStrum,3),oct:2,vol:.5,A:[[0,8],[0,0]],d:"a down strum: the note, its fifth and two octaves picked a moment apart on plucked strings"},
  fiddle:{n:"Fiddle",fn:grid(vFiddle,2.5),oct:3,vol:.45,A:[[0,4,8,12],[0,2,4,2]],d:"one bowed string with a quick bow and a wide, singing vibrato"},
- organ:{n:"Organ",fn:grid(vOrgan,3.5),oct:2,vol:.45,A:[[0,8],[0,2]],d:"a drawbar-style organ built from stacked overtones, with a slow spinning-speaker shimmer"}
+ organ:{n:"Organ",fn:function(tr,t,f,m,deg,sd){return grid(vOrgan,tr.tight?1.4:3.5)(tr,t,f,m,deg,sd)},oct:2,vol:.45,A:[[0,8],[0,2]],d:"a drawbar-style organ built from stacked overtones, with a slow spinning-speaker shimmer"}
 };
 Object.keys(NEW).forEach(function(k){var v=NEW[k];X.SMV[k]=v.fn;X.VOICES[k]=v.n;X.VDESC[k]=v.d;X.VPAT[k]={oct:v.oct,vol:v.vol,A:X.P(v.A[0],v.A[1])}});
 /* Song beats leads (the tempo keeper can now be strings, brass, choir, organ or fiddle) */

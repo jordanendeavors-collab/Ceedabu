@@ -46,6 +46,7 @@ function extras(){var out=[],o=window.__mbOrch;
 var card=document.createElement("section");card.id="nowCard";card.className="nowCard";card.setAttribute("aria-label","Playing now");
 card.innerHTML='<div class="nowLine"><span class="nowDot" aria-hidden="true"></span><span><span class="nowK">Playing now</span> <b id="nowName"></b> <span id="nowFrom" class="nowDim"></span></span></div>'+
  '<div class="nowLine nowDim" id="nowOn"></div>'+
+ '<div class="nowLine nowHeld" id="nowHeld" hidden><span class="nowDim" id="nowHeldTx"></span><button type="button" id="nowHeldB" aria-pressed="false"></button></div>'+
  '<div class="nowMap"><div class="nowStep"><b>1. Start from one</b> <span class="nowDim">Each one replaces what\'s playing. Your last beat is kept in My beats.</span>'+
  '<div class="nowBtns"><button type="button" data-go="smTop">Genre starter</button><button type="button" data-go="sbCard">Song beat</button><button type="button" data-go="mbCard">Saved beat</button><button type="button" data-go="sgCard">Our songs, in parts</button></div></div>'+
  '<div class="nowStep"><b>2. Add on top</b> <span class="nowDim">These keep your beat and stack together.</span>'+
@@ -67,8 +68,13 @@ function tags(){tag("#smTop","st","Start from one: genre starter. Replaces what'
  tag("#rvCard","add","Add on top: keeps your beat.")}
 tags();setTimeout(tags,0);
 
+/* held sounds: pads, drones, low hums and long bass from a starter stay off until this is pressed */
+function heldPaint(){var r=$("#nowHeld");if(!r||!MB.heldState)return;var h=MB.heldState();r.hidden=!h.n;if(!h.n)return;var on=!h.off;
+ var pads=h.pads.length;$("#nowHeldTx").textContent=pads?(on?"Held background is on: long pads, drones and bass notes under the beat.":"Held background is off, so nothing hums under your beat."):(on?"Long bass notes are on.":"Bass notes are kept short, so they don't hum.");
+ var b=$("#nowHeldB");b.textContent=on?"Turn it off":pads?"Turn on held background":"Turn on long bass";b.setAttribute("aria-pressed",on?"true":"false")}
+$("#nowHeldB").onclick=function(){MB.heldSet(!!MB.heldState().off);heldPaint()};
 var last="";
-function paint(){var w=what(),x=extras(),l=songLen(),key=w.h+"|"+w.d+"|"+x.join(",")+"|"+l+"|"+MB.playing();if(key===last)return;last=key;
+function paint(){heldPaint();var w=what(),x=extras(),l=songLen(),key=w.h+"|"+w.d+"|"+x.join(",")+"|"+l+"|"+MB.playing();if(key===last)return;last=key;
  $("#nowName").textContent=w.h;$("#nowFrom").textContent="· "+w.d+(l?" · "+l:"");
  $("#nowOn").textContent=x.length?"Added on top: "+x.join(", ")+".":"Nothing added on top yet.";
  card.classList.toggle("on",!!MB.playing())}
@@ -79,6 +85,7 @@ var css=document.createElement("style");
 css.textContent='.nowCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px}'+
  '.nowLine{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;line-height:1.35}.nowLine+.nowLine{margin-top:2px}'+
  '.nowK{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.75}.nowDim{color:var(--mute);font-size:14px}'+
+ '.nowHeld[hidden]{display:none}.nowHeld{align-items:center;margin-top:6px}.nowHeld button{min-height:40px}'+
  '.nowDot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:0 0 10px;align-self:center}.nowCard.on .nowDot{background:var(--gold,#C8A951);box-shadow:0 0 0 4px rgba(200,169,81,.25)}'+
  '.nowMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px}'+
  '.nowStep{border:1px solid var(--line);border-radius:10px;padding:8px}.nowStep b{display:block}'+
