@@ -150,7 +150,149 @@ function mark(n,d){try{if(window.__mbNow)window.__mbNow.mark({src:"album",name:n
 function repaint(){try{ST.persist();ST.paint()}catch(e){}try{window.__mbBand.paint()}catch(e){}try{window.__mbOrch.paint()}catch(e){}}
 function say(t){var m=$("#sgMsg");if(m)m.textContent=t;try{MB.msg(t)}catch(e){}}
 function tempo(b){S.bpm=b;try{MB.syncGlobal()}catch(e){}try{MB.refresh()}catch(e){}MB.save()}
-function openSong(k){var q=MAP[k];if(!q)return false;
+/* STY:START */
+/* how each style of a song was recorded: studio genre, speed, beats per tune beat, [1 = a waltz played in four], lead, chords. "=" keeps the band and changes the lead */
+var STY={"ss-01":{"reg":["steppers",74,0.5],"edm":["house",122,1],"hip":["oldschool",96,1],"orch":["symph",110,1],"classic":["baroque",120,1],"newage":["newage",84,1],"grunge":["rock",120,1]},
+ "ss-02":{"reg":["reggae",76,0.5],"edm":["trance",134,1],"hip":["oldschool",96,1],"orch":["symph",114,1],"classic":["baroque",124,1],"newage":["newage",84,1],"grunge":["rock",124,1]},
+ "ss-03":{"reg":["lovers",70,0.5],"edm":["trance",134,1],"hip":["oldschool",96,1],"orch":["symph",116,1],"classic":["baroque",126,1],"newage":["newage",84,1],"grunge":["rock",126,1]},
+ "ss-04":{"reg":["dub",76,1],"edm":["house",122,1],"hip":["oldschool",96,1],"orch":["symph",92,1],"classic":["baroque",100,1],"newage":["newage",72,1],"grunge":["rock",100,1]},
+ "ss-05":{"reg":["rocksteady",98,1],"edm":["house",128,1],"hip":["oldschool",96,1],"orch":["symph",118,1],"classic":["baroque",128,1],"newage":["newage",84,1],"grunge":["rock",126,1]},
+ "ss-06":{"reg":["roots",72,0.5],"edm":["trance",134,1],"hip":["oldschool",96,1],"orch":["symph",112,1],"classic":["baroque",122,1],"newage":["newage",84,1],"grunge":["rock",122,1]},
+ "ss-07":{"reg":["lovers",70,0.5],"edm":["house",122,1],"hip":["oldschool",96,1],"orch":["symph",101,1],"classic":["baroque",110,1],"newage":["newage",79,1],"grunge":["rock",110,1]},
+ "ss-08":{"reg":["roots",82,1],"edm":["trance",134,1],"hip":["oldschool",96,1],"orch":["symph",88,1],"classic":["baroque",96,1],"newage":["newage",69,1],"grunge":["rock",96,1]},
+ "cs2-01":{"reg":["lovers",70,1,0,"egtr","piano"],"orch":["symph",72,1,0,"clar","harp"],"classic":["baroque",76,1,0,"piano","harp"],"newage":["newage",60,1,0,"flute","harp"],"grunge":["rock",120,2,0,"lgtr","egtr"],"edm":["trance",134,2,0,"pluck","pluck"],"hip":["oldschool",84,1,0,"marimba","epiano"]},
+ "cs2-02":{"reg":["rocksteady",98,1,0,"tpt","piano"],"orch":["symph",110,1,0,"clar","harp"],"classic":["baroque",120,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",120,1,0,"lgtr","egtr"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["trap",68,0.5,0,"marimba","epiano"]},
+ "cs2-03":{"reg":["roots",72,0.5,1,"asax","piano"],"orch":["symph",88,1,0,"clar","harp"],"classic":["baroque",96,1,0,"piano","harp"],"newage":["newage",69,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["dnb",172,1,1,"pluck","pluck"],"hip":["oldschool",84,0.5,1,"clar","epiano"]},
+ "cs2-04":{"reg":["rocksteady",88,0.5,1,"piano","piano"],"orch":["symph",121,1,0,"flute","harp"],"classic":["baroque",132,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",92,0.5,1,"lgtr","egtr"],"edm":["house",128,1,1,"pluck","pluck"],"hip":["trap",76,0.5,1,"marimba","epiano"]},
+ "cs2-05":{"reg":["lovers",70,0.5,1,"accord","piano"],"orch":["symph",77,1,0,"flute","harp"],"classic":["baroque",84,1,0,"piano","harp"],"newage":["newage",60,1,0,"flute","harp"],"grunge":["rock",112,1,1,"lgtr","egtr"],"edm":["house",122,1,1,"pluck","pluck"],"hip":["oldschool",96,1,1,"tpt","epiano"]},
+ "cs2-06":{"reg":["reggae",86,1,0,"asax","piano"],"orch":["symph",92,1,0,"tpt","harp"],"classic":["baroque",100,1,0,"piano","harp"],"newage":["newage",72,1,0,"flute","harp"],"grunge":["rock",100,1,0,"lgtr","egtr"],"edm":["trance",134,1,0,"pluck","pluck"],"hip":["trap",76,1,0,"piano","epiano"]},
+ "cs2-07":{"reg":["ska",120,1,0,"steel","piano"],"orch":["symph",110,1,0,"tpt","harp"],"classic":["baroque",120,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",120,1,0,"lgtr","egtr"],"edm":["trance",134,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"piano","epiano"]},
+ "cs2-08":{"reg":["reggae",76,0.5,0,"tpt","piano"],"orch":["symph",110,1,0,"clar","harp"],"classic":["baroque",120,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",120,1,0,"lgtr","egtr"],"edm":["dnb",176,2,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"tpt","epiano"]},
+ "cs2-09":{"reg":["ska",128,1,0,"accord","piano"],"orch":["symph",117,1,0,"clar","harp"],"classic":["baroque",128,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",126,1,0,"lgtr","egtr"],"edm":["trance",134,1,0,"pluck","pluck"],"hip":["oldschool",84,0.5,0,"marimba","epiano"]},
+ "cs2-10":{"reg":["rocksteady",88,0.5,1,"steel","piano"],"orch":["symph",121,1,0,"flute","harp"],"classic":["baroque",132,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",92,0.5,1,"lgtr","egtr"],"edm":["trance",140,1,1,"pluck","pluck"],"hip":["oldschool",88,0.5,1,"marimba","epiano"]},
+ "cs2-11":{"reg":["reggae",86,1,0,"accord","piano"],"orch":["symph",92,1,0,"flute","harp"],"classic":["baroque",100,1,0,"piano","harp"],"newage":["newage",72,1,0,"flute","harp"],"grunge":["rock",100,1,0,"lgtr","egtr"],"edm":["trance",134,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"piano","epiano"]},
+ "cs2-12":{"reg":["roots",72,0.5,0,"steel","piano"],"orch":["symph",106,1,0,"clar","harp"],"classic":["baroque",116,1,0,"piano","harp"],"newage":["newage",83,1,0,"flute","harp"],"grunge":["rock",116,1,0,"lgtr","egtr"],"edm":["trance",134,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"tpt","epiano"]},
+ "cs2-13":{"reg":["roots",75,0.5,1,"accord","piano"],"orch":["symph",103,1,0,"flute","harp"],"classic":["baroque",112,1,0,"piano","harp"],"newage":["newage",80,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["house",128,1,1,"pluck","pluck"],"hip":["oldschool",84,0.5,1,"tpt","epiano"]},
+ "cs2-14":{"reg":["lovers",70,0.5,1,"accord","piano"],"orch":["symph",88,1,0,"flute","harp"],"classic":["baroque",96,1,0,"piano","harp"],"newage":["newage",69,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["house",128,1,1,"pluck","pluck"],"hip":["trap",68,0.5,1,"clar","epiano"]},
+ "cs2-15":{"reg":["dub",68,0.5,1,"egtr","piano"],"orch":["symph",76,1,0,"clar","harp"],"classic":["baroque",96,1,0,"piano","harp"],"newage":["newage",69,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["trance",134,1,1,"pluck","pluck"],"hip":["oldschool",84,0.5,1,"epiano","epiano"]},
+ "ss-silent":{"reg":["lovers",70,0.5,1,"accord","piano"],"orch":["symph",88,1,0,"flute","harp"],"classic":["baroque",96,1,0,"piano","harp"],"newage":["newage",69,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["house",128,1,1,"pluck","pluck"],"hip":["trap",68,0.5,1,"clar","epiano"]},
+ "cr-01":{"reg":["lovers",70,0.5,1,"accord","piano"],"orch":["symph",77,1,0,"flute","harp"],"classic":["baroque",84,1,0,"piano","harp"],"newage":["newage",60,1,0,"flute","harp"],"grunge":["rock",112,1,1,"lgtr","egtr"],"edm":["house",122,1,1,"pluck","pluck"],"hip":["oldschool",96,1,1,"tpt","epiano"]},
+ "cr-02":{"reg":["lovers",70,0.5,1,"accord","piano"],"orch":["symph",88,1,0,"flute","harp"],"classic":["baroque",96,1,0,"piano","harp"],"newage":["newage",69,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["house",128,1,1,"pluck","pluck"],"hip":["trap",68,0.5,1,"clar","epiano"]},
+ "cr-03":{"reg":["rocksteady",84,0.5,1,"egtr","piano"],"orch":["symph",95,1,0,"flute","harp"],"classic":["baroque",104,1,0,"piano","harp"],"newage":["newage",74,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["house",128,1,1,"pluck","pluck"],"hip":["oldschool",84,0.5,1,"flute","epiano"]},
+ "cr-04":{"reg":["reggae",76,0.5,0,"tpt","piano"],"orch":["symph",110,1,0,"clar","harp"],"classic":["baroque",120,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",120,1,0,"lgtr","egtr"],"edm":["dnb",176,2,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"tpt","epiano"]},
+ "cr-05":{"reg":["ska",120,1,0,"accord","piano"],"orch":["symph",96,1,0,"flute","harp"],"classic":["baroque",120,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",120,1,0,"lgtr","egtr"],"edm":["trance",134,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"flute","epiano"]},
+ "cl-04":{"reg":["ska",120,1,0,"asax","piano"],"orch":["symph",110,1,0,"flute","harp"],"classic":["baroque",120,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",120,1,0,"lgtr","egtr"],"edm":["dnb",176,2,0,"pluck","pluck"],"hip":["trap",68,0.5,0,"flute","epiano"]},
+ "cl-01":{"reg":["lovers",80,1,0,"asax","piano"],"orch":["symph",77,1,0,"flute","harp"],"classic":["baroque",84,1,0,"piano","harp"],"newage":["newage",60,1,0,"flute","harp"],"grunge":["rock",92,1,0,"lgtr","egtr"],"edm":["house",128,2,0,"pluck","pluck"],"hip":["trap",76,1,0,"piano","epiano"]},
+ "cl-05":{"reg":["steppers",84,1,0,"accord","piano"],"orch":["symph",99,1,0,"clar","harp"],"classic":["baroque",108,1,0,"piano","harp"],"newage":["newage",77,1,0,"flute","harp"],"grunge":["rock",108,1,0,"lgtr","egtr"],"edm":["trance",134,1,0,"pluck","pluck"],"hip":["trap",68,0.5,0,"epiano","epiano"]},
+ "cl-03":{"reg":["dub",68,0.5,0,"steel","piano"],"orch":["symph",95,1,0,"flute","harp"],"classic":["baroque",104,1,0,"piano","harp"],"newage":["newage",74,1,0,"flute","harp"],"grunge":["rock",104,1,0,"lgtr","egtr"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["trap",68,0.5,0,"flute","epiano"]},
+ "hc-02":{"reg":["roots",82,1,0,"accord","piano"],"orch":["symph",95,1,0,"clar","harp"],"classic":["baroque",104,1,0,"piano","harp"],"newage":["newage",74,1,0,"flute","harp"],"grunge":["rock",104,1,0,"lgtr","egtr"],"edm":["trance",134,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"piano","epiano"]},
+ "hc-03":{"reg":["lovers",70,0.5,1,"piano","piano"],"orch":["symph",77,1,0,"clar","harp"],"classic":["baroque",84,1,0,"piano","harp"],"newage":["newage",60,1,0,"flute","harp"],"grunge":["rock",112,1,1,"lgtr","egtr"],"edm":["trance",134,1,1,"pluck","pluck"],"hip":["oldschool",96,1,1,"marimba","epiano"]},
+ "hc-05":{"reg":["steppers",84,1,0,"accord","piano"],"orch":["symph",92,1,0,"tpt","harp"],"classic":["baroque",100,1,0,"piano","harp"],"newage":["newage",72,1,0,"flute","harp"],"grunge":["rock",100,1,0,"lgtr","egtr"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"clar","epiano"]},
+ "hc-06":{"reg":["reggae",86,1,0,"tpt","piano"],"orch":["symph",92,1,0,"tpt","harp"],"classic":["baroque",100,1,0,"piano","harp"],"newage":["newage",72,1,0,"flute","harp"],"grunge":["rock",100,1,0,"lgtr","egtr"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"epiano","epiano"]},
+ "hc-08":{"reg":["rocksteady",98,1,0,"accord","piano"],"orch":["symph",99,1,0,"tpt","harp"],"classic":["baroque",108,1,0,"piano","harp"],"newage":["newage",77,1,0,"flute","harp"],"grunge":["rock",108,1,0,"lgtr","egtr"],"edm":["trance",134,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"flute","epiano"]},
+ "hc-10":{"reg":["lovers",80,1,0,"flute","piano"],"orch":["symph",77,1,0,"clar","harp"],"classic":["baroque",84,1,0,"piano","harp"],"newage":["newage",60,1,0,"flute","harp"],"grunge":["rock",92,1,0,"lgtr","egtr"],"edm":["trance",140,2,0,"pluck","pluck"],"hip":["trap",76,1,0,"clar","epiano"]},
+ "hc-11":{"reg":["rocksteady",98,1,1,"flute","piano"],"orch":["symph",88,1,0,"tpt","harp"],"classic":["baroque",96,1,0,"piano","harp"],"newage":["newage",69,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["house",128,1,1,"pluck","pluck"],"hip":["oldschool",84,0.5,1,"flute","epiano"]},
+ "hc-12":{"reg":["roots",82,1,0,"flute","piano"],"orch":["symph",88,1,0,"clar","harp"],"classic":["baroque",96,1,0,"piano","harp"],"newage":["newage",69,1,0,"flute","harp"],"grunge":["rock",96,1,0,"lgtr","egtr"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"clar","epiano"]},
+ "hc-13":{"reg":["ska",132,1,0,"piano","piano"],"orch":["symph",121,1,0,"clar","harp"],"classic":["baroque",132,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",126,1,0,"lgtr","egtr"],"edm":["dnb",172,1,0,"pluck","pluck"],"hip":["oldschool",84,0.5,0,"clar","epiano"]},
+ "hc-14":{"reg":["dub",76,0.5,1,"accord","piano"],"orch":["symph",121,1,0,"tpt","harp"],"classic":["baroque",132,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",92,0.5,1,"lgtr","egtr"],"edm":["trance",140,1,1,"pluck","pluck"],"hip":["oldschool",88,0.5,1,"tpt","epiano"]},
+ "hc-16":{"reg":["rocksteady",84,0.5,1,"egtr","piano"],"orch":["symph",95,1,0,"flute","harp"],"classic":["baroque",104,1,0,"piano","harp"],"newage":["newage",74,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["house",128,1,1,"pluck","pluck"],"hip":["oldschool",84,0.5,1,"flute","epiano"]},
+ "hc-17":{"reg":["roots",72,0.5,1,"steel","piano"],"orch":["symph",88,1,0,"flute","harp"],"classic":["baroque",96,1,0,"piano","harp"],"newage":["newage",69,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["trance",134,1,1,"pluck","pluck"],"hip":["trap",68,0.5,1,"piano","epiano"]},
+ "hc-18":{"reg":["ska",120,1,0,"piano","piano"],"orch":["symph",110,1,0,"clar","harp"],"classic":["baroque",120,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",120,1,0,"lgtr","egtr"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["trap",68,0.5,0,"epiano","epiano"]},
+ "hc-19":{"reg":["steppers",74,0.5,1,"egtr","piano"],"orch":["symph",88,1,0,"flute","harp"],"classic":["baroque",96,1,0,"piano","harp"],"newage":["newage",69,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["house",128,1,1,"pluck","pluck"],"hip":["trap",68,0.5,1,"tpt","epiano"]},
+ "no-02":{"reg":["lovers",70,0.5,1,"flute","piano"],"orch":["symph",88,1,0,"flute","harp"],"classic":["baroque",96,1,0,"piano","harp"],"newage":["newage",69,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["trance",134,1,1,"pluck","pluck"],"hip":["trap",68,0.5,1,"clar","epiano"]},
+ "no-10":{"reg":["reggae",86,1,0,"accord","piano"],"orch":["symph",103,1,0,"flute","harp"],"classic":["baroque",112,1,0,"piano","harp"],"newage":["newage",80,1,0,"flute","harp"],"grunge":["rock",112,1,0,"lgtr","egtr"],"edm":["dnb",176,2,0,"pluck","pluck"],"hip":["trap",68,0.5,0,"epiano","epiano"]},
+ "no-01":{"reg":["reggae",86,1,0,"tpt","piano"],"orch":["symph",103,1,0,"clar","harp"],"classic":["baroque",112,1,0,"piano","harp"],"newage":["newage",80,1,0,"flute","harp"],"grunge":["rock",112,1,0,"lgtr","egtr"],"edm":["dnb",176,2,0,"pluck","pluck"],"hip":["trap",68,0.5,0,"flute","epiano"]},
+ "no-07":{"reg":["rocksteady",84,0.5,1,"flute","piano"],"orch":["symph",99,1,0,"flute","harp"],"classic":["baroque",108,1,0,"piano","harp"],"newage":["newage",77,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["house",128,1,1,"pluck","pluck"],"hip":["oldschool",84,0.5,1,"piano","epiano"]},
+ "no-11":{"reg":["rocksteady",84,0.5,1,"egtr","piano"],"orch":["symph",95,1,0,"flute","harp"],"classic":["baroque",104,1,0,"piano","harp"],"newage":["newage",74,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["house",128,1,1,"pluck","pluck"],"hip":["oldschool",84,0.5,1,"flute","epiano"]},
+ "no-08":{"reg":["lovers",70,0.5,1,"flute","piano"],"orch":["symph",80,1,0,"clar","harp"],"classic":["baroque",88,1,0,"piano","harp"],"newage":["newage",63,1,0,"flute","harp"],"grunge":["rock",117,1,1,"lgtr","egtr"],"edm":["trance",134,1,1,"pluck","pluck"],"hip":["oldschool",96,1,1,"clar","epiano"]},
+ "no-04":{"reg":["rocksteady",98,1,1,"flute","piano"],"orch":["symph",88,1,0,"flute","harp"],"classic":["baroque",96,1,0,"piano","harp"],"newage":["newage",69,1,0,"flute","harp"],"grunge":["rock",126,1,1,"lgtr","egtr"],"edm":["house",128,1,1,"pluck","pluck"],"hip":["trap",68,0.5,1,"tpt","epiano"]},
+ "no-03":{"reg":["steppers",74,0.5,0,"accord","piano"],"orch":["symph",103,1,0,"clar","harp"],"classic":["baroque",112,1,0,"piano","harp"],"newage":["newage",80,1,0,"flute","harp"],"grunge":["rock",112,1,0,"lgtr","egtr"],"edm":["trance",134,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"piano","epiano"]},
+ "no-09":{"reg":["roots",82,1,0,"piano","piano"],"orch":["symph",92,1,0,"flute","harp"],"classic":["baroque",100,1,0,"piano","harp"],"newage":["newage",72,1,0,"flute","harp"],"grunge":["rock",100,1,0,"lgtr","egtr"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"piano","epiano"]},
+ "no-06":{"reg":["ska",132,1,1,"steel","piano"],"orch":["symph",115,1,0,"clar","harp"],"classic":["baroque",126,1,0,"piano","harp"],"newage":["newage",84,1,0,"flute","harp"],"grunge":["rock",92,0.5,1,"lgtr","egtr"],"edm":["dnb",172,1,1,"pluck","pluck"],"hip":["oldschool",84,0.5,1,"flute","epiano"]},
+ "fd-01":{"reg":["dub",76,1],"edm":["house",124],"hip":["trap",140]},
+ "fd-02":{"reg":["lovers",80,1],"edm":["house",128],"hip":["oldschool",86]},
+ "fd-03":{"reg":["dancehall",98,1],"edm":["house",125],"hip":["newjack",108]},
+ "fd-04":{"reg":["rocksteady",98,1],"edm":["house",126],"hip":["oldschool",100]},
+ "fd-05":{"reg":["steppers",74,0.5],"edm":["dnb",174],"hip":["oldschool",86]},
+ "ps-01":{"reg":["reggae",76,0.5],"edm":["house",128],"hip":["oldschool",86]},
+ "ps-02":{"reg":["steppers",74,0.5],"edm":["hardcore",165],"hip":["oldschool",86]},
+ "ps-03":{"reg":["lovers",70,0.5],"edm":["trance",138],"hip":["trap",140]},
+ "ps-04":{"reg":["roots",72,0.5],"edm":["tech",132],"hip":["oldschool",86]},
+ "ps-05":{"reg":["dub",68,0.5],"edm":["tech",130],"hip":["newjack",108]},
+ "ps-06":{"reg":["reggae",76,0.5],"edm":["trance",138],"hip":["oldschool",86]},
+ "ps-07":{"reg":["roots",72,0.5],"edm":["dnb",174],"hip":["oldschool",100]},
+ "eol-01":{"reg":["roots",72,0.5],"edm":["trance",138],"hip":["oldschool",86]},
+ "eol-02":{"reg":["lovers",70,0.5],"edm":["house",126],"hip":["trap",140]},
+ "eol-03":{"reg":["dub",68,0.5],"edm":["psy",142],"hip":["newjack",108]},
+ "eol-04":{"reg":["steppers",74,0.5],"edm":["tech",130],"hip":["oldschool",86]},
+ "eol-05":{"reg":["rocksteady",84,0.5],"edm":["tech",130],"hip":["oldschool",86]},
+ "eol-06":{"reg":["reggae",76,0.5],"edm":["dnb",174],"hip":["oldschool",86]},
+ "eol-07":{"reg":["lovers",70,0.5],"edm":["psy",142],"hip":["newjack",108]},
+ "bt-01":{"reg":["lovers",70,0.5],"edm":["hardstyle",150],"hip":["trap",140]},
+ "bt-02":{"reg":["dub",70,0.5],"edm":["hardstyle",150],"hip":["oldschool",86]},
+ "bt-03":{"reg":["dancehall",86,0.5],"edm":["hardcore",165],"hip":["oldschool",100]},
+ "bt-04":{"reg":["steppers",74,0.5],"edm":["dnb",174],"hip":["oldschool",86]},
+ "bt-05":{"reg":["dub",70,0.5],"edm":["house",128],"hip":["oldschool",86]},
+ "bt-06":{"reg":["roots",72,0.5],"edm":["house",122],"hip":["oldschool",86]},
+ "br-01":{"reg":["rocksteady",84,0.5],"edm":["house",126],"hip":["oldschool",86]},
+ "br-02":{"reg":["dub",68,0.5],"edm":["trance",138],"hip":["oldschool",86]},
+ "br-03":{"reg":["dancehall",86,0.5],"edm":["tech",130],"hip":["oldschool",86]},
+ "br-04":{"reg":["lovers",80,0.5],"edm":["house",122],"hip":["trap",140]},
+ "br-05":{"reg":["steppers",84,0.5],"edm":["house",124],"hip":["oldschool",100]},
+ "sp-01":{"reg":["lovers",72,1,0,"tpt","piano"],"edm":["house",118,2,0,"pluck","pluck"],"hip":["oldschool",82,1,0,"epiano","epiano"]},
+ "sp-02":{"reg":["dub",76,1,0,"accord","piano"],"edm":["house",118,2,0,"pluck","pluck"],"hip":["oldschool",82,1,0,"epiano","epiano"]},
+ "sp-03":{"reg":["lovers",70,1,0,"egtr","piano"],"edm":["house",118,2,0,"pluck","pluck"],"hip":["oldschool",82,1,0,"epiano","epiano"]},
+ "sp-04":{"reg":["roots",80,1,0,"piano","piano"],"edm":["house",118,2,0,"pluck","pluck"],"hip":["oldschool",82,1,0,"epiano","epiano"]},
+ "sp-05":{"reg":["lovers",74,1,0,"accord","piano"],"edm":["house",118,2,0,"pluck","pluck"],"hip":["oldschool",82,1,0,"epiano","epiano"]},
+ "sp-06":{"reg":["dub",68,1,0,"steel","piano"],"edm":["house",118,2,0,"pluck","pluck"],"hip":["oldschool",82,1,0,"epiano","epiano"]},
+ "sp-07":{"reg":["lovers",70,1,0,"flute","piano"],"edm":["house",118,2,0,"pluck","pluck"],"hip":["oldschool",82,1,0,"epiano","epiano"]},
+ "rs-01":{"reg":["roots",72,0.5,0,"flute","piano"],"edm":["dnb",174,1,0,"pluck","pluck"],"hip":["oldschool",92,1,0,"epiano","epiano"]},
+ "rs-02":{"reg":["reggae",76,0.5,0,"asax","piano"],"edm":["dnb",172,1,0,"pluck","pluck"],"hip":["oldschool",92,1,0,"epiano","epiano"]},
+ "rs-03":{"reg":["steppers",74,0.5,0,"tpt","piano"],"edm":["dnb",172,1,0,"pluck","pluck"],"hip":["oldschool",92,1,0,"epiano","epiano"]},
+ "rs-04":{"reg":["lovers",70,0.5,0,"accord","piano"],"edm":["dnb",174,1,0,"pluck","pluck"],"hip":["oldschool",92,1,0,"epiano","epiano"]},
+ "rs-05":{"reg":["reggae",76,0.5,0,"egtr","piano"],"edm":["dnb",172,1,0,"pluck","pluck"],"hip":["oldschool",92,1,0,"epiano","epiano"]},
+ "rs-06":{"reg":["roots",72,0.5,0,"piano","piano"],"edm":["dnb",172,1,0,"pluck","pluck"],"hip":["oldschool",92,1,0,"epiano","epiano"]},
+ "rs-07":{"reg":["lovers",70,0.5,0,"accord","piano"],"edm":["dnb",172,2,0,"pluck","pluck"],"hip":["oldschool",92,1,0,"epiano","epiano"]},
+ "mo-01":{"reg":["steppers",74,0.5,0,"accord","piano"],"edm":["tech",132,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"epiano","epiano"]},
+ "mo-02":{"reg":["reggae",76,0.5,0,"steel","piano"],"edm":["tech",132,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"epiano","epiano"]},
+ "mo-03":{"reg":["dancehall",98,1,0,"flute","piano"],"edm":["tech",132,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"epiano","epiano"]},
+ "mo-04":{"reg":["rocksteady",98,1,0,"asax","piano"],"edm":["tech",132,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"epiano","epiano"]},
+ "mo-05":{"reg":["ska",132,1,0,"tpt","piano"],"edm":["tech",132,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"epiano","epiano"]},
+ "mo-06":{"reg":["reggae",76,0.5,0,"accord","piano"],"edm":["tech",132,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"epiano","epiano"]},
+ "mo-07":{"reg":["steppers",74,0.5,0,"egtr","piano"],"edm":["tech",132,1,0,"pluck","pluck"],"hip":["oldschool",96,1,0,"epiano","epiano"]},
+ "gs-01":{"reg":["roots",82,1,0,"egtr","piano"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["oldschool",88,1,0,"epiano","epiano"]},
+ "gs-02":{"reg":["rocksteady",98,1,0,"piano","piano"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["oldschool",88,1,0,"epiano","epiano"]},
+ "gs-03":{"reg":["lovers",80,1,0,"accord","piano"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["oldschool",88,1,0,"epiano","epiano"]},
+ "gs-04":{"reg":["dub",76,1,0,"steel","piano"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["oldschool",88,1,0,"epiano","epiano"]},
+ "gs-05":{"reg":["roots",82,1,0,"flute","piano"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["oldschool",88,1,0,"epiano","epiano"]},
+ "gs-06":{"reg":["reggae",86,1,0,"asax","piano"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["oldschool",88,1,0,"epiano","epiano"]},
+ "gs-07":{"reg":["lovers",80,1,0,"tpt","piano"],"edm":["house",122,1,0,"pluck","pluck"],"hip":["oldschool",88,1,0,"epiano","epiano"]},
+ "two-to-one":{"edm":["trance",134,1],"hip":["oldschool",96,1],"reg":["rocksteady",98,1],"grunge":["rock",124,1],"sax":["=asax"],"tpt":["=tpt"],"gtr":["=egtr"],"pno":["=piano"],"drums":["=drums"],"tribal":["tribal",124,1]},
+ "slow-start":{"edm":["house",124,1],"hip":["oldschool",96,1],"reg":["lovers",70,0.5],"grunge":["rock",124,1],"sax":["=asax"],"tpt":["=tpt"],"gtr":["=egtr"],"pno":["=piano"],"drums":["=drums"],"tribal":["tribal",124,1]},
+ "three-to-two":{"edm":["trance",134,1],"hip":["oldschool",96,1],"reg":["roots",72,0.5],"grunge":["rock",120,1],"sax":["=asax"],"tpt":["=tpt"],"gtr":["=egtr"],"pno":["=piano"],"drums":["=drums"],"tribal":["tribal",120,1]},
+ "four-to-three":{"edm":["dnb",172,1],"hip":["oldschool",96,1],"reg":["ska",126,1],"grunge":["rock",126,1],"sax":["=asax"],"tpt":["=tpt"],"gtr":["=egtr"],"pno":["=piano"],"drums":["=drums"],"tribal":["tribal",126,1]},
+ "five-to-eight":{"edm":["house",122,1],"hip":["oldschool",96,1],"reg":["dancehall",98,1],"grunge":["rock",118,1],"sax":["=asax"],"tpt":["=tpt"],"gtr":["=egtr"],"pno":["=piano"],"drums":["=drums"],"tribal":["tribal",118,1]},
+ "golden-step":{"edm":["trance",134,1],"hip":["oldschool",96,1],"reg":["steppers",74,0.5],"grunge":["rock",122,1],"sax":["=asax"],"tpt":["=tpt"],"gtr":["=egtr"],"pno":["=piano"],"drums":["=drums"],"tribal":["tribal",122,1]},
+ "seven-to-four":{"edm":["dnb",176,2],"hip":["oldschool",96,1],"reg":["reggae",86,1],"grunge":["rock",110,1],"sax":["=asax"],"tpt":["=tpt"],"gtr":["=egtr"],"pno":["=piano"],"drums":["=drums"],"tribal":["tribal",110,1]},
+ "double-up":{"edm":["trance",134,1],"hip":["oldschool",84,0.5],"reg":["ska",130,1],"grunge":["rock",126,1],"sax":["=asax"],"tpt":["=tpt"],"gtr":["=egtr"],"pno":["=piano"],"drums":["=drums"],"tribal":["tribal",130,1]}};
+/* the Band version of a song, in studio-band-songs.js */
+var BAND={"ss-01":"ss-01-prime-pulse","ss-02":"ss-02-golden-ratio-drive","ss-03":"ss-03-fourier-lanes","ss-04":"ss-04-heat-equation","ss-05":"ss-05-fibonacci-steps","ss-06":"ss-06-standing-wave","ss-07":"ss-07-eulers-night","ss-08":"ss-08-steady-state","cs2-01":"tune-canon","cs2-02":"tune-ode","cs2-03":"tune-green","cs2-04":"tune-elise","cs2-05":"tune-amazing","cs2-06":"tune-joy","cs2-07":"tune-jingle","cs2-08":"tune-deck","cs2-09":"tune-reindeer","cs2-10":"tune-spinningtop","cs2-11":"tune-sevenlights","cs2-12":"tune-lanterns","cs2-13":"tune-midwinter","cs2-14":"tune-silent","cs2-15":"tune-silent-2","ss-silent":"tune-silent","cr-01":"tune-amazing","cr-02":"tune-silent","cr-03":"tune-noel","cr-04":"tune-deck","cr-05":"tune-deck-2","cl-04":"tune-nachtmusik","cl-01":"tune-auld","cl-05":"tune-fifth","cl-03":"tune-sugarplum","hc-02":"tune-angels","hc-03":"tune-manger","hc-05":"tune-godrest","hc-06":"tune-hark","hc-08":"tune-jollynick","hc-11":"tune-tannenbaum","hc-12":"tune-faithful","hc-13":"tune-oychanukah","hc-14":"tune-shchedryk","hc-16":"tune-noel","hc-17":"tune-hollyivy","hc-18":"tune-housetop","hc-19":"tune-kings","no-02":"tune-dulci","no-10":"tune-wenceslas","no-01":"tune-hosianna","no-07":"tune-polska1814","no-11":"tune-noel","no-08":"tune-lucia","no-04":"tune-jegglad","no-03":"tune-mountainking","no-09":"tune-taivas","no-06":"tune-nujul","eol-01":"eol-01-heat","eol-02":"eol-02-wave","eol-03":"eol-03-swirl","eol-04":"eol-04-burgers","eol-05":"eol-05-chemical","eol-06":"eol-06-soliton","eol-07":"eol-07-quantum"};
+/* STY:END */
+var VN={band:"Band",edm:"EDM",hip:"Hip Hop",reg:"Reggae",orch:"Orchestra",classic:"Classic",newage:"New Age",grunge:"Grunge",sax:"Sax",tpt:"Trumpet",gtr:"Guitar",pno:"Piano",drums:"Drum Beats",tribal:"Tribal"};
+/* a song in the style it was playing in: Band opens note for note, the others get that style's drums at the recording's speed */
+function openAs(k,v){var y=v&&STY[k]&&STY[k][v],SG=window.__mbBand,own=SG&&SG.songs[k]&&!SG.songs[k].chart;
+ if(v==="band"&&BAND[k]&&SG){if(!ST.state.on){var tg=$("#smToggle");if(tg)tg.click()}SG.openBand(BAND[k],function(){repaint()});return true}
+ if(own)SG.open(k,true);else if(!openSong(k,y&&y.length>3?y:null))return false;
+ if(!y)return true;
+ if(y[0]==="=drums")S.tracks.forEach(function(t){if(t.ro==="tune"||t.ro==="chord")t.mute=true});
+ else if(y[0].charAt(0)==="=")S.tracks.forEach(function(t){if(t.ro==="tune"&&(t.tid==="sax"||t.tid==="solo")){t.voice=t.av=y[0].slice(1);t.rv=.2;if(S.band&&S.band.hv)S.band.hv[t.tid]=t.voice}});
+ else if(y.length<4)SG.switchTo(y[0],true,{bpm:y[1],k:y[2]});
+ try{MB.build();MB.refresh()}catch(e){}MB.save();repaint();
+ var nm="";try{nm=$("#nowName").textContent}catch(e){}
+ say((own?SG.songs[k].n:MAP[k][0]==="s"?tuneName(MAP[k][1]):MAP[k][0]==="f"?FOCUS[MAP[k][1]-1].n:AP.plans[MAP[k][1]].tr[MAP[k][2]].t)+" is open as "+VN[v]+", "+Math.round(S.bpm)+" beats a minute. Press Play, then change anything.");
+ return true}
+function tuneName(id){var nm="";SB.songs.forEach(function(s){if(s.id===id)nm=s.name.replace(/ \(original\)$/,"")});return nm}
+function openSong(k,y){var q=MAP[k];if(!q)return false;
  if(!ST.state.on){var tg=$("#smToggle");if(tg)tg.click()}
  if(q[0]==="p"){var tr=AP.plans[q[1]].tr[q[2]];AP.load(q[1],q[2],true);mark(tr.t,"album song, in parts");repaint();
   say(tr.t+" is open with its own drums, bass and "+(tr.eq?"tune, on piano":"leads")+". Press Play, then change anything.")}
@@ -158,15 +300,16 @@ function openSong(k){var q=MAP[k];if(!q)return false;
   var SM=ST.state;SM.names=["Intro","Build","Drop","Breakdown"];SM.secs=FMAP.map(function(z){return{n:z[0],sc:z[1],len:z[2]}});SM.sel=[0];
   try{$("#smFeel").value=S.feel}catch(e){}mark(x.n,"album song, in parts");repaint();
   say(x.n+" is open with its own drums, bass and leads. "+x.say+" Press Play, then change anything.")}
- else{var g=ST.genres[q[2]],nm="";SB.songs.forEach(function(s){if(s.id===q[1])nm=s.name.replace(/ \(original\)$/,"")});try{MB.backup()}catch(e){}SB.load(q[1],q[2],"auto",true);if(q[3])tempo(q[3]);
+ else if(y){try{MB.backup()}catch(e){}SB.load(q[1],y[0],"auto",true,y[4],{bpm:y[1],k:y[2],four:!!y[3],chords:y[5]});try{$("#sbSong").value=q[1];$("#sbGenre").value=y[0];$("#sbSpeed").value="auto"}catch(e){}repaint()}
+ else{var g=ST.genres[q[2]],nm="";SB.songs.forEach(function(s){if(s.id===q[1])nm=s.name.replace(/ \(original\)$/,"")});try{MB.backup()}catch(e){}SB.load(q[1],q[2],"auto",true,"mix");if(q[3])tempo(q[3]);
   try{$("#sbSong").value=q[1];$("#sbGenre").value=q[2];$("#sbSpeed").value="auto"}catch(e){}repaint();
   say(nm+" is open: its tune over "+g.n+" drums. Press Play, change the genre, the lead or anything else.")}
  return true}
 /* the link is cleared once it opens, so a reload keeps your changes. It waits for My beats, which keeps the beat that was open */
-function fromLink(){var m=/^#open=([a-z]+\d?-(?:\d+|silent))$/.exec(location.hash||"");if(!m||!MAP[m[1]])return;
+function fromLink(){var m=/^#open=([a-z]+\d?-(?:\d+|silent)|[a-z-]+)(?:&v=([a-z]+))?$/.exec(location.hash||""),lb=m&&window.__mbBand&&window.__mbBand.songs[m[1]]&&m[2];if(!m||!MAP[m[1]]&&!lb)return;
  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""}
- openSong(m[1]);setTimeout(function(){try{var c=$("#nowCard");if(c)c.scrollIntoView({block:"start"})}catch(e){}},300)}
+ openAs(m[1],m[2]);setTimeout(function(){try{var c=$("#nowCard");if(c)c.scrollIntoView({block:"start"})}catch(e){}},300)}
 if(document.readyState==="complete")fromLink();else window.addEventListener("load",fromLink);
 window.addEventListener("hashchange",fromLink);
-window.__mbCatalog={map:MAP,open:openSong,focusSetup:focusSetup};
+window.__mbCatalog={map:MAP,open:openSong,openAs:openAs,sty:STY,band:BAND,focusSetup:focusSetup};
 })();

@@ -19,26 +19,26 @@ var REST=p("");
 /* ================= chords =================
    Each of the four bars has a root (the four progression menus) and a kind. A chord track plays the bar's chord:
    step 0 the chord, 1 the next bar's chord a moment early, 2 the chord with its top notes doubled, 3 and up its notes one at a time. */
-var KIND={m9:[3,7,10,14],"9":[4,7,10,14],maj9:[4,7,11,14],"7#9":[4,10,15],"7b9":[4,7,10,13],"13":[4,10,14,21],m7:[0,3,7,10],"7":[0,4,7,10],maj7:[0,4,7,11],m:[0,3,7],maj:[0,4,7],sus4:[0,5,7],"5":[0,7]};
-var KN={m9:"minor 9",m7:"minor 7",m:"minor",maj9:"major 9",maj7:"major 7",maj:"major","9":"9","7":"7","7#9":"7 sharp 9","7b9":"7 flat 9","13":"13",sus4:"sus 4","5":"power (root and fifth)"};
-var SUF={m9:"m9",m7:"m7",m:"m",maj9:"maj9",maj7:"maj7",maj:"","9":"9","7":"7","7#9":"7#9","7b9":"7b9","13":"13",sus4:"sus4","5":"5"};
+var KIND={m9:[3,7,10,14],"9":[4,7,10,14],maj9:[4,7,11,14],"7#9":[4,10,15],"7b9":[4,7,10,13],"13":[4,10,14,21],m7:[0,3,7,10],"7":[0,4,7,10],maj7:[0,4,7,11],m:[0,3,7],maj:[0,4,7],sus4:[0,5,7],"5":[0,7],"69":[4,7,9,14],m7b5:[0,3,6,10],"9sus":[5,7,10,14],dim7:[0,3,6,9]};
+var KN={m9:"minor 9",m7:"minor 7",m:"minor",maj9:"major 9",maj7:"major 7",maj:"major","9":"9","7":"7","7#9":"7 sharp 9","7b9":"7 flat 9","13":"13",sus4:"sus 4","5":"power (root and fifth)","69":"6/9",m7b5:"minor 7 flat 5","9sus":"9 sus",dim7:"diminished 7"};
+var SUF={m9:"m9",m7:"m7",m:"m",maj9:"maj9",maj7:"maj7",maj:"","9":"9","7":"7","7#9":"7#9","7b9":"7b9","13":"13",sus4:"sus4","5":"5","69":"6/9",m7b5:"m7b5","9sus":"9sus",dim7:"dim7"};
 var NN=["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
 function hz(m){return 440*Math.pow(2,(m-69)/12)}
 function rootM(bar){return 69+12*Math.log2(S.rootHz*MB.SH[S.shiftI][1]*MB.progR(bar)/440)}
-function kind(bar){var k=S.ch&&S.ch[bar&3];return KIND[k]?k:"m7"}
+function kind(bar){var cq=S.chart&&MB.chordAt?MB.chordAt(bar):null,k=cq?cq.k:S.ch&&S.ch[bar&3];return KIND[k]?k:"m7"}
 function into(m,lo){while(m<lo-.01)m+=12;while(m>=lo+11.99)m-=12;return m}
 function voicing(bar,win){var r=rootM(bar),k=kind(bar);return KIND[k].map(function(s){var m=into(r+s,win);return k==="7#9"&&s===15?m+12:m}).sort(function(a,b){return a-b})}
 var cur=0;
 function ratios(){var k=KIND[kind(cur)],th=k.filter(function(s){return s>=3&&s<=5})[0]||7;return[1,Math.pow(2,th/12),Math.pow(2,(th===7?12:7)/12)]}
 function chName(bar){return NN[((Math.round(rootM(bar))%12)+12)%12]+SUF[kind(bar)]}
-function label(tr,d,bar){return d===1?"→ "+chName(bar+1):d>=3?"note "+(d-2):chName(bar)+(d===2?" +":"")}
+function label(tr,d,bar){if(S.chart)return d===1?"next chord":d>=3?"note "+(d-2):"chord"+(d===2?" +":"");return d===1?"→ "+chName(bar+1):d>=3?"note "+(d-2):chName(bar)+(d===2?" +":"")}
 
 /* ================= how a part plays ================= */
 var SELF={skank:1,dubskank:1,bubble:1};
 function is12(){return S.feel==="tri"||S.feel==="three"}
 function play(tr,t,cell,bar,sd,deg,pat){cur=bar;var r=tr.ro;if(r==="drum")return 0;
  var tri=tr.tri&&!is12(),n=tri||is12()?12:16,cd=tri||S.feel==="tri"?sd*4/3:sd,gap=4,K=KP[tr.voice];
- if(pat){var j=cell+1;while(j<n&&!(pat[j]>=0))j++;gap=j-cell}
+ if(pat){var j=cell+1;while(j<n&&!(pat[j]>=0||pat[j]===-2))j++;gap=j-cell;if(j>=n&&pat[n-1]<-2)gap+=pat[n-1]===-3?4:8}
  var per=n===12&&S.feel!=="three"?3:4,h=((cell*7+bar*5)%9)/9,v=(cell%per===0?.82:.7)+.08*h;
  if(r==="bass"){if(!K)return 0;var f=MB.hz(tr,deg,bar);K.f(tr,t,f,v,Math.min(gap*.9,tr.hold||2.2)*cd,0);return f}
  if(r==="tune"){var ft=MB.hz(tr,deg,bar),lt=lift(tr,"tune");if(!K){if(!X.SMV[tr.voice])return 0;X.SMV[tr.voice](lt,t,ft,.6,deg,sd);return ft}K.f(lt,t,ft,v,Math.max(.1,Math.min(gap*.96,tr.hold||8)*cd),0);return ft}
@@ -239,7 +239,11 @@ function now(){var q=sb();return q?q.state.genre:S.band?S.band.g:"own"}
 function grab(i){var t=S.tracks[i],o={eq:t.eq,voice:t.voice,oct:t.oct,vol:t.vol,clips:copy(t.clips),mo:t.mo,rv:t.rv,pos:i,mu:t.mute,so:t.solo,rows:S.scenes.map(function(r){return copy(r[i]||{c:0,on:false})})};MB.tkCopy(t,o);return copy(o)}
 /* tracks that belong to the genre: its drums, its bass and the way it plays the chords */
 function ofGenre(t){if(t.ro==="tune"||t.tid==="horns")return false;return t.ro==="drum"||t.ro==="bass"||t.ro==="chord"||(!t.ro&&!!(DRUMS[t.voice]&&!TUNED[t.voice]&&t.voice!=="scratch"||LOWS[t.voice]))}
-function switchTo(g,quiet){
+/* a genre bar stretched over two bars of the song, for a tune that runs twice as fast as the genre's beat */
+function stretch(N){N.T.forEach(function(t){if(t.tri||t.tri0)return;var c=[],n=t.clips.length;t.clips.forEach(function(x){for(var h=0;h<2;h++){var a=REST.slice();for(var i=0;i<8;i++)a[i*2]=x[h*8+i]<0?-1:x[h*8+i];c.push(a)}});t.clips=c;if(t.hold)t.hold*=2;
+  t.rows=t.rows.map(function(r){if(!r||!r.on)return r;var q=(r.seq||[r.c]),s=[];q.forEach(function(i){s.push(i<0?-1:i*2,i<0?-1:i*2+1)});return{c:Math.max(0,s[0]),on:true,seq:s}})});N.feel="straight";return N}
+/* fit: {bpm, k}: the speed a recording of this style runs at, and how many of its beats one beat of the tune lasts */
+function switchTo(g,quiet,fit){
  if(g!=="own"&&!G[g])return false;var was=MB.playing(),bar=was?Math.floor(MB.step()/16):0,q=sb();
  if(q){if(g==="own"||q.state.genre===g)return false;q.load(q.state.song,g,q.state.speed,!was);paint();return true}
  var first=!S.band;if(first)S.band={g:"own",st:{}};var B=S.band;if(B.g===g){if(first)delete S.band;return false}
@@ -249,7 +253,7 @@ function switchTo(g,quiet){
  /* a genre you only listened to is not kept: it is built again next time, so saved beats stay small */
  var left={T:gen,bpm:S.bpm,feel:S.feel,duck:S.duck||0,rv:{room:S.rvRoom,lvl:S.rvLvl,fx:S.rvFx}};
  if(B.g==="own"||sig(left)!==B.sig)B.st[B.g]=left;
- var N=copy(B.st[g]||make(g,song&&(LIST[B.id]&&LIST[B.id].low||1))),sp=spec(g),dry=!X.rv.any();
+ var N=copy(B.st[g]||make(g,song&&(LIST[B.id]&&LIST[B.id].low||1))),sp=spec(g),dry=!X.rv.any();if(fit){N.bpm=fit.bpm/(fit.k||1);if(fit.k===.5&&!f12(N.feel))N=stretch(N);else if(fit.k===2||fit.k===.5)N.bpm=fit.bpm}
  stay.forEach(function(t){
   t.w16=!!t.c16;refit(t,feel0,N.feel);delete t.w16;
   if(!song||!t.av)return;var want=g==="own"?B.hv[t.tid]||t.av:t.tid==="horns"?sp.horn:t.tid==="answers"?(sp.comp==="none"?"hum":"piano"):sp.lead;
@@ -260,7 +264,7 @@ function switchTo(g,quiet){
  if(dry)all.forEach(function(t){t.rv=0});
  B.g=g;var mus=all.map(function(t){return[t.mu,t.so]});
  var o={feel:N.feel,rootHz:S.rootHz,tun:S.tun,shiftI:S.shiftI,prog:S.prog.slice(),bpm:N.bpm,bars:S.bars,song:copy(S.song),songOn:S.songOn,scene:S.scene,eightD:S.eightD,body:S.body,
-  scenes:[0,1,2,3].map(function(s){return all.map(function(t){return t.rows[s]})}),tracks:all,rv:dry?{room:S.rvRoom,lvl:S.rvLvl,fx:0}:N.rv,ch:S.ch,climb:S.climb,duck:song?N.duck:undefined,band:B};
+  scenes:[0,1,2,3].map(function(s){return all.map(function(t){return t.rows[s]})}),tracks:all,rv:dry?{room:S.rvRoom,lvl:S.rvLvl,fx:0}:N.rv,ch:S.ch,chart:S.chart,climb:S.climb,duck:song?N.duck:undefined,band:B};
  all.forEach(function(t){delete t.pos;delete t.mu;delete t.so});all=null;
  var keepFn=window.__mbBeforeReplace;window.__mbBeforeReplace=null;try{MB.applySetup(o)}finally{window.__mbBeforeReplace=keepFn}
  S.tracks.forEach(function(t,i){t.mute=!!mus[i][0];t.solo=!!mus[i][1]});MB.refresh();
@@ -276,8 +280,27 @@ function sig(q){return JSON.stringify([q.bpm,q.feel,q.duck,q.rv.room,q.T.map(fun
 function sigNow(){var gen=[];S.tracks.forEach(function(t,i){if(ofGenre(t))gen.push(grab(i))});return sig({bpm:S.bpm,feel:S.feel,duck:S.duck||0,rv:{room:S.rvRoom},T:gen})}
 /* the Song length line in the orchestra card follows what is open */
 function orchPaint(){try{window.__mbOrch.paint()}catch(e){}}
+/* ================= the Band versions of the carols, classics and Equations of Light songs =================
+   studio-band-songs.js holds what each player plays in the recording: the same notes, chords, speed and order. It loads only when one is opened. */
+var BC="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function clipB(s){var a=[];for(var i=0;i<16;i++){var c=s.charAt(i);a.push(c===","?-2:c===";"?-3:c===":"?-4:c==="."||!c?-1:BC.indexOf(c))}return a}
+function seqB(s){return s.split("").map(function(c){return c==="-"?-1:BC.indexOf(c)})}
+function rowB(s){if(s===null)return{c:0,on:false};var q=seqB(s),f=q.filter(function(x){return x>=0})[0]||0;return q.every(function(x){return x===f})?{c:f,on:true}:{c:f,on:true,seq:q,rel:1}}
+var NOROW=[null,null,null,null];
+function setupBand(id){var J=(window.__mbBandSongs||{}).songs[id],hv={},K0={kick:["0...0...0...0...","0...0...0......."],clap:["....0.......0...","....0.......0..0"],build:["2...2...2...2...","2.2.2.2.2.2.2.2.","2222222222222222","222222222222...."]},
+  tr=band({hat:J.hat,congas:J.congas}).map(function(t){t.rows=J.dr[t.tid]||NOROW;if(K0[t.tid])t.clips=K0[t.tid].map(p);return t});
+ J.tr.forEach(function(q){var o={tid:q[0],nm:q[1],ro:q[2],voice:q[3],eq:"wave",oct:q[4],vol:q[5],clips:q[6].map(clipB),rows:q[7]};while(o.clips.length<4)o.clips.push(REST.slice());for(var k in q[8])o[k]=q[8][k];
+  if(o.ro==="tune"||o.tid==="horns"){o.av=o.voice;o.o0=o.oct-off(o.voice);hv[o.tid]=o.voice}tr.push(o)});
+ var rows=tr.map(function(t){var r=t.rows.map(rowB);delete t.rows;return r});
+ var chart=J.ch.map(function(s){return s?s.split(" ").map(function(x){var a=[];for(var i=0;i<x.length;i+=2)a.push(BC.indexOf(x.charAt(i)),J.kinds[BC.indexOf(x.charAt(i+1))]);return a}):[]});
+ return{secs:J.secs,o:{feel:J.feel,rootHz:J.hz,tun:"12-TET all twelve notes",shiftI:0,prog:[0,0,0,0],bpm:J.bpm,bars:8,song:J.secs.map(function(q){return{sc:q[1],len:q[2]}}),songOn:true,scene:0,eightD:false,body:false,
+  tracks:tr,scenes:[0,1,2,3].map(function(s){return rows.map(function(r){return r[s]})}),rv:{room:"live",lvl:.55,fx:.2},chart:chart,
+  climb:{r:J.climb[0],a:J.climb[1],b:J.climb[2],z:J.climb[3]},duck:.58,band:{id:id,n:J.n,g:"own",hv:hv,st:{},rel:1,sw:J.sw,fl:J.feel}}}}
+function bandReady(f){if(window.__mbBandSongs)return f();var s=document.createElement("script");s.src="studio-band-songs.js";s.onload=f;s.onerror=function(){say("The Band version didn't load. Check the connection and try again.")};document.head.appendChild(s)}
+function openBand(id,done){bandReady(function(){var J=window.__mbBandSongs.songs[id];if(!J)return;LIST[id]={n:J.n+" (Band)",key:J.key,low:2,chart:1,say:"The Band version in parts: every player's notes, the chords, the speed and the order of the song come from the recording. The drums are the same beat, played by the studio."};
+  open(id,true);if(done)done()})}
 function open(id,noPlay){var L=LIST[id];if(!L)return false;try{MB.backup()}catch(e){}
- var q=setup(id);MB.applySetup(q.o);
+ var q=L.chart?setupBand(id):setup(id);MB.applySetup(q.o);
  var SM=ST.state;SM.names=["Intro and outro","Rise","Full band","Quiet part"];SM.secs=q.secs.map(function(x){return{n:x[0],sc:x[1],len:x[2]}});SM.sel=[0];
  if(!SM.on){var tg=$("#smToggle");if(tg)tg.click()}
  try{$("#smFeel").value=S.feel;ST.persist();ST.paint()}catch(e){}
@@ -293,7 +316,7 @@ var css=document.createElement("style");css.textContent=
  '.sgRow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:0 0 8px}.sgRow button{min-height:44px}'+
  '.sgk{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px;min-width:0}.sgk select{min-height:44px;max-width:100%}'+
  '.sgk.sgG{flex:1 1 200px}.sgk.sgG select{width:100%;font-size:16px}'+
- '.sgCh{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px;margin:0 0 8px}.sgCh>div{border:1px solid var(--line);border-radius:10px;padding:6px 8px}.sgCh b{display:block;font-size:12px;color:var(--mute)}.sgCh .sgp{display:flex;gap:6px}.sgCh select{min-height:40px;min-width:0;flex:1 1 0;width:50%}'+
+ '.sgCh[hidden]{display:none}.sgCh{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px;margin:0 0 8px}.sgCh>div{border:1px solid var(--line);border-radius:10px;padding:6px 8px}.sgCh b{display:block;font-size:12px;color:var(--mute)}.sgCh .sgp{display:flex;gap:6px}.sgCh select{min-height:40px;min-width:0;flex:1 1 0;width:50%}'+
  '.sgInfo{font-size:13px;color:var(--ink);line-height:1.4;margin:0}.sgInfo+.sgInfo{margin-top:6px}.sgMsg{font-size:13px;color:var(--gold,#9a6b00);min-height:18px;margin:4px 0 0}'+
  '.sgChk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}.sgChk input[type=checkbox]{width:22px;height:22px}';
 document.head.appendChild(css);
@@ -312,9 +335,9 @@ function paint(){var s=$("#sgGenre");if(!s)return;var q=sb(),B=S.band,g=now();
  s.options[0].textContent=q?"(pick a genre)":B&&B.id?"Live band house (how the song was made)":B?"How I had it":"As it is now";s.options[0].disabled=!!q;s.value=g;
  $("#sgInfo").textContent=q?"A song beat is open. It loads again in the genre you pick.":B&&B.id?"The tune, the chords, the order of the song and the tracks you add stay with you. Each genre brings its own drums, bass and chord playing, and remembers what you change in them.":"Swaps the drums, the bass and the speed for the genre's own. Every other track stays. Pick the first line to go back.";
  card.querySelectorAll("[data-song]").forEach(function(b){b.classList.toggle("act",!!(B&&B.id===b.dataset.song))});
- var on=!!(B&&B.id&&LIST[B.id]);$("#sgSong").hidden=!on;if(!on)return;
+ var on=!!(B&&B.id&&LIST[B.id]);$("#sgSong").hidden=!on;if(!on)return;$("#sgCh").hidden=!!LIST[B.id].chart;
  $("#sgSay").innerHTML="<b>"+esc(LIST[B.id].n)+"</b>, "+LIST[B.id].key+". "+esc(LIST[B.id].say);
- $("#sgCh").innerHTML=[0,1,2,3].map(function(b){var k=kind(b);return'<div><b>Bar '+(b+1)+' chord</b><span class="sgp"><select data-b="'+b+'" data-w="r" aria-label="Root of bar '+(b+1)+'">'+ROOTS.map(function(i){var o=S.prog[b];S.prog[b]=i;var nm=NN[((Math.round(rootM(b))%12)+12)%12];S.prog[b]=o;return'<option value="'+i+'"'+(i===S.prog[b]?" selected":"")+">"+nm+"</option>"}).join("")+
+ if(!LIST[B.id].chart)$("#sgCh").innerHTML=[0,1,2,3].map(function(b){var k=kind(b);return'<div><b>Bar '+(b+1)+' chord</b><span class="sgp"><select data-b="'+b+'" data-w="r" aria-label="Root of bar '+(b+1)+'">'+ROOTS.map(function(i){var o=S.prog[b];S.prog[b]=i;var nm=NN[((Math.round(rootM(b))%12)+12)%12];S.prog[b]=o;return'<option value="'+i+'"'+(i===S.prog[b]?" selected":"")+">"+nm+"</option>"}).join("")+
   '</select><select data-b="'+b+'" data-w="k" aria-label="Kind of chord in bar '+(b+1)+'">'+Object.keys(KN).map(function(q){return'<option value="'+q+'"'+(q===k?" selected":"")+">"+KN[q]+"</option>"}).join("")+"</select></span></div>"}).join("");
  $("#sgSlow").checked=!!S.climb;$("#sgDuck").value=Math.round((S.duck||0)*125)}
 $("#sgGenre").onchange=function(){switchTo(this.value)};
@@ -330,10 +353,10 @@ $("#sgDuck").oninput=function(){S.duck=this.value/125};$("#sgDuck").onchange=fun
 var ap=MB.applySetup;MB.applySetup=function(){var r=ap.apply(this,arguments);try{paint()}catch(e){}return r};
 document.querySelectorAll(".pg").forEach(function(s){s.addEventListener("change",function(){paint()})});
 window.addEventListener("load",function(){paint()});
-window.__mbBand={play:play,label:label,ratios:ratios,open:open,switchTo:switchTo,setup:setup,songs:LIST,order:ORDER,now:now,spec:spec,paint:paint,voicing:voicing,chName:chName};
+window.__mbBand={play:play,label:label,ratios:ratios,open:open,switchTo:switchTo,setup:setup,setupBand:setupBand,openBand:openBand,songs:LIST,order:ORDER,now:now,spec:spec,paint:paint,voicing:voicing,chName:chName};
 paint();
 /* a link like studio.html#open=two-to-one opens that song once; the link is cleared so a reload keeps your changes */
-function fromLink(){var m=/^#open=([a-z-]+)$/.exec(location.hash||"");if(!m||!LIST[m[1]])return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""}
+function fromLink(){var m=/^#open=([a-z-]+)(?:&v=([a-z]+))?$/.exec(location.hash||"");if(!m||!LIST[m[1]])return;if(m[2]&&window.__mbCatalog)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""}
  open(m[1],true);say(LIST[m[1]].n+" is open in parts. Press Play, then change anything.");setTimeout(function(){try{card.scrollIntoView({block:"start"})}catch(e){}},300)}
 /* wait until My beats is ready, so the beat that was open is kept there first */
 if(document.readyState==="complete")fromLink();else window.addEventListener("load",fromLink);

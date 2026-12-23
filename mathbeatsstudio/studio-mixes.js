@@ -38,7 +38,7 @@ function snareAt(tr,v){return tr.voice==="clap"||tr.voice==="dubsnare"||(tr.voic
 function sb(){var q=window.__mbSongBeats;return q&&q.state&&q.state.on&&window.__mbSongActive&&window.__mbSongActive()?q.state:null}
 function heard(i){var t=S.tracks[i];return S.tracks.some(function(q){return q.solo})?!!t.solo:!t.mute&&!t.quiet}
 function notes(p){return!!p&&p.some(function(v){return v>=0})}
-function clipOf(tr,sc,g){if(sc.seq&&sc.seq.length){var c=sc.seq[g%sc.seq.length];return c<0?null:tr.clips[c]||null}return tr.clips[sc.c]}
+function clipOf(tr,sc,g){if(sc.rel&&MB.clipAt)return MB.clipAt(tr,sc,g);if(sc.seq&&sc.seq.length){var c=sc.seq[g%sc.seq.length];return c<0?null:tr.clips[c]||null}return tr.clips[sc.c]}
 /* does this scene have anything of these kinds to play? */
 function has(s,mask){var row=S.scenes[s],q=sb();if(!row)return false;return S.tracks.some(function(t,i){var r=row[i];if(!r||!r.on||!heard(i)||!(kindOf(t)&mask)||mine(t))return false;
  if(q&&q.idx&&(i===q.idx.mel||i===q.idx.chord||i===q.idx.bass))return true;

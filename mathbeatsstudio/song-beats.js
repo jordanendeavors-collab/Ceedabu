@@ -58,8 +58,8 @@ function songById(id){for(var i=0;i<SONGS.length;i++)if(SONGS[i].id===id)return 
 
 /* ---------- state ---------- */
 var SB={on:false,song:"canon",genre:"house",speed:"auto",idx:null,k:1,form:null,lead:"mix",plan:null};
-(function(){var j=lsGet(KEY);if(!j)return;try{var o=JSON.parse(j);if(o&&typeof o==="object"){SB.on=!!o.on;if(o.song)SB.song=o.song;if(o.genre&&ST.genres[o.genre])SB.genre=o.genre;if(o.speed)SB.speed=o.speed;if(o.idx)SB.idx=o.idx;if(o.k)SB.k=o.k;if(o.form)SB.form=o.form;if(o.lead)SB.lead=o.lead;if(Array.isArray(o.plan))SB.plan=o.plan}}catch(e){}})();
-function persist(){lsSet(KEY,JSON.stringify({on:SB.on,song:SB.song,genre:SB.genre,speed:SB.speed,idx:SB.idx,k:SB.k,form:SB.form,lead:SB.lead,plan:SB.plan}))}
+(function(){var j=lsGet(KEY);if(!j)return;try{var o=JSON.parse(j);if(o&&typeof o==="object"){SB.on=!!o.on;if(o.song)SB.song=o.song;if(o.genre&&ST.genres[o.genre])SB.genre=o.genre;if(o.speed)SB.speed=o.speed;if(o.idx)SB.idx=o.idx;if(o.k)SB.k=o.k;if(o.form)SB.form=o.form;if(o.lead)SB.lead=o.lead;SB.four=!!o.four;if(Array.isArray(o.plan))SB.plan=o.plan}}catch(e){}})();
+function persist(){lsSet(KEY,JSON.stringify({on:SB.on,song:SB.song,genre:SB.genre,speed:SB.speed,idx:SB.idx,k:SB.k,form:SB.form,lead:SB.lead,plan:SB.plan,four:SB.four?1:0}))}
 
 /* ---------- lead (the main tempo keeper) ---------- */
 var K=MB.keepers||{piano:{n:"Piano",f:MB.voices.piano,roll:.004}};
@@ -88,15 +88,19 @@ function spb(){return S.feel==="tri"?3:4}
 function bpbar(){return S.feel==="three"?3:4}
 
 /* tune prepared for one speed: every note placed in drum beats (dp), measured from the first full bar */
+/* four: a waltz played in four, the first beat of each bar held twice as long, the way the reggae, EDM, hip hop and grunge versions play it */
+function F4(x){var b=Math.floor(x/3+1e-9),y=x-3*b;return 4*b+(y<1?2*y:y+1)}
+function U4(x){var b=Math.floor(x/4+1e-9),y=x-4*b;return 3*b+(y<2?y/2:y-1)}
+function four(sg){return SB.four&&sg.beat===3}
 var cache={key:"",mel:[],bass:[],len:0,Lb:1};
 function prep(){
- var sg=songById(SB.song),k=SB.k||1,bp=bpbar(),key=sg.id+"|"+k+"|"+bp;if(cache.key===key)return cache;
+ var sg=songById(SB.song),k=SB.k||1,bp=bpbar(),q4=four(sg),key=sg.id+"|"+k+"|"+bp+"|"+(q4?4:0);if(cache.key===key)return cache;
  var ev=X.events(sg.src),L=X.len(sg.src),mel=[],bass=[];
- ev.forEach(function(e){var o={dp:(e.t-sg.pick)*k,dd:e.d*k,m:e.m,t:e.t};if(e.v==="bass")bass.push(o);else mel.push(o)});
+ ev.forEach(function(e){var a=e.t-sg.pick,o={dp:(q4?F4(a):a)*k,dd:(q4?F4(a+e.d)-F4(a):e.d)*k,m:e.m,t:e.t};if(e.v==="bass")bass.push(o);else mel.push(o)});
  bass.sort(function(a,b){return a.t-b.t});
- cache={key:key,sg:sg,mel:mel,bass:bass,len:L,Lb:Math.max(1,Math.ceil((L-sg.pick)*k/bp-1e-6)),k:k,bp:bp};return cache}
+ cache={key:key,sg:sg,mel:mel,bass:bass,len:L,Lb:Math.max(1,Math.ceil((L-sg.pick)*(q4?4/3:1)*k/bp-1e-6)),k:k,bp:bp,q4:q4};return cache}
 function bassAtSongBeat(c,sb){var r=c.bass.length?c.bass[0].m:null;for(var i=0;i<c.bass.length;i++){if(c.bass[i].t<=sb+1e-6)r=c.bass[i].m;else break}return r}
-function chordRoot(c,rel){var sg=c.sg,sb=rel/c.k+sg.pick;if(sg.chordBar)sb=sg.pick+Math.floor((sb-sg.pick)/sg.beat+1e-6)*sg.beat;return bassAtSongBeat(c,sb)}
+function chordRoot(c,rel){var sg=c.sg,sb=(c.q4?U4(rel/c.k):rel/c.k)+sg.pick;if(sg.chordBar)sb=sg.pick+Math.floor((sb-sg.pick)/sg.beat+1e-6)*sg.beat;return bassAtSongBeat(c,sb)}
 function hz(m){return 440*Math.pow(2,(m-69)/12)}
 
 /* song tracks still where we put them? */
@@ -140,7 +144,7 @@ window.__mbSong=function(step,t,scene,gbar,s16){
 var DRUM={kick:1,clap:1,hat:1,perc:1,sticks:1,bell:1,brk:1,jazzkit:1,traphat:1,hkick:1,dmach:1,beatbox:1,dubsnare:1};/* the drum machine, beatbox and dub snare joined Dec 22, 2026: before that, tunes over hip hop, live band and reggae had no drums */
 var LOWS={sub:1,bass:1,ebass:1,slap:1,rgbass:1};
 function autoK(sg,drumBpm){var best=1,bd=1e9;[.5,1,2].forEach(function(k){var d=Math.abs(Math.log(drumBpm/k/sg.bpm));if(d<bd-1e-9){bd=d;best=k}});return best}
-function buildSetup(songId,genre,speed,lead){
+function buildSetup(songId,genre,speed,lead,fit){
  lead=lead==="mix"||K[lead]?lead:"mix";var tv=lead==="mix"?"piano":lead;
  var sg=songById(songId),o=ST.setupFor(genre),keep=[],bassRh=null;
  o.tracks.forEach(function(tr,i){if(DRUM[tr.voice])keep.push(i);else if(!bassRh&&LOWS[tr.voice]){var cl=tr.clips[0];if(cl&&cl.some(function(v){return v>=0}))bassRh=cl.slice()}});
@@ -148,7 +152,8 @@ function buildSetup(songId,genre,speed,lead){
  var rest=function(){var a=[];for(var i=0;i<16;i++)a.push(-1);return a},none=function(){return[rest(),rest(),rest(),rest()]};
  /* a three-beat tune on a four-beat genre: the genre's drums were made for 4 beats a bar, and cutting them to 3 left a
     second, off-time beat under the tune. Give them a waltz shape instead: kick on 1, clap on 2 and 3, hats kept, bass on 1. */
- if(sg.beat===3&&o.feel!=="three"&&o.feel!=="tri"){
+ var q4=!!(fit&&fit.four&&sg.beat===3);
+ if(sg.beat===3&&!q4&&o.feel!=="three"&&o.feel!=="tri"){
   var hit1=function(c){for(var q=0;q<c.length;q++)if(c[q]>=0)return c[q];return -1};
   tracks.forEach(function(tr){tr.clips=tr.clips.map(function(c){var v=hit1(c),n=rest();if(v<0)return n;
    if(tr.voice==="kick"||tr.voice==="hkick"){n[0]=v}
@@ -158,14 +163,14 @@ function buildSetup(songId,genre,speed,lead){
   bassRh=rest();bassRh[0]=0}
  var ix={mel:tracks.length,chord:tracks.length+1,bass:tracks.length+2};
  tracks.push({eq:"wave",voice:tv,oct:2,vol:.72,clips:none()});
- tracks.push({eq:"heat",voice:tv,oct:2,vol:.5,clips:none()});
+ tracks.push({eq:"heat",voice:fit&&fit.chords&&K[fit.chords]?fit.chords:tv,oct:2,vol:.5,clips:none()});
  tracks.push({eq:"kdv",voice:"sub",oct:0,vol:.22,clips:none()});
  /* scene 0 intro/outro: chords held. 1 build: tune + stabs. 2 drop: tune + stabs + bass on the genre rhythm. 3 breakdown: tune + held chords + one bass note a bar */
  var want=[{chord:1},{mel:0,chord:0},{mel:0,chord:0,bass:0},{mel:1,chord:1,bass:1}];
  scenes.forEach(function(r,sc){["mel","chord","bass"].forEach(function(n){var w=want[sc]&&want[sc][n];r.push(w!==undefined?{c:w,on:true}:{c:0,on:false})})});
- var feel=o.feel||"straight";if(sg.beat===3)feel="three";else if(feel==="three")feel="straight";
- var drumBpm=o.bpm,k=autoK(sg,drumBpm);if(speed==="slow")k*=2;else if(speed==="fast")k/=2;
- var bp=feel==="three"?3:4,Lb=Math.max(1,Math.ceil((X.len(sg.src)-sg.pick)*k/bp-1e-6)),passSec=Lb*bp*60/drumBpm;
+ var feel=o.feel||"straight";if(sg.beat===3&&!q4)feel="three";else if(feel==="three")feel="straight";
+ if(fit&&fit.bpm)o.bpm=fit.bpm;var drumBpm=o.bpm,k=fit&&fit.k?fit.k:autoK(sg,drumBpm);if(speed==="slow")k*=2;else if(speed==="fast")k/=2;
+ var bp=feel==="three"?3:4,Lb=Math.max(1,Math.ceil((X.len(sg.src)-sg.pick)*(q4?4/3:1)*k/bp-1e-6)),passSec=Lb*bp*60/drumBpm;
  /* the tune plays 3 times (verse, build, drop); a long slow tune plays fewer times so a song stays under about 6 minutes */
  var passes=passSec*3<=330?3:passSec*2<=360?2:1;if(passes===3&&passSec*3<75)passes=Math.min(8,Math.ceil(75/passSec));var form={intro:4,passes:passes},secs=[["Intro",0,4]],pl=passes>=3?[["Verse",3],["Build",1],["Drop",2]]:passes===2?[["Verse",3],["Drop",2]]:[["Drop",2]];for(var xi=3;xi<passes;xi++)pl.push(xi%2?["Verse 2",3]:["Drop 2",2]);
  pl.forEach(function(q){secs.push([q[0],q[1],Lb])});secs.push(["Outro",0,4]);
@@ -177,8 +182,9 @@ function buildSetup(songId,genre,speed,lead){
 var rawApply=MB.applySetup;
 MB.applySetup=function(o){if(!MB._sbLoading){SB.on=false;persist();paintInfo()}return rawApply.apply(this,arguments)};
 
-function load(songId,genre,speed,noPlay,lead){
- var b=buildSetup(songId,genre,speed,lead===undefined?SB.lead:lead);
+/* fit: open it the way a recording plays it: {bpm, k, four, chords} */
+function load(songId,genre,speed,noPlay,lead,fit){
+ var b=buildSetup(songId,genre,speed,lead===undefined?SB.lead:lead,fit);SB.four=!!(fit&&fit.four);
  SB.lead=b.lead;SB.plan=b.plan;try{$("#sbLead").value=SB.lead}catch(e){}
  SB.song=songId;SB.genre=genre;SB.speed=speed;SB.idx=b.ix;SB.k=b.k;SB.form=b.form;SB.rhythm=b.rhythm;SB.on=true;cache.key="";
  MB._sbLoading=true;try{rawApply(b.o)}finally{MB._sbLoading=false}
