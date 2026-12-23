@@ -1,10 +1,9 @@
 /* Math Beats Studio: Lessons (lesson mode)
-   Added Dec 17, 2026.
    Eight short lessons that teach making a song one step at a time. Lesson mode hides every part of the
    studio the lesson isn't about, rings the control to tap in gold, and a coach at the bottom says what to do.
    The learner does the tapping (this is not a demo that plays itself).
      1 Scratch School   2 Drums   3 Bass   4 Piano   5 Scenes (song parts)   6 Put it together and save
-     7 Beatbox and scratches (added Dec 17)   8 Orchestra and moving sound (added Dec 17)
+     7 Beatbox and scratches   8 Orchestra and moving sound
    Each lesson keeps what you made, so later lessons build on your own parts.
    Everything runs on this page. Nothing is sent anywhere. Progress stays on this device (localStorage). */
 (function(){

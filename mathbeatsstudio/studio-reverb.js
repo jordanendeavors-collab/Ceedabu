@@ -1,4 +1,4 @@
-/* Math Beats Studio: the Reverb card (added Dec 22, 2026)
+/* Math Beats Studio: the Reverb card
    One place to pick the room, set how much of it the whole song gets, and set each track by itself.
    The rooms are made in reverb.js and wired into every track in studio.html, live and in saved audio.
    Runs on top of studio.html through window.__mb.ext. Offline, no outside files. */

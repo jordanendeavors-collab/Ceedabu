@@ -1,4 +1,4 @@
-/* Math Beats Studio: Seven Rulers, the 33 AD sky, as a tune you can change (added Dec 22, 2026)
+/* Math Beats Studio: Seven Rulers, the 33 AD sky, as a tune you can change
    The seven notes are the seven planets of February 14, 33 AD at their real places: the sign sets the pitch, the degree sets the step.
    One bar pair is one day, and each day has its own chord. Opens from sky-33.html with studio.html#open=sky-33.
    Loads after catalog-tunes.js and before song-beats.js. Nothing here is a recording. */

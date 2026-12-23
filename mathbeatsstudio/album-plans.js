@@ -1,5 +1,5 @@
-/* Math Beats Studio: Album plans (added Dec 12, 2026)
-   The five album plans from the EDM Genre Guide (Dec 11, 2026), built into studio mode.
+/* Math Beats Studio: Album plans
+   The five album plans from the EDM Genre Guide, built into studio mode.
    Each track loads its genre template from studio mode at the plan's tempo, tuning and key,
    with a short hook in the lyric lab. Hooks are original lines, or King James Bible lines
    (public domain), marked "KJV". Everything is a starting point to change.

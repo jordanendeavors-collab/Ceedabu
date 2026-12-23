@@ -1,4 +1,4 @@
-/* Math Beats Studio: Live Band House songs in parts, and the genre switch (added Dec 22, 2026)
+/* Math Beats Studio: Live Band House songs in parts, and the genre switch
    1. Our own songs open here as tracks you can change: drums, bass, piano, saxophone, horns and the rest. The notes are
       ours, typed in by hand. Nothing here is a recording.
    2. Change the genre of whatever is open, to any genre in the Studio menu and back. The tune, the chords, the order of

@@ -1,4 +1,4 @@
-/* Math Beats Studio: the 57 Band versions in parts (added Dec 22, 2026). Loaded only when one is opened; studio-songs.js plays it.
+/* Math Beats Studio: the 57 Band versions in parts. Loaded only when one is opened; studio-songs.js plays it.
    Each track lists its one-bar clips (a letter is a half step above the track's lowest key note, a dot is a rest, a comma lets a note go)
    and, for each scene, which clip each bar plays. The old tunes are in the public domain; the chords, second tunes, solos and arrangements are ours. */
 window.__mbBandSongs={songs:{

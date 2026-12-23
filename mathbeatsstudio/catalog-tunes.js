@@ -1,4 +1,4 @@
-/* Math Beats Studio: tunes from our own albums, for Song beats (added Dec 22, 2026)
+/* Math Beats Studio: tunes from our own albums, for Song beats
    Seven Nordic and old world tunes (public domain, published before 1931; source and year in each "by" line), and the
    28 tunes from Still Point, Rising Sequence, Momentum and Ground State, which are CeeDaBU originals.
    Written out as notes, the same way as song-beats-tunes.js. Nothing here is a recording. Loads right after that file. */

@@ -1,4 +1,4 @@
-/* Math Beats Studio: look.js (added Dec 12, 2026)
+/* Math Beats Studio: look.js
    Adds pictures, color-coded section bands and a jump bar to the studio page so it is easy to
    scan on a phone. Only changes how things look: every button, id and tour step stays the same.
    Needs art.js. Safe to run more than once. */

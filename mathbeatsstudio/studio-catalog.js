@@ -1,4 +1,4 @@
-/* Math Beats Studio: open any song from the Music Catalog here (added Dec 22, 2026)
+/* Math Beats Studio: open any song from the Music Catalog here
    A link like studio.html#open=rs-03 opens that song, not playing, ready to change. Three kinds:
    p: the 30 album-plan songs (Five Doors to Breakbeat Revival) open with their own drums, bass and leads
    f: the 8 Steady State songs open with their own patterns (the held heat layer is left out)

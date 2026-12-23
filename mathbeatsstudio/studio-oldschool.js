@@ -1,4 +1,4 @@
-/* Math Beats Studio: old school hip hop and R&B (added Dec 17, 2026)
+/* Math Beats Studio: old school hip hop and R&B
    1. Record scratches: a "record" made here from tones (a sung "ahh" and a horn chord), then moved back and forth
       the way a DJ's hand moves vinyl, with the crossfader cutting the sound in and out. Eight scratches:
       baby, chirp, transformer, scribble, tear, flare, record stop, and the stab played straight.

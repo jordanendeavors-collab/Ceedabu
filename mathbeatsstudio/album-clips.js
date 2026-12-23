@@ -1,4 +1,4 @@
-/* Math Beats Studio: album-clips.js (added Dec 12, 2026)
+/* Math Beats Studio: album-clips.js
    Moving cover art for CeeDaBU's album (store title "Canon to Silent Night"), made from Wayne's OpenArt clips.
    Any element with data-clip="album-cover" (or album-disc, album-back) gets a looping clip with no sound.
    Light on phones: nothing downloads until the clip is near the screen, clips pause when off screen,

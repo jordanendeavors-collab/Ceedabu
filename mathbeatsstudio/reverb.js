@@ -1,4 +1,4 @@
-/* Math Beats Studio: reverb engine (added Dec 22, 2026)
+/* Math Beats Studio: reverb engine
    Every room here is worked out on this device from math: a few early bounces, then thousands of tiny random
    echoes that die away, with the high notes dying first the way they do in a real room. No recordings, no
    outside files, nothing sent anywhere. The same numbers are used live and when saving, so a saved song

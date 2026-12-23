@@ -1,11 +1,11 @@
-/* Math Beats Studio: Song beats v1 (added Dec 11, 2026)
+/* Math Beats Studio: Song beats v1
    Pick a public domain tune and a genre. The genre's drums play, a piano plays the tune, a sub bass follows the
    tune's bass line on the genre's bass rhythm, and piano chords hold the harmony. Change the genre, the speed or
    the studio tempo and the tune follows.
    Only tunes published long ago (US public domain: published before 1931). The notes below were written by hand
    for this site from the original tunes, not copied from anyone's arrangement or recording.
    Chords are root, fifth and octave only; the lead carries the rest of the harmony.
-   Lead (added Dec 12, 2026): the main tempo keeper can be piano, guitar, electric piano, harp, marimba, synth pluck
+   Lead: the main tempo keeper can be piano, guitar, electric piano, harp, marimba, synth pluck
    or music box. "Mix it up" keeps the piano for the intro, the last drop (and every second drop before it) and the outro and hands the tune to
    guitar, electric piano or harp in between, easing each new lead in over two bars so nothing jumps. */
 (function(){
@@ -45,7 +45,7 @@ var LIST=[
  {id:"jingle",x:"jingle",pick:0,chordBar:true},
  {id:"deck",x:"deck",pick:0,chordBar:true}
 ];
-/* more tunes (Dec 12, 2026) come from song-beats-tunes.js, sorted into groups for the menu */
+/* more tunes come from song-beats-tunes.js, sorted into groups for the menu */
 var MORE=window.__mbMoreTunes||{tunes:[],groups:[],oldGroups:{}};
 MORE.tunes.forEach(function(t){OWN[t.id]=t;LIST.push({id:t.id,pick:t.pick,chordBar:!!t.chordBar,group:t.group})});
 var SONGS=LIST.map(function(e){var s=e.x?X.byId(e.x):OWN[e.id];
@@ -104,7 +104,7 @@ function chordRoot(c,rel){var sg=c.sg,sb=(c.q4?U4(rel/c.k):rel/c.k)+sg.pick;if(s
 function hz(m){return 440*Math.pow(2,(m-69)/12)}
 
 /* song tracks still where we put them? */
-/* Song beats on: the studio holds equation swells flat and softens timpani (Dec 19 drone fix) */
+/* Song beats on: the studio holds equation swells flat and softens timpani */
 window.__mbSongActive=function(){try{return valid()}catch(e){return false}};
 function valid(){var ix=SB.idx;if(!SB.on||!ix)return false;var T=S.tracks;
  return T[ix.mel]&&K[T[ix.mel].voice]&&T[ix.chord]&&K[T[ix.chord].voice]&&T[ix.bass]&&T[ix.bass].voice==="sub"}

@@ -1,4 +1,4 @@
-/* Math Beats Studio: real instruments (added Dec 19, 2026)
+/* Math Beats Studio: real instruments
    Saxophone (alto and tenor), clarinet, flute, trumpet, muted trumpet, cello, harmonica, accordion,
    electric bass, slap bass, clean electric guitar, jazz guitar, nylon guitar, lead guitar, banjo and steel drum.
    How they are made (no recordings, no samples, nothing downloaded): each note is worked out here, sample by

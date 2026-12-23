@@ -1,4 +1,4 @@
-/* Math Beats Studio: page-look.js (added Dec 12, 2026)
+/* Math Beats Studio: page-look.js
    Carries the studio page look (pictures, color-coded sections, a picture jump row) to the
    other pages: Brain Music Maker, Crest and Trough, Math Beats Kids and Word Passport.
    Needs art.js first. Load with <script src="page-look.js" data-page="brain"></script>.

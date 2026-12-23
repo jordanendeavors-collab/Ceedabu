@@ -1,4 +1,4 @@
-/* Math Beats Studio: orchestra, new feels, moving sound and song length (added Dec 13, 2026)
+/* Math Beats Studio: orchestra, new feels, moving sound and song length
    1. Orchestra sounds: strings, brass, timpani, choir and an orchestra hit, plus new feel sounds: upright bass,
       a jazz brush kit, an 808 bass, trap hats with rolls, a hardcore kick, a warm pad, a singing bowl, a strummed
       guitar, a fiddle and an organ. Every sound is built here from tones and noise. No recordings or samples.

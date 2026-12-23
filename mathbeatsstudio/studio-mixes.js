@@ -1,4 +1,4 @@
-/* Math Beats Studio: mixes, your own drops, your own beats on top (added Dec 22, 2026)
+/* Math Beats Studio: mixes, your own drops, your own beats on top
    1. Mix buttons reshape whatever is open: slow start, hard drop, big beats, long build, breakdown, straight in.
       A mix never rewrites your tracks or the song map. It sits on top while the song plays, so the tune, the key and
       every edit stay, mixes stack, and one tap takes them all off again.

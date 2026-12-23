@@ -1,4 +1,4 @@
-/* Math Beats Studio: phone and car controls (added Dec 12, 2026)
+/* Math Beats Studio: phone and car controls
    1. Song names on the lock screen and the car radio: title, artist and album for whatever is playing, with
       play, pause, stop, next and previous wired to the phone's and the car's buttons.
    2. Stops when you leave: closing the tab or going to another site stops the beat, the music and any recording.

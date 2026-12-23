@@ -1,4 +1,4 @@
-/* Math Beats Studio: art.js (added Dec 12, 2026)
+/* Math Beats Studio: art.js
    Original pictures for the site, drawn in code from real curves: sine waves, Lissajous
    figures, standing waves, a helix. No outside images, no downloads, works offline.
    MBArt.svg(kind, opts) returns an <svg> string. Every picture sits on a dark "scope screen"

@@ -1,4 +1,4 @@
-/* Math Beats Studio: reggae, dub and ska (added Dec 22, 2026)
+/* Math Beats Studio: reggae, dub and ska
    Eight starters inspired by Jamaican styles, and the sounds they need: a chopped guitar skank, an organ bubble,
    a round deep bass, a melodica, and dub versions whose hits come back as fading tape-style echoes in time with
    the beat. Every part is new and every sound is worked out here from tones and noise. No song, riddim or

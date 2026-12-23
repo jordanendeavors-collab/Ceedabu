@@ -1,4 +1,4 @@
-/* Math Beats Studio: one-click release kit (added Dec 12, 2026)
+/* Math Beats Studio: one-click release kit
    One button makes a zip with everything a music distributor asks for, for the track in the studio:
    - the WAV (44.1 kHz 16-bit stereo, from the studio's own save)
    - the cover sized to 3000 x 3000 JPG, if a picture is picked
@@ -154,7 +154,7 @@ function addStoreLink(){var mm=document.getElementById("mmCard");if(!mm||documen
  p.innerHTML='<a href="store.html">All of CeeDaBU\'s albums in the Music Catalog →</a>';mm.appendChild(p);return true}
 if(!addStoreLink()){var tries=0,iv=setInterval(function(){if(addStoreLink()||++tries>20)clearInterval(iv)},500)}
 
-/* small album covers under the Christmas album card: "More from CeeDaBU" (added Dec 12, 2026).
+/* small album covers under the Christmas album card: "More from CeeDaBU".
    It lists every album in store-catalog.js marked shelf:true, so adding an album there adds it here too. */
 function shelfAlbums(){var c=window.CEEDABU_STORE;return c&&c.albums?c.albums.filter(function(a){return a.shelf&&a.cover}):[]}
 function addShelf(){var mm=document.getElementById("mmCard");if(!mm)return false;if(document.getElementById("mbShelf"))return true;

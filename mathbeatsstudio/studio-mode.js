@@ -18,7 +18,7 @@ function p(str){var a=[];for(var i=0;i<16;i++){var ch=str.charAt(i);a.push(ch===
 var ROLL="x.x.x.x.xxxxxxxx",H16="xxxxxxxxxxxxxxxx",H8="x.x.x.x.x.x.x.x.",OFF="..o...o...o...o.",FOUR="x...x...x...x...",BACK="....x.......x...";
 
 /* ---------- genre templates ----------
-   Lined up Dec 11, 2026 with the EDM Genre Table (26 genres): typical tempo, usual range, kick, snare/clap and hat
+   Lined up with the EDM Genre Table (26 genres): typical tempo, usual range, kick, snare/clap and hat
    patterns and the 7-part song map (intro, build, drop, breakdown, build 2, drop 2, outro) come from that table.
    Bass, lead and percussion lines are starting points to change, not rules.
    Track order: kick, clap or snare, hats, percussion, bass, lead, pad, vocal (your lyrics). */
@@ -88,7 +88,7 @@ var G={
   kick:["x.......x......."],clap:[BACK],hat:["..x...x...x...x.",H8],bass:["sub","0.......0......."],lead:["eq","0.......2...4...","wave"],map:M(16,16,16,16,8,16,16)},
  worship:{f:"Christian EDM",n:"Worship anthem",bpm:128,lo:124,hi:132,tun:MAJ7,prog:PMAJ,d:"Progressive-house worship feel: uplifting major key, a big singable hook, verses and a breakdown built for your lyrics. Any genre here can carry worship lyrics.",
   kick:[FOUR],clap:[BACK],hat:["..o...o...o...o.",H8],bass:["sub","..0...0...0...0."],lead:["lead","0.2.4...2.0.1.2."],map:MAP_SONG,lyr:"Lift your eyes, the light is rising. Every heart is called to sing."},
- /* ---------- World rhythms (inspired by), added Dec 11, 2026 ----------
+ /* ---------- World rhythms (inspired by) ----------
     New patterns built from how each tradition's rhythm is described in published sources (see the World Rhythms
     Research doc). Nothing here is a recording, a sample, a traditional song, a sacred or ceremonial piece, or a
     chant text. Track lists and scenes are set per style; feel "tri" = 12 pulses a bar (12/8), "three" = 3/4. */
@@ -300,7 +300,7 @@ function paint(){
  if(cur){var o=[].slice.call($("#smName").options).some(function(x){return x.value===cur.n});if(!o){var op=document.createElement("option");op.textContent=cur.n;$("#smName").insertBefore(op,$("#smName").lastChild)}$("#smName").value=cur.n}
  var mins=S.climb?MB.barsToSec(tot):tot*16*60/S.bpm/4,mm=Math.floor(mins/60),ss=Math.round(mins%60);
  $("#smBar").textContent=tot+" bars · about "+mm+":"+(ss<10?"0":"")+ss+(S.climb?" · climbs from "+Math.round(S.bpm*S.climb.r)+" to ":" at ")+S.bpm+" BPM";
- /* scene buttons in the old bar show the scene names too */
+ /* scene buttons in the classic scene bar show the scene names too */
  var sb=document.querySelectorAll("#scenes button");for(var k=0;k<sb.length;k++)sb[k].textContent=SM.on?(k+1)+" "+SM.names[k]:"Scene "+(k+1);
 }
 function loadGenre(){var k=$("#smGenre").value;SM.genre=k;
