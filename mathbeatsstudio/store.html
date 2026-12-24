@@ -116,6 +116,11 @@ ol.tl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)
 .pl .story p{margin:4px 0 0;font-size:14px;max-height:28vh;overflow:auto}
 .pl .wtb{display:inline-flex;align-items:center;text-decoration:none;margin-left:4px}
 .pl .stb{margin-top:2px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:13px;font-weight:700;color:var(--gold)}
+/* the way into the light studio, and its Record button on the player bar */
+.lxin{display:flex;align-items:center;gap:12px;min-height:60px;margin:0 0 14px;padding:8px 14px;border:2px solid var(--red);border-radius:14px;background:var(--card);text-decoration:none}
+.lxin b{display:block;font:700 19px/1.2 Cambria,Georgia,serif}.lxin .lxs{color:var(--mute);font-size:15px}
+.lxin .lxdot{flex:none;width:22px;height:22px;border-radius:50%;background:var(--red)}
+.pl .recb{color:var(--red);border-color:var(--red);margin-left:4px}.pl .recb.on{background:#c62828;border-color:#c62828;color:#fff}
 @media (max-width:520px){
  .ahead{grid-template-columns:104px 1fr;gap:10px}
  .ainfo h2{font-size:20px}
@@ -135,6 +140,8 @@ ol.tl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)
   <div class="mark" id="mark"></div>
   <div><h1 id="artist">CeeDaBU</h1><p id="tag">Music made in Math Beats Studio</p></div>
 </header>
+
+<a class="lxin" href="#light" id="lxIn"><span class="lxdot" aria-hidden="true"></span><span><b>Light studio</b><span class="lxs">Play a song, switch styles as it goes, and record it.</span></span></a>
 
 <div class="find" role="search">
   <label for="find">Find a song</label>
@@ -157,7 +164,7 @@ ol.tl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)
     </div>
     <div class="now">
       <div class="nt" id="nt">Nothing playing</div>
-      <div class="na" id="na"></div><button class="stb" id="stb" hidden>The story</button> <a class="stb wtb" id="wtb" href="watch.html" hidden>Watch it</a> <a class="stb wtb" id="stbl" href="studio.html" hidden>Studio</a>
+      <div class="na" id="na"></div><button class="stb" id="stb" hidden>The story</button> <a class="stb wtb" id="wtb" href="watch.html" hidden>Watch it</a> <a class="stb wtb" id="stbl" href="studio.html" hidden>Studio</a> <button class="stb recb" id="recb" type="button" hidden>● Record</button>
       <div class="seek"><button class="sk" id="back15" aria-label="Back 15 seconds">−15</button><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the track"><span id="dur">0:00</span><button class="sk" id="fwd15" aria-label="Forward 15 seconds">+15</button></div>
     </div>
   </div>
@@ -288,11 +295,14 @@ function goHash(){var id=(location.hash||"").slice(1),fm=/^find=(.{1,80})$/.exec
  try{el.scrollIntoView({block:"start"})}catch(e){el.scrollIntoView()}}
 
 /* player */
+/* the light studio (light-studio.js) records by noting which file played and from where to where. These do nothing until it loads:
+   go = the live player is sounding, cut = it is about to stop, jump or change files, paint = something on screen changed */
+var REC={go:function(){},cut:function(){},ended:function(){return false},paint:function(){}};
 var cur=-1;
 goHash();window.addEventListener("hashchange",goHash);
 var au=new Audio(),lim=C.listen==="full"?0:(+C.listen||0),dragging=false,pend=null;
 function dur(){var d=au.duration;if(!isFinite(d)||!(d>0))return 0;return lim?Math.min(lim,d):d}
-function seekTo(t){var d=dur();if(!d)return false;t=Math.max(0,Math.min(d-0.25,t));try{au.currentTime=t}catch(e){}$("#cur").textContent=fmt(t);$("#seek").value=Math.round(t/d*1000);
+function seekTo(t){var d=dur();if(!d)return false;t=Math.max(0,Math.min(d-0.25,t));REC.cut();try{au.currentTime=t}catch(e){}$("#cur").textContent=fmt(t);$("#seek").value=Math.round(t/d*1000);
  var b=cur>=0?document.getElementById(Q[cur].id):null;if(b)b.querySelector(".bar i").style.width=(100*t/d).toFixed(1)+"%";return true}
 function skip(s){if(cur<0)return;seekTo(au.currentTime+s)}
 au.preload="none";au.setAttribute("playsinline","");
@@ -304,7 +314,7 @@ function paint(){studioLinks();
  Q.forEach(function(q,i){var li=document.getElementById(q.id);if(!li)return;var b=li.querySelector(".pb"),me=i===cur;
   li.classList.toggle("on",me);b.textContent=me&&on?"❚❚":"▶";b.setAttribute("aria-label",(me&&on?"Pause ":"Play ")+q.tr.t)});
  $("#pp").textContent=on?"❚❚":"▶";$("#pp").setAttribute("aria-label",on?"Pause":"Play");
- if(navigator.mediaSession)try{navigator.mediaSession.playbackState=on?"playing":(cur>=0?"paused":"none")}catch(e){}}
+ if(navigator.mediaSession)try{navigator.mediaSession.playbackState=on?"playing":(cur>=0?"paused":"none")}catch(e){}REC.paint()}
 /* the story card: open while a track with a story plays, unless the listener hid it */
 function storyFit(){var pl=$("#pl");document.body.style.paddingBottom=pl.hidden?"":(pl.offsetHeight+24)+"px"}
 var storyOff=lsGet("mbstory")==="0";
@@ -323,17 +333,19 @@ function play(i){
  if(i<0||i>=Q.length)return;
  if(i===cur){if(au.paused){au.play().catch(fail)}else au.pause();return}
  var old=cur>=0?document.getElementById(Q[cur].id):null;if(old)old.querySelector(".bar i").style.width="0";
- drop();cur=i;pend=null;var q=Q[i];msg("");var li0=document.getElementById(q.id),dd=li0&&li0.closest("details");if(dd)dd.open=true;au.src=q.al.dir+fileOf(q);meta(q);$("#pl").hidden=false;story(q);
+ drop();REC.cut();cur=i;pend=null;var q=Q[i];msg("");var li0=document.getElementById(q.id),dd=li0&&li0.closest("details");if(dd)dd.open=true;au.src=q.al.dir+fileOf(q);meta(q);$("#pl").hidden=false;story(q);
  au.play().catch(fail);paint()}
 function fail(e){if(e&&e.name==="AbortError")return;msg("That track didn't start. Check the connection and tap play again.");paint()}
 function wire(a){
-on(a,"play",paint);on(a,"pause",paint);
+on(a,"play",paint);on(a,"pause",function(){REC.cut();paint()});
+on(a,"playing",function(){REC.go()});on(a,"seeked",function(){REC.go()});
 on(a,"error",function(){if(cur>=0)msg("That track didn't load. Check the connection and tap play again.");paint()});
-on(a,"ended",function(){if(cur+1<Q.length&&Q[cur+1].ai===Q[cur].ai)play(cur+1);else{paint()}});
+on(a,"ended",function(){REC.cut();if(REC.ended()){paint();return}if(cur+1<Q.length&&Q[cur+1].ai===Q[cur].ai)play(cur+1);else{paint()}});
 on(a,"loadedmetadata",function(){$("#dur").textContent=fmt(dur());if(pend!=null){var f=pend;pend=null;seekTo(f*dur())}});
 on(a,"timeupdate",function(){
  if(cur<0)return;var d=lim?Math.min(lim,au.duration||lim):au.duration;
- if(lim&&au.currentTime>=lim){au.pause();au.currentTime=0;msg("That's the preview. Buy the track to hear all of it.");return}
+ REC.go();
+ if(lim&&au.currentTime>=lim){REC.cut();au.pause();au.currentTime=0;msg("That's the preview. Buy the track to hear all of it.");return}
  var f=d?au.currentTime/d:0,b=document.getElementById(Q[cur].id);if(b)b.querySelector(".bar i").style.width=(100*f).toFixed(1)+"%";
  if(!dragging)$("#seek").value=Math.round(f*1000);$("#cur").textContent=fmt(au.currentTime);
  if(navigator.mediaSession&&navigator.mediaSession.setPositionState&&isFinite(d)&&d>0)try{navigator.mediaSession.setPositionState({duration:d,position:Math.min(d,au.currentTime),playbackRate:1})}catch(e){}})}
@@ -344,22 +356,22 @@ wire(au);
 var swp=0,nxt=null;
 function place(from,to,t,d1,d2){var same=C.same||[],s=function(k){return k==="orig"||same.indexOf(k)>=0};return s(from)&&s(to)?t:d1?t/d1*d2:0}
 function mark(al,ai,tr,ti){var li=document.getElementById("t"+ai+"_"+ti);if(!li)return;var m=verOf(al,tr);li.querySelector(".tm").textContent=lenOf(al,tr);
- li.querySelectorAll("[data-qv]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-qv")===ai+":"+ti+":"+m));b.classList.remove("wait")})}
+ document.querySelectorAll('[data-qv^="'+ai+":"+ti+':"]').forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-qv")===ai+":"+ti+":"+m));b.classList.remove("wait")});REC.paint()}
 function drop(){swp++;if(nxt){try{nxt.pause();nxt.removeAttribute("src");nxt.load()}catch(e){}nxt=null}}
 function quickTo(ai,ti,v){var al=C.albums[ai],tr=al.tracks[ti],id="t"+ai+"_"+ti,from=verOf(al,tr),live=cur>=0&&Q[cur].id===id;
  lsSet(vkey(al,tr),v);drop();mark(al,ai,tr,ti);
  if(!live){play(qi(id));return}
  if(from===v){if(au.paused)au.play().catch(fail);return}
  var q=Q[cur],t0=au.currentTime||0,d0=au.duration||0,url=al.dir+fileOf(q);meta(q);
- var plain=function(){drop();mark(al,ai,tr,ti);var a=au,t=a.currentTime||t0;pend=null;a.src=url;on1(a,"loadedmetadata",function(){try{a.currentTime=Math.min(a.duration-.5,place(from,v,t,d0,a.duration))}catch(e){}});a.play().catch(fail);paint()};
+ var plain=function(){drop();mark(al,ai,tr,ti);var a=au,t=a.currentTime||t0;pend=null;REC.cut();a.src=url;on1(a,"loadedmetadata",function(){try{a.currentTime=Math.min(a.duration-.5,place(from,v,t,d0,a.duration))}catch(e){}});a.play().catch(fail);paint()};
  if(au.paused||!d0){plain();return}
- var n=new Audio(),me=++swp,lag=.12,tries=0,b=document.querySelector('[data-qv="'+ai+":"+ti+":"+v+'"]');nxt=n;if(b)b.classList.add("wait");
+ var n=new Audio(),me=++swp,lag=.12,tries=0,b=document.querySelectorAll('[data-qv="'+ai+":"+ti+":"+v+'"]');nxt=n;b.forEach(function(x){x.classList.add("wait")});
  n.preload="auto";n.setAttribute("playsinline","");n.muted=true;n.src=url;wire(n);
  var want=function(){return place(from,v,au.currentTime,d0,n.duration)},go=function(){tries++;var at=want()+lag,s=Date.now();
    on1(n,"seeked",function(){if(me!==swp)return;var w=function(){if(me!==swp)return;var off=n.currentTime-want();
      if(Math.abs(off)>.05&&tries<4){lag=Math.max(0,Math.min(1.5,lag-off));go();return}take()};if(n.readyState>=3)setTimeout(w,60);else on1(n,"canplay",w)});
    try{n.currentTime=Math.max(0,Math.min(n.duration-.5,at))}catch(e){plain()}};
- var take=function(){var old=au;swp++;nxt=null;n.muted=false;au=n;try{old.pause();old.removeAttribute("src");old.load()}catch(e){}$("#dur").textContent=fmt(dur());mark(al,ai,tr,ti);paint()};
+ var take=function(){var old=au;swp++;nxt=null;REC.cut();n.muted=false;au=n;REC.go();try{old.pause();old.removeAttribute("src");old.load()}catch(e){}$("#dur").textContent=fmt(dur());mark(al,ai,tr,ti);paint()};
  n.addEventListener("error",function(){if(me===swp){drop();mark(al,ai,tr,ti);plain()}});
  setTimeout(function(){if(me===swp)plain()},7000);
  var p=n.play();if(p&&p.catch)p.catch(function(){if(me===swp)plain()});
@@ -380,7 +392,7 @@ document.addEventListener("pointermove",function(e){if(!bp||e.pointerId!==bp.id)
 document.addEventListener("pointerup",function(e){if(!bp||e.pointerId!==bp.id)return;var p=bp;bp=null;if(!p.drag)barAt(p.i,barFrac(p.bar,e.clientX))});
 document.addEventListener("pointercancel",function(){bp=null});
 $("#pp").onclick=function(){if(cur<0)play(0);else play(cur)};
-$("#prev").onclick=function(){if(au.currentTime>3){au.currentTime=0;return}play(Math.max(0,cur-1))};
+$("#prev").onclick=function(){if(au.currentTime>3){REC.cut();au.currentTime=0;return}play(Math.max(0,cur-1))};
 $("#next").onclick=function(){play(Math.min(Q.length-1,cur+1))};
 document.addEventListener("click",function(e){
  var ob=e.target.closest("[data-one]");if(ob){var po=ob.getAttribute("data-one").split(":"),pick=document.querySelector('[data-ver="'+po[0]+":"+po[2]+'"]'),pb=document.querySelector('[data-q="t'+po[0]+"_"+po[1]+'"]'),here=cur>=0&&Q[cur].id==="t"+po[0]+"_"+po[1];if(here&&verOf(C.albums[+po[0]])===po[2]){pb.click();return}if(pick)pick.click();if(pb&&(!here||au.paused))pb.click();return}
@@ -388,7 +400,7 @@ document.addEventListener("click",function(e){
  var vb=e.target.closest("[data-ver]");if(vb){var pv=vb.getAttribute("data-ver").split(":"),al=C.albums[+pv[0]];drop();lsSet("mbver_"+al.id,pv[1]);if(al.each)al.tracks.forEach(function(tr){lsSet(vkey(al,tr),pv[1])});
   var sec=document.getElementById("al-"+al.id);if(sec){sec.querySelectorAll("[data-ver]").forEach(function(b){b.setAttribute("aria-pressed",String(b===vb))});
    al.tracks.forEach(function(tr,ti){var li=document.getElementById("t"+pv[0]+"_"+ti);if(li)li.querySelector(".tm").textContent=lenOf(al,tr);if(al.each)mark(al,+pv[0],tr,ti)})}
-  if(cur>=0&&Q[cur].al===al){var d=dur(),f=d?au.currentTime/d:0,was=!au.paused;pend=f;au.src=al.dir+fileOf(Q[cur]);meta(Q[cur]);if(was)au.play().catch(fail);paint()}
+  if(cur>=0&&Q[cur].al===al){var d=dur(),f=d?au.currentTime/d:0,was=!au.paused;pend=f;REC.cut();au.src=al.dir+fileOf(Q[cur]);meta(Q[cur]);if(was)au.play().catch(fail);paint()}
   return}
  var b=e.target.closest("[data-q]");if(b){play(qi(b.getAttribute("data-q")));return}
  var a=e.target.closest("[data-playal]");if(a){var ai=+a.getAttribute("data-playal");for(var i=0;i<Q.length;i++)if(Q[i].ai===ai){play(i===cur?i:i);break}}});
@@ -399,15 +411,16 @@ if(navigator.mediaSession)try{
  navigator.mediaSession.setActionHandler("pause",function(){au.pause()});
  navigator.mediaSession.setActionHandler("previoustrack",function(){play(Math.max(0,cur-1))});
  navigator.mediaSession.setActionHandler("nexttrack",function(){play(Math.min(Q.length-1,cur+1))});
- navigator.mediaSession.setActionHandler("stop",function(){au.pause();au.currentTime=0});
+ navigator.mediaSession.setActionHandler("stop",function(){REC.cut();au.pause();au.currentTime=0});
 }catch(e){}
 if(navigator.mediaSession)try{
  navigator.mediaSession.setActionHandler("seekbackward",function(d){skip(-((d&&d.seekOffset)||15))});
  navigator.mediaSession.setActionHandler("seekforward",function(d){skip((d&&d.seekOffset)||15)});
  navigator.mediaSession.setActionHandler("seekto",function(d){if(d&&isFinite(d.seekTime))seekTo(d.seekTime)});
 }catch(e){}
-window.__ceedabuStore={queue:function(){return Q},play:play,audio:function(){return au}};
+window.__ceedabuStore={queue:function(){return Q},play:play,audio:function(){return au},rec:REC,cur:function(){return cur},cat:C,vers:VER,verOf:verOf,toStudio:toStudio,seekTo:seekTo,dur:dur,fail:fail,fit:storyFit,bar:$("#pl")};
 })();
 </script>
+<script src="light-studio.js"></script>
 </body>
 </html>
