@@ -512,6 +512,7 @@ const mine=()=>STOPS.filter(s=>P.won[s.y]&&(!s.make||hasMy())).map(s=>s.make?Obj
 function view(v){$('trip').hidden=v!=='trip';$('song').hidden=v!=='song';$('toSong').textContent=v==='song'?'Timeline':'My song'}
 function openSong(){stop();copyHush();view('song');paintSong();$('sTtl').focus({preventScroll:true});scrollTo(0,0)}
 function paintSong(){const m=mine();$('sSub').textContent=m.length?m.length+' of '+N+' tunes so far. Each year plays one bar, in order.':'Win a Copy me game to add your first tune.';$('sPlay').disabled=!m.length;
+ if(home){$('toKids').href=m.length?'kids.html#mySaves':'kids.html';$('toKids').lastChild.textContent=m.length?'Your newest tune is waiting there, under My beats.':'Big boxes, drums and bells. Start here.'}
  $('bars').innerHTML=m.map(s=>`<button type="button" data-y="${s.y}" aria-pressed="${!P.off[s.y]}">${s.y}<small>${P.off[s.y]?'Resting. Tap to add':'Playing. Tap to rest'}</small><span class="mini">${[...s.pat].map(c=>`<i${c==='.'?'':` style="background:${COL[c]}"`}></i>`).join('')}</span></button>`).join('');
  [...$('speed').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===P.bpm))}
 $('bars').onclick=e=>{const b=e.target.closest('button');if(!b)return;const y=b.dataset.y;P.off[y]?delete P.off[y]:P.off[y]=1;save();stop();paintSong();const n=$('bars').querySelector(`[data-y="${y}"]`);if(n)n.focus()};
