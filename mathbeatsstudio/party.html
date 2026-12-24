@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CeeDaBU Christmas Party</title>
+<meta name="claude:search" content="A six hour Christmas party music player by CeeDaBU. It plays one long mix of original songs and carols that rises and settles, with a big Next button, Calmer and Livelier buttons, and a way to save the whole mix on the phone so it keeps playing without internet. Red player with a string of party lights above a song list by hour.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8c1c2b">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="party.webmanifest">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170b0e);--ink:light-dark(#2a1216,#f7ecec);--mute:light-dark(#6f5055,#c5a9ad);--line:light-dark(#ead9db,#43262c);--red:light-dark(#8c1c2b,#5f121e);--soft:light-dark(#fbf1f1,#26141a);--gold:#f6c453;--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Calibri,Carlito,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,.song{font-family:Cambria,Caladea,Georgia,serif;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.in{max-width:760px;margin:0 auto;padding:0 18px}
+.stage{background:var(--red);color:var(--on);padding:14px 0 22px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}
+h1{font-size:19px;font-weight:700}
+#until{text-align:right;color:#ffe3e3}
+#strand{display:block;width:100%;height:128px;margin:6px 0 2px;touch-action:pan-y}
+#strand .wire{fill:none;stroke:#3b0a12;stroke-width:2.5}
+#strand .b{fill:var(--gold);opacity:.5}#strand .b.c{fill:#8fe0b0}#strand .b.done{opacity:.22}#strand .b.on{opacity:1;fill:#fff}
+#strand .glow{fill:var(--gold);opacity:.35}
+.song{font-size:clamp(30px,8.4vw,44px);line-height:1.06;font-weight:700;min-height:2.12em;display:flex;align-items:flex-end;overflow-wrap:break-word}
+.sub{margin:6px 0 10px;color:#ffe3e3;min-height:1.45em}
+.bar{height:6px;border-radius:3px;background:#0000003d;overflow:hidden;margin:0 0 16px}.bar i{display:block;height:100%;width:0;background:var(--gold)}
+.big{display:grid;grid-template-columns:92px 1fr;gap:12px}
+.big button{border:0;border-radius:22px;min-height:96px;font-weight:700}
+#play{background:#0000003d;color:#fff;font-size:17px}
+#play svg{display:block;margin:0 auto 4px;width:30px;height:30px;fill:currentColor}
+#next{background:var(--gold);color:#2a1216;font-size:32px;font-family:Cambria,Caladea,Georgia,serif}
+#next:active,#play:active,.row button:active{transform:scale(.98)}
+.big.fresh{grid-template-columns:1fr}.big.fresh #next{display:none}.big.fresh #play{background:var(--gold);color:#2a1216;font-size:26px;font-family:Cambria,Caladea,Georgia,serif;display:flex;align-items:center;justify-content:center;gap:12px}.big.fresh #play svg{margin:0}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.row button{min-height:54px;border-radius:16px;border:2px solid #ffffff66;background:none;color:#fff;font-weight:700}
+#msg{margin:12px 0 0;min-height:1.45em;color:#ffe9b8;font-size:16px}
+.save{padding:18px 0;border-bottom:1px solid var(--line)}
+.save p{margin:0 0 10px}.save b{display:block;font-size:19px}
+.act{min-height:52px;padding:10px 18px;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:700}
+.act.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:0 0 8px}.meter i{display:block;height:100%;width:0;background:light-dark(#1f7a4d,#5fcf95)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+h2{font-size:26px;margin:22px 0 10px}
+.hours{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hours button{min-height:58px;padding:6px 8px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-weight:700;line-height:1.2}
+.hours button span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.hours button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}.hours button[aria-pressed=true] span{color:#ffe3e3}
+ol{list-style:none;margin:14px 0 0;padding:0}
+li button{display:grid;grid-template-columns:58px 1fr;gap:10px;width:100%;text-align:left;padding:10px 6px;border:0;border-bottom:1px solid var(--line);background:none;min-height:52px;align-items:center}
+li time{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+li b{display:block;line-height:1.25}li span{font-size:15px;color:var(--mute)}
+li button[aria-current=true]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--red);border-radius:12px}
+footer{padding:22px 0 40px;color:var(--mute);font-size:15px}
+@media(min-width:620px){.hours{grid-template-columns:repeat(6,1fr)}#strand{height:170px}}
+@media(max-height:480px) and (orientation:landscape){.song{min-height:0;font-size:30px}#strand{height:84px}.big button{min-height:72px}}
+</style>
+</head>
+<body>
+<section class="stage"><div class="in">
+ <div class="top"><h1>CeeDaBU Christmas Party</h1><div id="until"></div></div>
+ <svg id="strand" aria-hidden="true"></svg>
+ <div class="song" id="song">Six hours of our own music</div>
+ <p class="sub" id="sub"></p>
+ <div class="bar"><i id="fill"></i></div>
+ <div class="big fresh" id="big">
+  <button id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pi" d="M7 4v16l13-8z"/></svg><span id="pl">Start the party</span></button>
+  <button id="next" type="button">Next song</button>
+ </div>
+ <div class="row"><button id="back" type="button">Go back</button><button id="calm" type="button">Calmer</button><button id="live" type="button">Livelier</button></div>
+ <p id="msg" role="status"></p>
+</div></section>
+<main class="in">
+ <section class="save" id="save">
+  <p><b id="sh">Save it on this phone first</b><span id="st"></span></p>
+  <div class="meter" id="meter" hidden><i id="mf"></i></div>
+  <div class="acts"><button class="act" id="get" type="button">Save all six hours</button><button class="act alt" id="wake" type="button" aria-pressed="false" hidden>Keep screen on</button><button class="act alt" id="top" type="button" hidden>Start from the top</button></div>
+ </section>
+ <!--VOICE-->
+ <h2>The night, hour by hour</h2>
+ <div class="hours" id="hours"></div>
+ <ol id="list"></ol>
+ <footer><p id="foot"></p></footer>
+</main>
+<script>
+{
+/* the mix: files, where each song starts, and how lively it is (e, 0 calm to 1 lively) */
+const MIX={ver:"2026-12-24a",hours:["Doors open", "Mingle", "Dinner", "Pick it up", "Party hour", "Slow it down"],
+parts:[
+{"f": "party/party-01.mp3", "dur": 1879.048, "size": 30066056, "cue": [0.0, 137.662, 277.672, 411.413, 635.894, 770.7, 894.128, 1010.0, 1243.664, 1377.362, 1521.651, 1647.517, 1761.067]},
+{"f": "party/party-02.mp3", "dur": 1802.482, "size": 28841018, "cue": [0.0, 131.107, 355.413, 495.894, 631.255, 778.16, 899.85, 1037.865, 1292.39, 1413.471, 1662.561]},
+{"f": "party/party-03.mp3", "dur": 1860.598, "size": 29770977, "cue": [0.0, 183.451, 308.791, 440.239, 559.411, 802.981, 938.395, 1163.349, 1336.504, 1511.631, 1634.411]},
+{"f": "party/party-04.mp3", "dur": 1726.211, "size": 27620577, "cue": [0.0, 134.817, 256.339, 375.484, 503.031, 676.567, 855.743, 973.712, 1222.392, 1368.081, 1593.057]},
+{"f": "party/party-05.mp3", "dur": 1830.988, "size": 29297012, "cue": [0.0, 174.397, 299.633, 443.29, 571.313, 796.268, 907.985, 1051.254, 1289.686, 1437.119, 1565.141, 1674.319]},
+{"f": "party/party-06.mp3", "dur": 1834.292, "size": 29349674, "cue": [0.0, 279.132, 387.544, 508.694, 636.97, 798.235, 989.498, 1157.819, 1295.345, 1420.586, 1583.583, 1711.575]},
+{"f": "party/party-07.mp3", "dur": 1804.937, "size": 28880306, "cue": [0.0, 115.3, 293.159, 490.129, 609.013, 837.995, 1010.575, 1208.144, 1382.2, 1682.831]},
+{"f": "party/party-08.mp3", "dur": 1949.298, "size": 31189949, "cue": [0.0, 136.568, 361.535, 530.226, 710.846, 833.427, 985.74, 1208.83, 1343.529, 1533.913, 1664.355]},
+{"f": "party/party-09.mp3", "dur": 1703.878, "size": 27263222, "cue": [0.0, 170.828, 334.922, 467.276, 625.724, 784.817, 901.814, 1078.809, 1230.101, 1398.831, 1529.273]},
+{"f": "party/party-10.mp3", "dur": 1894.099, "size": 30306803, "cue": [0.0, 159.77, 299.624, 464.5, 654.134, 826.71, 1079.494, 1207.919, 1378.982, 1598.47, 1764.192]},
+{"f": "party/party-11.mp3", "dur": 1858.272, "size": 29733363, "cue": [0.0, 230.748, 346.074, 543.092, 684.324, 846.953, 983.547, 1208.482, 1338.942, 1460.5, 1581.829, 1723.487]},
+{"f": "party/party-12.mp3", "dur": 1764.634, "size": 28235397, "cue": [0.0, 150.495, 257.48, 386.962, 491.455, 596.59, 707.997, 845.639, 993.871, 1170.347, 1298.385, 1400.927, 1628.422]}],
+songs:[
+[{"t": "Joy to the World", "vn": "New Age", "al": "Canon to Silent Night", "e": 0.106, "kind": "carol"},
+ {"t": "Forward Difference", "vn": "Orchestra", "al": "Momentum", "e": 0.169, "kind": "own"},
+ {"t": "Jingle Bells", "vn": "Classic", "al": "Canon to Silent Night", "e": 0.235, "kind": "carol"},
+ {"t": "Common Denominator", "vn": "Original", "al": "Ground State", "e": 0.334, "kind": "own"},
+ {"t": "The Holly and the Ivy", "vn": "New Age", "al": "Holiday Carols (Beat Versions)", "e": 0.387, "kind": "carol"},
+ {"t": "Escape Velocity", "vn": "Classic", "al": "Momentum", "e": 0.38, "kind": "own"},
+ {"t": "Lantern Parade", "vn": "Orchestra", "al": "Canon to Silent Night", "e": 0.323, "kind": "carol"},
+ {"t": "Unit Circle", "vn": "Original", "al": "Ground State", "e": 0.243, "kind": "own"},
+ {"t": "Prime Pulse", "vn": "Classic", "al": "Steady State", "e": 0.145, "kind": "own"},
+ {"t": "Hark the Herald Angels Sing", "vn": "New Age", "al": "Holiday Carols (Beat Versions)", "e": 0.165, "kind": "carol"},
+ {"t": "Quiet Limit", "vn": "Orchestra", "al": "Still Point", "e": 0.196, "kind": "own"},
+ {"t": "Shchedryk the Bell Carol", "vn": "Classic", "al": "Holiday Carols (Beat Versions)", "e": 0.251, "kind": "carol"},
+ {"t": "Greensleeves", "vn": "Original", "al": "Canon to Silent Night", "e": 0.346, "kind": "classic"}],
+[{"t": "Nu är det jul igen", "vn": "Orchestra", "al": "Nordic and Old World Carols", "e": 0.39, "kind": "carol"},
+ {"t": "Chemical", "vn": "Hip Hop", "al": "Equations of Light", "e": 0.434, "kind": "own"},
+ {"t": "Reindeer Run", "vn": "Classic", "al": "Canon to Silent Night", "e": 0.402, "kind": "carol"},
+ {"t": "Momentum", "vn": "Orchestra", "al": "Momentum", "e": 0.347, "kind": "own"},
+ {"t": "Up on the Housetop", "vn": "New Age", "al": "Holiday Carols (Beat Versions)", "e": 0.284, "kind": "carol"},
+ {"t": "Seven Lights", "vn": "Classic", "al": "Canon to Silent Night", "e": 0.217, "kind": "carol"},
+ {"t": "Fibonacci Steps", "vn": "Orchestra", "al": "Steady State", "e": 0.195, "kind": "own"},
+ {"t": "Rest Mass", "vn": "Original", "al": "Ground State", "e": 0.185, "kind": "own"},
+ {"t": "Polska from Norrbotten 1814", "vn": "New Age", "al": "Nordic and Old World Carols", "e": 0.355, "kind": "carol"},
+ {"t": "Zero Point", "vn": "Hip Hop", "al": "Ground State", "e": 0.424, "kind": "own"},
+ {"t": "In dulci jubilo", "vn": "Reggae", "al": "Nordic and Old World Carols", "e": 0.472, "kind": "carol"}],
+[{"t": "Every Drum", "vn": "Band", "al": "Psalm 150 Sessions", "e": 0.496, "kind": "own"},
+ {"t": "Taivas on sininen ja valkoinen", "vn": "Original", "al": "Nordic and Old World Carols", "e": 0.409, "kind": "carol"},
+ {"t": "Upper Bound", "vn": "Classic", "al": "Rising Sequence", "e": 0.344, "kind": "own"},
+ {"t": "Hosianna", "vn": "Orchestra", "al": "Nordic and Old World Carols", "e": 0.312, "kind": "carol"},
+ {"t": "Small Numbers", "vn": "Original", "al": "Ground State", "e": 0.311, "kind": "own"},
+ {"t": "Spinning Top", "vn": "Classic", "al": "Canon to Silent Night", "e": 0.372, "kind": "carol"},
+ {"t": "Weight", "vn": "Hip Hop", "al": "Bass Testimony", "e": 0.437, "kind": "own"},
+ {"t": "Away in a Manger", "vn": "Reggae", "al": "Holiday Carols (Beat Versions)", "e": 0.574, "kind": "carol"},
+ {"t": "Breaks of Dawn", "vn": "Band", "al": "Breakbeat Revival", "e": 0.569, "kind": "own"},
+ {"t": "O Come All Ye Faithful", "vn": "Original", "al": "Holiday Carols (Beat Versions)", "e": 0.524, "kind": "carol"},
+ {"t": "Burgers", "vn": "Hip Hop", "al": "Equations of Light", "e": 0.46, "kind": "own"}],
+[{"t": "O Christmas Tree", "vn": "New Age", "al": "Holiday Carols (Beat Versions)", "e": 0.36, "kind": "carol"},
+ {"t": "Living Water", "vn": "Classic", "al": "Breakbeat Revival", "e": 0.329, "kind": "own"},
+ {"t": "In the Hall of the Mountain King", "vn": "Orchestra", "al": "Nordic and Old World Carols", "e": 0.352, "kind": "classic"},
+ {"t": "Dance of the Sugar Plum Fairy", "vn": "New Age", "al": "Classics (Beat Versions)", "e": 0.395, "kind": "carol"},
+ {"t": "Euler's Night", "vn": "Reggae", "al": "Steady State", "e": 0.482, "kind": "own"},
+ {"t": "Swirl", "vn": "Hip Hop", "al": "Equations of Light", "e": 0.566, "kind": "own"},
+ {"t": "Angels We Have Heard on High", "vn": "Original", "al": "Holiday Carols (Beat Versions)", "e": 0.581, "kind": "carol"},
+ {"t": "Run the Race", "vn": "EDM", "al": "Breakbeat Revival", "e": 0.61, "kind": "own"},
+ {"t": "Silent Night", "vn": "Reggae", "al": "Canon to Silent Night", "e": 0.538, "kind": "carol"},
+ {"t": "Neon Shepherd", "vn": "Hip Hop", "al": "Five Doors", "e": 0.419, "kind": "own"},
+ {"t": "Midwinter Sun", "vn": "Orchestra", "al": "Canon to Silent Night", "e": 0.362, "kind": "carol"}],
+[{"t": "The First Noel", "vn": "Original", "al": "Nordic and Old World Carols", "e": 0.208, "kind": "carol"},
+ {"t": "Acceleration", "vn": "Classic", "al": "Momentum", "e": 0.282, "kind": "own"},
+ {"t": "Open Door", "vn": "Orchestra", "al": "Five Doors", "e": 0.315, "kind": "own"},
+ {"t": "Jeg er så glad hver julekveld", "vn": "Original", "al": "Nordic and Old World Carols", "e": 0.4, "kind": "carol"},
+ {"t": "Holy Ground", "vn": "Hip Hop", "al": "Bass Testimony", "e": 0.427, "kind": "own"},
+ {"t": "Jingle Bells", "vn": "Orchestra", "al": "Canon to Silent Night", "e": 0.216, "kind": "carol"},
+ {"t": "God Rest You Merry Gentlemen", "vn": "Classic", "al": "Holiday Carols (Beat Versions)", "e": 0.321, "kind": "carol"},
+ {"t": "Ground State", "vn": "Original", "al": "Ground State", "e": 0.194, "kind": "own"},
+ {"t": "Sankta Lucia", "vn": "New Age", "al": "Nordic and Old World Carols", "e": 0.149, "kind": "carol"},
+ {"t": "Quantum", "vn": "Orchestra", "al": "Equations of Light", "e": 0.167, "kind": "own"},
+ {"t": "Canon in D", "vn": "Classic", "al": "Canon to Silent Night", "e": 0.227, "kind": "classic"},
+ {"t": "Deck the Halls", "vn": "New Age", "al": "Carol Remixes", "e": 0.232, "kind": "carol"}],
+[{"t": "Steady State", "vn": "Original", "al": "Steady State", "e": 0.359, "kind": "own"},
+ {"t": "Jolly Old Saint Nicholas", "vn": "Classic", "al": "Holiday Carols (Beat Versions)", "e": 0.363, "kind": "carol"},
+ {"t": "Seven to Four", "vn": "Orchestra", "al": "Live Band House", "e": 0.317, "kind": "own"},
+ {"t": "One Line", "vn": "Classic", "al": "Psalm 150 Sessions", "e": 0.273, "kind": "own"},
+ {"t": "Oy Chanukah", "vn": "Orchestra", "al": "Holiday Carols (Beat Versions)", "e": 0.182, "kind": "carol"},
+ {"t": "Morning Song", "vn": "New Age", "al": "Psalm 150 Sessions", "e": 0.127, "kind": "own"},
+ {"t": "Still Water", "vn": "Classic", "al": "Five Doors", "e": 0.153, "kind": "own"},
+ {"t": "We Three Kings", "vn": "Orchestra", "al": "Holiday Carols (Beat Versions)", "e": 0.219, "kind": "carol"},
+ {"t": "Everything That Has Breath", "vn": "Classic", "al": "Psalm 150 Sessions", "e": 0.265, "kind": "own"},
+ {"t": "Tempus adest floridum", "vn": "New Age", "al": "Nordic and Old World Carols", "e": 0.373, "kind": "carol"},
+ {"t": "Soliton", "vn": "Orchestra", "al": "Equations of Light", "e": 0.371, "kind": "own"},
+ {"t": "Kinetic", "vn": "Classic", "al": "Momentum", "e": 0.367, "kind": "own"}],
+[{"t": "Joy to the World", "vn": "Original", "al": "Canon to Silent Night", "e": 0.58, "kind": "carol"},
+ {"t": "Infinite Sum", "vn": "Band", "al": "Rising Sequence", "e": 0.508, "kind": "own"},
+ {"t": "Still Point", "vn": "Hip Hop", "al": "Still Point", "e": 0.42, "kind": "own"},
+ {"t": "Nu är det jul igen", "vn": "Classic", "al": "Nordic and Old World Carols", "e": 0.388, "kind": "carol"},
+ {"t": "Base Case", "vn": "Original", "al": "Ground State", "e": 0.389, "kind": "own"},
+ {"t": "Fourier Lanes", "vn": "Reggae", "al": "Steady State", "e": 0.502, "kind": "own"},
+ {"t": "Lantern Parade", "vn": "Band", "al": "Canon to Silent Night", "e": 0.622, "kind": "carol"},
+ {"t": "Heat Equation", "vn": "EDM", "al": "Steady State", "e": 0.677, "kind": "own"},
+ {"t": "Higher Order", "vn": "Hip Hop", "al": "Rising Sequence", "e": 0.658, "kind": "own"},
+ {"t": "Hark the Herald Angels Sing", "vn": "Original", "al": "Holiday Carols (Beat Versions)", "e": 0.503, "kind": "carol"}],
+[{"t": "Slow Orbit", "vn": "EDM", "al": "Still Point", "e": 0.455, "kind": "own"},
+ {"t": "Two Step", "vn": "Hip Hop", "al": "Breakbeat Revival", "e": 0.447, "kind": "own"},
+ {"t": "The Holly and the Ivy", "vn": "Reggae", "al": "Holiday Carols (Beat Versions)", "e": 0.526, "kind": "carol"},
+ {"t": "Rising Sequence", "vn": "Band", "al": "Rising Sequence", "e": 0.608, "kind": "own"},
+ {"t": "Shchedryk the Bell Carol", "vn": "Hip Hop", "al": "Holiday Carols (Beat Versions)", "e": 0.715, "kind": "carol"},
+ {"t": "Seven Lights", "vn": "Reggae", "al": "Canon to Silent Night", "e": 0.746, "kind": "carol"},
+ {"t": "Upper Room", "vn": "Original", "al": "Psalm 150 Sessions", "e": 0.732, "kind": "own"},
+ {"t": "Amazing Grace", "vn": "EDM", "al": "Canon to Silent Night", "e": 0.633, "kind": "classic"},
+ {"t": "Dance of the Sugar Plum Fairy", "vn": "Band", "al": "Classics (Beat Versions)", "e": 0.602, "kind": "carol"},
+ {"t": "Ode to Joy", "vn": "Hip Hop", "al": "Canon to Silent Night", "e": 0.523, "kind": "classic"},
+ {"t": "Hosianna", "vn": "Original", "al": "Nordic and Old World Carols", "e": 0.556, "kind": "carol"}],
+[{"t": "Double Up", "vn": "Guitar", "al": "Live Band House", "e": 0.866, "kind": "own"},
+ {"t": "Initial Velocity", "vn": "Reggae", "al": "Momentum", "e": 0.817, "kind": "own"},
+ {"t": "Away in a Manger", "vn": "Hip Hop", "al": "Holiday Carols (Beat Versions)", "e": 0.837, "kind": "carol"},
+ {"t": "Five to Eight", "vn": "EDM", "al": "Live Band House", "e": 0.861, "kind": "own"},
+ {"t": "Lift Coefficient", "vn": "Reggae", "al": "Rising Sequence", "e": 0.8, "kind": "own"},
+ {"t": "Polska from Norrbotten 1814", "vn": "Hip Hop", "al": "Nordic and Old World Carols", "e": 0.692, "kind": "carol"},
+ {"t": "Valley", "vn": "Original", "al": "Bass Testimony", "e": 0.637, "kind": "own"},
+ {"t": "Midwinter Sun", "vn": "EDM", "al": "Canon to Silent Night", "e": 0.595, "kind": "carol"},
+ {"t": "Heat", "vn": "Reggae", "al": "Equations of Light", "e": 0.62, "kind": "own"},
+ {"t": "Up on the Housetop", "vn": "Hip Hop", "al": "Holiday Carols (Beat Versions)", "e": 0.705, "kind": "carol"},
+ {"t": "The First Noel", "vn": "EDM", "al": "Carol Remixes", "e": 0.795, "kind": "carol"}],
+[{"t": "Rise", "vn": "Reggae", "al": "Psalm 150 Sessions", "e": 0.851, "kind": "own"},
+ {"t": "Deck the Halls", "vn": "Hip Hop", "al": "Canon to Silent Night", "e": 0.853, "kind": "carol"},
+ {"t": "Two to One", "vn": "Guitar", "al": "Live Band House", "e": 0.81, "kind": "own"},
+ {"t": "Taivas on sininen ja valkoinen", "vn": "Band", "al": "Nordic and Old World Carols", "e": 0.735, "kind": "carol"},
+ {"t": "Unbounded", "vn": "Reggae", "al": "Rising Sequence", "e": 0.65, "kind": "own"},
+ {"t": "Home", "vn": "EDM", "al": "Bass Testimony", "e": 0.599, "kind": "own"},
+ {"t": "O Christmas Tree", "vn": "Hip Hop", "al": "Holiday Carols (Beat Versions)", "e": 0.689, "kind": "carol"},
+ {"t": "Reindeer Run", "vn": "Band", "al": "Canon to Silent Night", "e": 0.734, "kind": "carol"},
+ {"t": "Standing Wave", "vn": "Original", "al": "Steady State", "e": 0.862, "kind": "own"},
+ {"t": "Sankta Lucia", "vn": "EDM", "al": "Nordic and Old World Carols", "e": 0.868, "kind": "carol"},
+ {"t": "Fixed Point", "vn": "Reggae", "al": "Still Point", "e": 0.605, "kind": "own"}],
+[{"t": "Origin", "vn": "Original", "al": "Rising Sequence", "e": 0.507, "kind": "own"},
+ {"t": "Tempus adest floridum", "vn": "Classic", "al": "Nordic and Old World Carols", "e": 0.392, "kind": "carol"},
+ {"t": "Long Exhale", "vn": "Hip Hop", "al": "Still Point", "e": 0.408, "kind": "own"},
+ {"t": "Wave", "vn": "Orchestra", "al": "Equations of Light", "e": 0.351, "kind": "own"},
+ {"t": "Spinning Top", "vn": "New Age", "al": "Canon to Silent Night", "e": 0.369, "kind": "carol"},
+ {"t": "Harmonic Rest", "vn": "EDM", "al": "Still Point", "e": 0.45, "kind": "own"},
+ {"t": "Jericho", "vn": "Hip Hop", "al": "Breakbeat Revival", "e": 0.449, "kind": "own"},
+ {"t": "Angels We Have Heard on High", "vn": "Reggae", "al": "Holiday Carols (Beat Versions)", "e": 0.513, "kind": "carol"},
+ {"t": "Lightning", "vn": "Classic", "al": "Bass Testimony", "e": 0.366, "kind": "own"},
+ {"t": "Oy Chanukah", "vn": "New Age", "al": "Holiday Carols (Beat Versions)", "e": 0.338, "kind": "carol"},
+ {"t": "In dulci jubilo", "vn": "Orchestra", "al": "Nordic and Old World Carols", "e": 0.233, "kind": "carol"},
+ {"t": "Timbrel", "vn": "Classic", "al": "Psalm 150 Sessions", "e": 0.207, "kind": "own"}],
+[{"t": "O Come All Ye Faithful", "vn": "New Age", "al": "Holiday Carols (Beat Versions)", "e": 0.19, "kind": "carol"},
+ {"t": "Joy to the World", "vn": "Orchestra", "al": "Canon to Silent Night", "e": 0.225, "kind": "carol"},
+ {"t": "Golden Ratio Drive", "vn": "Classic", "al": "Steady State", "e": 0.204, "kind": "own"},
+ {"t": "Jolly Old Saint Nicholas", "vn": "Orchestra", "al": "Holiday Carols (Beat Versions)", "e": 0.256, "kind": "carol"},
+ {"t": "Lantern Parade", "vn": "Classic", "al": "Canon to Silent Night", "e": 0.241, "kind": "carol"},
+ {"t": "Three to Two", "vn": "Orchestra", "al": "Live Band House", "e": 0.234, "kind": "own"},
+ {"t": "God Rest You Merry Gentlemen", "vn": "New Age", "al": "Holiday Carols (Beat Versions)", "e": 0.172, "kind": "carol"},
+ {"t": "Fuego Santo", "vn": "Classic", "al": "Five Doors", "e": 0.184, "kind": "own"},
+ {"t": "We Three Kings", "vn": "New Age", "al": "Holiday Carols (Beat Versions)", "e": 0.157, "kind": "carol"},
+ {"t": "Breakthrough at 140", "vn": "Orchestra", "al": "Five Doors", "e": 0.138, "kind": "own"},
+ {"t": "Hark the Herald Angels Sing", "vn": "Classic", "al": "Holiday Carols (Beat Versions)", "e": 0.129, "kind": "carol"},
+ {"t": "Seven Lights", "vn": "Hip Hop", "al": "Canon to Silent Night", "e": 0.036, "kind": "carol"},
+ {"t": "Silent Night", "vn": "New Age", "al": "Canon to Silent Night", "e": 0.171, "kind": "carol"}]]};
+const ICON="icon-512.png",SAVEDNOTE="It opens and plays with no internet. Let the screen go off if you like.";
+const $=i=>document.getElementById(i),fmt=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s%3600)/60|0;return h?h+":"+String(m).padStart(2,"0"):m+" min"};
+/* every song: which file it is in, where it starts (s) and ends (z) in that file, and where it falls in the night */
+const S=[];let base=0;const PO=[];
+MIX.parts.forEach((p,pi)=>{PO.push(base);p.cue.forEach((c,k)=>{const s=MIX.songs[pi][k];S.push({n:S.length,p:pi,s:c,z:k+1<p.cue.length?p.cue[k+1]:p.dur,at:base+c,...s})});base+=p.dur});
+const TOTAL=base,NAMES=MIX.hours,hourOf=s=>Math.min(5,s.at/3600|0);
+const KEY="cdp-"+MIX.ver,ls={get(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}}};
+
+/* saved copies live in this browser's own storage */
+const saved={};let dbp=null;
+const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open("ceedabu-party",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const tx=async(m,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction("f",m),r=f(t.objectStore("f"));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error||new Error("storage"))})};
+const skey=i=>MIX.ver+"/"+i;
+async function loadSaved(){try{for(let i=0;i<MIX.parts.length;i++){const b=await tx("readonly",o=>o.get(skey(i)));if(b&&b.size===MIX.parts[i].size)saved[i]=URL.createObjectURL(b)}}catch(e){}paintSave()}
+const src=i=>saved[i]||MIX.parts[i].f;
+
+/* two players: one plays, the other gets the next file ready so there is no gap */
+const mk=()=>{const a=new Audio();a.preload="auto";a.setAttribute("playsinline","");a.i=-1;return a};
+let A=mk(),B=mk(),cur=0,want=false,going=false,view=0,stall=0;
+function put(a,i){const u=src(i);if(a.i===i&&a.u===u)return false;a.i=i;a.u=u;a.src=u;return true}
+function at(a,t){const go=()=>{try{a.currentTime=t}catch(e){}};if(a.readyState>=1)go();else a.addEventListener("loadedmetadata",go,{once:true})}
+function start(a){const p=a.play();if(p)p.catch(e=>{if(e.name==="AbortError")return;if(e.name==="NotAllowedError"){want=false;say("Tap play to start the music.");paint()}else trouble()})}
+let fade=0;
+function jump(n,from){n=(n+S.length)%S.length;const s=S[n],t=from??s.s+.02;want=true;going=true;cur=n;say("");
+ const go=()=>{if(A.i!==s.p||A.u!==src(s.p)){const o=A;if(B.i===s.p&&B.u===src(s.p)){A=B;B=o}else put(A,s.p);if(o!==A)o.pause()}A.volume=1;at(A,t);start(A);going=false;meta();paint()};
+ clearInterval(fade);
+ if(A.paused||document.hidden){go();return}
+ let k=5;fade=setInterval(()=>{k--;A.volume=Math.max(0,k/5);if(k<=0){clearInterval(fade);go()}},45)}
+function toggle(){if(A.i<0){const r=JSON.parse(ls.get("pos")||"null");r&&S[r.n]?jump(r.n,r.t):jump(0);return}if(A.paused){want=true;start(A)}else{want=false;A.pause()}}
+/* Calmer and Livelier look ahead for the next song that is clearly softer or stronger */
+function mood(d){const e=S[cur].e;let best=-1;for(let k=1;k<S.length;k++){const s=S[(cur+k)%S.length];if((s.e-e)*d>.15){best=(cur+k)%S.length;break}}
+ if(best<0||((best-cur+S.length)%S.length)>45){let v=-9;for(let k=1;k<30;k++){const j=(cur+k)%S.length,x=(S[j].e-e)*d;if(x>v){v=x;best=j}}}jump(best);say(d<0?"Going calmer.":"Picking it up.")}
+function trouble(){if(!want)return;if(saved[A.i]&&A.u!==saved[A.i]){const t=A.currentTime;put(A,A.i);at(A,t);start(A);return}const have=Object.keys(saved).map(Number);if(!saved[A.i]&&have.length){const nx=have.find(i=>i>A.i)??have[0];say("The internet dropped, so I moved to a saved part.");jump(S.findIndex(s=>s.p===nx));return}
+ say("Waiting for the internet. Save the music on this phone to avoid this.");setTimeout(()=>{if(want&&A.paused||A.error){const t=A.currentTime;A.u="";put(A,S[cur].p);at(A,t);start(A)}},4000)}
+function wire(a){
+ a.addEventListener("timeupdate",()=>{if(a!==A||going)return;stall=0;const t=a.currentTime;let n=cur;if(S[n].p!==a.i||t<S[n].s-.3||t>=S[n].z)n=S.findIndex(s=>s.p===a.i&&t<s.z&&t>=s.s-.3);
+  if(n>=0&&n!==cur){cur=n;meta();paint()}tick();if(a.duration-t<120){const nx=(a.i+1)%MIX.parts.length;put(B,nx)}});
+ a.addEventListener("ended",()=>{if(a!==A)return;jump(S.findIndex(s=>s.p===(a.i+1)%MIX.parts.length))});
+ a.addEventListener("error",()=>{if(a===A&&a.i>=0)trouble()});
+ for(const e of["play","pause"])a.addEventListener(e,()=>{if(a===A)paint()})}
+wire(A);wire(B);
+setInterval(()=>{if(want&&!A.paused&&A.readyState<3&&A.u!==saved[A.i]){if(++stall>12){stall=0;trouble()}}},1000);
+
+/* lock screen, Bluetooth speaker and headset buttons */
+const ms=navigator.mediaSession;
+function meta(){const s=S[cur];ls.set("pos",JSON.stringify({n:cur,t:s.s}));if(!ms)return;try{ms.metadata=new MediaMetadata({title:s.t,artist:"CeeDaBU",album:"Christmas Party, "+NAMES[hourOf(s)],artwork:[{src:ICON,sizes:"512x512",type:"image/png"}]})}catch(e){}}
+if(ms)for(const[k,f]of[["play",()=>{if(A.paused)toggle()}],["pause",()=>{want=false;A.pause()}],["stop",()=>{want=false;A.pause()}],["nexttrack",()=>jump(cur+1)],["previoustrack",()=>back()]])try{ms.setActionHandler(k,f)}catch(e){}
+function back(){const s=S[cur];jump(A.i>=0&&A.currentTime-s.s>6?cur:cur-1)}
+let lastPos=0;
+function tick(){const s=S[cur],t=A.currentTime-s.s,d=s.z-s.s;$("fill").style.width=Math.min(100,100*t/d)+"%";
+ if(ms&&ms.setPositionState)try{ms.setPositionState({duration:d,position:Math.max(0,Math.min(d,t)),playbackRate:1})}catch(e){}
+ const now=Date.now();if(now-lastPos>5000){lastPos=now;ls.set("pos",JSON.stringify({n:cur,t:A.currentTime}));until()}}
+function until(){const left=TOTAL-(A.i>=0?PO[A.i]+A.currentTime:0),e=new Date(Date.now()+left*1000);$("until").textContent=(A.i>=0?"Plays until ":"Start now, plays until ")+e.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+
+/* what you see */
+const PL="M7 4v16l13-8z",PA="M6 4h4.5v16H6zM13.500 4H18v16h-4.500z";let say=t=>{$("msg").textContent=t};
+function paint(){const s=S[cur],fresh=A.i<0,on=!A.paused;$("big").classList.toggle("fresh",fresh);
+ if(!fresh){$("song").textContent=s.t;$("sub").textContent=s.vn+" · "+NAMES[hourOf(s)]}
+ $("pi").setAttribute("d",on?PA:PL);$("pl").textContent=fresh?(ls.get("pos")?"Pick up where we left off":"Start the party"):on?"Pause":"Play";$("top").hidden=!ls.get("pos");
+ if(ms)try{ms.playbackState=fresh?"none":on?"playing":"paused"}catch(e){}
+ if(!fresh&&hourOf(s)!==view){view=hourOf(s);rows()}
+ document.querySelectorAll("#list button").forEach(b=>b.setAttribute("aria-current",String(!fresh&&+b.dataset.n===cur)));strand()}
+function rows(){$("hours").innerHTML=NAMES.map((n,i)=>`<button type="button" data-h="${i}" aria-pressed="${i===view}">${n}<span>Hour ${i+1}</span></button>`).join("");
+ $("list").innerHTML=S.filter(s=>hourOf(s)===view).map(s=>`<li><button type="button" data-n="${s.n}"><time>${fmt(s.at)}</time><div><b></b><span></span></div></button></li>`).join("");
+ document.querySelectorAll("#list button").forEach(b=>{const s=S[+b.dataset.n];b.querySelector("b").textContent=s.t;b.querySelector("span").textContent=s.vn+", from "+s.al})}
+function strand(){const v=$("strand"),W=v.clientWidth||340,H=v.clientHeight||128,L=S.filter(s=>hourOf(s)===view),n=L.length,x=i=>10+(W-20)*(i+.5)/n,y=s=>H-22-(H-46)*s.e;
+ let d=`M0 ${H*.55}`;L.forEach((s,i)=>{const px=i?x(i-1):0,py=i?y(L[i-1]):H*.55;d+=` C${(px+x(i))/2} ${py+4} ${(px+x(i))/2} ${y(s)+4} ${x(i)} ${y(s)}`});d+=` L${W} ${y(L[n-1])}`;
+ v.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ v.innerHTML=`<path class="wire" d="${d}"/>`+L.map((s,i)=>{const me=A.i>=0&&s.n===cur;return(me?`<circle class="glow" cx="${x(i)}" cy="${y(s)+9}" r="17"/>`:"")+`<ellipse class="b${s.kind==="carol"?" c":""}${me?" on":s.n<cur&&A.i>=0?" done":""}" cx="${x(i)}" cy="${y(s)+9}" rx="${me?6.5:4.2}" ry="${me?10:7}"/>`}).join("")}
+
+/* saving for no internet */
+let busy=false;const MB=MIX.parts.reduce((a,p)=>a+p.size,0)/1e6;
+function paintSave(got){const n=Object.keys(saved).length,N=MIX.parts.length,all=n===N;$("meter").hidden=all||(!busy&&!n);
+ $("mf").style.width=(100*(n+(got||0))/N)+"%";$("get").hidden=all;$("get").disabled=busy;$("get").textContent=busy?"Saving, keep this page open":n?"Save the rest":"Save all six hours";
+ $("sh").textContent=all?"Saved. It plays without internet":busy?"Saving part "+(n+1)+" of "+N:"Save it on this phone first";
+ $("st").textContent=all?SAVEDNOTE:busy?"You can start the music while it saves.":"About "+Math.round(MB)+" MB. After that it keeps playing even if the Wi-Fi drops."}
+$("get").onclick=async()=>{if(busy)return;busy=true;try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
+ for(let i=0;i<MIX.parts.length;i++){if(saved[i])continue;let ok=false;for(let k=0;k<4&&!ok;k++){try{paintSave();const r=await fetch(MIX.parts[i].f);if(!r.ok)throw Error(r.status);const rd=r.body.getReader(),ch=[];let g=0,l=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);g+=value.length;if(Date.now()-l>300){l=Date.now();paintSave(g/MIX.parts[i].size)}}
+   const b=new Blob(ch,{type:"audio/mpeg"});if(b.size!==MIX.parts[i].size)throw Error("short");await tx("readwrite",o=>o.put(b,skey(i)));saved[i]=URL.createObjectURL(b);ok=true}
+  catch(e){if(e&&/quota/i.test(e.name+e.message)){busy=false;paintSave();$("st").textContent="This phone is out of room. Free up about "+Math.round(MB)+" MB and tap again.";return}await new Promise(r=>setTimeout(r,2000*(k+1)))}}
+  if(!ok){busy=false;paintSave();$("st").textContent="Part "+(i+1)+" didn't save. Check the internet and tap again. What's saved stays saved.";return}}
+ busy=false;paintSave()};
+let lock=null;if(navigator.wakeLock){$("wake").hidden=false;const get=async()=>{try{lock=await navigator.wakeLock.request("screen");lock.onrelease=()=>{lock=null}}catch(e){say("This phone won't let me keep the screen on. The music plays with it off too.")}};
+ $("wake").onclick=async()=>{const on=$("wake").getAttribute("aria-pressed")==="true";$("wake").setAttribute("aria-pressed",String(!on));$("wake").textContent=on?"Keep screen on":"Screen stays on";if(on){lock&&lock.release()}else await get()};
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!lock&&$("wake").getAttribute("aria-pressed")==="true")get()})}
+
+$("play").onclick=toggle;$("next").onclick=()=>jump(cur+1);$("back").onclick=back;$("calm").onclick=()=>mood(-1);$("live").onclick=()=>mood(1);$("top").onclick=()=>jump(0);
+$("hours").onclick=e=>{const b=e.target.closest("button");if(!b)return;view=+b.dataset.h;rows();document.querySelectorAll("#list button").forEach(b=>b.setAttribute("aria-current",String(A.i>=0&&+b.dataset.n===cur)));strand()};
+$("list").onclick=e=>{const b=e.target.closest("button");if(b)jump(+b.dataset.n)};
+document.addEventListener("keydown",e=>{if(e.target.closest("button,input"))return;if(e.key==="ArrowRight"||e.key==="n")jump(cur+1);else if(e.key==="ArrowLeft")back();else if(e.key===" "){e.preventDefault();toggle()}});
+$("sub").textContent=S.length+" songs that rise and settle, "+NAMES[0].toLowerCase()+" to "+NAMES[5].toLowerCase()+".";
+$("foot").textContent="Every song is by CeeDaBU, made in Math Beats Studio. Gold lights are our own songs and classics, green lights are carols. The higher the light, the livelier the song.";
+const sro=new ResizeObserver(strand);sro.observe($("strand"));
+rows();paint();until();setInterval(()=>{if(A.paused)until()},30000);paintSave();loadSaved();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("party-sw.js",{scope:"/party"}).catch(()=>{});
+window.__party={S,jump,get cur(){return cur},get A(){return A},saved,mood,toggle};
+}
+</script>
+</body>
+</html>
