@@ -69,7 +69,7 @@ footer a{color:inherit}footer{color:var(--mute);font-size:15px;padding:18px 0 30
  <input id="q" type="search" placeholder="Search songs, like noel or steady" aria-label="Search songs" autocomplete="off">
  <div id="styles" aria-label="Style"></div>
  <ul id="cat"></ul><button class="b" id="more" type="button">Show more songs</button>
- <footer>The Canon to Silent Night songs aren’t here. <a href="store.html#al-canon">Play them in the Music Catalog</a>.<br>Your albums stay on this phone, in this browser. A copied link holds the song list and the name, nothing else about you.</footer>
+ <footer>Your albums stay on this phone, in this browser. A copied link holds the song list and the name, nothing else about you.</footer>
 </main>
 <div class="pl" id="pl" hidden><div class="in"><div><div class="nt" id="nt"></div><div class="na" id="na"></div></div><button id="pp" type="button">Pause</button><button id="nx" type="button">Next</button></div></div>
 <script src="store-catalog.js"></script>
@@ -79,11 +79,9 @@ const $=i=>document.getElementById(i),C=window.CEEDABU_STORE,HAVE=window.PREVIEW
 const LAB={orig:"Original"};C.versions.forEach(v=>LAB[v[0]]=v[1]);
 /* every song once, by its first album. A song's id is its own file name, so links keep working when albums move around */
 const T=[],byId={},sec=s=>{const p=String(s||"0:00").split(":");return p[0]*60+ +p[1]},mmss=s=>{s=Math.round(s);const h=s/3600|0;return h?h+" hr "+((s%3600)/60|0)+" min":(s/60|0)+":"+String(s%60).padStart(2,"0")},plain=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ø/g,"o").replace(/[^a-z0-9]+/g," ");
-/* rec:false in store-catalog.js turns Record off for a song. This page saves songs, so it leaves those recordings out, in every style and on every album */
-const own=(a,t)=>t.rec==null?a.rec:t.rec,offT=new Set(),offF=new Set();C.albums.forEach(a=>a.tracks.forEach(t=>{if(own(a,t)===false)offT.add(t.f)}));
-const no=(a,t)=>{const r=own(a,t);return r==null?offT.has(t.f):r===false};C.albums.forEach(a=>a.tracks.forEach(t=>{if(no(a,t))for(const f of[t.f,...Object.values(t.v||{})])offF.add(f)}));
-C.albums.forEach(a=>a.tracks.forEach(t=>{if(no(a,t))return;const id=t.f.replace(/\.[a-z0-9]+$/,"");if(byId[id])return;const vs={orig:{f:a.dir+t.f,len:sec(t.len)}};
- for(const k in t.v||{})if(!offF.has(t.v[k]))vs[k]={f:a.dir+t.v[k],len:sec((t.vlen||{})[k]||t.len)};
+/* Every song is here, also the ones with Record turned off (rec:false in store-catalog.js) */
+C.albums.forEach(a=>a.tracks.forEach(t=>{const id=t.f.replace(/\.[a-z0-9]+$/,"");if(byId[id])return;const vs={orig:{f:a.dir+t.f,len:sec(t.len)}};
+ for(const k in t.v||{})vs[k]={f:a.dir+t.v[k],len:sec((t.vlen||{})[k]||t.len)};
  if(HAVE)for(const k in vs)if(!HAVE.includes(vs[k].f))delete vs[k];if(!Object.keys(vs).length)return;
  const o={id,t:t.t,al:a.title,vs,find:plain(t.t+" "+a.title)};T.push(o);byId[id]=o}));
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
