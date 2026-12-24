@@ -72,10 +72,10 @@ a{color:var(--patina)}
 .card .meta p{margin:0;color:var(--dim);font-size:15px}
 .card .body{padding:0 20px 20px;color:var(--dim);font-size:15px;flex:1}
 
-/* youtube facade — nothing from YouTube loads until tapped */
+/* video player */
 .player{position:relative;aspect-ratio:16/9;background:#000;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge)}
 .player img{width:100%;height:100%;object-fit:cover;display:block;opacity:.72}
-.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000}
 .play{position:absolute;inset:0;display:grid;place-items:center}
 .play span{width:66px;height:46px;border-radius:9px;background:rgba(10,12,12,.72);
   border:1px solid var(--brass);display:grid;place-items:center;color:var(--brass);font-size:19px;
@@ -113,8 +113,9 @@ footer{border-top:1px solid var(--edge);padding:26px 0 50px;color:var(--dim);fon
 <header class="hero"><div class="wrap">
   <div class="eyebrow">Guided sessions</div>
   <h1>Sit down. Breathe with it.</h1>
-  <p>Each session runs the same cadence — four in through the nose, seven held, eight out
-     as a hum. Follow the picture and the voice. Nothing to count on your own.</p>
+  <p>The God-Nerve series, in five short chapters. When it's time to breathe, the cadence is
+     four in through the nose, seven held, eight out as a hum. Follow the picture and the voice.
+     Nothing to count on your own.</p>
 </div></header>
 
 <main class="wrap">
@@ -143,16 +144,19 @@ footer{border-top:1px solid var(--edge);padding:26px 0 50px;color:var(--dim);fon
 </div></footer>
 
 <script>
-/* ── sessions: add an entry per video. id = the YouTube video id ── */
+/* ── sessions: God-Nerve, five chapters, self-hosted video ── */
+const GN = "media/hum/godnerve/";
 const SESSIONS = [
-  { id:"REPLACE_ID_1", title:"The Convergence", mins:3,
-    note:"Where the practice shows up on its own, in places that never met." },
-  { id:"REPLACE_ID_2", title:"The Invocation", mins:2,
+  { f:"ch1-the-invocation", title:"Chapter 1: The Invocation", mins:2,
     note:"The opening. What the nerve is, and why the hum reaches it." },
-  { id:"REPLACE_ID_3", title:"Finding Your Pitch", mins:2,
+  { f:"ch2-the-convergence", title:"Chapter 2: The Convergence", mins:2,
+    note:"Where the practice shows up on its own, in places that never met." },
+  { f:"ch3-finding-your-pitch", title:"Chapter 3: Finding Your Pitch", mins:2,
     note:"Your chest tells you when it's right. Not your throat." },
-  { id:"REPLACE_ID_4", title:"The Cadence", mins:4,
-    note:"Four, seven, eight. Ten rounds, guided the whole way." }
+  { f:"ch4-the-cadence", title:"Chapter 4: The Cadence", mins:1,
+    note:"Four in through the nose, seven held, eight out as a hum." },
+  { f:"ch5-the-alignment", title:"Chapter 5: The Alignment", mins:2,
+    note:"The close. Settle in and hum along to the end." }
 ];
 
 const dial = (m) => {
@@ -166,24 +170,15 @@ const dial = (m) => {
 document.getElementById("sessions").innerHTML = SESSIONS.map((s,i)=>`
   <article class="card">
     <div class="meta">${dial(s.mins)}
-      <div><h3>${s.title}</h3><p>${s.mins} minutes</p></div>
+      <div><h3>${s.title}</h3><p>About ${s.mins} minute${s.mins>1?"s":""}</p></div>
     </div>
-    <div class="player" data-id="${s.id}">
-      <img src="m${i+1}.jpg" alt="" loading="lazy">
-      <button class="play" aria-label="Play ${s.title}"><span>▶</span></button>
+    <div class="player">
+      <video src="${GN}${s.f}.mp4" poster="${GN}${s.f}.jpg" controls playsinline preload="none"
+        aria-label="${s.title}"></video>
     </div>
-    <p class="loadnote">Tap to play. YouTube loads only after you tap.</p>
+    <p class="loadnote">Tap play. If it won't play here, <a href="${GN}${s.f}.mp4">open the video</a>.</p>
     <div class="body">${s.note}</div>
   </article>`).join("");
-
-/* facade: swap in the iframe on click, privacy-enhanced domain */
-document.addEventListener("click", e => {
-  const btn = e.target.closest(".play"); if(!btn) return;
-  const box = btn.closest(".player"), id = box.dataset.id;
-  box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1"
-    title="Guided meditation" allow="accelerometer;autoplay;encrypted-media;picture-in-picture"
-    allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-});
 
 /* themes — shared key with index so the choice carries across pages */
 const root = document.documentElement, btns = document.querySelectorAll(".themes button");
