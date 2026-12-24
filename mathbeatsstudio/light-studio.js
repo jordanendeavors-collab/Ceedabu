@@ -23,7 +23,10 @@ function vName(k){for(var i=0;i<VER.length;i++)if(VER[i][0]===k)return VER[i][1]
 
 /* ---------- the recorder ---------- */
 /* Record can be turned off in store-catalog.js: rec:false on an album, or on one song. A song's own rec wins over its album's */
-function can(q){return(q.tr.rec==null?q.al.rec:q.tr.rec)!==false}
+/* The same recording is often on two albums, so off in one place is off everywhere it's listed */
+var OFF={};Q.forEach(function(q){if(own(q)===false)OFF[q.tr.f]=1});
+function own(q){return q.tr.rec==null?q.al.rec:q.tr.rec}
+function can(q){var r=own(q);return r==null?!OFF[q.tr.f]:r!==false}
 var R={on:false,segs:[],open:null,busy:false};
 var files={}; /* compressed song files for this recording, by address */
 function getFile(u){if(!files[u])files[u]=fetch(u).then(function(r){if(!r.ok)throw new Error("The song file didn't load.");return r.arrayBuffer()});

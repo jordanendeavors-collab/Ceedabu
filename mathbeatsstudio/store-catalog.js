@@ -16,7 +16,8 @@
 
    HOW TO TURN OFF RECORD: put  rec:false,  right after an album's title to turn it off for the whole album, or right after
    a song's t:"..." to turn it off for that song. A song's own setting wins, so rec:true on one song keeps it on inside an
-   album that is off. The song still plays and still changes style.
+   album that is off. A song that is off here is off on every other album that lists the same recording.
+   The song still plays and still changes style.
 
    cover:"store-art/name.jpg" uses a real cover picture (600 x 600 JPG in /store-art) in place of the drawn one.
    shelf:true puts an album in the smaller "More from CeeDaBU" part of the store and in the small covers row in the studio. */
@@ -63,7 +64,7 @@ window.CEEDABU_STORE={
    tracks:[
     {t:"Double Up (The Ride)",f:"lb-09-double-up-the-ride.m4a",len:"2:33",price:"",buy:"",h:"A CeeDaBU original in B minor, made from Double Up. It opens on a count of six even notes that climb one octave and land on the double. Threes play on the left and twos on the right, and they move together as the speed climbs from 65 to 130 beats per minute. The second big moment comes right after the music drops away, at a spot you may not expect."}
    ]},
-  {id:"canon",title:"Canon to Silent Night",each:true,kind:"Album",year:"2026",genre:"EDM, Christmas",
+  {id:"canon",title:"Canon to Silent Night",rec:false,each:true,kind:"Album",year:"2026",genre:"EDM, Christmas",
    blurb:"Fifteen tracks: classics and carols rebuilt as new beats, five CeeDaBU winter originals, and Silent Night twice to close.",
    art:{seed:6,hue:350},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
    tracks:[
