@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sky Quest: 33 AD to 2046 | Math Beats Studio</title>
+<meta name="theme-color" content="#0a1424">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Sky Quest: 33 AD to 2046">
+<meta property="og:description" content="Travel from 33 AD to 2046. See the sky, see the people, and play a tune at every stop.">
+<meta name="claude:search" content="An interactive timeline for kids with 16 stops from 33 AD to 2046. Each stop shows what the sky did beside what people were doing, with an animated sky picture, a short tune made from a number, a copy the tune game and one math or science question. Tunes collect into one song. Bright rounded buttons, night sky pictures, light and dark.">
+<meta name="description" content="Travel from 33 AD to 2046. See what the sky did, what people were doing, and play a tune at every stop.">
+<style>
+:root{color-scheme:light;--bg:#eef5ff;--paper:#fff;--ink:#18223b;--mute:#53617f;--line:#cfdcf0;--sky:#2566c9;--onsky:#fff;--sun:#ffc23d;--sunink:#3a2a00;--good:#0b7a53;--bad:#b83425;--soft:#e2edfd;
+--display:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito","Trebuchet MS",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1626;--paper:#1a2440;--ink:#eef3ff;--mute:#aab7d6;--line:#33436b;--sky:#7fb0ff;--onsky:#0b1530;--good:#5ce0a8;--bad:#ff9a8c;--soft:#223055}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1626;--paper:#1a2440;--ink:#eef3ff;--mute:#aab7d6;--line:#33436b;--sky:#7fb0ff;--onsky:#0b1530;--good:#5ce0a8;--bad:#ff9a8c;--soft:#223055}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:700 16px/1.2 var(--display);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:14px;min-height:48px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.pri{background:var(--sky);border-color:var(--sky);color:var(--onsky)}
+button.sun{background:var(--sun);border-color:var(--sun);color:var(--sunink)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button[disabled]{opacity:.55;cursor:default}
+a{color:var(--sky)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header{background:var(--paper);border-bottom:2px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
+header h1{font-size:23px;flex:1}
+.pill{background:var(--sun);color:var(--sunink);font:800 16px/1 var(--display);border-radius:99px;padding:10px 12px;white-space:nowrap}
+.rule{position:relative;height:30px;margin:14px 6px 2px}
+.rule::before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;border-radius:4px;background:var(--line)}
+.rule i{position:absolute;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--paper);border:3px solid var(--mute)}
+.rule i.won{background:var(--sun);border-color:var(--sun)}.rule i.on{background:var(--sky);border-color:var(--sky);transform:scale(1.6);z-index:1}
+.years{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 3px 10px;scrollbar-width:thin}
+.years button{flex:none;scroll-snap-align:center;min-width:64px;font-variant-numeric:tabular-nums}
+.years button.won::after{content:" ★";color:#c98a00}.years button[aria-pressed=true].won::after{color:var(--sun)}
+.years button.future{border-style:dashed}
+.head{display:flex;gap:14px;align-items:center;margin:6px 0 12px}
+.head strong{font:800 clamp(46px,14vw,68px)/.95 var(--display);color:var(--sky);font-variant-numeric:tabular-nums}
+.head h2{font-size:clamp(21px,5.6vw,29px)}.head p{color:var(--mute);font-size:15px;margin-top:3px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.stage{border-radius:22px;overflow:hidden;background:#0a1738}
+canvas{display:block;width:100%;aspect-ratio:1/.86}
+.cap{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:8px;font-size:15px;color:var(--mute)}
+.cap button{flex:none;min-height:44px;font-size:14px;padding:6px 12px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:16px}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
+.card h3{font-size:20px;margin-bottom:6px}
+.tag{display:inline-block;margin-top:9px;background:var(--soft);border-radius:8px;padding:2px 9px;font-size:14px;font-weight:600}
+.pads{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:12px 0}
+.pads b{display:grid;place-items:center;aspect-ratio:1/1.05;border-radius:10px;background:var(--soft);font:800 18px/1 var(--display);color:#fff}
+.pads b.lit{outline:4px solid var(--sun);outline-offset:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}
+.bells button{min-height:74px;color:#fff;border:0;font-size:24px;padding:0;border-bottom:5px solid rgba(0,0,0,.25)}
+.bells button.lit{outline:5px solid var(--sun);transform:translateY(2px)}
+.say{min-height:1.6em;margin-top:8px;font-weight:700}
+.say.ok{color:var(--good)}.say.no{color:var(--bad)}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts button{text-align:left;min-height:54px;font-size:17px}
+.opts .right{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--paper))}
+.opts .wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--paper))}
+.make{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:12px 0}
+.make button{padding:0;min-height:44px;border-radius:9px;background:var(--soft);border:0;color:transparent;font-size:16px}
+.make button[aria-pressed=true]{color:#fff}
+.make button.lit{outline:3px solid var(--sun)}
+.memo{background:var(--sun);border-color:var(--sun);color:var(--sunink)}.memo .opts button{color:var(--ink)}.memo .say{color:var(--sunink)}
+.nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.nav button{min-height:58px;font-size:18px}
+details{border-top:2px solid var(--line);padding-top:4px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:15px}
+details ul{margin:0 0 6px;padding-left:20px;font-size:15px}details li{margin:5px 0}
+.bars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:14px}
+.bars button{text-align:left;padding:9px 11px}
+.bars small{display:block;color:var(--mute);font:600 14px/1.3 var(--body);margin-top:2px}
+.bars button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--sky)}
+.bars button[aria-pressed=false]{border-style:dashed;opacity:.7}
+.bars button.now{outline:4px solid var(--sun)}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:7px}.mini i{height:10px;border-radius:3px;background:var(--line)}
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.go a{display:block;text-decoration:none;color:var(--ink);background:var(--soft);border-radius:16px;padding:14px}
+.go b{display:block;font:800 18px/1.2 var(--display);margin-bottom:4px}
+.foot{padding-top:22px;padding-bottom:40px;font-size:15px;color:var(--mute)}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}.left{position:sticky;top:14px}}
+@media(prefers-reduced-motion:no-preference){.rule i{transition:transform .3s}}
+#song .head{margin-top:18px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Sky Quest</h1><span class="pill" id="stars" aria-label="Stars won">★ 0</span><button id="toSong" type="button">My song</button></div></header>
+
+<main class="wrap" id="trip">
+ <div class="rule" id="rule" aria-hidden="true"></div>
+ <div class="years" id="years" role="group" aria-label="Pick a year"></div>
+ <div class="head"><strong id="yr"></strong><div><h2 id="ttl" tabindex="-1"></h2><p id="when"></p></div></div>
+ <div class="cols">
+  <div class="left stack">
+   <div><div class="stage"><canvas id="cv" role="img"></canvas></div>
+   <div class="cap"><span id="pic"></span><button id="hold" type="button">Pause</button></div></div>
+   <section class="card" id="musicCard"><h3 id="mTtl">The tune in the numbers</h3><p id="num"></p>
+    <div class="pads" id="pads" aria-hidden="true"></div>
+    <div class="make" id="make" role="group" aria-label="Your tune: 5 bells by 8 boxes" hidden></div>
+    <div class="row"><button class="pri" id="play" type="button">Play the tune</button><button id="extra" type="button" hidden></button><button id="wipe" type="button" hidden>Clear</button></div>
+    <p class="say" id="mSay" role="status"></p></section>
+  </div>
+  <div class="stack">
+   <div class="stack"><section class="card"><h3>In the sky</h3><p id="sky"></p><span class="tag" id="skyTag"></span></section>
+   <section class="card"><h3>On Earth</h3><p id="earth"></p><span class="tag" id="earthTag"></span></section></div>
+   <section class="card" id="copyCard"><h3>Copy me</h3><p>Listen, then tap the same bells. It grows each time you get it.</p>
+    <div class="bells" id="bells" role="group" aria-label="Five bells"></div>
+    <div class="row"><button class="sun" id="listen" type="button">Listen</button><button id="skip" type="button" hidden>Add it to my song anyway</button></div>
+    <p class="say" id="cSay" role="status"></p></section>
+   <section class="card"><h3>Think about it</h3><p id="q"></p><div class="opts" id="opts"></div><p class="say" id="qSay" role="status"></p></section>
+   <section class="card memo" id="memo" hidden><h3>Do you remember?</h3><p id="mq"></p><div class="opts" id="mopts"></div><p class="say" id="mqSay" role="status"></p></section>
+   <div class="nav"><button id="back" type="button">Back</button><button class="pri" id="next" type="button">Next stop</button></div>
+   <details><summary>For grown-ups: how we know</summary><ul id="src"></ul></details>
+  </div>
+ </div>
+</main>
+
+<main class="wrap" id="song" hidden>
+ <div class="head"><div><h2 id="sTtl" tabindex="-1">My song through time</h2><p id="sSub"></p></div></div>
+ <div class="stack">
+  <section class="card"><div class="row"><button class="pri" id="sPlay" type="button">Play my song</button><span class="row" role="group" aria-label="Speed" id="speed"><button type="button" data-b="80">Slow</button><button type="button" data-b="100">Walk</button><button type="button" data-b="126">Fast</button></span></div>
+   <p class="say" id="sSay" role="status"></p><div class="bars" id="bars"></div></section>
+  <section class="card"><h3>Keep building in the math studio</h3><p>Your tunes use 8 boxes and 5 bells, the same as Math Beats Kids. Open it and tap your favorite one in, then add drums.</p>
+   <div class="go" id="go"></div><p class="say" id="gSay" role="status"></p></section>
+  <section class="card" id="again"><h3>Play it again</h3><p>Listen, copy, repeat. Then come back another day and see what you still know.</p>
+   <div class="row" style="margin-top:12px"><button class="sun" id="round" type="button">Start a memory round</button></div>
+   <div id="rBox" hidden><p id="rq" style="margin-top:14px"></p><div class="opts" id="ropts"></div><p class="say" id="rSay" role="status"></p></div></section>
+  <section class="card"><h3>More to explore</h3><div class="go" id="more"></div></section>
+  <button class="pri" id="toTrip" type="button">Back to the timeline</button>
+ </div>
+</main>
+<footer class="wrap foot"><p><a href="/">Back to Math Beats Studio</a></p><p>For grown-ups: no sign-in and no ads. Stars and tunes stay on this device. The sky and history run side by side here. One did not cause the other. The tunes are our own, made from numbers, and are not the music of those times. If an iPhone is silent, turn off silent mode.</p></footer>
+<script>
+{
+/* Sky numbers worked out ahead of time with Swiss Ephemeris (Moshier). See the sources under each stop. */
+const SKY={"venus":[0.36,-0.24,0.33,-0.19,0.3,-0.16,0.27,-0.14,0.24,-0.15,0.22,-0.17,0.22,-0.19,0.24,-0.22,0.27,-0.25,0.32,-0.27,0.38,-0.28,0.46,-0.27,0.55,-0.24,0.63,-0.19,0.72,-0.12,0.79,-0.02,0.85,0.11,0.88,0.25,0.89,0.41,0.86,0.57,0.81,0.74,0.71,0.91,0.58,1.06,0.42,1.19,0.23,1.29,0.01,1.36,-0.22,1.38,-0.46,1.37,-0.7,1.3,-0.94,1.19,-1.15,1.04,-1.34,0.84,-1.49,0.61,-1.59,0.35,-1.65,0.06,-1.65,-0.23,-1.6,-0.51,-1.5,-0.79,-1.34,-1.04,-1.14,-1.27,-0.9,-1.45,-0.64,-1.59,-0.35,-1.67,-0.05,-1.7,0.25,-1.68,0.53,-1.6,0.8,-1.47,1.03,-1.3,1.23,-1.09,1.39,-0.85,1.49,-0.59,1.55,-0.32,1.55,-0.05,1.5,0.21,1.41,0.46,1.28,0.67,1.12,0.85,0.93,1.0,0.73,1.1,0.51,1.16,0.3,1.18,0.1,1.16,-0.08,1.1,-0.24,1.02,-0.37,0.91,-0.47,0.79,-0.55,0.66,-0.59,0.53,-0.6,0.4,-0.59,0.29,-0.56,0.2,-0.52,0.12,-0.47,0.06,-0.42,0.02,-0.37,0.0,-0.33,0.0,-0.29,0.01,-0.28,0.03,-0.28,0.06,-0.29,0.08,-0.32,0.09,-0.37,0.1,-0.42,0.08,-0.48,0.05,-0.54,-0.0,-0.6,-0.08,-0.64,-0.18,-0.66,-0.29,-0.66,-0.42,-0.63,-0.56,-0.58,-0.7,-0.49,-0.83,-0.36,-0.95,-0.21,-1.05,-0.04,-1.13,0.16,-1.17,0.37,-1.17,0.58,-1.14,0.8,-1.06,1.0,-0.94,1.18,-0.79,1.33,-0.59,1.45,-0.37,1.53,-0.12,1.56,0.15,1.54,0.42,1.48,0.69,1.36,0.94,1.2,1.17,0.99,1.38,0.75,1.54,0.48,1.65,0.19,1.72,-0.11,1.73,-0.4,1.69,-0.68,1.59,-0.94,1.44,-1.17,1.25,-1.35,1.03,-1.5,0.77,-1.59,0.49,-1.62,0.21,-1.61,-0.07,-1.55,-0.34,-1.44,-0.59,-1.29,-0.81,-1.1,-1.0,-0.89,-1.14,-0.66,-1.24,-0.43,-1.3,-0.19,-1.31,0.03,-1.28,0.24,-1.21,0.42,-1.11,0.58,-0.98,0.7,-0.83,0.79,-0.67,0.84,-0.5,0.86,-0.34,0.84,-0.19,0.81,-0.05,0.75,0.06,0.67,0.15,0.59,0.22,0.5,0.26,0.42,0.28,0.35,0.28,0.3,0.26,0.26,0.24,0.24,0.21,0.23,0.18,0.25,0.15,0.27,0.14,0.31,0.15,0.34,0.17,0.38,0.21,0.41,0.27,0.43,0.35,0.44,0.44,0.42,0.54,0.37,0.65,0.3,0.75,0.2,0.85,0.08,0.93,-0.07,0.99,-0.24,1.02,-0.42,1.02,-0.61,0.98,-0.8,0.91,-0.98,0.8,-1.14,0.64,-1.27,0.46,-1.37,0.24,-1.43,0.0,-1.45,-0.25,-1.41,-0.51,-1.33,-0.76,-1.2,-1.0,-1.02,-1.22,-0.81,-1.4,-0.56,-1.54,-0.29,-1.63,0.0,-1.67,0.3,-1.66,0.59,-1.59,0.86,-1.47,1.11,-1.31,1.32,-1.1,1.49,-0.85,1.62,-0.58,1.69,-0.29,1.71,0.0,1.67,0.29,1.58,0.57,1.44,0.83,1.26,1.05,1.05,1.23,0.81,1.36,0.56,1.45,0.3,1.49,0.04,1.48,-0.2,1.43,-0.42,1.33,-0.62,1.2,-0.78,1.04,-0.9,0.86,-0.98,0.67,-1.03,0.48,-1.03,0.29,-1.01,0.12,-0.95,-0.04,-0.88,-0.18,-0.78,-0.29,-0.68,-0.37,-0.57,-0.43,-0.46,-0.46,-0.36,-0.46,-0.27,-0.45,-0.2,-0.42,-0.14,-0.39,-0.1,-0.35,-0.09,-0.31,-0.08,-0.27,-0.1,-0.25,-0.12,-0.24,-0.14,-0.25,-0.16,-0.27,-0.18,-0.32,-0.19,-0.37,-0.17,-0.44,-0.14,-0.51,-0.09,-0.59,-0.01,-0.65,0.09,-0.71,0.21,-0.75,0.35,-0.77,0.49,-0.75,0.65,-0.71,0.8,-0.64,0.94,-0.53,1.07,-0.39,1.17,-0.22,1.24,-0.03,1.28,0.19,1.28,0.41,1.23,0.64,1.15,0.86,1.02,1.07,0.84,1.26,0.64,1.41,0.4,1.53,0.13,1.61,-0.14,1.63,-0.43,1.61,-0.7,1.53,-0.96,1.4,-1.19,1.22,-1.39,1.0,-1.55,0.75,-1.66,0.47,-1.71,0.17,-1.71,-0.13,-1.65,-0.42,-1.55,-0.7,-1.39,-0.95,-1.19,-1.17,-0.96,-1.34,-0.7,-1.47,-0.43,-1.55,-0.15,-1.58,0.12,-1.55,0.38,-1.48,0.62,-1.36,0.82,-1.21,1.0,-1.02,1.13,-0.81,1.21,-0.59,1.25,-0.37,1.25,-0.14,1.21,0.07,1.13,0.25,1.03,0.42,0.9,0.55,0.76,0.65,0.61,0.71,0.46,0.74,0.32,0.75,0.2,0.72,0.09,0.68,0.0,0.62,-0.06,0.55,-0.1,0.48,-0.12,0.42,-0.12,0.36,-0.11,0.32,-0.09,0.29,-0.06,0.28,-0.04,0.29,-0.02,0.31,-0.02,0.35,-0.03,0.4,-0.05,0.45,-0.1,0.5,-0.17,0.54,-0.26,0.57,-0.36,0.58,-0.48,0.57,-0.6,0.54,-0.73,0.47,-0.84,0.38,-0.95,0.25,-1.03,0.1,-1.09,-0.07,-1.11,-0.27,-1.1,-0.47,-1.04,-0.68,-0.95,-0.88,-0.81,-1.06,-0.63,-1.22,-0.43,-1.35,-0.19,-1.44,0.06,-1.49,0.33,-1.49,0.59,-1.44,0.85,-1.34,1.08,-1.2,1.29,-1.01,1.47,-0.78,1.6,-0.52,1.68,-0.24,1.71,0.05,1.69,0.35,1.61,0.63,1.48,0.9,1.3,1.14,1.09,1.34,0.84,1.5,0.57,1.62,0.28,1.67,-0.01,1.68,-0.29,1.63,-0.56,1.53,-0.79,1.39,-1.0,1.21,-1.16,1.0,-1.28,0.77,-1.36,0.53,-1.39,0.28,-1.37,0.04,-1.31,-0.18,-1.21,-0.38,-1.09,-0.56,-0.94,-0.7,-0.77,-0.81,-0.6,-0.88,-0.42,-0.91,-0.26,-0.92,-0.1,-0.89,0.04,-0.84,0.15,-0.76,0.25,-0.68,0.31,-0.58,0.35,-0.48,0.37,-0.39,0.37,-0.31,0.35,-0.25],"leo":[[10.91,-4.63,2.98],[9.28,-6.86,3.88],[3.63,-4.27,3.41],[2.85,-0.7,1.98],[5.84,2.38,3.41],[5.59,7.18,1.4],[-9.97,3.71,3.35],[-9.93,-1.38,2.53],[-18.19,4.57,2.13]],"s1919":[[-1.55,5.47,0.86],[-0.24,2.57,3.53],[2.41,5.73,3.65],[1.35,3.97,3.76],[0.27,5.75,3.84],[0.26,5.84,3.41],[-3.93,-0.71,4.258]]};
+
+/* The 16 stops. sky / earth: short sentences for kids. tag: how sure we are.
+   pat: 8 boxes, letters are bells (C D E G A), a dot is a rest. The same 8 boxes as Math Beats Kids. */
+const STOPS=[
+{y:33,when:'February 14, 33 AD, old calendar',title:'Seven lights, far from home',
+ sky:'Long ago, sky watchers gave the Sun, the Moon and each planet a home sign. On this day all seven stood straight across from home. A computer checked 6,000 years of sky. It found this pattern only once, and it lasted 49 hours.',
+ skyTag:'Worked out',
+ earth:'In China, Emperor Guangwu was rebuilding after years of war. He cut taxes and opened schools. In Jerusalem, many Christians remember the death of Jesus near this time. April 3, 33 AD is a leading date, not a certain one.',
+ earthTag:'Partly debated',
+ pic:'Real places of the Sun, Moon and planets that day. The empty rings are their home signs.',
+ num:'Each planet’s place in the sky picks a note. Two of the seven notes are not on our five bells, so those boxes rest.',pat:'D.GAE.C.',inst:'bell',bpm:104,
+ q:'The pattern lasted 49 hours. About how many days is that?',a:['2 days','5 days','7 days'],why:'One day is 24 hours. 24 + 24 = 48, so 49 hours is just over 2 days.',
+ src:[['Our 33 AD sky check: Swiss Ephemeris and NASA JPL DE406 planet tables','https://mathbeatsstudio.com/sky-33.html'],['Nature, 1983, on April 3, 33 AD. Other scholars hold April 7, 30 AD','https://link.springer.com/article/10.1038/306743a0'],['Emperor Guangwu, EBSCO','https://www.ebsco.com/research-starters/history/guang-wudi-restores-han-dynasty']]},
+{y:499,when:'The year 499, old calendar',title:'It’s the ground that turns',
+ sky:'Every night the stars seem to ride in circles around us. The stars are not circling. The Earth is spinning under them, once a day.',
+ skyTag:'Measured',
+ earth:'In India, a 23-year-old named Aryabhata wrote a math book in verse. He said the sky seems to turn because the Earth turns. He also found a very good number for pi, 3.1416. Pi tells you how far it is around a circle.',
+ earthTag:'Written back then',
+ pic:'Left: what we see. Right: what is really going on. A drawing.',
+ num:'The tune is Aryabhata’s pi, 3.1416. The dot is a rest. 1 is C, 2 is D, 3 is E, 4 is G, 5 is A, then 6 starts over at C.',pat:'E.CGCC..',inst:'pluck',bpm:100,
+ q:'A round garden is 10 steps across. About how many steps is it all the way around?',a:['31 steps','20 steps','13 steps'],why:'Around is a bit more than 3 times across. 3.14 × 10 is about 31.',
+ src:[['Aryabhata, MacTutor History of Mathematics, University of St Andrews','https://mathshistory.st-andrews.ac.uk/Biographies/Aryabhata_I/']]},
+{y:837,when:'April 10, 837, old calendar',title:'Halley’s Comet comes close',
+ sky:'Halley’s Comet swept past at about 13 times the distance to the Moon. That is the closest visit we know of. The comet comes back about every 76 years.',
+ skyTag:'Worked out',
+ earth:'Sky watchers in China, Japan, the Middle East and Europe wrote it down. In Baghdad, people at the House of Wisdom studied math books from many lands. A scholar there, al-Khwarizmi, gave us the word algebra. The word algorithm comes from his name.',
+ earthTag:'Written back then',
+ pic:'Each tick is one trip to the Moon. The comet passed at tick 13. Sizes are not to scale.',
+ num:'The tune dives in, whips around at the low note, and climbs away again, the way a comet does.',pat:'AGECEGA.',inst:'mallet',bpm:112,
+ q:'Halley’s Comet came in 1986. It takes about 76 years to come back. When should we look?',a:['About 2062','About 2000','About 2186'],why:'1986 + 76 = 2062. The real date is July 2061. Planets tug on the comet, so each trip is a little different.',
+ src:[['Closest comet passes, NASA JPL (0.0334 AU, 13.0 Moon distances)','https://cneos.jpl.nasa.gov/ca/historic_comets.html'],['1P/Halley, NASA','https://science.nasa.gov/solar-system/comets/1p-halley'],['Who recorded 837, Wikipedia','https://en.wikipedia.org/wiki/1P/Halley'],['Al-Khwarizmi, MacTutor','https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/']]},
+{y:906,when:'About 906',title:'Venus draws a flower',
+ sky:'Follow Venus from Earth for eight years and its path makes a flower with five petals. One petal takes about 584 days. Five petals take almost exactly eight years.',
+ skyTag:'Worked out',
+ earth:'Maya sky watchers knew this rhythm. They kept careful counts of Venus and wrote them in books. At Chichen Itza in Mexico stands a round tower called El Caracol, the snail. From its windows people could have watched Venus rise at its farthest points. Maya people still live in this land today.',
+ earthTag:'Tower date is approximate',
+ pic:'The real path of Venus around Earth, eight years from 906. Earth is in the middle.',
+ num:'Five notes spread over eight boxes, like five petals over eight years.',pat:'C.DE.GA.',inst:'mallet',bpm:108,
+ q:'Each petal takes 584 days. How many days do 5 petals take?',a:['2,920 days','584 days','5,840 days'],why:'584 × 5 = 2,920. And 8 years of 365 days is also 2,920. That is why the flower closes.',
+ src:[['Venus and the 584-day cycle, Exploratorium','https://annex.exploratorium.edu/ancientobs/chichen/HTML/caracol3.html'],['El Caracol windows, Exploratorium','https://annex.exploratorium.edu/ancientobs/chichen/HTML/caracol2.html'],['El Caracol date, about 906, Wikipedia','https://en.wikipedia.org/wiki/El_Caracol,_Chichen_Itza'],['Venus path: our own run of Swiss Ephemeris']]},
+{y:1054,when:'July 1054, old calendar',title:'A guest star',
+ sky:'Far away, a star blew up. On Earth it looked like a bright new star. People could see it in the daytime for nearly a month. The cloud it left behind is the Crab Nebula. In its middle, a tiny star core still flashes 30 times every second.',
+ skyTag:'Written back then',
+ earth:'Astronomers in China called it a guest star. Not long before, a Chinese inventor named Bi Sheng had made movable type for printing. In Chaco Canyon, in today’s New Mexico, a rock painting shows a star beside a crescent Moon. It may be this star. There are other ideas too.',
+ earthTag:'Painting is debated',
+ pic:'Before sunrise at Chaco Canyon on July 5, 1054. The computer puts the thin Moon right beside the new star.',
+ num:'The tune spells the year. 1 is C, 0 is a rest, 5 is A, 4 is G.',pat:'C.AGC.AG',inst:'bell',bpm:96,
+ extra:['Hear 30 flashes a second','pulsar','Clicks start slow. By 30 a second they blur into a low buzz. A fast beat turns into a note.'],
+ q:'The star core flashes 30 times every second. How many flashes in 2 seconds?',a:['60','32','15'],why:'30 + 30 = 60. Clap as fast as you can. Could you get to 60?',
+ src:[['Messier 1, the Crab Nebula, NASA Hubble','https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1'],['Petroglyphs and pictographs, Chaco Culture, National Park Service','https://www.nps.gov/chcu/learn/historyculture/petroglyphs-pictographs.htm'],['Bi Sheng and movable type, 1041 to 1048','https://historyofinformation.com/detail.php?entryid=25'],['Moon and star places: our own run of Swiss Ephemeris']]},
+{y:1325,when:'April 13, 1325, old calendar',title:'Night in the morning',
+ sky:'In late morning the Moon slid across the Sun over the Valley of Mexico. Our math puts it right at the edge of total, so the day went very dark for up to two minutes.',
+ skyTag:'Worked out',
+ earth:'The Mexica people tell that they founded their city, Tenochtitlan, in 1325. Some scholars wonder if the eclipse became part of the story. No one can be sure. Mexico City stands there now. In West Africa, Mali’s ruler Mansa Musa had a great mosque built in Timbuktu, which grew into a famous city of learning.',
+ earthTag:'Partly debated',
+ pic:'The Moon covers the Sun, then moves on. A drawing. Never look at the real Sun without eclipse glasses.',
+ num:'The tune walks up, goes silent while the Sun is hidden, then walks back down. Read it backward and it is the same.',pat:'CDE..EDC',inst:'flute',bpm:92,
+ q:'What covers the Sun in a solar eclipse?',a:['The Moon','A cloud','Earth’s shadow'],why:'The Moon passes between us and the Sun, and its shadow falls on part of the Earth.',
+ src:[['The 1325 eclipse and Tenochtitlan, UNAM, in Spanish (its April 21 is our calendar run backward)','https://www.gaceta.unam.mx/la-luna-cubrio-el-sol-en-1325-posible-senal-de-la-fundacion-de-mexico-tenochtitlan/'],['Timbuktu, UNESCO','https://whc.unesco.org/en/list/119'],['Eclipse size: our own run of Swiss Ephemeris (1.003, about 107 seconds). Earth’s spin was a little different then, so the seconds are not certain']]},
+{y:1582,when:'October 4, 1582, then October 15',title:'Ten days disappear',
+ sky:'The calendar had drifted away from the sky. Spring began around March 11 by the calendar, but long before it had been around March 21. The old calendar added a few too many leap days.',
+ skyTag:'Worked out',
+ earth:'Pope Gregory XIII changed the calendar, using math by Aloysius Lilius and Christoph Clavius. In some countries people went to bed on October 4 and woke up on October 15. Others changed much later. People still use many calendars today, such as the Hebrew, Islamic, Chinese and Ethiopian ones.',
+ earthTag:'Written back then',
+ pic:'October 1582. Watch the missing days fall out.',
+ num:'Count 1, 2, 3, 4, then a gap, then 1 and 5 for the 15th.',pat:'CDEG..CA',inst:'epiano',bpm:104,
+ q:'October 4 was followed by October 15. How many dates were skipped?',a:['10','11','9'],why:'Count them: 5, 6, 7, 8, 9, 10, 11, 12, 13, 14. That is ten.',
+ src:[['Gregory XIII reforms the calendar, EBSCO','https://www.ebsco.com/research-starters/history/gregory-xiii-reforms-calendar'],['Pope Gregory XIII, Linda Hall Library','https://www.lindahall.org/pope-gregory-xiii/'],['First day of spring in 325 and 1582: our own run of Swiss Ephemeris']]},
+{y:1610,when:'January 7, 1610. New calendar from here on',title:'Moons that keep the beat',
+ sky:'Galileo aimed a small telescope at Jupiter and saw three points of light. Later he found a fourth. They were moons! Our math shows why he counted three: Io and Europa sat so close together that they looked like one.',
+ skyTag:'Worked out',
+ earth:'The moons were circling Jupiter, not us. That was a big clue that not everything goes around the Earth. In Istanbul, builders were busy on the new Blue Mosque, with its great dome.',
+ earthTag:'Written back then',
+ pic:'Where the four moons really were that night, then day by day. Jupiter is drawn at the right size.',
+ num:'While Ganymede goes around once, Europa goes around 2 times and Io 4 times. That is a rhythm: 1, 2, 4.',pat:'C.A.E.A.',inst:'bell',bpm:116,
+ q:'Io goes around 4 times while Ganymede goes around once. If Ganymede goes around 3 times, how many times does Io?',a:['12','7','4'],why:'4 trips for each one of Ganymede’s. 4 × 3 = 12.',
+ src:[['Galileo and Jupiter’s moons, NASA','https://www.nasa.gov/history/410-years-ago-galileo-discovers-jupiters-moons'],['The 1, 2, 4 rhythm, The Planetary Society','https://www.planetary.org/space-images/orbital-resonances-of-galilean-moons'],['Building the Blue Mosque, EBSCO','https://www.ebsco.com/research-starters/history/construction-blue-mosque'],['Moon places: Jean Meeus’s formula for Jupiter’s moons. It gives three lights that night, the number Galileo counted']]},
+{y:1769,when:'June 3, 1769',title:'A dot crosses the Sun',
+ sky:'Venus crossed in front of the Sun as a small black dot. It took about six hours. People timed it from places far apart. With those times and some geometry, they could work out how far away the Sun is.',
+ skyTag:'Worked out',
+ earth:'One team timed it in Tahiti with Captain Cook. Tupaia, a master navigator from the island of Raiatea, then joined the ship. He could steer by the stars, and he named 74 islands for a map of the Pacific. The voyage also led to fights, and people were killed.',
+ earthTag:'Written back then',
+ pic:'The real path of Venus across the Sun, seen from Tahiti. The dot is the right size.',
+ num:'Four slow steps down, one for each part of the crossing.',pat:'A.G.E.D.',inst:'flute',bpm:88,
+ q:'Hold up your thumb. Close one eye, then the other. Your thumb seems to jump. Why?',a:['Each eye looks from a different spot','Your thumb moved','Your eyes got tired'],why:'Two viewing spots see the same thing in two places. Two islands far apart are like two very wide eyes.',
+ src:[['Cook’s view of the transit of Venus, NASA','https://science.nasa.gov/earth/earth-observatory/cooks-view-of-the-transit-of-venus-78158/'],['Why they timed it, National Museum of Australia','https://www.nma.gov.au/exhibitions/exploration-and-endeavour/science-in-south-seas'],['Tupaia, Te Ara, the Encyclopedia of New Zealand','https://teara.govt.nz/en/biographies/6t2/tupaia/print'],['Path and times: our own run of Swiss Ephemeris (5.8 hours from Tahiti)']]},
+{y:1833,when:'November 13, 1833',title:'The night the stars fell',
+ sky:'Before dawn, shooting stars poured down over North America. People guessed 50,000 or more an hour. No star really fell. They were bits of dust from a comet, burning up high in the air.',
+ skyTag:'Written back then',
+ earth:'Many Plains nations, the Lakota among them, keep winter counts, with one picture for each year. Many of them show falling stars for this one. A teacher named Denison Olmsted asked newspaper readers to send in what they saw. Everyone’s notes together helped solve the puzzle.',
+ earthTag:'Written back then',
+ pic:'Real stars of Leo, the Lion. The meteors all seem to shoot out of it. The meteors are drawn.',
+ num:'The notes tumble down from the highest bell to the lowest.',pat:'AG.ED.C.',inst:'pluck',bpm:120,
+ q:'The comet that drops this dust comes back every 33 years. What is 1833 + 33 + 33?',a:['1899','1866','1933'],why:'1833 + 33 = 1866, and 1866 + 33 = 1899. A huge meteor storm came again in 1966.',
+ src:[['The 1833 Leonid storm, Library of Congress','https://blogs.loc.gov/headlinesandheroes/2020/09/how-newspapers-helped-crowdsource-a-scientific-discovery-the-1833-leonid-meteor-storm/'],['Winter counts, North Dakota Studies','https://www.ndstudies.gov/gr8/node/111'],['Leonids, NASA','https://science.nasa.gov/solar-system/meteors-meteorites/leonids']]},
+{y:1919,when:'May 29, 1919',title:'Starlight bends',
+ sky:'The Moon hid the Sun for about five minutes, and stars came out in the daytime. The stars near the Sun looked a tiny bit out of place. The Sun’s gravity had bent their light, close to what Albert Einstein said it would.',
+ skyTag:'Measured',
+ earth:'Teams set up telescopes in Sobral, Brazil, and on the island of Príncipe, near Africa. World War I had ended only six months before. A British team was testing the idea of a scientist who worked in Germany.',
+ earthTag:'Written back then',
+ pic:'Real places of stars around the hidden Sun. The arrows show the shift, drawn far bigger than it was.',
+ num:'Einstein’s number was 1.75. 1 is C, 7 starts over and lands on D, 5 is A.',pat:'C.D.A...',inst:'epiano',bpm:96,
+ q:'What bent the starlight?',a:['The Sun’s gravity','The wind','The telescope'],why:'Big heavy things bend the space around them, and light follows the bend.',
+ src:[['Relativity and the 1919 eclipse, European Space Agency','https://www.esa.int/Science_Exploration/Space_Science/Relativity_and_the_1919_eclipse'],['Shadow of the Moon and general relativity, SciELO Brazil','https://www.scielo.br/j/rbef/a/tsCDFzLWszcgV8XzMN9KvQH/?lang=en']]},
+{y:1969,when:'July 20, 1969',title:'Hello from the Moon',
+ sky:'The Moon was a fat crescent, about 242,000 miles away. Radio is as fast as light, and it still needs 1.3 seconds to get there. So every answer from the Moon came back late.',
+ skyTag:'Worked out',
+ earth:'Neil Armstrong and Buzz Aldrin landed on the Moon while Michael Collins circled above. About 650 million people watched. Katherine Johnson, a NASA mathematician, worked out the path for the trip.',
+ earthTag:'Written back then',
+ pic:'The dot is a radio call. It moves at the real speed: 1.3 seconds there, 1.3 seconds back.',
+ num:'Three notes go up. Wait. The same three come back, like an echo from the Moon.',pat:'CEG..CEG',inst:'lead',bpm:108,
+ extra:['Say hello to the Moon','moon','You hear the call, then the answer 2.6 seconds later. That is the real wait.'],
+ q:'A call takes 1.3 seconds to reach the Moon and 1.3 seconds to come back. How long is that?',a:['2.6 seconds','1.3 seconds','13 seconds'],why:'1.3 + 1.3 = 2.6 seconds.',
+ src:[['Apollo 11, Smithsonian National Air and Space Museum','https://airandspace.si.edu/apollo-missions/apollo-11-moon-landing'],['Katherine Johnson, NASA','https://www.nasa.gov/people-of-nasa/katherine-g-johnson'],['Moon distance: our own run of Swiss Ephemeris']]},
+{y:2026,when:'December 23, 2026',title:'You are here',
+ sky:'The full Moon on the evening of December 23 is the closest full Moon of the year, about 222,000 miles away. The farthest one was on May 31, about 252,000 miles away.',
+ skyTag:'Worked out',
+ earth:'This part of history is happening now, and you are in it. What will people remember about this year? Ask someone you love, then tell them your answer.',
+ earthTag:'Yours to answer',
+ pic:'The closest and the farthest full Moon of 2026, side by side at their true sizes.',
+ num:'The tune rises and sets, like the Moon.',pat:'CEGAAGEC',inst:'bell',bpm:92,
+ q:'One full Moon was 252,000 miles away. Another was 222,000. How much closer was the second one?',a:['30,000 miles','3,000 miles','300 miles'],why:'252 − 222 = 30, so the answer is 30 thousand miles.',
+ src:[['Full Moon distances: our own run of Swiss Ephemeris (356,738 km on December 24 at 01:28 UTC, which is the evening of December 23 in the Americas, and 406,136 km on May 31)']]},
+{y:2029,when:'April 13, 2029',title:'A space rock flies by',future:1,
+ sky:'A space rock named Apophis will zip past about 20,000 miles above the ground. That is closer than some of our satellites. NASA has checked its path, and it will miss us.',
+ skyTag:'Can be worked out',
+ earth:'This page of history is still blank. Math can tell us where a rock in space will be. It can’t tell us what people will do. That is up to people, and you are one of them.',
+ earthTag:'Not written yet',
+ pic:'Earth, the ring where many satellites fly, and the path of Apophis, to scale.',
+ num:'The date is 4/13. 4 is G, 1 is C, 3 is E.',pat:'G..C.E..',inst:'lead',bpm:120,
+ q:'How can we know where a space rock will be years from now?',a:['Measure its path, then do the math','Guess and hope','Wait and see'],why:'Scientists measure where it is again and again. Then the rules of gravity tell them where it goes next.',
+ src:[['Apophis facts, NASA','https://science.nasa.gov/solar-system/asteroids/apophis-facts'],['Earth is safe from Apophis for 100 plus years, NASA JPL','https://www.jpl.nasa.gov/news/nasa-analysis-earth-is-safe-from-asteroid-apophis-for-100-plus-years/']]},
+{y:2040,when:'September 8, 2040',title:'Five planets in one small patch',future:1,
+ sky:'All five planets you can see with just your eyes will crowd into one patch of evening sky. A fist held out at arm’s length is about that wide. A thin Moon will be there too. Look low in the west right after sunset.',
+ skyTag:'Can be worked out',
+ earth:'Another blank page. How old will you be? Who would you like to stand next to when you look up?',
+ earthTag:'Not written yet',
+ pic:'The western sky from Arizona, about half an hour after sunset. Real places. The circle is one fist wide.',
+ num:'Five planets, five bells, one after another.',pat:'CDEGA...',inst:'bell',bpm:112,
+ q:'How many years is it from 2026 to 2040?',a:['14','24','16'],why:'2040 − 2026 = 14. Add 14 to your age, and that is how old you will be that year.',
+ src:[['Planet gatherings, Space.com (9.3 degrees across)','https://www.space.com/stargazing/when-is-next-planetary-parade-how-rare-are-they'],['Planet places: our own run of Swiss Ephemeris. It is the tightest group of the five from 1950 to 2100']]},
+{y:2046,when:'August 2, 2046',title:'Your turn',future:1,
+ sky:'The Moon will cover the Sun again, over Brazil and southern Africa, for almost five minutes. And far out in the dark, Halley’s Comet will be on its way back to us. It is due in 2061.',
+ skyTag:'Can be worked out',
+ earth:'You get to write this page. So make the last tune yourself. Tap the boxes under the picture. Every note you add becomes a star in the picture.',
+ earthTag:'Yours to write',
+ pic:'Your notes are the stars. High bells are high in the sky.',
+ num:'This one has no number. You choose.',pat:'........',inst:'bell',bpm:108,make:1,
+ q:'You started in 33 AD and came all the way to 2046. How many years is that?',a:['2,013','1,999','2,046'],why:'2046 − 33 = 2,013 years.',
+ src:[['Total solar eclipse of August 2, 2046, NASA','https://eclipse.gsfc.nasa.gov/SEpath/SEpath2001/SE2046Aug02Tpath.html'],['Countries on the path, Wikipedia','https://en.wikipedia.org/wiki/Solar_eclipse_of_August_2,_2046'],['1P/Halley, NASA','https://science.nasa.gov/solar-system/comets/1p-halley']]}
+];
+
+/* Sound: every note is worked out here with math, then played. No recordings, nothing downloaded.
+   SND.note(kind, hz, seconds) gives samples; SND.mix(events, seconds) adds them up. Runs the same in a test without a browser. */
+const SND=(()=>{
+const SR=44100,TAU=Math.PI*2,cache={};
+const HZ={C:523.25,D:587.33,E:659.25,G:783.99,A:880};
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/1073741823.5-1};
+const fill=(sec,f)=>{const n=Math.round(sec*SR),b=new Float32Array(n);for(let i=0;i<n;i++)b[i]=f(i/SR,i);const e=Math.min(n,400);for(let i=0;i<e;i++)b[n-1-i]*=i/e;return b};
+const E=(t,d)=>Math.exp(-t/d),at=(t,a)=>t<a?t/a:1,S=(f,t)=>Math.sin(TAU*f*t);
+const K={
+ bell:(f)=>fill(1.5,t=>at(t,.003)*(.62*Math.sin(TAU*f*t+1.6*E(t,.18)*S(3.01*f,t))*E(t,.42)+.2*S(2.76*f,t)*E(t,.16)+.14*S(.5*f,t)*E(t,.3))),
+ mallet:(f)=>fill(.8,t=>at(t,.002)*(.8*S(f,t)*E(t,.2)+.28*S(3.93*f,t)*E(t,.05)+.1*S(9.5*f,t)*E(t,.015))),
+ epiano:(f)=>fill(1.4,t=>at(t,.003)*(.7*Math.sin(TAU*f*t+.9*E(t,.35)*S(f,t))+.13*S(14*f>16000?7*f:14*f,t)*E(t,.05))*E(t,.45)),
+ flute:(f,d)=>{let n=0;return fill(d+.12,t=>{n+=.12*(rnd()-n);const p=t+.004*at(t,.35)*(1-Math.cos(TAU*5.2*t))/(TAU*5.2),e=at(t,.045)*(t>d?Math.max(0,1-(t-d)/.12):1);return e*(.6*S(f,p)+.13*S(2*f,p)+.05*S(3*f,p)+.25*n)*.95})},
+ lead:(f,d)=>{const L=d+.18;return fill(L,t=>{let s=0;const b=1.2+3.5*E(t,.16);for(let h=1;h<=8;h++)if(h*f<15000)s+=S(h*f*(1+.0007*(h%2)),t)/h*Math.exp(-(h-1)/b);return .5*s*at(t,.006)*(t>d?Math.max(0,1-(t-d)/.18):1)*(.45+.55*E(t,.25))})},
+ pluck:(f)=>{f*=.5;const N=Math.max(2,Math.round(SR/f+.5)),r=new Float32Array(N);let l=0;for(let i=0;i<N;i++){l+=.55*(rnd()-l);r[i]=l}let k=0;return fill(1.3,t=>{const a=r[k],n=(k+1)%N;r[k]=.4972*(a+r[n]);k=n;return 2.6*a*E(t,.7)})},
+ bass:(f,d)=>fill(d+.08,t=>at(t,.006)*(t>d?Math.max(0,1-(t-d)/.08):1)*(.7*S(f,t)+.3*S(2*f,t)*E(t,.2)+.12*S(3*f,t)*E(t,.1))*(.55+.45*E(t,.18))),
+ kick:()=>fill(.34,t=>.95*Math.sin(TAU*(48*t+9.5*(1-E(t,.035))))*E(t,.11)*at(t,.001)),
+ clap:()=>{let h=0;return fill(.22,t=>{const x=rnd();h+=.35*(x-h);return (x-h)*.5*(E(t,.055)+(t>.012?E(t-.012,.05):0))})},
+ hat:()=>{let h=0;return fill(.07,t=>{const x=rnd();h+=.7*(x-h);return (x-h)*.5*E(t,.018)})},
+ click:()=>fill(.02,t=>.8*S(1500,t)*E(t,.003)),
+ beep:()=>fill(.22,t=>.5*S(880,t)*at(t,.01)*(t>.17?Math.max(0,1-(t-.17)/.05):1))
+};
+const note=(k,f=0,d=.3)=>cache[k+f.toFixed(1)+'_'+d.toFixed(3)]||(cache[k+f.toFixed(1)+'_'+d.toFixed(3)]=K[k](f,d));
+function mix(ev,sec,echo){const n=Math.round(sec*SR),o=new Float32Array(n);
+ for(const e of ev){const s=Math.round(e.t*SR),m=Math.min(e.b.length,n-s);for(let i=0;i<m;i++)o[s+i]+=e.b[i]*e.g}
+ if(echo){const D=Math.round(echo*SR),w=new Float32Array(n);let l=0;for(let i=D;i<n;i++){l+=.35*(o[i-D]+.38*w[i-D]-l);w[i]=l}for(let i=0;i<n;i++)o[i]+=.24*w[i]}
+ let p=0;for(let i=0;i<n;i++){o[i]=Math.tanh(o[i]*.95);const a=Math.abs(o[i]);if(a>p)p=a}
+ const g=p>0?.8/p:1,f=Math.min(n,1200);for(let i=0;i<n;i++)o[i]*=g;for(let i=0;i<f;i++)o[n-1-i]*=i/f;return o}
+const ROOT={C:130.81,Am:110,F:87.31,G:98},ARP={C:[261.63,329.63,392],Am:[220,261.63,329.63],F:[220,261.63,349.23],G:[196,246.94,392]},CH=['C','Am','F','G'];
+/* one bar = 8 boxes. lvl 0 tune and bass, 1 add shaker, 2 add drum, 3 add clap and little chords */
+function bar(ev,t0,step,pat,inst,ch,lvl,o={}){const g=o.g||.5;
+ [...pat].forEach((c,i)=>{if(!HZ[c])return;let l=1;while(i+l<8&&pat[i+l]==='.'&&l<3)l++;const late=o.echo&&i>=5?.55:1;
+  ev.push({t:t0+i*step,b:note(inst,HZ[c]*(o.oct||1),Math.min(.95,l*step*.92)),g:g*late});
+  if(o.third){const T={C:'E',D:'G',E:'G',G:'C',A:'E'}[c];ev.push({t:t0+i*step,b:note(inst,HZ[T]*(T==='C'||T==='E'&&c==='A'?1:1)*.5,Math.min(.95,l*step*.92)),g:g*.5})}});
+ const R=ROOT[ch];[[0,1.6],[3,.8],[4,1.6],[7,.7]].forEach(([i,l],k)=>{if(lvl<1&&k%2)return;ev.push({t:t0+i*step,b:note('bass',k===3?R*1.5:R,l*step),g:.42})});
+ if(lvl>=1)for(let i=0;i<8;i++)ev.push({t:t0+i*step,b:note('hat'),g:i%2?.3:.16});
+ if(lvl>=2)[0,4].concat(lvl>2?[3]:[]).forEach(i=>ev.push({t:t0+i*step,b:note('kick'),g:i===3?.35:.62}));
+ if(lvl>=3){[2,6].forEach(i=>ev.push({t:t0+i*step,b:note('clap'),g:.3}));ARP[ch].forEach((f,k)=>ev.push({t:t0+(k*2+1)*step,b:note('epiano',f),g:.13}))}
+}
+/* a stop's tune: four bars, the same pattern each time, with more joining in */
+function tune(s,pat=s.pat){const step=30/s.bpm,ev=[],q=/[A-G]/.test(pat);if(!q)pat='........';
+ CH.forEach((c,b)=>bar(ev,b*8*step,step,pat,s.inst,c,b,{third:b===2,echo:s.y===1969}));
+ const end=32*step;ev.push({t:end,b:note(s.inst,HZ.C,.9),g:.5},{t:end,b:note(s.inst,HZ.G*.5,.9),g:.35},{t:end,b:note('bass',ROOT.C,.7),g:.45},{t:end,b:note('kick'),g:.5});
+ if(s.y===2040)['C','D','E','G','A'].forEach(k=>ev.push({t:end,b:note('bell',HZ[k]),g:.22}));
+ return {buf:mix(ev,end+1.7,step*3),step,steps:32}}
+/* the first stop opens with Seven Rulers, Wayne's own tune: the real planet notes, two beats to a sign */
+function rulers(){const b=60/126,ev=[],N=[['G',392,1],['Bb',466.16,1.25],['C',523.25,2.25],['D',587.33,2.5],['A',440,2.75],['E',659.25,4.5],['F',698.46,6.5]],R=[130.81,87.31,116.54,146.83],Q=['Venus','Moon','Mercury','Mars','Jupiter','Saturn','Sun'],hits=[];
+ for(let d=0;d<4;d++){const t0=d*8*b;N.forEach(([n,f,at],i)=>{const t=t0+at*b;hits.push([t,Q[i]]);ev.push({t,b:note('bell',f),g:.45});if(d>1)ev.push({t:t+b*.5,b:note('pluck',f*.5),g:.22})});
+  [0,2,4,6].forEach(i=>ev.push({t:t0+i*b,b:note('bass',R[d]*(i===6?1.5:1),b*1.3),g:.4}));if(d>0)for(let i=0;i<16;i++)ev.push({t:t0+i*b/2,b:note('hat'),g:i%2?.26:.12});if(d>1)for(let i=0;i<8;i+=2){ev.push({t:t0+i*b,b:note('kick'),g:.55});if(i%4)ev.push({t:t0+i*b,b:note('clap'),g:.25})}}
+ const e=32*b;['bell','bass'].forEach(k=>ev.push({t:e,b:note(k,k==='bass'?87.31:698.46,.8),g:.45}));return {buf:mix(ev,e+1.7,b*.75),hits}}
+/* the whole trip: one bar for each stop you have, in year order */
+function song(list,bpm){const step=30/bpm,ev=[],n=list.length;list.forEach((s,i)=>bar(ev,i*8*step,step,s.pat,s.inst,CH[i%4],n<4?Math.min(3,i+1):Math.min(3,Math.floor(i/n*4)+(i%4===3?1:0)),{echo:s.y===1969}));
+ const e=n*8*step;ev.push({t:e,b:note('bell',HZ.C),g:.5},{t:e,b:note('bell',HZ.E),g:.3},{t:e,b:note('bass',ROOT.C,.8),g:.45},{t:e,b:note('kick'),g:.5});return {buf:mix(ev,e+1.8,step*3),step}}
+function demo(k){const ev=[];if(k==='pulsar'){let t=0;while(t<5.5){ev.push({t,b:note('click'),g:.6});t+=1/Math.min(30,2*Math.pow(15,t/4))}return mix(ev,5.7)}
+ ev.push({t:.05,b:note('beep'),g:.8},{t:.05+2.6,b:note('beep'),g:.35});return mix(ev,3.2)}
+return {SR,HZ,note,mix,tune,rulers,song,demo,CH}})();
+
+/* The pictures. Each scene draws one frame: x is the canvas, W and H its size, t seconds since the scene opened, L what is sounding now. */
+const SCN=(()=>{
+const T2=Math.PI*2,INK='#eaf1ff',DIM='#9db2dc',GOLD='#ffd45e',CORAL='#ff8a70',MINT='#6fe0c2',SKYB='#8cc2ff',BC={C:'#ff6b6b',D:'#ffa23a',E:'#4fd07a',G:'#6aa5ff',A:'#c08bff'};
+let x,W,H,U;
+let sd=1;const R=()=>{sd=(sd*48271)%2147483647;return sd/2147483647};
+const disc=(a,b,r,c)=>{x.beginPath();x.arc(a,b,Math.max(0,r),0,T2);x.fillStyle=c;x.fill()};
+const ring=(a,b,r,c,w=1.5,d)=>{x.beginPath();x.setLineDash(d||[]);x.arc(a,b,Math.max(0,r),0,T2);x.strokeStyle=c;x.lineWidth=w*U;x.stroke();x.setLineDash([])};
+const line=(a,b,c,d,s,w=1.5,k)=>{x.beginPath();x.setLineDash(k||[]);x.moveTo(a,b);x.lineTo(c,d);x.strokeStyle=s;x.lineWidth=w*U;x.stroke();x.setLineDash([])};
+const txt=(s,a,b,c=INK,z=13,al='center',bold)=>{x.font=(bold?'700 ':'600 ')+z*U+'px ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif';x.textAlign=al;x.textBaseline='middle';x.fillStyle=c;x.fillText(s,a,b)};
+const clear=c=>c[0]==='#'?c.slice(0,7)+'00':c.replace(/[\d.]+\)$/,'0)');
+const glow=(a,b,r,c)=>{const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,c);g.addColorStop(1,clear(c));x.fillStyle=g;x.beginPath();x.arc(a,b,r,0,T2);x.fill()};
+const sky=(a='#0a1738',b='#1c2f66')=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,W,H)};
+const dust=(n,s,t,h=1)=>{sd=s;for(let i=0;i<n;i++){const a=R()*W,b=R()*H*h,r=(.4+R()*1.1)*U,p=R()*6;x.globalAlpha=.35+.35*Math.sin(t*1.3+p)*.5+.2;disc(a,b,r,'#dfe9ff')}x.globalAlpha=1};
+const hill=(pts,c)=>{x.beginPath();x.moveTo(0,H);pts.forEach(([a,b])=>x.lineTo(a*W,b*H));x.lineTo(W,H);x.closePath();x.fillStyle=c;x.fill()};
+const curve=(pts,c)=>{x.beginPath();x.moveTo(0,H);x.lineTo(0,pts[0][1]*H);for(let i=0;i<pts.length-1;i++){const m=(pts[i][0]+pts[i+1][0])/2*W;x.bezierCurveTo(m,pts[i][1]*H,m,pts[i+1][1]*H,pts[i+1][0]*W,pts[i+1][1]*H)}x.lineTo(W,H);x.closePath();x.fillStyle=c;x.fill()};
+/* a Moon with lit part k (0 to 1), lit side turned to angle a */
+const moon=(cx,cy,r,k,a,dark='#33415f')=>{x.save();x.translate(cx,cy);x.rotate(a);disc(0,0,r,dark);x.beginPath();x.arc(0,0,r,-Math.PI/2,Math.PI/2);x.ellipse(0,0,Math.abs(1-2*k)*r,r,0,Math.PI/2,-Math.PI/2,k<.5);x.fillStyle='#f3ecd2';x.fill();x.restore()};
+const spots=(cx,cy,r)=>{x.save();x.beginPath();x.arc(cx,cy,r,0,T2);x.clip();[[-.35,-.3,.3],[.15,-.42,.2],[.38,-.08,.22],[-.42,.12,.24],[-.1,.45,.13],[.3,.5,.08]].forEach(([a,b,c])=>disc(cx+a*r,cy+b*r,c*r,'rgba(120,118,130,.35)'));x.restore()};
+const earth=(cx,cy,r,rot=0)=>{x.save();x.beginPath();x.arc(cx,cy,r,0,T2);x.clip();disc(cx,cy,r,'#2f7bea');for(let k=0;k<3;k++){const q=((rot/T2+k/3)%1+1)%1,a=(q*2-1)*1.7;if(Math.abs(a)>1.6)continue;const px=cx+Math.sin(a)*r,s=Math.cos(a)*.9+.1;x.fillStyle='#45b36b';x.beginPath();x.ellipse(px,cy-r*(.3-.25*k),r*.34*s,r*.3,.3,0,T2);x.fill();x.beginPath();x.ellipse(px+r*.12*s,cy+r*(.32-.1*k),r*.2*s,r*.27,-.2,0,T2);x.fill()}x.fillStyle='rgba(4,10,30,.35)';x.beginPath();x.arc(cx,cy,r,-Math.PI/2,Math.PI/2);x.ellipse(cx,cy,r*.35,r,0,Math.PI/2,-Math.PI/2,true);x.fill();x.restore()};
+const corona=(cx,cy,r,a)=>{if(a<=0)return;x.globalAlpha=a;glow(cx,cy,r*2.7,'rgba(255,244,214,.75)');sd=5;for(let i=0;i<13;i++){const q=i/13*T2+R()*.3,l=r*(1.6+R()*1.1),w=.2+R()*.16;x.beginPath();x.moveTo(cx+Math.cos(q-w)*r*.98,cy+Math.sin(q-w)*r*.98);x.quadraticCurveTo(cx+Math.cos(q)*r*1.25,cy+Math.sin(q)*r*1.25,cx+Math.cos(q)*l,cy+Math.sin(q)*l);x.quadraticCurveTo(cx+Math.cos(q)*r*1.25,cy+Math.sin(q)*r*1.25,cx+Math.cos(q+w)*r*.98,cy+Math.sin(q+w)*r*.98);x.fillStyle='rgba(255,248,225,.3)';x.fill()}x.globalAlpha=1};
+const chip=(s,a,b,c='rgba(8,16,40,.72)',f=INK,z=13)=>{x.font='700 '+z*U+'px ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif';const w=x.measureText(s).width+18*U,h=(z+13)*U;x.fillStyle=c;x.beginPath();x.roundRect(a-w/2,b-h/2,w,h,h/2);x.fill();txt(s,a,b+.5*U,f,z,'center',1)};
+
+const PC=[['Sun',324.4,'#ffd45e',120],['Moon',274.42,'#dfe8f7',90],['Mercury',338.05,'#8fd6c9',150],['Venus',3.73,'#ffb3c7',180],['Mars',39.77,'#ff7d5c',210],['Jupiter',70,'#d9b38a',240],['Saturn',106.92,'#b7a6ff',270]];
+/* home sign, in the middle of the sign across the circle */
+const jm=d=>{const s=a=>Math.sin(a*Math.PI/180),c=a=>Math.cos(a*Math.PI/180);const V=172.74+.00111588*d,M=357.529+.9856003*d,N=20.02+.0830853*d+.329*s(V),J=66.115+.9025179*d-.329*s(V),A=1.915*s(M)+.02*s(2*M),B=5.555*s(N)+.168*s(2*N),K=J+A-B,Re=1.00014-.01671*c(M)-.00014*c(2*M),r=5.20872-.25208*c(N)-.00611*c(2*N),D=Math.sqrt(r*r+Re*Re-2*r*Re*c(K)),ps=Math.asin(Re/D*s(K))*180/Math.PI,q=d-D/173,u=[163.8069+203.4058646*q,358.414+101.2916335*q,5.7176+50.234518*q,224.8092+21.48798*q].map(v=>v+ps-B),a=2*(u[0]-u[1]),b=2*(u[1]-u[2]),G=331.18+50.310482*q,Q=87.45+21.569231*q;return[(5.9057-.0244*c(a))*s(u[0]+.473*s(a)),(9.3966-.0882*c(b))*s(u[1]+1.065*s(b)),(14.9883-.0216*c(G))*s(u[2]+.165*s(G)),(26.3627-.1939*c(Q))*s(u[3]+.843*s(Q))]};
+
+const S={
+33(t,L){sky();dust(70,11,t);const cx=W/2,cy=H/2,r=Math.min(W,H)*.36;
+ for(let i=0;i<12;i++){const a=-i/12*T2+Math.PI;line(cx+Math.cos(a)*r*.86,cy+Math.sin(a)*r*.86,cx+Math.cos(a)*r*1.1,cy+Math.sin(a)*r*1.1,'rgba(160,185,235,.35)',1)}
+ ring(cx,cy,r*1.1,'rgba(160,185,235,.45)');ring(cx,cy,r*.86,'rgba(160,185,235,.45)');earth(cx,cy,r*.17,t*.4);
+ PC.forEach(([n,l,c],i)=>{const a=-l/360*T2+Math.PI,hm=(Math.floor(l/30)*30+195),h=-hm/360*T2+Math.PI,X=cx+Math.cos(a)*r*.98,Y=cy+Math.sin(a)*r*.98,hx=cx+Math.cos(h)*r*.98,hy=cy+Math.sin(h)*r*.98,on=L&&L.p===n;
+  const cut=.24*r;line(X,Y,cx+Math.cos(a)*cut,cy+Math.sin(a)*cut,c+(on?'cc':'44'),1.2,[4*U,5*U]);line(cx+Math.cos(h)*cut,cy+Math.sin(h)*cut,hx,hy,c+(on?'cc':'44'),1.2,[4*U,5*U]);ring(hx,hy,7*U,c,1.8);
+  if(on)glow(X,Y,34*U,c+'aa');disc(X,Y,(n==='Sun'?11:n==='Moon'?9:7.5)*U*(on?1.35:1),c);txt(n,cx+Math.cos(a)*r*1.29,cy+Math.sin(a)*r*1.21,on?'#fff':INK,13)});},
+499(t){sky('#081230','#16264f');const m=W*.5,cx=W*.25,cy=H*.4;x.save();x.beginPath();x.rect(0,0,m,H);x.clip();sd=21;for(let i=0;i<46;i++){const r=(10+R()*150)*U*Math.min(1.3,H/300/U),a0=R()*T2,a=a0-t*.12,c=['#dfe9ff','#ffd9a0','#a9ccff'][i%3];x.beginPath();x.arc(cx,cy,r,a,a+.5+R()*.35);x.strokeStyle=c+'88';x.lineWidth=1.3*U;x.stroke();disc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,1.7*U,c)}
+ disc(cx,cy,2.6*U,'#fff');curve([[0,.8],[.2,.74],[.4,.82],[.52,.78]],'#0a1a1f');x.restore();line(m,H*.06,m,H*.94,'rgba(160,185,235,.35)',1);
+ const ex=W*.75,ey=H*.44,r=Math.min(W*.17,H*.27);sd=33;for(let i=0;i<30;i++)disc(m+8*U+R()*(m-16*U),R()*H*.9,1.2*U,'#dfe9ff');earth(ex,ey,r,t*.6);line(ex,ey-r*1.32,ex,ey-r,INK,2);line(ex,ey+r,ex,ey+r*1.32,INK,2);
+ x.beginPath();x.ellipse(ex,ey,r*1.32,r*.36,0,.25,Math.PI-.25);x.strokeStyle=GOLD;x.lineWidth=2.6*U;x.stroke();const q=.25;x.beginPath();const hx=ex+Math.cos(q)*r*1.32,hy=ey+Math.sin(q)*r*.36;x.moveTo(hx+3*U,hy-9*U);x.lineTo(hx+7*U,hy+4*U);x.lineTo(hx-8*U,hy+5*U);x.fillStyle=GOLD;x.fill();
+ chip('What we see',cx,H*.93);chip('The Earth spins',ex,H*.93)},
+837(t){sky('#060d26','#142250');dust(80,3,t);const y=H*.66,x0=W*.08,st=W*.84/14;for(let i=0;i<=13;i++)line(x0+i*st,y-5*U,x0+i*st,y+5*U,i===1||i===13?GOLD:'rgba(160,185,235,.6)',i===1||i===13?2.4:1.3);line(x0,y,x0+13*st,y,'rgba(160,185,235,.5)',1.3);
+ earth(x0,y,9*U,t*.5);disc(x0+st,y,4.5*U,'#e9e4d0');txt('Earth',x0-6*U,y+22*U,INK,13,'left');txt('Moon',x0+st+2*U,y-18*U,INK,13);txt('13',x0+13*st,y+20*U,GOLD,15,'center',1);
+ const p=(t%9)/9,k=p*2-1,cx=x0+13*st-k*k*st*3.2+st*.2*0,cy=y-H*.62+p*H*1.1;const f=Math.min(1,Math.min(p,1-p)*8);x.globalAlpha=f;const ta=-.62;for(let i=0;i<3;i++){x.beginPath();x.moveTo(cx,cy);const l=(150-24*i)*U,w=(16-4*i)*U;x.quadraticCurveTo(cx+Math.cos(ta-Math.PI/2)*l*.5-w,cy+Math.sin(ta-Math.PI/2)*l*.5,cx+Math.cos(ta-Math.PI/2-.12)*l,cy+Math.sin(ta-Math.PI/2-.12)*l);x.lineTo(cx+Math.cos(ta-Math.PI/2+.13)*l,cy+Math.sin(ta-Math.PI/2+.13)*l);x.quadraticCurveTo(cx+Math.cos(ta-Math.PI/2)*l*.5+w,cy+Math.sin(ta-Math.PI/2)*l*.5,cx,cy);x.fillStyle='rgba(190,222,255,.2)';x.fill()}glow(cx,cy,24*U,'rgba(220,240,255,.95)');disc(cx,cy,5*U,'#fff');x.globalAlpha=1},
+906(t){sky('#130c33','#2a1a55');dust(60,8,t);const v=SKY.venus,n=v.length/2,cx=W/2,cy=H*.46,k=Math.min(W,H)*.238,m=still?n:Math.min(n,Math.floor((t%26)/20*n)+2),pt=i=>[cx+v[2*i]*k,cy-v[2*i+1]*k];
+ x.lineJoin='round';const cs=['#ffb3c7','#ffd45e','#8fe3cf','#8cc2ff','#c9a8ff'];for(let q=0;q<5;q++){const a=Math.floor(q*n/5),b=Math.min(m-1,Math.floor((q+1)*n/5));if(b<=a)break;x.beginPath();for(let i=a;i<=b;i++){const [X,Y]=pt(i);if(i===a)x.moveTo(X,Y);else if(i===b)x.lineTo(X,Y);else{const [p2,q2]=pt(i+1);x.quadraticCurveTo(X,Y,(X+p2)/2,(Y+q2)/2)}}x.strokeStyle=cs[q];x.lineWidth=2.6*U;x.stroke()}
+ earth(cx,cy,8*U,t*.5);const [X,Y]=pt(Math.min(n-1,m-1));glow(X,Y,20*U,'rgba(255,255,255,.7)');disc(X,Y,6*U,'#fff');chip('Year '+Math.min(8,Math.floor((m-1)/n*8)+1)+' of 8',W*.5,H*.93)},
+1054(t){sky('#101a47','#e08a5b');dust(45,17,t,.55);const D=W/22,X=a=>W*.5+(a-74.2)*D,Y=a=>H*.86-a*D*.92;/* degrees: sun 51.6,-11; moon 72.2,16.3; star 76.2,17.1 */
+ const sx=X(76.23),sy=Math.max(H*.14,Y(17.1)),mx=X(72.17),my=sy+.8*D,p=1+.18*Math.sin(t*3);glow(sx,sy,46*U*p,'rgba(255,246,214,.85)');for(let i=0;i<8;i++){const a=i/8*T2+.2,l=(i%2?13:24)*U*p;line(sx,sy,sx+Math.cos(a)*l,sy+Math.sin(a)*l,'#fffbe6',2)}disc(sx,sy,6.5*U,'#fff');
+ moon(mx,my,12*U,.09,Math.atan2(27,-20.6),'#2b3a70');txt('Moon',mx-20*U,my,INK,13,'right');txt('New star',sx+30*U,sy,INK,13,'left');
+ hill([[0,.8],[.13,.8],[.17,.72],[.36,.72],[.4,.82],[.58,.84],[.62,.77],[.86,.77],[.9,.86],[1,.87]],'#6b2f2c');hill([[0,.9],[.3,.88],[.6,.93],[1,.9]],'#43202a')},
+1325(t){const p=still?.5:(t%14)/14,k=(p-.5)*2,o=Math.abs(k)<.1?0:(Math.abs(k)-.1)/.9,cx=W*.5,cy=H*.35,r=Math.min(W,H)*.15,dx=-Math.sign(k)*o*r*2.5,cover=Math.max(0,1-Math.abs(dx)/(2*r)),d=Math.pow(cover,2.5);
+ const mix=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*d));const c1=mix([72,150,220],[12,16,44]),c2=mix([190,225,240],[120,70,70]);sky(`rgb(${c1})`,`rgb(${c2})`);if(d>.75){x.globalAlpha=(d-.75)*4;dust(40,4,t,.6);x.globalAlpha=1}
+ corona(cx,cy,r,o===0?1:0);if(o>0){glow(cx,cy,r*2.2,'rgba(255,238,170,'+(.75-.5*d)+')');disc(cx,cy,r,'#ffe27a')}x.save();x.beginPath();x.arc(cx,cy,r*1.004,0,T2);x.clip();disc(cx+dx,cy+dx*-.18,r*1.004,o===0?'#070a1c':`rgb(${c1})`);x.restore();
+ const g=(a,b)=>`rgb(${mix(a,b)})`;hill([[0,.76],[.12,.69],[.24,.75],[.42,.62],[.5,.6],[.56,.63],[.72,.75],[.86,.67],[1,.74]],g([88,110,120],[20,22,42]));x.fillStyle=g([64,140,170],[24,30,62]);x.fillRect(0,H*.78,W,H*.22);for(let i=0;i<9;i++){const yy=H*(.81+.02*i),ww=W*(.1+.05*((i*7)%4));line(cx-ww+Math.sin(t+i)*8*U,yy,cx+ww+Math.sin(t+i)*8*U,yy,'rgba(255,240,200,'+(.32-.22*d)+')',1.6)}
+ x.fillStyle=g([96,130,72],[22,30,34]);x.beginPath();x.ellipse(W*.26,H*.86,W*.15,H*.022,0,0,T2);x.fill();x.fillStyle=g([190,160,120],[52,44,56]);for(let i=0;i<4;i++)x.fillRect(W*(.18+.02*i),H*(.845-.022*i),W*(.16-.04*i),H*.024)},
+1582(t){x.fillStyle='#f6ecd6';x.fillRect(0,0,W,H);x.fillStyle='#b8432f';x.fillRect(0,0,W,H*.17);txt('October 1582',W/2,H*.09,'#fff',20,'center',1);const cw=W*.9/7,ch=H*.68/5,x0=W*.05,y0=H*.24;['M','T','W','T','F','S','S'].forEach((d,i)=>txt(d,x0+(i+.5)*cw,y0,'#7a5b43',13));
+ const p=still?1:Math.min(1,Math.max(0,((t%12)-1.5)/3)),q=still?1:Math.min(1,Math.max(0,((t%12)-5)/1.6)),e=q*q*(3-2*q);const cell=(n,c,r,al,dy,red)=>{x.globalAlpha=al;const X=x0+c*cw,Y=y0+ch*(.28+r)+dy;x.fillStyle=red?'#e7b7a4':'#fffaf0';x.beginPath();x.roundRect(X+2*U,Y,cw-4*U,ch-5*U,6*U);x.fill();txt(n,X+cw/2,Y+ch*.45,red?'#8a2f1f':'#3b2a20',16,'center',1);x.globalAlpha=1};
+ for(let n=1;n<=31;n++){const i=n-1;if(n>4&&n<15){cell(n,i%7,Math.floor(i/7),Math.max(0,1-p*1.15+(n-5)*.012),p*p*H*.5*(1+(n%3)*.3),1)}else{const j=n>14?i-10*e:i;const a=Math.floor(j),f=j-a,c0=a%7,r0=Math.floor(a/7),b=a+1,c1=b%7,r1=Math.floor(b/7);if(f<.01||n<5)cell(n,Math.round(j)%7,Math.floor(Math.round(j)/7),1,0);else cell(n,c0+(c1-c0)*f,r0+(r1-r0)*f,.85,0)}}
+ if(q===1)chip('Thursday 4, then Friday 15',W/2,H*.93,'#3b2a20','#fff')},
+1610(t){sky('#07102b','#131f49');dust(60,29,t);const hr=still?0:Math.max(0,(t%40)-4)*5,d=-142437.7908+hr/24,m=jm(d),cy=H*.45,k=W*.92/55,cx=W/2,nm=['Io','Europa','Ganymede','Callisto'],c=['#ffe08a','#e9f1ff','#c9b79c','#a9b4d0'];
+ line(W*.03,cy,W*.97,cy,'rgba(160,185,235,.22)',1);const r=k;disc(cx,cy,Math.max(r,7*U),'#e2b582');x.save();x.beginPath();x.arc(cx,cy,Math.max(r,7*U),0,T2);x.clip();x.fillStyle='#b97f55';[-.55,.1,.5].forEach(b=>x.fillRect(cx-20*U,cy+b*Math.max(r,7*U)-1*U,40*U,2.4*U));x.restore();
+ const lay=m.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v);let last=-99,row=0;lay.forEach(({v,i})=>{const X=cx+v*k;row=X-last<58*U?row+1:0;last=X;glow(X,cy,13*U,c[i]+'88');disc(X,cy,4.6*U,c[i]);const Y=cy+(26+17*row)*U;line(X,cy+7*U,X,Y-9*U,c[i]+'66',1);const al=X<40*U?'left':X>W-40*U?'right':'center';txt(nm[i],al==='left'?Math.max(6*U,X-8*U):al==='right'?Math.min(W-6*U,X+8*U):X,Y,c[i],13,al)});
+ const day=7+Math.floor((17+hr)/24);chip(hr===0?'January 7: count the lights!':'January '+day,W/2,H*.93)},
+1769(t){sky('#102a55','#f2a35c');const cx=W*.5,cy=H*.43,r=Math.min(W,H)*.34;glow(cx,cy,r*1.7,'rgba(255,214,120,.55)');disc(cx,cy,r,'#ffd766');ring(cx,cy,r,'#ffeeb3',2);const p=still?.5:(t%16)/15,X=.651-1.491*p,Y=.758-.216*p;line(cx-.651*r,cy-.758*r,cx+.84*r,cy-.542*r,'rgba(150,70,20,.35)',1.4,[4*U,5*U]);if(p<=1)disc(cx-X*r,cy-Y*r,Math.max(.0306*r,3.2*U),'#1b1230');
+ x.fillStyle='#0f3a4d';x.fillRect(0,H*.84,W,H*.16);for(let i=0;i<6;i++)line(W*.1*i,H*(.87+.02*(i%3)),W*(.1*i+.3),H*(.87+.02*(i%3)),'rgba(255,215,130,.3)',1.6);curve([[0,.79],[.14,.82],[.3,.9],[.36,1]],'#0b2430');x.strokeStyle='#0b2430';x.lineCap='round';[[.09,.8,.12,.55],[.17,.84,.22,.63]].forEach(([a,b,c,d])=>{x.lineWidth=5*U;x.beginPath();x.moveTo(a*W,b*H);x.quadraticCurveTo(a*W,(b+d)/2*H,c*W,d*H);x.stroke();x.lineWidth=3.4*U;for(let i=0;i<7;i++){const q=Math.PI+.1+i*.5,l=.1*W;x.beginPath();x.moveTo(c*W,d*H);x.quadraticCurveTo(c*W+Math.cos(q)*l*.7,d*H+Math.sin(q)*l*.7-6*U,c*W+Math.cos(q)*l,d*H+Math.sin(q)*l+12*U+Math.sin(t+i)*2*U);x.stroke()}});x.lineCap='butt';chip('Hour '+Math.min(6,Math.floor(Math.min(1,p)*5.82)+1)+' of 6',W*.68,H*.92)},
+1833(t){sky('#050a1f','#1a2a57');dust(90,41,t,.85);const k=Math.min(W,H*1.3)/46,cx=W*.44,cy=H*.44,P=SKY.leo.map(([a,b,m])=>[cx+a*k,cy+b*k,m]);[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,8],[8,7],[7,6],[7,3]].forEach(([a,b])=>line(P[a][0],P[a][1],P[b][0],P[b][1],'rgba(150,180,240,.38)',1.2));
+ const rx=P[3][0]+k*1,ry=P[3][1]-k*1.8;sd=77;for(let i=0;i<34;i++){const a=R()*T2,o=R(),sp=.5+R()*.5,q=still?.55:((t*sp*.7+o)%1),d0=(4+R()*6)*k,l=(5+R()*11)*k,d=d0+q*l*1.6,f=Math.sin(q*Math.PI);if(Math.sin(a)*d+ry>H*.84)continue;const s=d-l*.55*f;x.globalAlpha=f;line(rx+Math.cos(a)*s,ry+Math.sin(a)*s,rx+Math.cos(a)*d,ry+Math.sin(a)*d,'#ffeeb8',1.4+R()*1.4);disc(rx+Math.cos(a)*d,ry+Math.sin(a)*d,1.9*U,'#fff')}x.globalAlpha=1;P.forEach(p=>disc(p[0],p[1],(4.4-p[2]*.7)*U,'#fff'));
+ curve([[0,.86],[.3,.8],[.6,.88],[1,.82]],'#101c33');curve([[0,.93],[.4,.9],[.75,.94],[1,.9]],'#0a1224');chip('Leo, the Lion',W/2,H*.93)},
+1919(t){sky('#080c22','#2b2a4c');dust(30,61,t);const k=Math.min(W,H)/15,cx=W*.5,cy=H*.36,r=Math.min(W,H)*.1;corona(cx,cy,r,1);disc(cx,cy,r,'#060818');SKY.s1919.forEach(([a,b,m],i)=>{const X=cx+a*k*1.25,Y=cy+(-b*-1)*k*1.12,d=Math.hypot(X-cx,Y-cy),ux=(X-cx)/d,uy=(Y-cy)/d,l=(14+900/(d/U))*U*(.75+.25*Math.sin(t*1.6));disc(X,Y,(5.4-m*.7)*U,'#fff');line(X+ux*8*U,Y+uy*8*U,X+ux*(8*U+l),Y+uy*(8*U+l),MINT,2.2);const hx=X+ux*(12*U+l),hy=Y+uy*(12*U+l);x.beginPath();x.moveTo(hx,hy);x.lineTo(hx-ux*8*U-uy*5*U,hy-uy*8*U+ux*5*U);x.lineTo(hx-ux*8*U+uy*5*U,hy-uy*8*U-ux*5*U);x.fillStyle=MINT;x.fill()});chip('Stars seem to shift outward',W/2,H*.94)},
+1969(t){sky('#050918','#101a3d');dust(80,71,t);const ex=W*.17,mx=W*.82,y=H*.46,er=Math.min(W*.13,H*.2),mr=er*.62;earth(ex,y,er,t*.3);moon(mx,y,mr,.33,0,'#3a4666');spots(mx,y,mr);line(ex+er,y,mx-mr,y,'rgba(160,185,235,.35)',1.3,[3*U,6*U]);
+ const c=still?.65:t%3.4,a=ex+er,b=mx-mr;if(c<2.6){const back=c>=1.3,p=back?(c-1.3)/1.3:c/1.3,X=back?b-(b-a)*p:a+(b-a)*p;glow(X,y,20*U,back?'rgba(255,138,112,.9)':'rgba(255,212,94,.9)');disc(X,y,5*U,'#fff');txt(back?'Hello back!':'Hello!',X<a+34*U?a+34*U:X>b-40*U?b-40*U:X,y-24*U,back?CORAL:GOLD,14,'center',1)}txt('Earth',ex,y+er+18*U,INK,13);txt('Moon',mx,y+mr+18*U,INK,13);chip(Math.min(2.6,c).toFixed(1)+' seconds',W/2,H*.93)},
+2026(t){sky('#0b1640','#33407d');dust(60,91,t);const r=Math.min(W*.2,H*.29),a=W*.28,b=W*.73,y=H*.45;glow(a,y,r*1.7,'rgba(255,244,210,.35)');[[a,r],[b,r*356738/406136]].forEach(([X,q])=>{disc(X,y,q,'#f6efd8');spots(X,y,q)});ring(b,y,r,'rgba(255,212,94,.8)',1.5,[4*U,5*U]);txt('December 23',a,H*.83,INK,14,'center',1);txt('222,000 miles',a,H*.9,GOLD,13);txt('May 31',b,H*.83,INK,14,'center',1);txt('252,000 miles',b,H*.9,GOLD,13)},
+2029(t){sky('#060b22','#15224d');dust(70,13,t);const k=Math.min(W,H*1.12)/104,cx=W*.45,cy=H*.5;ring(cx,cy,42.16*k,'rgba(140,194,255,.55)',1.4,[5*U,6*U]);sd=8;for(let i=0;i<7;i++){const a=i/7*T2+t*.05;x.fillStyle=SKYB;x.fillRect(cx+Math.cos(a)*42.16*k-3*U,cy+Math.sin(a)*42.16*k-3*U,6*U,6*U)}earth(cx,cy,6.37*k,t*.3);
+ const p=still?.5:(t%10)/10,s=(p-.5)*2,f=s=>[cx+38.4*k-s*s*9*k,cy+s*62*k];x.beginPath();for(let i=0;i<=40;i++){const [X,Y]=f(-1+i/20);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.strokeStyle='rgba(255,138,112,.45)';x.lineWidth=1.5*U;x.stroke();for(let i=9;i>=0;i--){const [X,Y]=f(s-i*.02);x.globalAlpha=1-i/10;disc(X,Y,(5-i*.35)*U,CORAL)}x.globalAlpha=1;txt('Earth',cx,cy+6.37*k+15*U,INK,13);txt('Satellites',cx-42.16*k+8*U,cy-3*U,SKYB,13,'left');const X=cx+38.4*k;txt('Apophis',X-10*U,cy-H*.2,CORAL,14,'right',1)},
+2040(t){sky('#1b2a66','#f08a62');dust(22,19,t,.4);const D=W/20,X=a=>W*.5+(a-258.6)*D,hy=H*.86,Y=a=>hy-a*D*Math.min(1.25,(hy-H*.1)/(13.2*D)),P=[['Mercury',261.23,6.52,'#8fd6c9',5,1],['Venus',256.68,10.76,'#fff4cf',8.5,1],['Mars',254.51,11.66,'#ff7d5c',5.5,-1],['Jupiter',263.28,7.14,'#f0cf9f',7,1],['Saturn',259.71,10.73,'#d9ccff',6,1]];
+ const gx=X(258.9),gy=(Y(6.5)+Y(11.7))/2;ring(gx,gy,5*D*1.08,'rgba(255,255,255,.4)',1.5,[4*U,6*U]);P.forEach(([n,a,b,c,r,s],i)=>{const g=1+.12*Math.sin(t*2+i*1.7);glow(X(a),Y(b),r*3.6*U*g,c+'99');disc(X(a),Y(b),r*U,c);const v=n==='Venus'?[0,18]:n==='Mars'?[-12,0]:n==='Mercury'?[0,17]:n==='Jupiter'?[12,0]:[13,0];txt(n,X(a)+v[0]*U,Y(b)+v[1]*U,INK,13,v[0]<0?'right':v[0]>0?'left':'center')});
+ moon(X(257.07),Y(12.77)-6*U,10*U,.05+.02,Math.PI*.42,'#3c4a86');txt('Moon',X(257.07)+16*U,Y(12.77)-8*U,INK,13,'left');
+ hill([[0,.84],[.2,.8],[.38,.86],[.7,.83],[.85,.8],[1,.85]],'#5a2f4a');hill([[0,.92],[.5,.9],[1,.93]],'#2c1a33');x.fillStyle='#2c1a33';[[.12,.62,1],[.88,.68,.8]].forEach(([a,b,s])=>{const w=11*U*s,X0=a*W,Y0=b*H;x.beginPath();x.roundRect(X0-w/2,Y0,w,H*.95-Y0,w/2);x.fill();x.lineWidth=8*U*s;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#2c1a33';x.beginPath();x.moveTo(X0,Y0+46*U*s);x.lineTo(X0-20*U*s,Y0+46*U*s);x.lineTo(X0-20*U*s,Y0+22*U*s);x.moveTo(X0,Y0+60*U*s);x.lineTo(X0+18*U*s,Y0+60*U*s);x.lineTo(X0+18*U*s,Y0+34*U*s);x.stroke();x.lineCap='butt'})},
+2046(t,L,my){sky('#0a0d2c','#3b2a63');dust(70,53,t);const cx=W*.8,cy=H*.2,r=Math.min(W,H)*.055;corona(cx,cy,r,1);disc(cx,cy,r,'#070a1c');const hx=W*.14,hy=H*.13;line(hx,hy,hx-26*U,hy-16*U,'rgba(190,222,255,.5)',3);disc(hx,hy,3.4*U,'#fff');txt('Halley, on its way',hx+10*U,hy,DIM,13,'left');
+ const p=my||'........',rows={A:0,G:1,E:2,D:3,C:4},pts=[];for(let i=0;i<8;i++){const X=W*(.08+i*.12),c=p[i];line(X,H*.33,X,H*.83,'rgba(160,185,235,.14)',1);txt(i+1,X,H*.9,DIM,13);if(rows[c]!==undefined)pts.push([X,H*(.37+rows[c]*.105),c,i])}for(let i=1;i<pts.length;i++)line(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],'rgba(255,255,255,.45)',1.6);pts.forEach(([X,Y,c,i])=>{const on=L&&L.i===i,g=on?1.5:1+.12*Math.sin(t*2+i);glow(X,Y,24*U*g,BC[c]+'aa');disc(X,Y,7*U*(on?1.4:1),BC[c]);disc(X,Y,3*U,'#fff')});if(!pts.length)txt('Tap the boxes to put stars here',W/2,H*.58,INK,15)}
+};
+let still=false;
+return {draw(c,y,w,h,u,t,L,my,st){x=c;W=w;H=h;U=u;still=st;x.lineJoin='miter';x.globalAlpha=1;S[y](t,L,my)},BC}})();
+
+/* The page itself. Everything is saved only on this device, under the key skyquest1. */
+const $=i=>document.getElementById(i),KEY='skyquest1',COL={C:'#c62f2f',D:'#b85f00',E:'#17803a',G:'#2566c9',A:'#7b3fc4'},BELL=['C','D','E','G','A'],N=STOPS.length;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let P={at:0,won:{},ans:{},memo:{},my:'........',off:{},bpm:100};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){P=Object.assign(P,o);if(!/^[CDEGA.]{8}$/.test(P.my))P.my='........';P.at=Math.max(0,Math.min(N-1,P.at|0))}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+let cur=P.at;const st=()=>STOPS[cur],hasMy=()=>/[A-G]/.test(P.my),pat=s=>s.make?P.my:s.pat;
+
+/* ---------- playing sound ---------- */
+let ac=null,src=null,now=null;
+function wake(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{ac=new A()}catch(e){return null}}if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
+function send(buf,gain=.9){const a=wake();if(!a)return null;const b=a.createBuffer(1,buf.length,SND.SR);b.getChannelData(0).set(buf);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=gain;s.connect(g);g.connect(a.destination);s.start();return s}
+function stop(){if(src){src.onended=null;try{src.stop()}catch(e){}src=null}now=null;$('play').textContent='Play the tune';$('sPlay').textContent='Play my song'}
+function start(buf,info,btn,say){stop();const s=send(buf);if(!s){say.textContent='Sound is not available here.';return}src=s;now=Object.assign({t0:ac.currentTime+(ac.outputLatency||ac.baseLatency||0)},info);if(btn)btn.textContent='Stop';s.onended=()=>{if(src===s)stop()}}
+const tap=(k,late=0)=>{const f=SND.HZ[k];if(late)return;send(SND.note('bell',f),.55)};
+
+/* ---------- the timeline ---------- */
+$('rule').innerHTML=STOPS.map(s=>`<i style="left:${((s.y-33)/(2046-33)*100).toFixed(2)}%"></i>`).join('');
+$('years').innerHTML=STOPS.map((s,i)=>`<button type="button" data-i="${i}"${s.future?' class="future"':''}>${s.y}</button>`).join('');
+$('years').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+const full=s=>P.won[s.y]&&P.ans[s.y];
+const count=()=>Object.keys(P.won).length+Object.keys(P.ans).length+Object.keys(P.memo).length;
+function marks(){$('stars').textContent='★ '+count();[...$('years').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.classList.toggle('won',!!full(STOPS[i]))});[...$('rule').children].forEach((d,i)=>{d.className=(full(STOPS[i])?'won ':'')+(i===cur?'on':'')})}
+const dotTxt=p=>[...p].map(c=>c==='.'?'<b></b>':`<b style="background:${COL[c]}">${c}</b>`).join('');
+/* answers in a mixed order that stays the same for each question */
+const order=s=>{const k=(s.y*7)%6;return [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]][k]};
+function quiz(s,qEl,box,say,done,first){qEl.textContent=s.q;say.textContent='';say.className='say';box.innerHTML=order(s).map(i=>`<button type="button" data-a="${i}">${esc(s.a[i])}</button>`).join('');
+ box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a==='0'){b.classList.add('right');[...box.children].forEach(x=>x.disabled=true);say.className='say ok';say.textContent='Yes! '+s.why;done()}else{b.classList.add('wrong');b.disabled=true;say.className='say no';say.textContent='Not that one. Try again.'}};
+ if(first){[...box.children].forEach(x=>{x.disabled=true;if(x.dataset.a==='0')x.classList.add('right')});say.className='say ok';say.textContent=s.why}}
+
+function show(){const s=st();$('yr').textContent=s.y;$('ttl').textContent=s.title;$('when').textContent=s.when;$('sky').textContent=s.sky;$('skyTag').textContent=s.skyTag;$('earth').textContent=s.earth;$('earthTag').textContent=s.earthTag;$('pic').textContent=s.pic;$('cv').setAttribute('aria-label',s.title+'. '+s.pic);
+ $('num').textContent=s.num;$('mTtl').textContent=s.make?'Make your own tune':'The tune in the numbers';$('mSay').textContent='';
+ $('pads').hidden=!!s.make;$('make').hidden=$('wipe').hidden=!s.make;$('copyCard').hidden=!!s.make;$('extra').hidden=!s.extra&&s.y!==33;
+ if(s.extra)$('extra').textContent=s.extra[0];if(s.y===33)$('extra').textContent='Play Seven Rulers';
+ $('pads').innerHTML=dotTxt(s.pat);if(s.make)paintMake();
+ quiz(s,$('q'),$('opts'),$('qSay'),()=>{P.ans[s.y]=1;save();marks()},P.ans[s.y]);
+ $('src').innerHTML=s.src.map(([t,u])=>u?`<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`:`<li>${esc(t)}</li>`).join('');
+ /* every fourth stop asks about an earlier one */
+ const due=cur%4===3?STOPS[cur-3+((cur*5)%3)]:null;$('memo').hidden=!due;if(due)quiz(due,$('mq'),$('mopts'),$('mqSay'),()=>{P.memo[s.y]=1;save();marks()},0);
+ $('back').disabled=cur===0;$('next').textContent=cur===N-1?'Hear my song':'Next stop: '+STOPS[cur+1].y;
+ copyReset();marks();t0=performance.now();draw();
+ const b=$('years').children[cur],y=$('years');y.scrollLeft=b.offsetLeft-y.offsetLeft-(y.clientWidth-b.offsetWidth)/2}
+function go(i,focus){stop();cur=Math.max(0,Math.min(N-1,i));P.at=cur;save();view('trip');show();if(focus){$('ttl').focus({preventScroll:true});scrollTo(0,0)}try{history.replaceState(null,'','#y'+st().y)}catch(e){}}
+$('back').onclick=()=>go(cur-1,1);$('next').onclick=()=>cur===N-1?openSong():go(cur+1,1);
+
+/* ---------- the tune ---------- */
+$('play').onclick=()=>{if(now&&now.k==='tune'){stop();return}const s=st();if(s.make&&!hasMy()){$('mSay').textContent='Tap some boxes first.';return}copyHush();const r=SND.tune(s,pat(s));start(r.buf,{k:'tune',step:r.step},$('play'),$('mSay'))};
+$('extra').onclick=()=>{const s=st();copyHush();if(s.y===33){if(now&&now.k==='rul'){stop();return}const r=SND.rulers();start(r.buf,{k:'rul',hits:r.hits},null,$('mSay'));$('mSay').textContent='Seven Rulers, the opening. Watch each planet light up on its note.';return}
+ start(SND.demo(s.extra[1]),{k:s.extra[1]},null,$('mSay'));$('mSay').textContent=s.extra[2];if(s.extra[1]==='moon')t0=performance.now()};
+
+/* ---------- make your own ---------- */
+$('make').innerHTML=[...BELL].reverse().map(b=>Array.from({length:8},(_,i)=>`<button type="button" data-b="${b}" data-i="${i}" aria-label="Bell ${b}, box ${i+1}">${b}</button>`).join('')).join('');
+function paintMake(){[...$('make').children].forEach(b=>{const on=P.my[b.dataset.i]===b.dataset.b;b.setAttribute('aria-pressed',on);b.style.background=on?COL[b.dataset.b]:''})}
+$('make').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=[...P.my],i=+b.dataset.i,k=b.dataset.b,on=a[i]===k;a[i]=on?'.':k;P.my=a.join('');if(!on)tap(k);if(hasMy())P.won[2046]=1;else delete P.won[2046];save();paintMake();marks();$('mSay').textContent=hasMy()?'Saved in your song.':'';draw()};
+$('wipe').onclick=()=>{stop();P.my='........';delete P.won[2046];save();paintMake();marks();draw()};
+
+/* ---------- copy me: 2 notes, then 3, then up to 5 ---------- */
+let G={};
+$('bells').innerHTML=BELL.map(b=>`<button type="button" data-b="${b}" style="background:${COL[b]}">${b}</button>`).join('');
+const bellEl=k=>$('bells').querySelector(`[data-b="${k}"]`);
+function flash(k){const b=bellEl(k);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),260)}
+function copyHush(){(G.tm||[]).forEach(clearTimeout);G.tm=[];G.busy=false}
+function copyReset(){copyHush();const n=[...st().pat].filter(c=>c!=='.');G={n,goal:[2,3,Math.min(5,n.length)].filter((v,i,a)=>v<=n.length&&a.indexOf(v)===i),r:0,i:0,miss:0,on:false,tm:[],busy:false};$('listen').textContent='Listen';$('skip').hidden=true;const w=P.won[st().y];$('cSay').className='say'+(w?' ok':'');$('cSay').textContent=w?'This tune is in your song. Play again any time.':''}
+function playRound(){stop();copyHush();G.on=true;G.busy=true;G.i=0;const k=G.goal[G.r];$('cSay').className='say';$('cSay').textContent='Listen: '+k+' notes';$('listen').textContent='Listen again';G.n.slice(0,k).forEach((c,i)=>G.tm.push(setTimeout(()=>{tap(c);flash(c)},250+i*520)));G.tm.push(setTimeout(()=>{G.busy=false;$('cSay').textContent='Your turn. Tap '+k+' bells.'},250+k*520))}
+function winTune(){const s=st();P.won[s.y]=1;save();marks();G.on=false;$('skip').hidden=true;$('listen').textContent='Play again';$('cSay').className='say ok';$('cSay').textContent='You got it! This tune is in your song now.'}
+$('listen').onclick=()=>{wake();if(!G.on){const m=G.miss;copyReset();G.miss=m}playRound()};
+$('skip').onclick=()=>{copyHush();winTune();$('cSay').textContent='Added to your song.'};
+$('bells').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b;if(now)stop();tap(k);flash(k);if(!G.on||G.busy)return;const goal=G.goal[G.r];
+ if(G.n[G.i]!==k){G.i=0;G.miss++;$('cSay').className='say no';$('cSay').textContent='Close! Tap Listen again, then start from the first bell.';if(G.miss>=3)$('skip').hidden=false;return}
+ G.i++;if(G.i<goal){$('cSay').className='say';$('cSay').textContent=G.i+' of '+goal;return}
+ if(G.r<G.goal.length-1){G.r++;$('cSay').className='say ok';$('cSay').textContent='Yes! Now it grows.';G.busy=true;G.tm.push(setTimeout(playRound,900))}else winTune()};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||$('trip').hidden||st().make)return;const i='12345'.indexOf(e.key);if(i>=0&&e.key)bellEl(BELL[i]).click()});
+
+/* ---------- my song ---------- */
+const mine=()=>STOPS.filter(s=>P.won[s.y]&&(!s.make||hasMy())).map(s=>s.make?Object.assign({},s,{pat:P.my}):s);
+function view(v){$('trip').hidden=v!=='trip';$('song').hidden=v!=='song';$('toSong').textContent=v==='song'?'Timeline':'My song'}
+function openSong(){stop();copyHush();view('song');paintSong();$('sTtl').focus({preventScroll:true});scrollTo(0,0)}
+function paintSong(){const m=mine();$('sSub').textContent=m.length?m.length+' of '+N+' tunes so far. Each year plays one bar, in order.':'Win a Copy me game to add your first tune.';$('sPlay').disabled=!m.length;
+ $('bars').innerHTML=m.map(s=>`<button type="button" data-y="${s.y}" aria-pressed="${!P.off[s.y]}">${s.y}<small>${P.off[s.y]?'Resting. Tap to add':'Playing. Tap to rest'}</small><span class="mini">${[...s.pat].map(c=>`<i${c==='.'?'':` style="background:${COL[c]}"`}></i>`).join('')}</span></button>`).join('');
+ [...$('speed').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===P.bpm))}
+$('bars').onclick=e=>{const b=e.target.closest('button');if(!b)return;const y=b.dataset.y;P.off[y]?delete P.off[y]:P.off[y]=1;save();stop();paintSong();const n=$('bars').querySelector(`[data-y="${y}"]`);if(n)n.focus()};
+$('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.bpm=+b.dataset.b;save();stop();paintSong()};
+$('sPlay').onclick=()=>{if(now){stop();return}const m=mine().filter(s=>!P.off[s.y]);if(!m.length){$('sSay').textContent='Every tune is resting. Tap one to wake it up.';return}$('sSay').textContent='';const r=SND.song(m,P.bpm);start(r.buf,{k:'song',step:r.step,m},$('sPlay'),$('sSay'))};
+$('toSong').onclick=()=>$('song').hidden?openSong():go(cur,1);$('toTrip').onclick=()=>go(cur,1);
+const card=(u,t,d,id='')=>`<a href="${u}"${id?` id="${id}"`:' target="_blank" rel="noopener"'}><b>${t}</b>${d}</a>`;
+/* On mathbeatsstudio.com the tune you made is handed to Math Beats Kids as a saved beat. Anywhere else this is a plain link. */
+const home=/(^|\.)mathbeatsstudio\.com$/.test(location.hostname),SITE=home?'':'https://mathbeatsstudio.com/';
+$('go').innerHTML=card(SITE+'kids.html','Math Beats Kids','Big boxes, drums and bells. Start here.',home?'toKids':'')+card(SITE+'studio.html#open=sky-33','Seven Rulers in the studio','Open the 33 AD tune and change it.')+card(SITE+'brain.html','Brain Music Maker','Play notes and see which parts of the brain scientists link to them.');
+$('more').innerHTML=card('https://soundquest.dev','Sound Quest','Math and science games about sound.')+card('https://danddee.coach','Word Passport','Say hello in 11 languages.')+card(SITE+'sky-33.html','The whole Seven Rulers song','Hear the 33 AD sky in 12 styles.');
+function toBeat(p){return{beat:[[1,0,0,0,1,0,0,0],[0,0,1,0,0,0,1,0],[0,0,0,0,0,0,0,0]],bells:['A','G','E','D','C'].map(b=>[...p].map(c=>c===b?1:0)),bpm:P.bpm}}
+if(home)$('toKids').onclick=()=>{const m=mine(),s=m[m.length-1];if(!s)return;try{const K='mbkidsbeats1',o=JSON.parse(localStorage.getItem(K)||'null'),l=o&&Array.isArray(o.list)?o.list:[],d=toBeat(s.pat),k=JSON.stringify(d.bells),has=l.some(x=>x&&x.d&&JSON.stringify(x.d.bells)===k);
+ if(!has){l.unshift({id:'sq'+Date.now().toString(36),name:'Sky Quest '+s.y,e:'⭐',t:Date.now(),auto:false,d});localStorage.setItem(K,JSON.stringify({v:1,list:l}))}}catch(e){}};
+
+/* ---------- memory round: up to 5 stops you have visited, one at a time ---------- */
+let RD=null;
+$('round').onclick=()=>{const seen=STOPS.filter(s=>P.ans[s.y]),pool=(seen.length>=3?seen:STOPS.slice(0,5)).slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}RD={l:pool.slice(0,5),i:0};$('rBox').hidden=false;$('round').textContent='Start over';ask()};
+function ask(){const s=RD.l[RD.i];quiz(s,$('rq'),$('ropts'),$('rSay'),()=>{RD.i++;const b=document.createElement('button');b.type='button';b.className='pri';if(RD.i<RD.l.length){b.textContent='Next question';b.onclick=ask}else{b.textContent='Done! Go back to the timeline';b.onclick=()=>go(cur,1)}$('ropts').append(b)});$('rq').textContent=s.y+': '+s.q}
+
+/* ---------- the picture ---------- */
+const cv=$('cv'),cx2=cv.getContext('2d');let t0=performance.now(),held=false;
+try{held=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+$('hold').textContent=held?'Play':'Pause';let heldAt=0;
+$('hold').onclick=()=>{const n=performance.now();if(held)t0=n-heldAt;else heldAt=n-t0;held=!held;$('hold').textContent=held?'Play':'Pause';draw()};
+let lastLit=-1;
+function light(){if(!now||!ac)return null;const t=ac.currentTime-now.t0;if(now.k==='tune')return{i:Math.floor(t/now.step)%8,all:t<now.step*32};if(now.k==='rul'){const h=now.hits.filter(([a])=>a<=t&&t-a<.3).pop();return h?{p:h[1]}:null}if(now.k==='song')return{bar:Math.floor(t/now.step/8)};return null}
+function draw(){if($('trip').hidden)return;const w=cv.clientWidth||360,h=cv.clientHeight||Math.round(w*.86),d=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}cx2.setTransform(d,0,0,d,0,0);const L=light();SCN.draw(cx2,st().y,w,h,Math.max(.8,Math.min(1.45,w/390)),(held?heldAt:performance.now()-t0)/1000,L,P.my,held&&!heldAt)}
+function frame(){const L=light();if(!$('trip').hidden){const i=L&&L.all?L.i:-1;if(i!==lastLit){lastLit=i;[...$('pads').children].forEach((b,k)=>b.classList.toggle('lit',k===i));[...$('make').children].forEach(b=>b.classList.toggle('lit',+b.dataset.i===i&&b.getAttribute('aria-pressed')==='true'))}if((!held||now)&&!document.hidden)draw()}
+ else if(now&&now.k==='song'){const y=now.m[L.bar]&&String(now.m[L.bar].y);[...$('bars').children].forEach(b=>b.classList.toggle('now',b.dataset.y===y))}
+ else if(lastLit!==-2){lastLit=-2;[...$('bars').children].forEach(b=>b.classList.remove('now'))}
+ requestAnimationFrame(frame)}
+const fit=new ResizeObserver(()=>{cv.width=0;draw()});fit.observe(cv);
+const fromHash=()=>{const m=/^#y(\d+)$/.exec(location.hash),i=m?STOPS.findIndex(s=>s.y===+m[1]):-1;if(i>=0&&i!==cur){cur=i;view('trip');show()}};
+{const m=/^#y(\d+)$/.exec(location.hash),i=m?STOPS.findIndex(s=>s.y===+m[1]):-1;if(i>=0)cur=i}
+show();addEventListener('hashchange',fromHash);requestAnimationFrame(frame);
+
+}
+</script>
+</body>
+</html>
