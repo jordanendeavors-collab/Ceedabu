@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CeeDaBU Christmas Party</title>
+<title>CeeDaBU Christmas Party Mix</title>
 <meta name="claude:search" content="A six hour Christmas party music player by CeeDaBU. It plays one long mix of original songs and carols that rises and settles, with a big Next button, Calmer and Livelier buttons, and a way to save the whole mix on the phone so it keeps playing without internet. Red player with a string of party lights above a song list by hour.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#8c1c2b">
@@ -65,7 +65,7 @@ footer{padding:22px 0 40px;color:var(--mute);font-size:15px}
 </head>
 <body>
 <section class="stage"><div class="in">
- <div class="top"><h1>CeeDaBU Christmas Party</h1><div id="until"></div></div>
+ <div class="top"><h1>CeeDaBU Christmas Party Mix</h1><div id="until"></div></div>
  <svg id="strand" aria-hidden="true"></svg>
  <div class="song" id="song">Six hours of our own music</div>
  <p class="sub" id="sub"></p>
@@ -246,7 +246,9 @@ const saved={};let dbp=null;
 const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open("ceedabu-party",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
 const tx=async(m,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction("f",m),r=f(t.objectStore("f"));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error||new Error("storage"))})};
 const skey=i=>MIX.ver+"/"+i;
-async function loadSaved(){try{for(let i=0;i<MIX.parts.length;i++){const b=await tx("readonly",o=>o.get(skey(i)));if(b&&b.size===MIX.parts[i].size)saved[i]=URL.createObjectURL(b)}}catch(e){}paintSave()}
+async function loadSaved(){for(let k=0;k<3;k++){let bad=0;for(let i=0;i<MIX.parts.length;i++){if(saved[i])continue;try{const b=await tx("readonly",o=>o.get(skey(i)));if(b&&b.size===MIX.parts[i].size)saved[i]=URL.createObjectURL(b)}catch(e){bad++;dbp=null}}paintSave();if(!bad)break;await new Promise(y=>setTimeout(y,900))}
+ /* ask the phone to keep the songs, each time they are found */
+ if(Object.keys(saved).length)try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}}
 const src=i=>saved[i]||MIX.parts[i].f;
 
 /* two players: one plays, the other gets the next file ready so there is no gap */
@@ -278,7 +280,7 @@ setInterval(()=>{if(want&&!A.paused&&A.readyState<3&&A.u!==saved[A.i]){if(++stal
 
 /* lock screen, Bluetooth speaker and headset buttons */
 const ms=navigator.mediaSession;
-function meta(){const s=S[cur];ls.set("pos",JSON.stringify({n:cur,t:s.s}));if(!ms)return;try{ms.metadata=new MediaMetadata({title:s.t,artist:"CeeDaBU",album:"Christmas Party, "+NAMES[hourOf(s)],artwork:[{src:ICON,sizes:"512x512",type:"image/png"}]})}catch(e){}}
+function meta(){const s=S[cur];ls.set("pos",JSON.stringify({n:cur,t:s.s}));if(!ms)return;try{ms.metadata=new MediaMetadata({title:s.t,artist:"CeeDaBU",album:"Christmas Party Mix, "+NAMES[hourOf(s)],artwork:[{src:ICON,sizes:"512x512",type:"image/png"}]})}catch(e){}}
 if(ms)for(const[k,f]of[["play",()=>{if(A.paused)toggle()}],["pause",()=>{want=false;A.pause()}],["stop",()=>{want=false;A.pause()}],["nexttrack",()=>jump(cur+1)],["previoustrack",()=>back()]])try{ms.setActionHandler(k,f)}catch(e){}
 function back(){const s=S[cur];jump(A.i>=0&&A.currentTime-s.s>6?cur:cur-1)}
 let lastPos=0;
