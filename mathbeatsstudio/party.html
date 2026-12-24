@@ -60,6 +60,7 @@ li button[aria-current=true]{background:var(--soft);box-shadow:inset 0 0 0 2px v
 footer{padding:22px 0 40px;color:var(--mute);font-size:15px}
 @media(min-width:620px){.hours{grid-template-columns:repeat(6,1fr)}#strand{height:170px}}
 @media(max-height:480px) and (orientation:landscape){.song{min-height:0;font-size:30px}#strand{height:84px}.big button{min-height:72px}}
+.row.one{grid-template-columns:1fr}
 </style>
 </head>
 <body>
@@ -74,6 +75,7 @@ footer{padding:22px 0 40px;color:var(--mute);font-size:15px}
   <button id="next" type="button">Next song</button>
  </div>
  <div class="row"><button id="back" type="button">Go back</button><button id="calm" type="button">Calmer</button><button id="live" type="button">Livelier</button></div>
+ <div class="row one"><button id="show" type="button">Picture show, full screen</button></div>
  <p id="msg" role="status"></p>
 </div></section>
 <main class="in">
@@ -326,6 +328,8 @@ $("foot").textContent="Every song is by CeeDaBU, made in Math Beats Studio. Gold
 const sro=new ResizeObserver(strand);sro.observe($("strand"));
 rows();paint();until();setInterval(()=>{if(A.paused)until()},30000);paintSave();loadSaved();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("party-sw.js",{scope:"/party"}).catch(()=>{});
+/* full screen pictures. It lives in its own file, and the music doesn't depend on it */
+$("show").onclick=async()=>{try{if(!window.PartyShow)await new Promise((y,n)=>{const s=document.createElement("script");s.src="party-show.js";s.onload=y;s.onerror=()=>{s.remove();n()};document.head.append(s)});window.PartyShow.show({S,cur:()=>cur,A:()=>A,next:()=>jump(cur+1)});if(A.i<0||A.paused)toggle()}catch(e){say("The pictures need the internet the first time. The music is fine without them.")}};
 window.__party={S,jump,get cur(){return cur},get A(){return A},saved,mood,toggle};
 }
 </script>
