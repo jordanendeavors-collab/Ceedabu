@@ -71,35 +71,35 @@ figcaption .acts{display:flex;gap:12px;align-items:center}
 <header>
 <div>
 <h1>Universe Sound Map: the full tour</h1>
-<p class="sub">Fifteen stops in one narrated video, from Earth's magnetic shield past the planets, the Four Watchers and our galaxy to the oldest light there is, then the live sky over you. Run time 16:31.</p>
+<p class="sub">Fifteen stops in one narrated video, from Earth's magnetic shield past the planets, the Four Watchers and our galaxy to the oldest light there is, then the live sky over you. Run time 16:17.</p>
 </div>
 <div class="hbtns"><button id="how">How it works</button><button id="thm" aria-label="Switch light or dark">◐</button></div>
 </header>
 <div class="wrap">
-<div class="vbox"><video id="v" src="media/skymap/sky-map-tour-v7.mp4" controls playsinline preload="metadata" poster="media/skymap/sky-map-poster.jpg"></video></div>
+<div class="vbox"><video id="v" src="media/skymap/sky-map-tour-v8.mp4" controls playsinline preload="metadata" poster="media/skymap/sky-map-poster.jpg"></video></div>
 <div class="mix" id="mix" aria-label="Volume">
 <label><span>Voice</span><input type="range" id="vvoice" min="0" max="100" step="5" value="100"><output id="ovoice">100</output></label>
 <label><span>Background</span><input type="range" id="vbg" min="0" max="100" step="5" value="40"><output id="obg">40</output></label>
 </div>
-<p class="note"><a href="media/skymap/sky-map-tour-v7.mp4" download="Universe Sound Map Full Tour.mp4">Download the video</a> (49 MB) · <a href="#clips">The moving clips</a></p>
+<p class="note"><a href="media/skymap/sky-map-tour-v8.mp4" download="Universe Sound Map Full Tour.mp4">Download the video</a> (63 MB) · <a href="#clips">The moving clips</a></p>
 <section aria-label="Stops">
 <h2>Jump to a stop</h2>
 <ol id="chs">
 <li><button class="ch" data-t="0.00"><span class="tm">0:00</span><span class="nm">Welcome</span></button></li>
-<li><button class="ch" data-t="60.68"><span class="tm">1:00</span><span class="nm">Magnetic Shield</span></button></li>
-<li><button class="ch" data-t="139.23"><span class="tm">2:19</span><span class="nm">Moon Orbit</span></button></li>
-<li><button class="ch" data-t="197.76"><span class="tm">3:17</span><span class="nm">Sun to Earth</span></button></li>
-<li><button class="ch" data-t="272.76"><span class="tm">4:32</span><span class="nm">Orrery</span></button></li>
-<li><button class="ch" data-t="348.58"><span class="tm">5:48</span><span class="nm">Heliosphere</span></button></li>
-<li><button class="ch" data-t="417.57"><span class="tm">6:57</span><span class="nm">Oort Cloud</span></button></li>
-<li><button class="ch" data-t="474.78"><span class="tm">7:54</span><span class="nm">Watchers</span></button></li>
-<li><button class="ch" data-t="550.52"><span class="tm">9:10</span><span class="nm">Milky Way</span></button></li>
-<li><button class="ch" data-t="631.24"><span class="tm">10:31</span><span class="nm">Local Group</span></button></li>
-<li><button class="ch" data-t="698.79"><span class="tm">11:38</span><span class="nm">Cosmic Web</span></button></li>
-<li><button class="ch" data-t="771.22"><span class="tm">12:51</span><span class="nm">Edge</span></button></li>
-<li><button class="ch" data-t="831.88"><span class="tm">13:51</span><span class="nm">Off the Blueprint</span></button></li>
-<li><button class="ch" data-t="896.30"><span class="tm">14:56</span><span class="nm">Live Sky</span></button></li>
-<li><button class="ch" data-t="946.35"><span class="tm">15:46</span><span class="nm">Closing</span></button></li>
+<li><button class="ch" data-t="55.96"><span class="tm">0:55</span><span class="nm">Magnetic Shield</span></button></li>
+<li><button class="ch" data-t="137.67"><span class="tm">2:17</span><span class="nm">Moon Orbit</span></button></li>
+<li><button class="ch" data-t="194.00"><span class="tm">3:14</span><span class="nm">Sun to Earth</span></button></li>
+<li><button class="ch" data-t="269.08"><span class="tm">4:29</span><span class="nm">Orrery</span></button></li>
+<li><button class="ch" data-t="339.17"><span class="tm">5:39</span><span class="nm">Heliosphere</span></button></li>
+<li><button class="ch" data-t="408.12"><span class="tm">6:48</span><span class="nm">Oort Cloud</span></button></li>
+<li><button class="ch" data-t="468.33"><span class="tm">7:48</span><span class="nm">Watchers</span></button></li>
+<li><button class="ch" data-t="544.17"><span class="tm">9:04</span><span class="nm">Milky Way</span></button></li>
+<li><button class="ch" data-t="619.38"><span class="tm">10:19</span><span class="nm">Local Group</span></button></li>
+<li><button class="ch" data-t="675.71"><span class="tm">11:15</span><span class="nm">Cosmic Web</span></button></li>
+<li><button class="ch" data-t="749.79"><span class="tm">12:29</span><span class="nm">Edge</span></button></li>
+<li><button class="ch" data-t="820.92"><span class="tm">13:40</span><span class="nm">Off the Blueprint</span></button></li>
+<li><button class="ch" data-t="881.50"><span class="tm">14:41</span><span class="nm">Live Sky</span></button></li>
+<li><button class="ch" data-t="933.71"><span class="tm">15:33</span><span class="nm">Closing</span></button></li>
 </ol>
 <p class="note">Everything you see is real science; the sound is that science turned into sound. Scripture lines are King James Version.</p>
 </section>
@@ -161,7 +161,7 @@ v.addEventListener('play',function(){ensure();apply()});v.addEventListener('paus
 apply();
 // quick demo of the buttons
 var steps=[
- {el:'.vbox',h:'Play the tour',p:'Tap play to start the narrated tour. It runs about 16 and a half minutes through all 15 stops.'},
+ {el:'.vbox',h:'Play the tour',p:'Tap play to start the narrated tour. It runs a little over 16 minutes through all 15 stops.'},
  {el:'#mix',h:'Voice and background',p:'Slide Voice to turn the narration up or down, and Background for the soft hum under it.'},
  {el:'#chs',h:'Jump to a stop',p:'Tap any stop and the tour plays from there. The stop you are on lights up.'},
  {el:'#clips',h:'The moving clips',p:'Watch any stop\'s moving clip on its own, or tap Start tour here to run the tour from that stop.'}];
