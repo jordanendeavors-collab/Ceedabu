@@ -14,6 +14,10 @@
    HOW TO ADD AN ALBUM: copy one album block, give it a new id, and put its web-size audio files in /store-music
    (AAC .m4a at 96 kbps keeps a 4-minute track near 3 MB).
 
+   HOW TO TURN OFF RECORD: put  rec:false,  right after an album's title to turn it off for the whole album, or right after
+   a song's t:"..." to turn it off for that song. A song's own setting wins, so rec:true on one song keeps it on inside an
+   album that is off. The song still plays and still changes style.
+
    cover:"store-art/name.jpg" uses a real cover picture (600 x 600 JPG in /store-art) in place of the drawn one.
    shelf:true puts an album in the smaller "More from CeeDaBU" part of the store and in the small covers row in the studio. */
 window.CEEDABU_STORE={

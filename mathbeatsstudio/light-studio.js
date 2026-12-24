@@ -22,6 +22,8 @@ function fmt(s){s=Math.max(0,Math.floor(s||0));var x=s%60;return Math.floor(s/60
 function vName(k){for(var i=0;i<VER.length;i++)if(VER[i][0]===k)return VER[i][1];return"Original"}
 
 /* ---------- the recorder ---------- */
+/* Record can be turned off in store-catalog.js: rec:false on an album, or on one song. A song's own rec wins over its album's */
+function can(q){return(q.tr.rec==null?q.al.rec:q.tr.rec)!==false}
 var R={on:false,segs:[],open:null,busy:false};
 var files={}; /* compressed song files for this recording, by address */
 function getFile(u){if(!files[u])files[u]=fetch(u).then(function(r){if(!r.ok)throw new Error("The song file didn't load.");return r.arrayBuffer()});
@@ -35,6 +37,7 @@ function go(){
  if(!R.on)return;var a=M.audio();
  if(R.open){if(R.open.el===a&&!a.seeking&&a.currentTime>=R.open.last)R.open.last=a.currentTime;tick();return}
  if(a.paused||a.seeking||a.readyState<2||!a.currentSrc||M.cur()<0)return;
+ if(!can(Q[M.cur()])){stop("Recording is off for this song, so it stopped and saved.");return}
  var q=Q[M.cur()],p=a.currentTime,u=a.currentSrc,v=verFor(q,u),g=R.segs[R.segs.length-1];if(p<.12)p=0;
  /* styles that run beat for beat with the original (and a pause) pick up at the exact spot the last piece ended, so the beat stays even */
  if(g&&g.t===q.tr.t&&Math.abs(p-g.b)<.2&&(g.u===u||same(v)&&same(g.v)))p=g.b;
@@ -46,7 +49,7 @@ var lastDraft=0;
 function tick(){var now=Date.now();if(R.on&&now-lastDraft>3000){lastDraft=now;draft()}
  if(R.on&&total()>=MAX){stop("That's 15 minutes, the longest one file can be, so it stopped and saved.");return}clock()}
 function start(){
- if(R.on||R.busy)return;R.segs=[];R.open=null;files={};R.on=true;say("");
+ if(R.on||R.busy||!can(Q[M.cur()<0?picked():M.cur()]))return;R.segs=[];R.open=null;files={};R.on=true;say("");
  var a=M.audio();if(M.cur()<0)M.play(picked());else if(a.paused)a.play().catch(M.fail);
  hush();go();paint()}
 function stop(why){
@@ -162,16 +165,16 @@ var shown="";
 function song(){var i=M.cur()>=0?M.cur():picked(),q=Q[i];
  if(shown!==q.id){shown=q.id;$("#lxSong").value=q.id;lsSet(LAST,q.id);
   $("#lxCov").innerHTML=q.al.cover?'<img src="'+esc(q.al.cover)+'" alt="">':window.MBArt?window.MBArt.svg("cover",q.al.art||{seed:q.ai}):"";
-  var vs=q.al.each&&q.tr.v?VER.filter(function(v){return v[0]==="orig"||q.tr.v[v[0]]}):[["orig","Original"]];
-  $("#lxSty").innerHTML=vs.map(function(v){return'<button type="button" data-qv="'+q.ai+":"+q.ti+":"+v[0]+'">'+esc(v[1])+"</button>"}).join("")}
- var m=M.verOf(q.al,q.tr);document.querySelectorAll("#lxSty [data-qv]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-qv").split(":")[2]===m))});
+  var each=q.al.each,vs=q.tr.v?VER.filter(function(v){return v[0]==="orig"||q.tr.v[v[0]]}):[["orig","Original"]];
+  $("#lxSty").innerHTML=vs.map(function(v){return'<button type="button" data-k="'+v[0]+'" '+(each?'data-qv="'+q.ai+":"+q.ti+":":'data-ver="'+q.ai+":")+v[0]+'">'+esc(v[1])+"</button>"}).join("")}
+ var m=M.verOf(q.al,q.tr);document.querySelectorAll("#lxSty [data-k]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-k")===m))});
  $("#lxFull").href=M.toStudio(q.al,q.tr);$("#lxFull").textContent=q.tr.st?"Open "+q.tr.t.replace(/ \([^)]*\)$/,"")+" in the full studio":"Open the full studio"}
 function clock(){var t=fmt(total()),b=$("#recb");
- $("#lxRec").innerHTML='<span class="d" aria-hidden="true"></span>'+(R.busy?"Making your file":R.on?"Stop and save "+t:"Record");
+ $("#lxRec").innerHTML='<span class="d" aria-hidden="true"></span>'+(R.busy?"Making your file":R.on?"Stop and save "+t:can(Q[M.cur()<0?picked():M.cur()])?"Record":"Recording is off");
  b.textContent=R.busy?"Making your file":R.on?"■ Stop and save "+t:"● Record"}
 function paint(){var on=M.cur()>=0&&!M.audio().paused,b=$("#recb");song();
  $("#lxPP").textContent=on?"❚❚":"▶";$("#lxPP").setAttribute("aria-label",on?"Pause":"Play");if(on)hush();
- b.hidden=M.cur()<0;b.classList.toggle("on",R.on);$("#lxRec").classList.toggle("on",R.on);b.disabled=$("#lxRec").disabled=R.busy;clock();
+ var no=!R.on&&!can(Q[M.cur()<0?picked():M.cur()]);b.hidden=M.cur()<0||no;b.classList.toggle("on",R.on);$("#lxRec").classList.toggle("on",R.on);b.disabled=R.busy;$("#lxRec").disabled=R.busy||no;clock();
  if(R.on&&!on&&!R.open)say("Paused, so Record is waiting. Press play to go on, or Stop and save.");else if(R.on&&on)say("Recording. Switch styles any time.")}
 var drag=false;
 setInterval(function(){if(R.on)go();if(box.hidden)return;var a=M.audio(),d=M.cur()>=0?M.dur():0;$("#lxDur").textContent=fmt(d);if(!drag){$("#lxCur").textContent=fmt(d?a.currentTime:0);$("#lxSeek").value=d?Math.round(a.currentTime/d*1000):0}},250);
@@ -180,6 +183,7 @@ $("#lxSeek").addEventListener("change",function(){drag=false;if(M.cur()>=0)M.see
 $("#lxSong").addEventListener("change",function(){var i=picked();if(i!==M.cur())M.play(i)});
 $("#lxPP").onclick=function(){M.play(M.cur()<0?picked():M.cur())};
 $("#lxRec").onclick=$("#recb").onclick=function(){if(R.on)stop();else start()};
+$("#lxSty").addEventListener("click",function(){setTimeout(paint,0)});
 $("#lxTheme").onclick=function(){$("#theme").click()};
 
 /* a recording and the live song never sound at once */
