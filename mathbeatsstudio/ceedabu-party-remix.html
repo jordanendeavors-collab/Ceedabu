@@ -45,6 +45,7 @@ ol,ul{list-style:none;margin:0;padding:0}
 #cat .hear{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--soft)}
 #cat .add{min-height:48px;padding:6px 14px}#cat .add.in2{color:var(--gold)}
 #more{margin:16px 0}
+#sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}#sets button{border:1px solid var(--line);border-radius:14px;background:var(--soft);text-align:left;padding:12px 14px;min-height:64px}
 .pl{position:fixed;left:0;right:0;bottom:0;background:var(--deep);color:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
 .pl .in{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center}
 .pl button{min-height:56px;border:0;border-radius:14px;font-weight:700;padding:0 18px}#pp{background:#ffffff26;color:#fff}#nx{background:var(--sun);color:#14233f;font-size:20px}
@@ -64,6 +65,7 @@ footer a{color:inherit}footer{color:var(--mute);font-size:15px;padding:18px 0 30
 </div></section>
 <main class="in">
  <div id="tabs" aria-label="Your albums"></div>
+ <h2>Start with one of ours</h2><div id="sets"></div>
  <h2>On this album</h2><ol id="mine"></ol>
  <h2>Add songs</h2>
  <input id="q" type="search" placeholder="Search songs, like noel or steady" aria-label="Search songs" autocomplete="off">
@@ -80,10 +82,12 @@ const LAB={orig:"Original"};C.versions.forEach(v=>LAB[v[0]]=v[1]);
 /* every song once, by its first album. A song's id is its own file name, so links keep working when albums move around */
 const T=[],byId={},sec=s=>{const p=String(s||"0:00").split(":");return p[0]*60+ +p[1]},mmss=s=>{s=Math.round(s);const h=s/3600|0;return h?h+" hr "+((s%3600)/60|0)+" min":(s/60|0)+":"+String(s%60).padStart(2,"0")},plain=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ø/g,"o").replace(/[^a-z0-9]+/g," ");
 /* Every song is here, also the ones with Record turned off (rec:false in store-catalog.js) */
-C.albums.forEach(a=>a.tracks.forEach(t=>{const id=t.f.replace(/\.[a-z0-9]+$/,"");if(byId[id])return;const vs={orig:{f:a.dir+t.f,len:sec(t.len)}};
+/* the order on this page: new remixes and the band first, then the albums from the bottom of the catalog, then the carols */
+const FIRST=["genreride","doubleupride","livebandhouse","breakbeat","basstestimony","equations","momentum","risingsequence","fivedoors","psalm150","groundstate","stillpoint","steady"],rank=a=>{const i=FIRST.indexOf(a.id);return i<0?FIRST.length:i};
+C.albums.slice().sort((a,b)=>rank(a)-rank(b)).forEach(a=>a.tracks.forEach(t=>{const id=t.f.replace(/\.[a-z0-9]+$/,"");if(byId[id])return;const vs={orig:{f:a.dir+t.f,len:sec(t.len)}};
  for(const k in t.v||{})vs[k]={f:a.dir+t.v[k],len:sec((t.vlen||{})[k]||t.len)};
  if(HAVE)for(const k in vs)if(!HAVE.includes(vs[k].f))delete vs[k];if(!Object.keys(vs).length)return;
- const o={id,t:t.t,al:a.title,vs,find:plain(t.t+" "+a.title)};T.push(o);byId[id]=o}));
+ const o={id,t:t.t,al:a.title,aid:a.id,vs,find:plain(t.t+" "+a.title)};T.push(o);byId[id]=o}));
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 let A=[],ai=0;try{A=JSON.parse(ls.get("cdb-albums")||"[]").filter(a=>a&&Array.isArray(a.s))}catch(e){}
 if(!A.length)A=[{n:"",s:[]}];ai=Math.min(A.length-1,+(ls.get("cdb-album-on")||0)||0);
@@ -140,6 +144,16 @@ function cat(){const H=hits(),L=$("cat");L.innerHTML="";H.slice(0,show).forEach(
   li.append(btn("hear","▶","Hear "+o.t,()=>{fromAlbum=false;Q=[[o.id,v]];go(0);mine()}),d,btn("b add"+(on>=0?" in2":""),on>=0?"Added":"Add",(on>=0?"Take off ":"Add ")+o.t,()=>{const s=al().s,k=s.findIndex(x=>x[0]===o.id&&x[1]===v);if(k>=0)s.splice(k,1);else s.push([o.id,v]);sync()}));L.append(li)});
  if(!H.length)L.append(el("li","empty","No song matches that. Try one word from its name."));$("more").hidden=H.length<=show}
 function styles(){const S=$("styles");S.innerHTML="";const used=new Set();T.forEach(o=>Object.keys(o.vs).forEach(k=>used.add(k)));Object.keys(LAB).filter(k=>used.has(k)).forEach(k=>{const b=btn("b",LAB[k],null,()=>{style=k;styles();cat()});b.setAttribute("aria-pressed",String(k===style));S.append(b)})}
+/* ready-made albums, built from the catalog. Two songs from one album are kept apart */
+const deal=L=>{const g={};L.forEach(o=>(g[o.aid]=g[o.aid]||[]).push(o));const k=Object.keys(g),r=[];while(k.some(x=>g[x].length))k.forEach(x=>{if(g[x].length)r.push(g[x].shift())});return r};
+const from=(...ids)=>T.filter(o=>ids.includes(o.aid)),RIDES=()=>from("genreride","doubleupride").map(o=>[o.id,"orig"]),LOW=FIRST.slice(3,12),as=(L,k)=>L.filter(o=>o.vs[k]).map(o=>[o.id,k]);
+const SAXY=["Two to One","Two to One (Slow Start)","Three to Two","Open Door","Rise","Burgers","Weight","Fixed Point","Still Point","Higher Order","Torque","Zero Point"],calmSax=o=>!SAXY.includes(o.t); /* a sax leads these band versions, so the sets leave them out */
+const SETS=[
+ ["Genre Mix","The genre keeps changing",()=>{const G=["band","edm","reg","orig","hip","band","grunge","reg"],R=RIDES(),M=deal(from("livebandhouse",...LOW)).map((o,i)=>[o.id,o.vs[G[i%8]]&&(G[i%8]!=="band"||calmSax(o))?G[i%8]:o.aid==="livebandhouse"&&!calmSax(o)?"edm":"orig"]);return[...R.slice(0,1),...M.slice(0,10),...R.slice(1),...M.slice(10,38)]}],
+ ["Band Night","Live Band House and the band versions",()=>[...as(from("livebandhouse").filter(calmSax),"orig"),...as(deal(from(...LOW).filter(calmSax)),"band")].slice(0,40)],
+ ["Drops and Double Drops","Both rides, then the EDM versions",()=>[...RIDES(),...as(deal(from("breakbeat","basstestimony","equations","momentum","risingsequence")),"edm")]],
+ ["From the Bottom","Five Doors through Ground State, as first made",()=>as(deal(from(...LOW)),"orig")]];
+SETS.forEach(([n,d,f])=>{const L=f().filter(ok);if(!L.length)return;const b=btn("",null,null,()=>{const have=A.findIndex(a=>a.n===n&&a.s.length);if(have>=0)ai=have;else if(!al().s.length&&!al().n){al().n=n;al().s=L.slice()}else{A.push({n,s:L.slice()});ai=A.length-1}keepAll();all();say(n+" is ready. Tap Play album.");$("tabs").scrollIntoView({block:"nearest"});scrollTo({top:0})});b.append(el("span","t",n),el("span","s",d+", "+L.length+" songs"));$("sets").append(b)});
 function all(){tabs();head();mine();cat()}
 $("name").oninput=()=>{al().n=$("name").value;keepAll();tabs()};$("q").oninput=()=>{show=30;cat()};$("more").onclick=()=>{show+=30;cat()};
 $("play").onclick=()=>playAlbum(0);$("mix").onclick=()=>playAlbum(0,true);$("pp").onclick=flip;$("nx").onclick=()=>go(qi+1);

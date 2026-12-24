@@ -64,6 +64,12 @@ window.CEEDABU_STORE={
    tracks:[
     {t:"Double Up (The Ride)",f:"lb-09-double-up-the-ride.m4a",len:"2:33",price:"",buy:"",h:"A CeeDaBU original in B minor, made from Double Up. It opens on a count of six even notes that climb one octave and land on the double. Threes play on the left and twos on the right, and they move together as the speed climbs from 65 to 130 beats per minute. The second big moment comes right after the music drops away, at a spot you may not expect."}
    ]},
+  {id:"genreride",title:"Double Up (The Genre Ride)",kind:"Single",year:"2026",genre:"House, EDM, Reggae, Hip Hop, Country, Latin, Rock",
+   blurb:"One song, one beat, and the genre changes every eight bars: band, EDM, reggae, hip hop, breakbeat, country, Latin, rock and bass, with three double drops.",
+   art:{seed:4,hue:45},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
+   tracks:[
+    {t:"Double Up (The Genre Ride)",f:"lb-10-double-up-the-genre-ride.m4a",len:"3:52",price:"",buy:"",h:"A CeeDaBU original in B minor, made from Double Up. The hand drums and the count of six keep the same beat at 130 while the genre changes around them. Each drop is followed by a double drop: the music stops for one beat, then two genres play at once. The last one brings everybody back."}
+   ]},
   {id:"canon",title:"Canon to Silent Night",rec:false,each:true,kind:"Album",year:"2026",genre:"EDM, Christmas",
    blurb:"Fifteen tracks: classics and carols rebuilt as new beats, five CeeDaBU winter originals, and Silent Night twice to close.",
    art:{seed:6,hue:350},price:"",buy:"",amazon:"",spotify:"",apple:"",dir:"store-music/",
