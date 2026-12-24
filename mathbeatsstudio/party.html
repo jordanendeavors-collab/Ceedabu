@@ -11,8 +11,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="party.webmanifest">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170b0e);--ink:light-dark(#2a1216,#f7ecec);--mute:light-dark(#6f5055,#c5a9ad);--line:light-dark(#ead9db,#43262c);--red:light-dark(#8c1c2b,#5f121e);--soft:light-dark(#fbf1f1,#26141a);--gold:#f6c453;--on:#fff}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* plain color lists, so older phones show them too */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#2a1216;--mute:#6f5055;--line:#ead9db;--red:#8c1c2b;--soft:#fbf1f1;--ok:#1f7a4d;--gold:#f6c453;--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#170b0e;--ink:#f7ecec;--mute:#c5a9ad;--line:#43262c;--red:#5f121e;--soft:#26141a;--ok:#5fcf95}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#170b0e;--ink:#f7ecec;--mute:#c5a9ad;--line:#43262c;--red:#5f121e;--soft:#26141a;--ok:#5fcf95}}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Calibri,Carlito,"Segoe UI",Arial,sans-serif;overflow-x:clip}
@@ -45,7 +47,7 @@ h1{font-size:19px;font-weight:700}
 .save p{margin:0 0 10px}.save b{display:block;font-size:19px}
 .act{min-height:52px;padding:10px 18px;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:700}
 .act.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
-.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:0 0 8px}.meter i{display:block;height:100%;width:0;background:light-dark(#1f7a4d,#5fcf95)}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:0 0 8px}.meter i{display:block;height:100%;width:0;background:var(--ok)}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 h2{font-size:26px;margin:22px 0 10px}
 .hours{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -256,7 +258,7 @@ const mk=()=>{const a=new Audio();a.preload="auto";a.setAttribute("playsinline",
 let A=mk(),B=mk(),cur=0,want=false,going=false,view=0,stall=0;
 function put(a,i){const u=src(i);if(a.i===i&&a.u===u)return false;a.i=i;a.u=u;a.src=u;return true}
 function at(a,t){const go=()=>{try{a.currentTime=t}catch(e){}};if(a.readyState>=1)go();else a.addEventListener("loadedmetadata",go,{once:true})}
-function start(a){const p=a.play();if(p)p.catch(e=>{if(e.name==="AbortError")return;if(e.name==="NotAllowedError"){want=false;say("Tap play to start the music.");paint()}else trouble()})}
+function start(a){const p=a.play();if(p)p.catch(e=>{if(e.name==="AbortError")return;if(e.name==="NotAllowedError"){if(hs)return;if(a===A&&want&&!a.heard&&B.heard){const s=S[cur],t=a.currentTime||s.s;A=B;B=a;put(A,s.p);at(A,t);start(A);return}want=false;say("Tap play to start the music.");paint()}else trouble()})}
 /* spoken greetings. The welcome plays by itself before the music. The others come at the start of a song, about one an hour, with the music low.
    Where the page can't turn the music down (iPhone), the song waits until the greeting is over. */
 const HI=[1,2,3,4,5,6,7].map(i=>"party/hello-"+i+".mp3"),HN=[0,1,2,3,4,5].map(h=>S.findIndex(s=>hourOf(s)===h)).concat(S.length-1),HB=[],HL=HI.map(()=>-1e12);
@@ -266,7 +268,7 @@ let hs=0,held=false,ht=-1,hq=0,ramp=0;/* hs: 0 no greeting, 1 the welcome, 2 a g
 (async()=>{for(let k=0;k<3;k++){for(let i=0;i<HI.length;i++)if(!HB[i])try{const q=await fetch(HI[i]);if(q.ok)HB[i]=URL.createObjectURL(await q.blob())}catch(e){}if(HI.every((x,i)=>HB[i]))break;await new Promise(y=>setTimeout(y,5000))}paintSave()})();
 function vol(to,ms){clearInterval(ramp);const a=A,v=a.volume,t0=Date.now();ramp=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);a.volume=v+(to-v)*k;if(k>=1)clearInterval(ramp)},50)}
 function hush(){clearInterval(ramp);if(!hs)return;hs=0;held=false;H.pause();B.pause();A.muted=false;B.muted=false}
-function speak(i,k){hs=k;ht=-1;hq=0;HL[i]=Date.now();H.src=HB[i]||HI[i];const p=H.play();if(p)p.catch(e=>{if(e.name!=="AbortError"&&hs)hiDone()})}
+function speak(i,k){hs=k;ht=-1;hq=0;HL[i]=Date.now();H.src=HB[i]||HI[i];H.muted=false;const p=H.play();if(p)p.catch(e=>{if(e.name!=="AbortError"&&hs)hiDone()})}
 /* phones only let a page start sound after a tap, so both players are started silently during the tap and stopped at once */
 function ready(a){a.muted=true;const p=a.play();if(p)p.then(()=>{if(hs===1||a!==A)a.pause();a.muted=false}).catch(()=>{a.muted=false})}
 function welcome(){if(!A.paused)A.pause();speak(0,1);ready(A);put(B,(S[cur].p+1)%MIX.parts.length);ready(B)}
@@ -285,7 +287,7 @@ function jump(n,from){n=(n+S.length)%S.length;hush();const s=S[n],t=from??s.s+.0
  clearInterval(fade);
  if(A.paused||document.hidden){go();return}
  const v0=A.volume;let k=5;fade=setInterval(()=>{k--;A.volume=Math.max(0,v0*k/5);if(k<=0){clearInterval(fade);go()}},45)}
-function toggle(){if(A.i<0){const r=JSON.parse(ls.get("pos")||"null");r&&S[r.n]?jump(r.n,r.t):jump(0);return}if(onNow())rest();else go2()}
+function toggle(){if(A.i<0){const r=JSON.parse(ls.get("pos")||"null");if(r&&S[r.n]){jump(r.n,r.t);put(B,(S[r.n].p+1)%MIX.parts.length);ready(B);H.src=HB[1]||HI[1];H.muted=true;const p=H.play(),o=()=>{H.muted=false};if(p)p.then(()=>{if(!hs)H.pause();o()}).catch(o)}else jump(0);return}if(onNow())rest();else go2()}
 /* Calmer and Livelier look ahead for the next song that is clearly softer or stronger */
 function mood(d){const e=S[cur].e;let best=-1;for(let k=1;k<S.length;k++){const s=S[(cur+k)%S.length];if((s.e-e)*d>.15){best=(cur+k)%S.length;break}}
  if(best<0||((best-cur+S.length)%S.length)>45){let v=-9;for(let k=1;k<30;k++){const j=(cur+k)%S.length,x=(S[j].e-e)*d;if(x>v){v=x;best=j}}}jump(best);say(d<0?"Going calmer.":"Picking it up.")}
@@ -298,6 +300,7 @@ function wire(a){
  a.addEventListener("error",()=>{if(a===A&&a.i>=0&&hs!==1)trouble()});
  /* some players allow one sound at a time and stop the song for the greeting, so it starts again after */
  a.addEventListener("pause",()=>{if(a===A&&hs===2&&want&&!a.ended)held=true});
+ a.addEventListener("playing",()=>{if(!a.muted)a.heard=true});
  for(const e of["play","pause"])a.addEventListener(e,()=>{if(a===A)paint()})}
 wire(A);wire(B);
 setInterval(()=>{if(want&&!hs&&!A.paused&&A.readyState<3&&A.u!==saved[A.i]){if(++stall>12){stall=0;trouble()}}},1000);
