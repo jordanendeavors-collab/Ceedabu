@@ -150,7 +150,7 @@ box.innerHTML='<div class="top"><button class="btn" id="lxBack" type="button">�
  '<div id="lxSay" role="status" aria-live="polite"></div><progress id="lxBar" max="1" value="0" hidden aria-label="Making your file"></progress>'+
  '<div id="lxRecs"></div>'+
  '<div class="lxfull"><h2 style="margin-top:0">Want more control?</h2><p>The full studio opens this song in parts: drums, bass, tune, effects and all.</p><a class="btn" id="lxFull" href="studio.html">Open the full studio</a></div>'+
- '<div class="lxdock"><div><button type="button" id="lxPP" aria-label="Play">▶</button><button type="button" id="lxRec"></button></div></div>';
+ '<div class="lxdock"><div><button type="button" id="lxPP" aria-label="Play">▶</button><button type="button" id="lxRec"><span class="d" aria-hidden="true"></span><span id="lxRecT">Record</span></button></div></div>';
 document.body.insertBefore(box,M.bar);
 
 /* songs, with the everyday albums first and the holiday ones last */
@@ -170,8 +170,10 @@ function song(){var i=M.cur()>=0?M.cur():picked(),q=Q[i];
  var m=M.verOf(q.al,q.tr);document.querySelectorAll("#lxSty [data-k]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-k")===m))});
  $("#lxFull").href=M.toStudio(q.al,q.tr);$("#lxFull").textContent=q.tr.st?"Open "+q.tr.t.replace(/ \([^)]*\)$/,"")+" in the full studio":"Open the full studio"}
 function clock(){var t=fmt(total()),b=$("#recb");
- $("#lxRec").innerHTML='<span class="d" aria-hidden="true"></span>'+(R.busy?"Making your file":R.on?"Stop and save "+t:can(Q[M.cur()<0?picked():M.cur()])?"Record":"Recording is off");
- b.textContent=R.busy?"Making your file":R.on?"■ Stop and save "+t:"● Record"}
+ /* only the words change, and only when they differ: rebuilding the button under a finger could lose the tap */
+ function put(e,x){if(e.textContent!==x)e.textContent=x}
+ put($("#lxRecT"),(R.busy?"Making your file":R.on?"Stop and save "+t:can(Q[M.cur()<0?picked():M.cur()])?"Record":"Recording is off"));
+ put(b,R.busy?"Making your file":R.on?"■ Stop and save "+t:"● Record")}
 function paint(){var on=M.cur()>=0&&!M.audio().paused,b=$("#recb");song();
  $("#lxPP").textContent=on?"❚❚":"▶";$("#lxPP").setAttribute("aria-label",on?"Pause":"Play");if(on)hush();
  var no=!R.on&&!can(Q[M.cur()<0?picked():M.cur()]);b.hidden=M.cur()<0||no;b.classList.toggle("on",R.on);$("#lxRec").classList.toggle("on",R.on);b.disabled=R.busy;$("#lxRec").disabled=R.busy||no;clock();
