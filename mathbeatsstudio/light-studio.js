@@ -98,7 +98,7 @@ function clockOf(d,c){var h=d.getHours()%12||12,m=d.getMinutes();return h+c+(m<1
 function finish(segs,why){
  R.busy=true;paint();say((why?why+" ":"")+"Making your file...");var d=new Date(),names=[];
  segs.forEach(function(g){if(names.indexOf(g.t)<0)names.push(g.t)});
- var base=(names.length>2?names[0]+" and "+(names.length-1)+" more":names.join(" and ")).replace(/ \([^)]*\)/g,"")+" My Mix",bar=$("#lxBar");bar.hidden=false;
+ var base=(names.length>2?names[0]+" and "+(names.length-1)+" more":names.join(" and ")).replace(/[()]/g,"")+" My Mix",bar=$("#lxBar");bar.hidden=false;
  function prog(f){bar.value=f}prog(.02);
  return build(segs,prog).then(function(a){return encode(a,base,prog).then(function(b){
    var t={id:"r"+d.getTime(),name:base,file:base.replace(/[\\/:*?"<>|]+/g," ")+" "+stamp(d)+" "+clockOf(d,".")+".mp3",when:stamp(d)+", "+clockOf(d,":"),sec:a.n/SR,segs:segs,blob:b};
