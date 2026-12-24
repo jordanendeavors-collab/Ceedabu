@@ -261,7 +261,7 @@ function at(a,t){const go=()=>{try{a.currentTime=t}catch(e){}};if(a.readyState>=
 function start(a){const p=a.play();if(p)p.catch(e=>{if(e.name==="AbortError")return;if(e.name==="NotAllowedError"){if(hs)return;if(a===A&&want&&!a.heard&&B.heard){const s=S[cur],t=a.currentTime||s.s;A=B;B=a;put(A,s.p);at(A,t);start(A);return}want=false;say("Tap play to start the music.");paint()}else trouble()})}
 /* spoken greetings. The welcome plays by itself before the music. The others come at the start of a song, about one an hour, with the music low.
    Where the page can't turn the music down (iPhone), the song waits until the greeting is over. */
-const HI=[1,2,3,4,5,6,7].map(i=>"party/hello-"+i+".mp3"),HN=[0,1,2,3,4,5].map(h=>S.findIndex(s=>hourOf(s)===h)).concat(S.length-1),HB=[],HL=HI.map(()=>-1e12);
+const HI=[1,2,3,4,5,6,7].map(i=>"party/studio-hello-"+i+".mp3"),HN=[0,1,2,3,4,5].map(h=>S.findIndex(s=>hourOf(s)===h)).concat(S.length-1),HB=[],HL=HI.map(()=>-1e12);
 const H=new Audio();H.preload="auto";H.setAttribute("playsinline","");
 const canVol=(()=>{const a=new Audio();a.volume=.5;return a.volume===.5&&!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)})();
 let hs=0,held=false,ht=-1,hq=0,ramp=0;/* hs: 0 no greeting, 1 the welcome, 2 a greeting during the night */
