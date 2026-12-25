@@ -304,7 +304,8 @@ function toggle(){if(A.i<0&&!cs){stayOn();const r=JSON.parse(ls.get("pos")||"nul
 /* Calmer and Livelier look ahead for the next song that is clearly softer or stronger */
 function mood(d){const e=S[cur].e;let best=-1;for(let k=1;k<S.length;k++){const s=S[(cur+k)%S.length];if((s.e-e)*d>.15){best=(cur+k)%S.length;break}}
  if(best<0||((best-cur+S.length)%S.length)>45){let v=-9;for(let k=1;k<30;k++){const j=(cur+k)%S.length,x=(S[j].e-e)*d;if(x>v){v=x;best=j}}}jump(best);say(d<0?"Going calmer.":"Picking it up.")}
-function trouble(){if(!want)return;if(saved[A.i]&&A.u!==saved[A.i]){const t=A.currentTime;put(A,A.i);at(A,t);start(A);return}const have=Object.keys(saved).map(Number);if(!saved[A.i]&&have.length){const nx=(k=>k==null?have[0]:k)(have.find(i=>i>A.i));say("The internet dropped, so I moved to a saved part.");jump(S.findIndex(s=>s.p===nx));return}
+/* a saved copy the phone can no longer read is skipped, and the song comes from the site instead */
+function trouble(){if(!want)return;if(A.error&&saved[A.i]&&A.u===saved[A.i]){const t=A.currentTime||S[cur].s;delete saved[A.i];paintSave();put(A,A.i);at(A,t);start(A);return}if(saved[A.i]&&A.u!==saved[A.i]){const t=A.currentTime;put(A,A.i);at(A,t);start(A);return}const have=Object.keys(saved).map(Number);if(!saved[A.i]&&have.length){const nx=(k=>k==null?have[0]:k)(have.find(i=>i>A.i));say("The internet dropped, so I moved to a saved part.");jump(S.findIndex(s=>s.p===nx));return}
  say("Waiting for the internet. Save the music on this phone to avoid this.");setTimeout(()=>{if(want&&A.paused||A.error){const t=A.currentTime;A.u="";put(A,S[cur].p);at(A,t);start(A)}},4000)}
 function wire(a){
  a.addEventListener("timeupdate",()=>{if(a!==A||going||cs)return;stall=0;const t=a.currentTime;let n=cur;if(S[n].p!==a.i||t<S[n].s-.3||t>=S[n].z)n=S.findIndex(s=>s.p===a.i&&t<s.z&&t>=s.s-.3);
@@ -351,7 +352,7 @@ V.addEventListener("pause",()=>{if(cs&&up&&want&&V.paused&&!V.ended&&V.readyStat
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&cs)adEnd()});document.addEventListener("fullscreenchange",place);
 const bc=ad.querySelector("canvas"),bg=bc.getContext&&bc.getContext("2d");
 setInterval(()=>{if(!cs||!up||!want)return;if(bg&&V.videoWidth)try{const w=V.videoWidth,q=V.videoHeight;bg.drawImage(V,0,(q-w)/2,w,w,0,0,14,14)}catch(e){}},200);
-setInterval(()=>{if(!cs||!up||!want)return;const t=V.currentTime,f=far();if(t===vt){vq=f>vf&&cs===2?1:vq+1;if(cs===2&&++vw===2)$("adt").textContent=VF[vn][1]+", loading";if(vq>(cs===2?45:8)&&!(cs===2&&again()))adEnd()}
+setInterval(()=>{if(!cs||!up||!want)return;const t=V.currentTime,f=far();if(t===vt){vq=f>vf&&cs===2?1:vq+1;if(vq===3&&V.paused&&!V.ended){const p=V.play();if(p)p.catch(()=>{})}if(cs===2&&++vw===2)$("adt").textContent=VF[vn][1]+", loading";if(vq>(cs===2?45:8)&&!(cs===2&&again()))adEnd()}
  else{if(vw>1&&t>0)$("adt").textContent=VF[vn][1];if(t>0)vw=0;vq=0;vt=t;if(t>.5)vr=t;if(ve&&t>vs+8)ve=0;/* the next one waits until this one has enough, so the two never fight over a slow connection */
   if(cs===2&&seen<VF.length-1&&(pu||f>=V.duration-1||V.duration-t<25&&f-t>12))prep((vn+1)%VF.length)}vf=f},1000);
 /* videos are no use on a dark screen, so the screen stays on while they are part of the mix */
