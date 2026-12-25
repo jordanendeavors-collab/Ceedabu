@@ -71,6 +71,7 @@ footer{padding:22px 0 40px;color:var(--mute);font-size:15px}
 #adb{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:10px;padding:14px 4vw calc(14px + env(safe-area-inset-bottom,0px));background:#070a12d9;transition:opacity .4s}
 #adb button{min-height:54px;border-radius:14px;border:1px solid #ffffff66;background:#ffffff1f;color:#fff;font-weight:700;padding:8px 18px}#adb #ads{background:var(--gold);border-color:var(--gold);color:#2a1216;flex:1 0 auto}
 #adt{transition:opacity .4s}#ad.quiet #adb,#ad.quiet #adt{opacity:0}#ad.quiet #adb{pointer-events:none}
+#adw{position:absolute;left:4vw;right:4vw;top:calc(64px + env(safe-area-inset-top,0px));margin:0;font-size:15px;text-shadow:0 0 4px #000,0 0 2px #000}#ver{background:none;border:0;color:inherit;font:inherit;padding:10px 0;min-height:44px;text-decoration:underline;text-align:left}#log{white-space:pre-wrap;font:14px/1.45 ui-monospace,Consolas,monospace;margin:0;overflow-wrap:anywhere}
 #snow{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:60;pointer-events:none}
 </style>
 </head>
@@ -91,7 +92,7 @@ footer{padding:22px 0 40px;color:var(--mute);font-size:15px}
  <div class="row two"><button id="vids" type="button" aria-pressed="true">Videos between songs: on</button><button id="flakes" type="button" aria-pressed="true">Snow: on</button></div>
  <p id="msg" role="status"></p>
 </div></section>
-<div id="ad" class="quiet" role="region" aria-label="Video between songs" hidden><canvas width="14" height="14" aria-hidden="true"></canvas><video playsinline preload="auto"></video><p id="adt"></p><div id="adb"><button id="ads" type="button">Skip video</button><button id="adp" type="button">Pause</button><button id="adx" type="button">Turn videos off</button></div></div>
+<div id="ad" class="quiet" role="region" aria-label="Video between songs" hidden><canvas width="14" height="14" aria-hidden="true"></canvas><video playsinline preload="auto"></video><p id="adt"></p><p id="adw" role="status" hidden></p><div id="adb"><button id="ads" type="button">Skip video</button><button id="adp" type="button">Pause</button><button id="adx" type="button">Turn videos off</button></div></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <main class="in">
  <section class="save" id="save">
@@ -103,7 +104,7 @@ footer{padding:22px 0 40px;color:var(--mute);font-size:15px}
  <h2>The night, hour by hour</h2>
  <div class="hours" id="hours"></div>
  <ol id="list"></ol>
- <footer><p id="foot"></p></footer>
+ <footer><p id="foot"></p><button id="ver" type="button" aria-expanded="false"></button><p id="log" hidden></p></footer>
 </main>
 <script>
 {
@@ -271,7 +272,7 @@ const mk=()=>{const a=new Audio();a.preload="auto";a.setAttribute("playsinline",
 let A=mk(),B=mk(),cur=0,want=false,going=false,view=0,stall=0;
 function put(a,i){const u=src(i);if(a.i===i&&a.u===u)return false;a.i=i;a.u=u;a.src=u;return true}
 function at(a,t){const go=()=>{try{a.currentTime=t}catch(e){}};if(a.readyState>=1)go();else a.addEventListener("loadedmetadata",go,{once:true})}
-function start(a){const p=a.play();if(p)p.catch(e=>{if(e.name==="AbortError")return;if(e.name==="NotAllowedError"){if(hs)return;if(a===A&&want&&!a.heard&&B.heard){const s=S[cur],t=a.currentTime||s.s;A=B;B=a;put(A,s.p);at(A,t);start(A);return}want=false;say("Tap play to start the music.");paint()}else trouble()})}
+function start(a){const p=a.play();if(p)p.catch(e=>{if(e.name==="AbortError")return;if(cs)return;if(e.name==="NotAllowedError"){if(hs)return;if(a===A&&want&&!a.heard&&B.heard){const s=S[cur],t=a.currentTime||s.s;A=B;B=a;put(A,s.p);at(A,t);start(A);return}want=false;say("Tap play to start the music.");paint()}else trouble()})}
 /* spoken greetings. The welcome plays by itself before the music. The others come at the start of a song, about one an hour, with the music low.
    Where the page can't turn the music down (iPhone), the song waits until the greeting is over. */
 const HI=[1,2,3,4,5,6,7].map(i=>"party/studio-hello-"+i+".mp3"),HN=[0,1,2,3,4,5].map(h=>S.findIndex(s=>hourOf(s)===h)).concat(S.length-1),HB=[],HL=HI.map(()=>-1e12);
@@ -293,7 +294,7 @@ setInterval(()=>{if(!hs||!want||document.hidden&&H.paused)return;if(H.currentTim
 /* pause and play again, greeting included */
 function rest(){want=false;if(hs)H.pause();if(cs)V.pause();A.pause();paint()}
 function go2(){want=true;if(cs){const p=V.play();if(p)p.catch(()=>{});paint()}else if(hs){H.play();if(hs===2&&!held)start(A);paint()}else start(A)}
-const onNow=()=>hs||cs?want:!A.paused,skip=()=>cs?adNext():hs===1?(H.pause(),hiDone()):jump(cur+1);
+const onNow=()=>hs||cs?want:!A.paused,skip=()=>cs?0:hs===1?(H.pause(),hiDone()):jump(cur+1);
 let fade=0;
 function jump(n,from){n=(n+S.length)%S.length;hush();const s=S[n],t=from==null?s.s+.02:from;want=true;going=true;cur=n;say("");
  const go=()=>{if(A.i!==s.p||A.u!==src(s.p)){const o=A;if(B.i===s.p&&B.u===src(s.p)){A=B;B=o}else put(A,s.p);if(o!==A)o.pause()}A.volume=1;at(A,t);if(!n&&from==null&&Date.now()-HL[0]>6e5)welcome();else{start(A);if(from==null)greet(n)}going=false;meta();paint()};
@@ -305,8 +306,8 @@ function toggle(){if(A.i<0&&!cs){stayOn();const r=JSON.parse(ls.get("pos")||"nul
 function mood(d){const e=S[cur].e;let best=-1;for(let k=1;k<S.length;k++){const s=S[(cur+k)%S.length];if((s.e-e)*d>.15){best=(cur+k)%S.length;break}}
  if(best<0||((best-cur+S.length)%S.length)>45){let v=-9;for(let k=1;k<30;k++){const j=(cur+k)%S.length,x=(S[j].e-e)*d;if(x>v){v=x;best=j}}}jump(best);say(d<0?"Going calmer.":"Picking it up.")}
 /* a saved copy the phone can no longer read is skipped, and the song comes from the site instead */
-function trouble(){if(!want)return;if(A.error&&saved[A.i]&&A.u===saved[A.i]){const t=A.currentTime||S[cur].s;delete saved[A.i];paintSave();put(A,A.i);at(A,t);start(A);return}if(saved[A.i]&&A.u!==saved[A.i]){const t=A.currentTime;put(A,A.i);at(A,t);start(A);return}const have=Object.keys(saved).map(Number);if(!saved[A.i]&&have.length){const nx=(k=>k==null?have[0]:k)(have.find(i=>i>A.i));say("The internet dropped, so I moved to a saved part.");jump(S.findIndex(s=>s.p===nx));return}
- say("Waiting for the internet. Save the music on this phone to avoid this.");setTimeout(()=>{if(want&&A.paused||A.error){const t=A.currentTime;A.u="";put(A,S[cur].p);at(A,t);start(A)}},4000)}
+function trouble(){if(!want||cs)return;if(A.error&&saved[A.i]&&A.u===saved[A.i]){const t=A.currentTime||S[cur].s;delete saved[A.i];paintSave();put(A,A.i);at(A,t);start(A);return}if(saved[A.i]&&A.u!==saved[A.i]){const t=A.currentTime;put(A,A.i);at(A,t);start(A);return}const have=Object.keys(saved).map(Number);if(!saved[A.i]&&have.length){const nx=(k=>k==null?have[0]:k)(have.find(i=>i>A.i));say("The internet dropped, so I moved to a saved part.");jump(S.findIndex(s=>s.p===nx));return}
+ say("Waiting for the internet. Save the music on this phone to avoid this.");setTimeout(()=>{if(cs)return;if(want&&A.paused||A.error){const t=A.currentTime;A.u="";put(A,S[cur].p);at(A,t);start(A)}},4000)}
 function wire(a){
  a.addEventListener("timeupdate",()=>{if(a!==A||going||cs)return;stall=0;const t=a.currentTime;let n=cur;if(S[n].p!==a.i||t<S[n].s-.3||t>=S[n].z)n=S.findIndex(s=>s.p===a.i&&t<s.z&&t>=s.s-.3);
   if(n>=0&&n!==cur&&hs!==1){cur=n;meta();paint();greet(n)}tick();adSoon(t);if(a.duration-t<120){const nx=(a.i+1)%MIX.parts.length;put(B,nx)}});
@@ -325,45 +326,66 @@ const VF=[["tree-that-plays-itself","The Tree That Plays Itself"],["machine-band
 const VU=i=>"party/video/"+VF[i][0]+".mp4",BR=new Set(),ad=$("ad"),V=ad.querySelector("video"),snow=$("snow");
 for(let n=1,l=-2;n<S.length;n++)if(n-l>=3&&!HN.includes(n)&&(n===1||!HN.includes(n-1))){BR.add(n);l=n}
 let von=ls.get("vid")!=="0",vn=(+ls.get("vidn")||0)%VF.length,vb=null,after=0,ct=0,up=false,vt=-1,vq=0,seen=0,quiet=0,pu=null,ve=0,vf=-1,vr=0,vw=0,vs=0;/* cs: 0 music, 1 a video between songs, 2 all the videos in a row. vn: the video showing, or the next one */
-/* the next video is fetched whole about a minute ahead. If it isn't ready in time, the music simply goes on.
+/* For a video between songs, the file is fetched whole about a minute ahead. If it isn't ready in time, the music simply goes on.
    pu is the fetched video that is on the screen now: it is only let go once another one has taken its place */
 const bye=u=>{if(u&&u!==pu)URL.revokeObjectURL(u)};
 function drop(){const o=vb;vb=null;if(!o)return;if(o.u)bye(o.u);else if(o.c)o.c.abort()}
 function prep(i){if(vb&&vb.i===i)return;drop();const o=vb={i,u:null,c:window.AbortController?new AbortController():null};fetch(VU(i),o.c?{signal:o.c.signal}:{}).then(r=>{if(!r.ok)throw Error(r.status);return r.blob()}).then(b=>{const u=URL.createObjectURL(b);if(vb===o)o.u=u;else URL.revokeObjectURL(u)}).catch(()=>setTimeout(()=>{if(vb===o)vb=null},15000))}
 function adSoon(t){if(!von||cs||hs||!want||document.hidden||!BR.has(cur+1))return;const s=S[cur],left=s.z-t;if(left<75)prep(vn);if(left<1.3&&left>0&&vb&&vb.u&&vb.i===vn){cs=1;after=cur+1;const k=++ct,go=()=>{if(ct!==k||cs!==1)return;clearInterval(ramp);A.pause();A.volume=1;if(!want){cs=0;return}adOpen(vb.u)};if(canVol){vol(0,650);setTimeout(go,700)}else go()}}
-function place(){const h=document.fullscreenElement||document.body;for(const e of[ad,snow])if(e.parentNode!==h)h.append(e);if(cs&&up&&want&&V.paused&&!V.ended){const p=V.play();if(p)p.catch(()=>{})}}
-function tools(){ad.classList.remove("quiet");clearTimeout(quiet);quiet=setTimeout(()=>ad.classList.add("quiet"),5000)}
-function adOpen(u){up=true;const f=document.activeElement;if(f&&f.blur&&!ad.contains(f))f.blur();vt=-1;vq=0;vf=-1;ve=0;vr=0;vw=0;place();ad.hidden=false;$("adt").textContent=VF[vn][1];$("ads").textContent=cs===2?"Next video":"Skip video";$("adx").textContent=cs===2?"Back to the music":"Turn videos off";tools();if(window.PartyShow&&PartyShow.hold)PartyShow.hold(true);
- V.muted=false;put1(u);go1();meta();paint()}
-/* a video that can't load is the error listener's job; here only a phone that refuses to play goes back to the music */
-function go1(){const k=++ct,p=V.play();if(p)p.catch(e=>{if(e.name==="NotAllowedError"&&ct===k&&cs)adEnd()})}
+function place(){const h=document.fullscreenElement||document.body;for(const e of[ad,snow])if(e.parentNode!==h)h.append(e);if(cs&&up&&want&&V.paused&&!V.ended)play2()}
+/* a short diary of what the videos did, kept on this phone only. Tap the version at the foot of the page to read it */
+const VER="8";let notes=[];try{notes=JSON.parse(ls.get("notes")||"[]")}catch(e){}
+const spot=()=>Math.round(V.currentTime||0)+" of "+(Math.round(V.duration)||"?")+" s";
+function note(x){notes.push(new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+"  "+x);notes=notes.slice(-40);ls.set("notes",JSON.stringify(notes));$("log").textContent=notes.slice().reverse().join("\n")}
+/* shown only when a video moved on without being finished and without a press */
+function early(why){const x="Moved on early: "+why+", "+VF[vn][1]+" at "+spot()+". Version "+VER;note(x);return x}
+function tools(){if(ad.classList.contains("quiet"))shown=Date.now();ad.classList.remove("quiet");clearTimeout(quiet);quiet=setTimeout(()=>{if(want||!cs)ad.classList.add("quiet")},5000)}
+const ttl=x=>{$("adt").textContent=VF[vn][1]+(x||"")};
+let shown=0,rt=0,nt=0,np=0,good=0,sk=0,es=-1,en=0;/* es, en: the same early end, seen how many times. */ /* rt: a new try is waiting. nt, np: starting again after an outside pause. sk: the spot to go back to in this same video */
+function adOpen(u){up=true;const f=document.activeElement;if(f&&f.blur&&!ad.contains(f))f.blur();clearTimeout(rt);clearTimeout(nt);rt=nt=np=good=sk=en=0;es=-1;vt=-1;vq=0;vf=-1;ve=0;vr=0;vw=0;shown=Date.now();place();ad.hidden=false;ttl();$("ads").textContent=cs===2?"Next video":"Skip video";$("adx").textContent=cs===2?"Back to the music":"Turn videos off";tools();if(window.PartyShow&&PartyShow.hold)PartyShow.hold(true);
+ V.muted=false;put1(u);note("Video "+(vn+1)+" opens, "+VF[vn][1]+(cs===2?"":", between songs"));go1();meta();paint()}
+function play2(){const p=V.play();if(p)p.catch(()=>{})}
+/* a video that can't load is the error listener's job; here only a phone that refuses to play. Between songs the music goes on, otherwise the video waits for a tap */
+function go1(){const k=++ct,p=V.play();if(p)p.catch(e=>{if(e.name!=="NotAllowedError"||ct!==k||!cs)return;if(cs===1)leave("this phone didn't let it play");else{note("This phone wants a tap before it plays");rest();ttl(", tap Play")}})}
 function put1(u){const o=pu;pu=u.slice(0,5)==="blob:"?u:null;V.src=u;if(o&&o!==pu){if(vb&&vb.u===o)vb=null;bye(o)}}
-/* the fetched copy if it is ready, or straight from the site */
-function pick(){if(vb&&vb.i===vn&&vb.u)return vb.u;drop();return VU(vn)}
-/* a slow or broken connection: try the same video again from the same spot, twice, before giving up on it */
-function again(){if(ve>=2||navigator.onLine===false)return false;ve++;vs=vr;const t=vr,k=ct;vq=0;vf=-1;vt=-1;setTimeout(()=>{if(!cs||!up||ct!==k)return;drop();put1(VU(vn));if(t>1)V.addEventListener("loadedmetadata",()=>{if(cs&&up)try{V.currentTime=t}catch(e){}},{once:true});if(want)go1()},1200*ve);return true}
+/* a slow or broken connection: the same video again, from the same spot. All the videos in a row: as often as it takes. Between songs: twice, then the music goes on */
+function again(why){if(cs===1&&(ve>=2||navigator.onLine===false))return false;if(rt)return true;ve++;vs=vr;const t=vr,k=ct;vq=0;vf=-1;vt=-1;note("Trying the same video again: "+why+" at "+spot());if(cs===2)ttl(", loading");rt=setTimeout(()=>{rt=0;if(!cs||!up||ct!==k)return;drop();sk=t>1?t:0;put1(VU(vn));if(want)go1()},Math.min(8000,1200*ve));return true}
+V.addEventListener("loadedmetadata",()=>{const t=sk;sk=0;if(t&&cs&&up)try{V.currentTime=t}catch(e){}});
 const far=()=>{try{const b=V.buffered;return b.length?b.end(b.length-1):0}catch(e){return 0}};
-function adShut(){if(up){vn=(vn+1)%VF.length;ls.set("vidn",vn)}cs=0;ct++;up=false;V.pause();V.removeAttribute("src");V.load();ad.hidden=true;const o=pu;pu=null;if(o){if(vb&&vb.u===o)vb=null;bye(o)}drop();if(window.PartyShow&&PartyShow.hold)PartyShow.hold(false)}
+function adShut(){if(up){vn=(vn+1)%VF.length;ls.set("vidn",vn)}cs=0;ct++;up=false;clearTimeout(rt);clearTimeout(nt);rt=sk=0;ls.set("inv","");V.pause();V.removeAttribute("src");V.load();ad.hidden=true;$("adw").hidden=true;const o=pu;pu=null;if(o){if(vb&&vb.u===o)vb=null;bye(o)}drop();if(window.PartyShow&&PartyShow.hold)PartyShow.hold(false)}
 function adEnd(){if(!cs)return;const k=cs;adShut();if(k===1)jump(after,S[after].s+.02);else if(A.i<0)jump(0);else jump(cur,A.currentTime)}
-function adNext(){if(cs===2&&++seen<VF.length){vn=(vn+1)%VF.length;ls.set("vidn",vn);adOpen(pick())}else adEnd()}
-V.addEventListener("ended",()=>{if(cs&&!(cs===2&&V.duration-V.currentTime>2&&again()))adNext()});V.addEventListener("error",()=>{if(cs&&up&&V.getAttribute("src")&&!(cs===2&&again()))cs===2&&seen<VF.length-1&&navigator.onLine!==false?adNext():adEnd()});
-V.addEventListener("pause",()=>{if(cs&&up&&want&&V.paused&&!V.ended&&V.readyState>2&&!document.hidden)rest()});V.addEventListener("play",()=>{if(cs&&!want){want=true;paint()}});
-/* a phone that is locked or switched to another app goes back to the music */
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&cs)adEnd()});document.addEventListener("fullscreenchange",place);
+/* the only two ways to the next video: it is finished, or someone pressed the button. x says why when it is neither */
+function adNext(x){if(cs===2&&++seen<VF.length){vn=(vn+1)%VF.length;ls.set("vidn",vn);adOpen(VU(vn));$("adw").hidden=!x;$("adw").textContent=x||""}else adEnd()}
+function leave(why){const x=early(why);adEnd();say(x)}
+const done=()=>V.duration>0&&isFinite(V.duration)&&V.currentTime>=V.duration-.5;
+V.addEventListener("ended",()=>{if(!cs||!up)return;if(done()){note("Finished at "+spot());adNext()}else if(cs===2&&V.currentTime>=V.duration-2&&(en=Math.abs(V.currentTime-es)<.5?en+1:1,es=V.currentTime,en>3))adNext(early("the file stops there"));else if(!again("it stopped before its end"))leave("it stopped before its end")});
+V.addEventListener("error",()=>{if(!cs||!up||!V.getAttribute("src"))return;const w="it didn't load (code "+(V.error?V.error.code:"?")+")";if(!again(w))leave(w)});
+/* paused by something else, like another app's sound: it starts again by itself, in the same spot. After six times in a row it waits for a tap */
+V.addEventListener("pause",()=>{if(!cs||!up||!want||rt||!V.paused||V.ended||V.readyState<3||document.hidden)return;note("Paused by something else at "+spot());good=0;clearTimeout(nt);if(++np>6){rest();tools();return}nt=setTimeout(()=>{if(cs&&up&&want&&V.paused&&!V.ended&&!document.hidden)play2()},np<3?600:2500)});
+V.addEventListener("play",()=>{if(cs&&up&&!want){want=true;paint()}});
+/* the music stays off while a video is on */
+for(const a of[A,B,H])a.addEventListener("play",()=>{if(cs&&up){a.pause();note("The music tried to start and was stopped")}});
+/* a phone that is locked or switched to another app: a video between songs gives way to the music. All the videos in a row wait, and carry on in the same spot */
+document.addEventListener("visibilitychange",()=>{if(!cs)return;if(document.hidden){ls.set("inv","");if(cs===1){if(up)leave("the screen went off or another app opened");else adEnd()}else note("Screen off or another app at "+spot())}else if(cs===2&&up){note("Back on the page at "+spot());vq=0;if(want&&V.paused&&!V.ended)play2()}});document.addEventListener("fullscreenchange",place);
 const bc=ad.querySelector("canvas"),bg=bc.getContext&&bc.getContext("2d");
 setInterval(()=>{if(!cs||!up||!want)return;if(bg&&V.videoWidth)try{const w=V.videoWidth,q=V.videoHeight;bg.drawImage(V,0,(q-w)/2,w,w,0,0,14,14)}catch(e){}},200);
-setInterval(()=>{if(!cs||!up||!want)return;const t=V.currentTime,f=far();if(t===vt){vq=f>vf&&cs===2?1:vq+1;if(vq===3&&V.paused&&!V.ended){const p=V.play();if(p)p.catch(()=>{})}if(cs===2&&++vw===2)$("adt").textContent=VF[vn][1]+", loading";if(vq>(cs===2?45:8)&&!(cs===2&&again()))adEnd()}
- else{if(vw>1&&t>0)$("adt").textContent=VF[vn][1];if(t>0)vw=0;vq=0;vt=t;if(t>.5)vr=t;if(ve&&t>vs+8)ve=0;/* the next one waits until this one has enough, so the two never fight over a slow connection */
-  if(cs===2&&seen<VF.length-1&&(pu||f>=V.duration-1||V.duration-t<25&&f-t>12))prep((vn+1)%VF.length)}vf=f},1000);
+setInterval(()=>{if(!cs||!up||!want||rt||document.hidden)return;const t=V.currentTime,f=far();if(t===vt){good=0;vq=f>vf&&cs===2?1:vq+1;if(vq%3===0&&V.paused&&!V.ended)play2();if(cs===2&&++vw===2)ttl(", loading");if(vq>(cs===2?20:8)){if(cs===1)leave("nothing came in for 8 seconds");else again("nothing came in")}}
+ else{if(vw>1&&t>0)ttl();if(t>0)vw=0;vq=0;vt=t;if(t>.5)vr=t;if(++good>8)np=0;if(ve&&t>vs+8)ve=0;ls.set("inv",JSON.stringify({i:vn,t:Math.round(t),d:Date.now()}))}vf=f},1000);
+/* the phone closed or reloaded the page by itself in the middle of a video */
+addEventListener("pagehide",()=>ls.set("inv",""));
+try{const o=JSON.parse(ls.get("inv")||"null");ls.set("inv","");if(o&&VF[o.i]&&Date.now()-o.d<18e4){const x="The phone restarted this page during "+VF[o.i][1]+", at "+o.t+" s. Version "+VER;note(x);setTimeout(()=>say(x),0)}}catch(e){}
+$("ver").textContent="Version "+VER+", what the videos did";$("log").textContent=notes.slice().reverse().join("\n")||"Nothing yet.";$("ver").onclick=()=>{const l=$("log");l.hidden=!l.hidden;$("ver").setAttribute("aria-expanded",String(!l.hidden))};
 /* videos are no use on a dark screen, so the screen stays on while they are part of the mix */
 let stayed=false;function stayOn(){if(stayed||!von)return;stayed=true;if(!$("wake").hidden&&$("wake").getAttribute("aria-pressed")!=="true")$("wake").click()}
 /* phones only let a video play with sound if it was touched during a tap */
 document.addEventListener("click",()=>{if(!cs)V.load()},{once:true,capture:true});
-function watch(){clearInterval(fade);hush();if(!A.paused)A.pause();if(A.i<0)for(const a of[A,B,H])a.load&&a.load();stayOn();going=false;cs=2;seen=0;want=true;adOpen(pick())}
+function watch(){clearInterval(fade);hush();if(!A.paused)A.pause();if(A.i<0)for(const a of[A,B,H])a.load&&a.load();stayOn();going=false;drop();cs=2;seen=0;want=true;adOpen(VU(vn))}
 const lab=()=>{$("vids").textContent="Videos between songs: "+(von?"on":"off");$("vids").setAttribute("aria-pressed",String(von));$("flakes").textContent="Snow: "+(son?"on":"off");$("flakes").setAttribute("aria-pressed",String(son))};
 function vidsOn(x){von=x;ls.set("vid",x?"1":"0");lab();until();paintSave()}
 $("watch").onclick=watch;$("vids").onclick=()=>{vidsOn(!von);say(von?"A video plays about every third song. Each one uses about 6 MB.":"Only music now.")};
-$("ads").onclick=e=>{e.stopPropagation();skip()};$("adp").onclick=()=>{tools();toggle()};$("adx").onclick=()=>{if(cs===1)vidsOn(false);adEnd()};
+/* a double tap, or a tap that only brings the buttons back, is not a press */
+const press=f=>e=>{e.stopPropagation();const q=ad.classList.contains("quiet");tools();if(q||Date.now()-shown<900)return;f()};
+$("ads").onclick=press(()=>{note("Next pressed at "+spot());adNext()});$("adp").onclick=()=>{tools();toggle()};$("adx").onclick=press(()=>{note("Back to the music pressed at "+spot());if(cs===1)vidsOn(false);adEnd()});
 ad.addEventListener("click",e=>{if(!e.target.closest("button"))tools()});for(const k of["pointerdown","pointermove","pointerup"])ad.addEventListener(k,e=>e.stopPropagation());
 
 /* snow, drawn in front of everything. It never catches a tap */
@@ -378,7 +400,7 @@ const snowOn=()=>{if(sg&&son&&!sl){sl=0;requestAnimationFrame(snowGo)}};$("flake
 const ms=navigator.mediaSession;
 function meta(){const s=S[cur];if(!cs)ls.set("pos",JSON.stringify({n:cur,t:s.s}));if(!ms)return;try{ms.metadata=new MediaMetadata({title:cs?VF[vn][1]:hs===1?"Merry Christmas":s.t,artist:"CeeDaBU",album:"Christmas Party Mix, "+NAMES[hourOf(s)],artwork:[{src:ICON,sizes:"512x512",type:"image/png"}]})}catch(e){}}
 if(ms)for(const[k,f]of[["play",()=>{if(!onNow())toggle()}],["pause",rest],["stop",rest],["nexttrack",skip],["previoustrack",()=>back()]])try{ms.setActionHandler(k,f)}catch(e){}
-function back(){if(hs===1){HL[0]=-1e12;return jump(0)}const s=S[cur];jump(A.i>=0&&A.currentTime-s.s>6?cur:cur-1)}
+function back(){if(cs)return;if(hs===1){HL[0]=-1e12;return jump(0)}const s=S[cur];jump(A.i>=0&&A.currentTime-s.s>6?cur:cur-1)}
 let lastPos=0;
 function tick(){const s=S[cur],t=A.currentTime-s.s,d=s.z-s.s;$("fill").style.width=Math.min(100,100*t/d)+"%";
  if(ms&&ms.setPositionState)try{ms.setPositionState({duration:d,position:Math.max(0,Math.min(d,t)),playbackRate:1})}catch(e){}
@@ -420,15 +442,15 @@ let lock=null;if(navigator.wakeLock){$("wake").hidden=false;const get=async()=>{
 $("play").onclick=toggle;$("next").onclick=skip;$("back").onclick=back;$("calm").onclick=()=>mood(-1);$("live").onclick=()=>mood(1);$("top").onclick=()=>{stayOn();HL[0]=-1e12;jump(0)};
 $("hours").onclick=e=>{const b=e.target.closest("button");if(!b)return;view=+b.dataset.h;rows();document.querySelectorAll("#list button").forEach(b=>b.setAttribute("aria-current",String(A.i>=0&&+b.dataset.n===cur)));strand()};
 $("list").onclick=e=>{const b=e.target.closest("button");if(b){stayOn();jump(+b.dataset.n)}};
-document.addEventListener("keydown",e=>{if(e.target.closest("button,input"))return;if(e.key==="ArrowRight"||e.key==="n")skip();else if(e.key==="ArrowLeft")back();else if(e.key===" "){e.preventDefault();toggle()}});
+document.addEventListener("keydown",e=>{if(cs&&up&&/^(Arrow|Enter)/.test(e.key)){tools();if(!e.target.closest("#ad button")){e.preventDefault();$("adp").focus()}return}if(e.target.closest("button,input"))return;if(e.key==="ArrowRight"||e.key==="n")skip();else if(e.key==="ArrowLeft")back();else if(e.key===" "){e.preventDefault();toggle()}});
 $("sub").textContent=S.length+" songs that rise and settle, with a steampunk video every few songs.";
 $("foot").textContent="Every song is by CeeDaBU, made in Math Beats Studio. Gold lights are our own songs and classics, green lights are carols. The higher the light, the livelier the song.";
 const sro=new ResizeObserver(strand);sro.observe($("strand"));
 rows();paint();until();setInterval(()=>{if(A.paused)until()},30000);paintSave();loadSaved();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("party-sw.js",{scope:"/party"}).catch(()=>{});
 /* full screen pictures. It lives in its own file, and the music doesn't depend on it */
-$("show").onclick=async()=>{try{if(!window.PartyShow)await new Promise((y,n)=>{const s=document.createElement("script");s.src="party-show.js";s.onload=y;s.onerror=()=>{s.remove();n()};document.head.append(s)});window.PartyShow.show({S,cur:()=>cur,A:()=>A,next:skip,closed:()=>place()});place();if(A.i<0||!onNow())toggle()}catch(e){say("The pictures need the internet the first time. The music is fine without them.")}};
-window.__party={S,jump,H,HN,get hs(){return hs},get held(){return held},get want(){return want},canVol,get cur(){return cur},get cs(){return cs},V,BR,VF,get vb(){return vb},get A(){return A},saved,mood,toggle};
+$("show").onclick=async()=>{try{if(!window.PartyShow)await new Promise((y,n)=>{const s=document.createElement("script");s.src="party-show.js";s.onload=y;s.onerror=()=>{s.remove();n()};document.head.append(s)});window.PartyShow.show({S,cur:()=>cur,A:()=>A,next:skip,videos:watch,closed:()=>place()});place();if(A.i<0||!onNow())toggle()}catch(e){say("The pictures need the internet the first time. The music is fine without them.")}};
+window.__party={S,jump,H,HN,get hs(){return hs},get held(){return held},get want(){return want},canVol,get cur(){return cur},get cs(){return cs},get vn(){return vn},get notes(){return notes},V,BR,VF,get vb(){return vb},get A(){return A},saved,mood,toggle};
 }
 </script>
 </body>
