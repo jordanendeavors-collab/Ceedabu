@@ -51,6 +51,10 @@ ol,ul{list-style:none;margin:0;padding:0}
 .pl button{min-height:56px;border:0;border-radius:14px;font-weight:700;padding:0 18px}#pp{background:#ffffff26;color:#fff}#nx{background:var(--sun);color:#14233f;font-size:20px}
 .nt{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.na{font-size:14px;color:#d7e2f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 footer a{color:inherit}footer{color:var(--mute);font-size:15px;padding:18px 0 30px}
+/* the way in to the six hour family mix */
+.cee{display:flex;align-items:center;gap:16px;margin:0 0 20px;padding:16px 18px;min-height:92px;border-radius:18px;background:#8c1c2b;border:2px solid #f6c453;color:#fff;text-decoration:none}
+.cee svg{flex:none;width:54px;height:54px}.cee b{display:block;font:700 28px/1.15 Cambria,Caladea,Georgia,serif}.cee span span{display:block;margin-top:4px;font-size:16px;line-height:1.35;color:#ffe3e3}
+.cee:hover{background:#a3233a}.cee:active{transform:scale(.99)}
 @media(max-width:380px){.sleeve{grid-template-columns:88px 1fr}#name{font-size:23px}}
 </style>
 </head>
@@ -58,6 +62,7 @@ footer a{color:inherit}footer{color:var(--mute);font-size:15px;padding:18px 0 30
 <section class="top"><div class="in">
  <a class="bk" href="store.html">← Music Catalog</a>
  <h1>CeeDaBU Party Remix<span>Make your own album. Pick the songs, pick a style for each one, and play it.</span></h1>
+ <a class="cee" href="party.html"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="27" fill="#f6c453"/><path d="M21 15v24l19-12z" fill="#2a1216"/></svg><span><b>Cee's Party Remix</b><span>Our six hour family mix, with steampunk videos and snow</span></span></a>
  <div class="sleeve"><canvas id="art" width="240" height="240" aria-hidden="true"></canvas>
   <div><input id="name" maxlength="60" aria-label="Album name" placeholder="Name your album" autocomplete="off"><p id="sum"></p></div></div>
  <div class="acts"><button class="b pri" id="play" type="button">Play album</button><button class="b" id="mix" type="button">Shuffle</button><button class="b" id="keep" type="button">Save for offline</button><button class="b" id="share" type="button">Copy a link to it</button></div>
