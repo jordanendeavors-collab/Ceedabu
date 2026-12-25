@@ -334,7 +334,7 @@ function prep(i){if(vb&&vb.i===i)return;drop();const o=vb={i,u:null,c:window.Abo
 function adSoon(t){if(!von||cs||hs||!want||document.hidden||!BR.has(cur+1))return;const s=S[cur],left=s.z-t;if(left<75)prep(vn);if(left<1.3&&left>0&&vb&&vb.u&&vb.i===vn){cs=1;after=cur+1;const k=++ct,go=()=>{if(ct!==k||cs!==1)return;clearInterval(ramp);A.pause();A.volume=1;if(!want){cs=0;return}adOpen(vb.u)};if(canVol){vol(0,650);setTimeout(go,700)}else go()}}
 function place(){const h=document.fullscreenElement||document.body;for(const e of[ad,snow])if(e.parentNode!==h)h.append(e);if(cs&&up&&want&&V.paused&&!V.ended)play2()}
 /* a short diary of what the videos did, kept on this phone only. Tap the version at the foot of the page to read it */
-const VER="9";let notes=[];try{notes=JSON.parse(ls.get("notes")||"[]")}catch(e){}
+const VER="10";let notes=[];try{notes=JSON.parse(ls.get("notes")||"[]")}catch(e){}
 const spot=()=>Math.round(V.currentTime||0)+" of "+(Math.round(V.duration)||"?")+" s";
 function note(x){notes.push(new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+"  "+x);notes=notes.slice(-40);ls.set("notes",JSON.stringify(notes));$("log").textContent=notes.slice().reverse().join("\n")}
 /* shown only when a video moved on without being finished and without a press */
