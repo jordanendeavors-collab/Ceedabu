@@ -4,7 +4,7 @@
 window.PartyShow=(()=>{
 const LEN=[22960, 21322, 21579, 22506, 21875, 21018, 22416, 20765, 23647, 21110, 20896, 22980],FPS=12,CLIPS=["band","galaxy","drop","watchers","tubes","sun","bandstand","web","climb","telescope","steps","orrery","hammers","globe","flyup","lens","sunset","stiff"];
 const NAME={all:"Everything",brain:"Brain only",energy:"Spin and chakras",clips:"Movies only",light:"Lights only"},MODES=["all","brain","energy","clips","light"];
-let drag=null,P,dir="party/show/",root,cv,g,V=[],vi=0,raf=0,open=false,mode="all",scene=null,until=0,beat=null,lock=null,hide=0,W=0,H=0,last=0,clipN=0,step=0,songN=-1,lowS=0,midS=0,hiS=0,avg=0,hitAt=-9,hits=0,t0=0;
+let drag=null,P,dir="party/show/",root,cv,g,V=[],vi=0,raf=0,open=false,held=false,mode="all",scene=null,until=0,beat=null,lock=null,hide=0,W=0,H=0,last=0,clipN=0,step=0,songN=-1,lowS=0,midS=0,hiS=0,avg=0,hitAt=-9,hits=0,t0=0;
 const off=[0];LEN.forEach((n,i)=>off.push(off[i]+n));
 /* saved copies, in the same place the party music is saved */
 let dbp;const db=()=>dbp||(dbp=new Promise((y,n)=>{const r=indexedDB.open("ceedabu-party",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)}));
@@ -79,7 +79,7 @@ let nt=0;function name(){const s=P.S[P.cur()];if(!s)return;const e=root.querySel
 function size(){const r=Math.min(1,1280/Math.max(innerWidth,innerHeight))*Math.min(2,devicePixelRatio||1),k=Math.min(r,1280/Math.max(innerWidth,innerHeight));W=cv.width=Math.round(innerWidth*k);H=cv.height=Math.round(innerHeight*k)}
 function bar(){root.classList.add("tools");clearTimeout(hide);hide=setTimeout(()=>root.classList.remove("tools"),5000)}
 async function wake(){try{if(navigator.wakeLock&&open&&!document.hidden){lock=await navigator.wakeLock.request("screen");if(!open)lock.release()}}catch(e){}}
-const vis=()=>{if(document.hidden||!open)return;wake();last=0;if(scene==="clip"){const p=V[vi].play();p&&p.catch(()=>{})}};
+const vis=()=>{if(document.hidden||!open||held)return;wake();last=0;if(scene==="clip"){const p=V[vi].play();p&&p.catch(()=>{})}};
 function build(){const st=document.createElement("style");st.textContent=`#ps{position:fixed;inset:0;z-index:50;background:#060b18;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#ps video,#ps canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.3s}#ps .on{opacity:1!important}
 .ps-n{position:absolute;left:4vw;bottom:5vh;color:#fff;font-weight:700;font-size:clamp(22px,4.4vmin,54px);text-shadow:0 2px 14px #000,0 0 3px #000;opacity:0;transition:opacity 1s;pointer-events:none;max-width:88vw}#ps.tools .ps-n{bottom:150px}
 .ps-b{position:absolute;left:0;right:0;bottom:0;display:none;gap:10px;flex-wrap:wrap;padding:14px 4vw calc(14px + env(safe-area-inset-bottom,0px));background:#060b18dd}#ps.tools .ps-b{display:flex}.ps-b p{flex:1 0 100%;margin:0;color:#fff;font-size:17px}.ps-b button{min-height:52px;border-radius:14px;border:1px solid #ffffff55;background:#ffffff1c;color:#fff;font:inherit;font-weight:700;padding:8px 18px}.ps-b button:last-child{background:#f6c452;color:#2a0d12;border-color:#f6c452}`;document.head.append(st);
@@ -91,8 +91,10 @@ function build(){const st=document.createElement("style");st.textContent=`#ps{po
  const end=(e,ok)=>{const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;if(!ok)return;if(!d.m){poke(e.clientX*W/innerWidth,e.clientY*H/innerHeight,true);bar()}else if(scene==="clip"&&Math.abs(e.clientX-d.x0)>innerWidth*.12)nextScene()};
  root.addEventListener("pointerup",e=>end(e,true));root.addEventListener("pointercancel",e=>end(e,false));addEventListener("resize",()=>open&&size());document.addEventListener("visibilitychange",vis);
  document.addEventListener("keydown",e=>{if(open&&e.key==="Escape")shut()})}
-function shut(){open=false;step++;cancelAnimationFrame(raf);V.forEach(v=>v.pause());lock&&lock.release().catch(()=>{});lock=null;root.remove();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});P.closed&&P.closed()}
+function shut(){open=held=false;step++;cancelAnimationFrame(raf);V.forEach(v=>v.pause());lock&&lock.release().catch(()=>{});lock=null;root.remove();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});P.closed&&P.closed()}
 async function show(p,d){if(open)return;P=p;if(d)dir=d;if(!root)build();open=true;drag=null;FX=[];tw=tl=0;songN=-1;scene="brain";t0=last=performance.now();document.body.append(root);size();cv.classList.add("on");bar();
  try{const f=root.requestFullscreen?root.requestFullscreen({navigationUI:"hide"}):null;f&&f.then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}
  wake();raf=requestAnimationFrame(frame);until=performance.now()+14000;try{beat=beat||new Uint8Array(await(await file("beat.bin")).arrayBuffer())}catch(e){}fill()}
-return{show,shut,get state(){return{open,tw,tl,fx:FX.length,CB,T,scene,mode,lowS,midS,hits,saved:Object.keys(have).length,beat:!!beat,L}}}})();
+/* while a full screen video covers the pictures, they rest */
+function hold(x){if(!open||held===x)return;held=x;if(x){cancelAnimationFrame(raf);V.forEach(v=>v.pause())}else{last=performance.now();until=last+15000;if(scene==="clip")vis();raf=requestAnimationFrame(frame)}}
+return{show,shut,hold,get state(){return{open,tw,tl,fx:FX.length,CB,T,scene,mode,lowS,midS,hits,saved:Object.keys(have).length,beat:!!beat,L}}}})();

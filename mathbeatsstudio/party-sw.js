@@ -1,6 +1,6 @@
 /* Christmas party page: keeps the page itself on the phone so it opens with no internet.
    The music is saved by the page, in the browser's own storage. Only looks after /party.html and its few small files. */
-const C="ceedabu-party-shell-5",F=["/party.html","/party-show.js","/party.webmanifest","/icon-512.png","/icon-192.png","/favicon.png",1,2,3,4,5,6,7].map(x=>x>0?"/party/studio-hello-"+x+".mp3":x);
+const C="ceedabu-party-shell-6",F=["/party.html","/party-show.js","/party.webmanifest","/icon-512.png","/icon-192.png","/favicon.png",1,2,3,4,5,6,7].map(x=>x>0?"/party/studio-hello-"+x+".mp3":x);
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("ceedabu-party-shell-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin||!F.includes(u.pathname))return;

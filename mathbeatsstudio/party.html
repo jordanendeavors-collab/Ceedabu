@@ -62,7 +62,16 @@ li button[aria-current=true]{background:var(--soft);box-shadow:inset 0 0 0 2px v
 footer{padding:22px 0 40px;color:var(--mute);font-size:15px}
 @media(min-width:620px){.hours{grid-template-columns:repeat(6,1fr)}#strand{height:170px}}
 @media(max-height:480px) and (orientation:landscape){.song{min-height:0;font-size:30px}#strand{height:84px}.big button{min-height:72px}}
-.row.one{grid-template-columns:1fr}
+.row.one{grid-template-columns:1fr}.row.two{grid-template-columns:1fr 1fr}
+.row.two button{line-height:1.2;padding:6px 10px}.row.two button[aria-pressed=true]{background:#ffffff22;border-color:#fff}
+/* a video between songs, and the snow in front of everything */
+#ad{position:fixed;inset:0;z-index:55;background:#070a12;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
+#ad canvas,#ad video{position:absolute;inset:0;width:100%;height:100%}#ad canvas{object-fit:cover;opacity:.45;filter:blur(22px) saturate(1.5);transform:scale(1.12)}#ad video{object-fit:contain}
+#adt{position:absolute;left:4vw;top:calc(12px + env(safe-area-inset-top,0px));margin:0;font:700 clamp(18px,3.4vmin,36px)/1.2 Cambria,Caladea,Georgia,serif;text-shadow:0 2px 12px #000,0 0 3px #000}
+#adb{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:10px;padding:14px 4vw calc(14px + env(safe-area-inset-bottom,0px));background:#070a12d9;transition:opacity .4s}
+#adb button{min-height:54px;border-radius:14px;border:1px solid #ffffff66;background:#ffffff1f;color:#fff;font-weight:700;padding:8px 18px}#adb #ads{background:var(--gold);border-color:var(--gold);color:#2a1216;flex:1 0 auto}
+#adt{transition:opacity .4s}#ad.quiet #adb,#ad.quiet #adt{opacity:0}#ad.quiet #adb{pointer-events:none}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
 </style>
 </head>
 <body>
@@ -78,8 +87,12 @@ footer{padding:22px 0 40px;color:var(--mute);font-size:15px}
  </div>
  <div class="row"><button id="back" type="button">Go back</button><button id="calm" type="button">Calmer</button><button id="live" type="button">Livelier</button></div>
  <div class="row one"><button id="show" type="button">Picture show, full screen</button></div>
+ <div class="row one"><button id="watch" type="button">Watch all the videos</button></div>
+ <div class="row two"><button id="vids" type="button" aria-pressed="true">Videos between songs: on</button><button id="flakes" type="button" aria-pressed="true">Snow: on</button></div>
  <p id="msg" role="status"></p>
 </div></section>
+<div id="ad" class="quiet" role="region" aria-label="Video between songs" hidden><canvas width="14" height="14" aria-hidden="true"></canvas><video playsinline preload="auto"></video><p id="adt"></p><div id="adb"><button id="ads" type="button">Skip video</button><button id="adp" type="button">Pause</button><button id="adx" type="button">Turn videos off</button></div></div>
+<canvas id="snow" aria-hidden="true"></canvas>
 <main class="in">
  <section class="save" id="save">
   <p><b id="sh">Save it on this phone first</b><span id="st"></span></p>
@@ -264,10 +277,10 @@ function start(a){const p=a.play();if(p)p.catch(e=>{if(e.name==="AbortError")ret
 const HI=[1,2,3,4,5,6,7].map(i=>"party/studio-hello-"+i+".mp3"),HN=[0,1,2,3,4,5].map(h=>S.findIndex(s=>hourOf(s)===h)).concat(S.length-1),HB=[],HL=HI.map(()=>-1e12);
 const H=new Audio();H.preload="auto";H.setAttribute("playsinline","");
 const canVol=(()=>{const a=new Audio();a.volume=.5;return a.volume===.5&&!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)})();
-let hs=0,held=false,ht=-1,hq=0,ramp=0;/* hs: 0 no greeting, 1 the welcome, 2 a greeting during the night */
+let hs=0,held=false,ht=-1,hq=0,ramp=0,cs=0;/* hs: 0 no greeting, 1 the welcome, 2 a greeting during the night */
 (async()=>{for(let k=0;k<3;k++){for(let i=0;i<HI.length;i++)if(!HB[i])try{const q=await fetch(HI[i]);if(q.ok)HB[i]=URL.createObjectURL(await q.blob())}catch(e){}if(HI.every((x,i)=>HB[i]))break;await new Promise(y=>setTimeout(y,5000))}paintSave()})();
 function vol(to,ms){clearInterval(ramp);const a=A,v=a.volume,t0=Date.now();ramp=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);a.volume=v+(to-v)*k;if(k>=1)clearInterval(ramp)},50)}
-function hush(){clearInterval(ramp);if(!hs)return;hs=0;held=false;H.pause();B.pause();A.muted=false;B.muted=false}
+function hush(){clearInterval(ramp);if(cs)adShut();if(!hs)return;hs=0;held=false;H.pause();B.pause();A.muted=false;B.muted=false}
 function speak(i,k){hs=k;ht=-1;hq=0;HL[i]=Date.now();H.src=HB[i]||HI[i];H.muted=false;const p=H.play();if(p)p.catch(e=>{if(e.name!=="AbortError"&&hs)hiDone()})}
 /* phones only let a page start sound after a tap, so both players are started silently during the tap and stopped at once */
 function ready(a){a.muted=true;const p=a.play();if(p)p.then(()=>{if(hs===1||a!==A)a.pause();a.muted=false}).catch(()=>{a.muted=false})}
@@ -278,26 +291,26 @@ H.addEventListener("ended",hiDone);H.addEventListener("error",hiDone);
 H.addEventListener("pause",()=>{if(hs&&want&&!H.ended)rest()});H.addEventListener("play",()=>{if(hs&&!want){want=true;paint()}});
 setInterval(()=>{if(!hs||!want||document.hidden&&H.paused)return;if(H.currentTime===ht){if(++hq>7)hiDone()}else{hq=0;ht=H.currentTime}},1000);
 /* pause and play again, greeting included */
-function rest(){want=false;if(hs)H.pause();A.pause();paint()}
-function go2(){want=true;if(hs){H.play();if(hs===2&&!held)start(A);paint()}else start(A)}
-const onNow=()=>hs?want:!A.paused,skip=()=>hs===1?(H.pause(),hiDone()):jump(cur+1);
+function rest(){want=false;if(hs)H.pause();if(cs)V.pause();A.pause();paint()}
+function go2(){want=true;if(cs){const p=V.play();if(p)p.catch(()=>{});paint()}else if(hs){H.play();if(hs===2&&!held)start(A);paint()}else start(A)}
+const onNow=()=>hs||cs?want:!A.paused,skip=()=>cs?adNext():hs===1?(H.pause(),hiDone()):jump(cur+1);
 let fade=0;
 function jump(n,from){n=(n+S.length)%S.length;hush();const s=S[n],t=from??s.s+.02;want=true;going=true;cur=n;say("");
  const go=()=>{if(A.i!==s.p||A.u!==src(s.p)){const o=A;if(B.i===s.p&&B.u===src(s.p)){A=B;B=o}else put(A,s.p);if(o!==A)o.pause()}A.volume=1;at(A,t);if(!n&&from==null&&Date.now()-HL[0]>6e5)welcome();else{start(A);if(from==null)greet(n)}going=false;meta();paint()};
  clearInterval(fade);
  if(A.paused||document.hidden){go();return}
  const v0=A.volume;let k=5;fade=setInterval(()=>{k--;A.volume=Math.max(0,v0*k/5);if(k<=0){clearInterval(fade);go()}},45)}
-function toggle(){if(A.i<0){const r=JSON.parse(ls.get("pos")||"null");if(r&&S[r.n]){jump(r.n,r.t);put(B,(S[r.n].p+1)%MIX.parts.length);ready(B);H.src=HB[1]||HI[1];H.muted=true;const p=H.play(),o=()=>{H.muted=false};if(p)p.then(()=>{if(!hs)H.pause();o()}).catch(o)}else jump(0);return}if(onNow())rest();else go2()}
+function toggle(){if(A.i<0&&!cs){stayOn();const r=JSON.parse(ls.get("pos")||"null");if(r&&S[r.n]){jump(r.n,r.t);put(B,(S[r.n].p+1)%MIX.parts.length);ready(B);H.src=HB[1]||HI[1];H.muted=true;const p=H.play(),o=()=>{H.muted=false};if(p)p.then(()=>{if(!hs)H.pause();o()}).catch(o)}else jump(0);return}if(onNow())rest();else go2()}
 /* Calmer and Livelier look ahead for the next song that is clearly softer or stronger */
 function mood(d){const e=S[cur].e;let best=-1;for(let k=1;k<S.length;k++){const s=S[(cur+k)%S.length];if((s.e-e)*d>.15){best=(cur+k)%S.length;break}}
  if(best<0||((best-cur+S.length)%S.length)>45){let v=-9;for(let k=1;k<30;k++){const j=(cur+k)%S.length,x=(S[j].e-e)*d;if(x>v){v=x;best=j}}}jump(best);say(d<0?"Going calmer.":"Picking it up.")}
 function trouble(){if(!want)return;if(saved[A.i]&&A.u!==saved[A.i]){const t=A.currentTime;put(A,A.i);at(A,t);start(A);return}const have=Object.keys(saved).map(Number);if(!saved[A.i]&&have.length){const nx=have.find(i=>i>A.i)??have[0];say("The internet dropped, so I moved to a saved part.");jump(S.findIndex(s=>s.p===nx));return}
  say("Waiting for the internet. Save the music on this phone to avoid this.");setTimeout(()=>{if(want&&A.paused||A.error){const t=A.currentTime;A.u="";put(A,S[cur].p);at(A,t);start(A)}},4000)}
 function wire(a){
- a.addEventListener("timeupdate",()=>{if(a!==A||going)return;stall=0;const t=a.currentTime;let n=cur;if(S[n].p!==a.i||t<S[n].s-.3||t>=S[n].z)n=S.findIndex(s=>s.p===a.i&&t<s.z&&t>=s.s-.3);
-  if(n>=0&&n!==cur&&hs!==1){cur=n;meta();paint();greet(n)}tick();if(a.duration-t<120){const nx=(a.i+1)%MIX.parts.length;put(B,nx)}});
- a.addEventListener("ended",()=>{if(a!==A)return;jump(S.findIndex(s=>s.p===(a.i+1)%MIX.parts.length))});
- a.addEventListener("error",()=>{if(a===A&&a.i>=0&&hs!==1)trouble()});
+ a.addEventListener("timeupdate",()=>{if(a!==A||going||cs)return;stall=0;const t=a.currentTime;let n=cur;if(S[n].p!==a.i||t<S[n].s-.3||t>=S[n].z)n=S.findIndex(s=>s.p===a.i&&t<s.z&&t>=s.s-.3);
+  if(n>=0&&n!==cur&&hs!==1){cur=n;meta();paint();greet(n)}tick();adSoon(t);if(a.duration-t<120){const nx=(a.i+1)%MIX.parts.length;put(B,nx)}});
+ a.addEventListener("ended",()=>{if(a!==A||cs)return;jump(S.findIndex(s=>s.p===(a.i+1)%MIX.parts.length))});
+ a.addEventListener("error",()=>{if(a===A&&a.i>=0&&hs!==1&&!cs)trouble()});
  /* some players allow one sound at a time and stop the song for the greeting, so it starts again after */
  a.addEventListener("pause",()=>{if(a===A&&hs===2&&want&&!a.ended)held=true});
  a.addEventListener("playing",()=>{if(!a.muted)a.heard=true});
@@ -305,22 +318,64 @@ function wire(a){
 wire(A);wire(B);
 setInterval(()=>{if(want&&!hs&&!A.paused&&A.readyState<3&&A.u!==saved[A.i]){if(++stall>12){stall=0;trouble()}}},1000);
 
+/* videos between songs, like commercials: one about every third song, never next to a spoken greeting.
+   To add a video, put a phone size mp4 in party/video and add its file name and title to this list. */
+const VF=[["tree-that-plays-itself","The Tree That Plays Itself"],["machine-band","The Machine Band"],["icicle-celesta","The Icicle Celesta"],["trumpet-plays-the-piano","The Trumpet Plays the Piano"],["tuba-snowplow","The Tuba Snowplow"],["groove-gear","The Groove Gear"],["harp-in-the-bell-tower","The Harp in the Bell Tower"],["genre-ride-express","The Genre Ride Express"],["three-ships-three-grooves","Three Ships, Three Grooves"],["one-song-four-machines","One Song, Four Machines"],["toy-factory-beat","The Toy Factory Beat"],["drum-that-plays-the-bass","The Drum That Plays the Bass"],["six-steps-and-home","Six Steps and Home"],["sixteen-fingers","Sixteen Fingers"],["two-percent","Two Percent"],["bow-circle","The Bow Circle"],["missing-sixteen","The Missing Sixteen"],["two-become-one","Two Become One"]];
+const VU=i=>"party/video/"+VF[i][0]+".mp4",BR=new Set(),ad=$("ad"),V=ad.querySelector("video"),snow=$("snow");
+for(let n=1,l=-2;n<S.length;n++)if(n-l>=3&&!HN.includes(n)&&(n===1||!HN.includes(n-1))){BR.add(n);l=n}
+let von=ls.get("vid")!=="0",vn=(+ls.get("vidn")||0)%VF.length,vb=null,after=0,ct=0,up=false,vt=-1,vq=0,seen=0,quiet=0;/* cs: 0 music, 1 a video between songs, 2 all the videos in a row. vn: the video showing, or the next one */
+/* the next video is fetched whole about a minute ahead. If it isn't ready in time, the music simply goes on */
+function prep(i){if(vb&&vb.i===i)return;if(vb&&vb.u)URL.revokeObjectURL(vb.u);const o=vb={i,u:null};fetch(VU(i)).then(r=>{if(!r.ok)throw Error(r.status);return r.blob()}).then(b=>{const u=URL.createObjectURL(b);if(vb===o)o.u=u;else URL.revokeObjectURL(u)}).catch(()=>setTimeout(()=>{if(vb===o)vb=null},15000))}
+function adSoon(t){if(!von||cs||hs||!want||document.hidden||!BR.has(cur+1))return;const s=S[cur],left=s.z-t;if(left<75)prep(vn);if(left<1.3&&left>0&&vb&&vb.u&&vb.i===vn){cs=1;after=cur+1;const k=++ct,go=()=>{if(ct!==k||cs!==1)return;clearInterval(ramp);A.pause();A.volume=1;if(!want){cs=0;return}adOpen(vb.u)};if(canVol){vol(0,650);setTimeout(go,700)}else go()}}
+function place(){const h=document.fullscreenElement||document.body;for(const e of[ad,snow])if(e.parentNode!==h)h.append(e);if(cs&&up&&want&&V.paused&&!V.ended){const p=V.play();if(p)p.catch(()=>{})}}
+function tools(){ad.classList.remove("quiet");clearTimeout(quiet);quiet=setTimeout(()=>ad.classList.add("quiet"),5000)}
+function adOpen(u){up=true;vt=-1;vq=0;place();ad.hidden=false;$("adt").textContent=VF[vn][1];$("ads").textContent=cs===2?"Next video":"Skip video";$("adx").textContent=cs===2?"Back to the music":"Turn videos off";tools();if(window.PartyShow&&PartyShow.hold)PartyShow.hold(true);
+ V.muted=false;V.src=u;const k=++ct,p=V.play();if(p)p.catch(e=>{if(e.name!=="AbortError"&&ct===k&&cs)adEnd()});meta();paint()}
+function adShut(){if(up){vn=(vn+1)%VF.length;ls.set("vidn",vn)}cs=0;ct++;up=false;V.pause();V.removeAttribute("src");V.load();ad.hidden=true;if(vb){if(vb.u)URL.revokeObjectURL(vb.u);vb=null}if(window.PartyShow&&PartyShow.hold)PartyShow.hold(false)}
+function adEnd(){if(!cs)return;const k=cs;adShut();if(k===1)jump(after,S[after].s+.02);else if(A.i<0)jump(0);else jump(cur,A.currentTime)}
+function adNext(){if(cs===2&&++seen<VF.length){vn=(vn+1)%VF.length;ls.set("vidn",vn);adOpen(vb&&vb.i===vn&&vb.u||VU(vn))}else adEnd()}
+V.addEventListener("ended",()=>{if(cs)adNext()});V.addEventListener("error",()=>{if(cs&&up&&V.getAttribute("src"))cs===2&&seen<VF.length-1&&navigator.onLine!==false?adNext():adEnd()});
+V.addEventListener("pause",()=>{if(cs&&up&&want&&V.paused&&!V.ended&&V.readyState>2&&!document.hidden)rest()});V.addEventListener("play",()=>{if(cs&&!want){want=true;paint()}});
+/* a phone that is locked or switched to another app goes back to the music */
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&cs)adEnd()});document.addEventListener("fullscreenchange",place);
+const bc=ad.querySelector("canvas"),bg=bc.getContext&&bc.getContext("2d");
+setInterval(()=>{if(!cs||!up||!want)return;if(bg&&V.videoWidth)try{const w=V.videoWidth,q=V.videoHeight;bg.drawImage(V,0,(q-w)/2,w,w,0,0,14,14)}catch(e){}},200);
+setInterval(()=>{if(!cs||!up||!want)return;if(V.currentTime===vt){if(++vq>(cs===2?20:8))adEnd()}else{vq=0;vt=V.currentTime;if(cs===2&&V.duration-vt<25&&seen<VF.length-1)prep((vn+1)%VF.length)}},1000);
+/* videos are no use on a dark screen, so the screen stays on while they are part of the mix */
+function stayOn(){if(von&&!$("wake").hidden&&$("wake").getAttribute("aria-pressed")!=="true")$("wake").click()}
+/* phones only let a video play with sound if it was touched during a tap */
+document.addEventListener("click",()=>{if(!cs)V.load()},{once:true,capture:true});
+function watch(){clearInterval(fade);hush();if(!A.paused)A.pause();if(A.i<0)for(const a of[A,B,H])a.load&&a.load();stayOn();going=false;cs=2;seen=0;want=true;adOpen(vb&&vb.i===vn&&vb.u||VU(vn))}
+const lab=()=>{$("vids").textContent="Videos between songs: "+(von?"on":"off");$("vids").setAttribute("aria-pressed",String(von));$("flakes").textContent="Snow: "+(son?"on":"off");$("flakes").setAttribute("aria-pressed",String(son))};
+function vidsOn(x){von=x;ls.set("vid",x?"1":"0");lab();until();paintSave()}
+$("watch").onclick=watch;$("vids").onclick=()=>{vidsOn(!von);say(von?"A video plays about every third song. Each one uses about 6 MB.":"Only music now.")};
+$("ads").onclick=e=>{e.stopPropagation();skip()};$("adp").onclick=()=>{tools();toggle()};$("adx").onclick=()=>{if(cs===1)vidsOn(false);adEnd()};
+ad.addEventListener("click",e=>{if(!e.target.closest("button"))tools()});for(const k of["pointerdown","pointermove","pointerup"])ad.addEventListener(k,e=>e.stopPropagation());
+
+/* snow, drawn in front of everything. It never catches a tap */
+let son=ls.get("snow")?ls.get("snow")==="1":!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches),sl=0;const FL=[],sg=snow.getContext&&snow.getContext("2d"),dot=document.createElement("canvas");dot.width=dot.height=32;
+if(sg){const d=dot.getContext("2d"),q=d.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,"#fff");q.addColorStop(.45,"#fffffff0");q.addColorStop(1,"#ffffff00");d.fillStyle=q;d.fillRect(0,0,32,32)}
+function snowGo(now){if(!son||document.hidden){sg.clearRect(0,0,snow.width,snow.height);sl=0;return}requestAnimationFrame(snowGo);if(now-sl<30)return;const dt=Math.min(.1,(now-(sl||now))/1000);sl=now;const w=innerWidth,h=innerHeight;if(snow.width!==w||snow.height!==h){snow.width=w;snow.height=h}
+ const N=Math.round(Math.min(130,Math.max(34,w*h/9000))*(up?1:.55));while(FL.length<N)FL.push({x:Math.random(),y:FL.length<N&&!dt?Math.random():-.03-Math.random()*.4,z:.35+Math.random()*.65,p:Math.random()*7});
+ sg.clearRect(0,0,w,h);const u=Math.max(1,Math.min(w,h)/420);for(let i=FL.length;i--;){const f=FL[i];f.y+=dt*(.035+.075*f.z);if(f.y>1.03){if(FL.length>N){FL.splice(i,1);continue}f.y=-.03;f.x=Math.random()}const s=(2+5.5*f.z*f.z)*u,x=(f.x+.018*Math.sin(now/1400*f.z+f.p))*w;sg.globalAlpha=.35+.55*f.z;sg.drawImage(dot,x-s,f.y*h-s,2*s,2*s)}sg.globalAlpha=1}
+const snowOn=()=>{if(sg&&son&&!sl){sl=0;requestAnimationFrame(snowGo)}};$("flakes").onclick=()=>{son=!son;ls.set("snow",son?"1":"0");lab();snowOn()};document.addEventListener("visibilitychange",snowOn);lab();snowOn();
+
 /* lock screen, Bluetooth speaker and headset buttons */
 const ms=navigator.mediaSession;
-function meta(){const s=S[cur];ls.set("pos",JSON.stringify({n:cur,t:s.s}));if(!ms)return;try{ms.metadata=new MediaMetadata({title:hs===1?"Merry Christmas":s.t,artist:"CeeDaBU",album:"Christmas Party Mix, "+NAMES[hourOf(s)],artwork:[{src:ICON,sizes:"512x512",type:"image/png"}]})}catch(e){}}
+function meta(){const s=S[cur];if(!cs)ls.set("pos",JSON.stringify({n:cur,t:s.s}));if(!ms)return;try{ms.metadata=new MediaMetadata({title:cs?VF[vn][1]:hs===1?"Merry Christmas":s.t,artist:"CeeDaBU",album:"Christmas Party Mix, "+NAMES[hourOf(s)],artwork:[{src:ICON,sizes:"512x512",type:"image/png"}]})}catch(e){}}
 if(ms)for(const[k,f]of[["play",()=>{if(!onNow())toggle()}],["pause",rest],["stop",rest],["nexttrack",skip],["previoustrack",()=>back()]])try{ms.setActionHandler(k,f)}catch(e){}
 function back(){if(hs===1){HL[0]=-1e12;return jump(0)}const s=S[cur];jump(A.i>=0&&A.currentTime-s.s>6?cur:cur-1)}
 let lastPos=0;
 function tick(){const s=S[cur],t=A.currentTime-s.s,d=s.z-s.s;$("fill").style.width=Math.min(100,100*t/d)+"%";
  if(ms&&ms.setPositionState)try{ms.setPositionState({duration:d,position:Math.max(0,Math.min(d,t)),playbackRate:1})}catch(e){}
  const now=Date.now();if(now-lastPos>5000){lastPos=now;ls.set("pos",JSON.stringify({n:cur,t:A.currentTime}));until()}}
-function until(){const left=TOTAL-(A.i>=0?PO[A.i]+A.currentTime:0),e=new Date(Date.now()+left*1000);$("until").textContent=(A.i>=0?"Plays until ":"Start now, plays until ")+e.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function until(){const left=TOTAL-(A.i>=0?PO[A.i]+A.currentTime:0)+(von?[...BR].filter(n=>n>cur).length*41:0),e=new Date(Date.now()+left*1000);$("until").textContent=(A.i>=0?"Plays until ":"Start now, plays until ")+e.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
 
 /* what you see */
 const PL="M7 4v16l13-8z",PA="M6 4h4.5v16H6zM13.500 4H18v16h-4.500z";let say=t=>{$("msg").textContent=t};
 function paint(){const s=S[cur],fresh=A.i<0,on=onNow();$("big").classList.toggle("fresh",fresh);
  if(!fresh){$("song").textContent=hs===1?"Merry Christmas!":s.t;$("sub").textContent=hs===1?"A welcome first, then the music":s.vn+" · "+NAMES[hourOf(s)]}
- $("pi").setAttribute("d",on?PA:PL);$("pl").textContent=fresh?(ls.get("pos")?"Pick up where we left off":"Start the party"):on?"Pause":"Play";$("top").hidden=!ls.get("pos");
+ $("pi").setAttribute("d",on?PA:PL);$("adp").textContent=on?"Pause":"Play";$("pl").textContent=fresh?(ls.get("pos")?"Pick up where we left off":"Start the party"):on?"Pause":"Play";$("top").hidden=!ls.get("pos");
  if(ms)try{ms.playbackState=fresh?"none":on?"playing":"paused"}catch(e){}
  if(!fresh&&hourOf(s)!==view){view=hourOf(s);rows()}
  document.querySelectorAll("#list button").forEach(b=>b.setAttribute("aria-current",String(!fresh&&+b.dataset.n===cur)));strand()}
@@ -337,7 +392,7 @@ let busy=false;const MB=MIX.parts.reduce((a,p)=>a+p.size,0)/1e6;
 function paintSave(got){const n=Object.keys(saved).length,N=MIX.parts.length,all=n===N;$("meter").hidden=all||(!busy&&!n);
  $("mf").style.width=(100*(n+(got||0))/N)+"%";$("get").hidden=all;$("get").disabled=busy;$("get").textContent=busy?"Saving, keep this page open":n?"Save the rest":"Save all six hours";
  $("sh").textContent=all?"Saved. It plays without internet":busy?"Saving part "+(n+1)+" of "+N:"Save it on this phone first";
- $("st").textContent=all?SAVEDNOTE+(HI.every((x,i)=>HB[i])?" The seven greetings are ready too.":""):busy?"You can start the music while it saves.":"About "+Math.round(MB)+" MB. After that it keeps playing even if the Wi-Fi drops."}
+ $("st").textContent=all?SAVEDNOTE+(HI.every((x,i)=>HB[i])?" The seven greetings are ready too.":"")+(von?" The videos need the internet.":""):busy?"You can start the music while it saves.":"About "+Math.round(MB)+" MB. After that it keeps playing even if the Wi-Fi drops."}
 $("get").onclick=async()=>{if(busy)return;busy=true;try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
  for(let i=0;i<MIX.parts.length;i++){if(saved[i])continue;let ok=false;for(let k=0;k<4&&!ok;k++){try{paintSave();const r=await fetch(MIX.parts[i].f);if(!r.ok)throw Error(r.status);const rd=r.body.getReader(),ch=[];let g=0,l=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);g+=value.length;if(Date.now()-l>300){l=Date.now();paintSave(g/MIX.parts[i].size)}}
    const b=new Blob(ch,{type:"audio/mpeg"});if(b.size!==MIX.parts[i].size)throw Error("short");await tx("readwrite",o=>o.put(b,skey(i)));saved[i]=URL.createObjectURL(b);ok=true}
@@ -352,14 +407,14 @@ $("play").onclick=toggle;$("next").onclick=skip;$("back").onclick=back;$("calm")
 $("hours").onclick=e=>{const b=e.target.closest("button");if(!b)return;view=+b.dataset.h;rows();document.querySelectorAll("#list button").forEach(b=>b.setAttribute("aria-current",String(A.i>=0&&+b.dataset.n===cur)));strand()};
 $("list").onclick=e=>{const b=e.target.closest("button");if(b)jump(+b.dataset.n)};
 document.addEventListener("keydown",e=>{if(e.target.closest("button,input"))return;if(e.key==="ArrowRight"||e.key==="n")skip();else if(e.key==="ArrowLeft")back();else if(e.key===" "){e.preventDefault();toggle()}});
-$("sub").textContent=S.length+" songs that rise and settle, "+NAMES[0].toLowerCase()+" to "+NAMES[5].toLowerCase()+".";
+$("sub").textContent=S.length+" songs that rise and settle, with a steampunk video every few songs.";
 $("foot").textContent="Every song is by CeeDaBU, made in Math Beats Studio. Gold lights are our own songs and classics, green lights are carols. The higher the light, the livelier the song.";
 const sro=new ResizeObserver(strand);sro.observe($("strand"));
 rows();paint();until();setInterval(()=>{if(A.paused)until()},30000);paintSave();loadSaved();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("party-sw.js",{scope:"/party"}).catch(()=>{});
 /* full screen pictures. It lives in its own file, and the music doesn't depend on it */
-$("show").onclick=async()=>{try{if(!window.PartyShow)await new Promise((y,n)=>{const s=document.createElement("script");s.src="party-show.js";s.onload=y;s.onerror=()=>{s.remove();n()};document.head.append(s)});window.PartyShow.show({S,cur:()=>cur,A:()=>A,next:skip});if(A.i<0||!onNow())toggle()}catch(e){say("The pictures need the internet the first time. The music is fine without them.")}};
-window.__party={S,jump,H,HN,get hs(){return hs},get held(){return held},get want(){return want},canVol,get cur(){return cur},get A(){return A},saved,mood,toggle};
+$("show").onclick=async()=>{try{if(!window.PartyShow)await new Promise((y,n)=>{const s=document.createElement("script");s.src="party-show.js";s.onload=y;s.onerror=()=>{s.remove();n()};document.head.append(s)});window.PartyShow.show({S,cur:()=>cur,A:()=>A,next:skip,closed:()=>place()});place();if(A.i<0||!onNow())toggle()}catch(e){say("The pictures need the internet the first time. The music is fine without them.")}};
+window.__party={S,jump,H,HN,get hs(){return hs},get held(){return held},get want(){return want},canVol,get cur(){return cur},get cs(){return cs},V,BR,VF,get vb(){return vb},get A(){return A},saved,mood,toggle};
 }
 </script>
 </body>
