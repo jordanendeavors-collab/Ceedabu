@@ -5,6 +5,8 @@
     { "source": "/ceedabu-christmas-party-mix", "destination": "/party.html", "permanent": false },
     { "source": "/ceedabu-christmas-party-mix.html", "destination": "/party.html", "permanent": false },
     { "source": "/center-point", "destination": "/new-year.html", "permanent": false },
-    { "source": "/new-years-album", "destination": "/new-year.html", "permanent": false }
+    { "source": "/new-years-album", "destination": "/new-year.html", "permanent": false },
+    { "source": "/hymns", "destination": "/hymns.html", "permanent": false },
+    { "source": "/it-is-well", "destination": "/hymns.html", "permanent": false }
   ]
 }
