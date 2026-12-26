@@ -1,0 +1,25 @@
+{
+ "name": "Center Point by CeeDaBU",
+ "short_name": "Center Point",
+ "description": "The CeeDaBU New Year album.",
+ "id": "/new-year.html",
+ "start_url": "/new-year.html",
+ "scope": "/new-year",
+ "display": "standalone",
+ "background_color": "#121a3e",
+ "theme_color": "#121a3e",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

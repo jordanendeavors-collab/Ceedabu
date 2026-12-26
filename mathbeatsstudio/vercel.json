@@ -3,6 +3,8 @@
     { "source": "/store", "destination": "/store.html", "permanent": false },
     { "source": "/store/", "destination": "/store.html", "permanent": false },
     { "source": "/ceedabu-christmas-party-mix", "destination": "/party.html", "permanent": false },
-    { "source": "/ceedabu-christmas-party-mix.html", "destination": "/party.html", "permanent": false }
+    { "source": "/ceedabu-christmas-party-mix.html", "destination": "/party.html", "permanent": false },
+    { "source": "/center-point", "destination": "/new-year.html", "permanent": false },
+    { "source": "/new-years-album", "destination": "/new-year.html", "permanent": false }
   ]
 }
