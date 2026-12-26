@@ -81,6 +81,10 @@ footer{padding:22px 0 40px;color:var(--mute);font-size:15px}
 .tho{display:grid;gap:10px}.tho button{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;text-align:left;width:100%;min-height:72px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--soft)}.tho svg{width:44px;height:44px}.tho b{display:block;font-size:18px;line-height:1.2}.tho span{color:var(--mute);font-size:16px}
 .fact{padding:14px 0;border-bottom:1px solid var(--line)}.fact p{margin:0 0 4px}.fact a{color:inherit;font-size:15px;color:var(--mute);display:inline-block;padding:8px 0}
 @media(min-width:620px){.tho{grid-template-columns:1fr 1fr}}
+.films{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;align-items:start}.films button{display:block;width:100%;padding:0;border:0;background:none;text-align:left;color:inherit}.films .ph{position:relative;display:block;border-radius:16px;overflow:hidden;background:#141b42}.films img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}.films svg{position:absolute;left:10px;bottom:10px;width:48px;height:48px;filter:drop-shadow(0 2px 8px #000a)}.films b{display:block;font-size:18px;line-height:1.2;margin:8px 2px 2px}.films .d{display:block;color:var(--mute);font-size:16px;line-height:1.35;margin:0 2px}
+.banner{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px;margin:14px 0 0;background:#141b42}
+.homes{display:grid;grid-template-columns:1fr 1fr;gap:12px}.homes figure{margin:0}.homes figure:first-child{grid-column:1/-1}.homes img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:#141b42}.homes figure:first-child img{aspect-ratio:4/5}.homes figcaption{color:var(--mute);font-size:16px;padding:6px 2px 0}
+@media(min-width:620px){.films{grid-template-columns:repeat(5,1fr)}.homes{grid-template-columns:repeat(5,1fr)}.homes figure:first-child{grid-column:auto}.homes figure:first-child img{aspect-ratio:9/16}}
 </style>
 </head>
 <body>
@@ -110,11 +114,16 @@ footer{padding:22px 0 40px;color:var(--mute);font-size:15px}
   <div class="acts"><button class="act" id="get" type="button">Save the album</button><button class="act alt" id="wake" type="button" aria-pressed="false" hidden>Keep screen on</button><button class="act alt" id="top" type="button" hidden>Start from the top</button></div>
  </section>
  <section class="carry" aria-labelledby="cl"><p class="lab" id="cl">A line to carry today</p><p class="say" id="say" aria-live="polite"></p><button class="act" id="more" type="button">Another line</button></section>
+ <h2>Ten new steampunk films</h2>
+ <div class="films" id="films"></div>
  <h2>Six thoughts and a trip around the world</h2>
  <div class="tho" id="tho"></div>
  <h2>The album</h2>
  <div class="hours" id="hours"></div>
+ <img class="banner" id="banner" src="new-year/pic/part-1.jpg" width="1200" height="675" loading="lazy" alt="">
  <ol id="list"></ol>
+ <h2>A steampunk home</h2>
+ <div class="homes" id="homes"></div>
  <h2>True things about a new year</h2>
  <div id="facts"></div>
  <footer><p id="foot"></p><button id="ver" type="button" aria-expanded="false"></button><p id="log" hidden></p></footer>
@@ -161,6 +170,7 @@ const $=i=>document.getElementById(i),fmt=s=>{s=Math.max(0,Math.round(s));const 
 /* every song: which file it is in, where it starts (s) and ends (z) in that file, and where it falls in the night */
 const S=[];let base=0;const PO=[];
 MIX.parts.forEach((p,pi)=>{PO.push(base);p.cue.forEach((c,k)=>{const s=MIX.songs[pi][k];S.push({n:S.length,p:pi,s:c,z:k+1<p.cue.length?p.cue[k+1]:p.dur,at:base+c,...s})});base+=p.dur});
+const BAN=["A brass clockwork resting on a still lake, one light in its center", "Brass rings lined up so one sunbeam passes through every center", "A brass lighthouse sending light over a whole town at sunrise", "A clock tower at midnight with fireworks over a snowy city", "A brass globe circled by instruments that play themselves"];
 const TOTAL=base,NAMES=MIX.hours,hourOf=s=>s.p;
 const KEY="cdp-"+MIX.ver,ls={get(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}}};
 
@@ -229,7 +239,7 @@ setInterval(()=>{if(want&&!hs&&!A.paused&&A.readyState<3&&A.u!==saved[A.i]){if(+
 
 /* videos between songs: one after nearly every song, never next to a spoken greeting.
    To add a video, add its address without .mp4, and its title, to this list. */
-const VF=[["new-year/video/know-your-center", "Know Your Center Point"], ["new-year/video/thank-god-for-your-breath", "Thank God for Your Breath"], ["new-year/video/478-slow-breath", "4-7-8 Slow Breath"], ["new-year/video/harp-that-makes-a-scarf", "The Harp That Makes a Scarf"], ["new-year/video/before-the-day-gets-loud", "Before the Day Gets Loud"], ["new-year/video/realign-every-day", "Realign Every Day"], ["new-year/video/one-new-gear", "One New Gear"], ["new-year/video/live-in-your-light", "Live in Your Light"], ["new-year/video/four-bells-for-2027", "Four Bells for 2027"], ["new-year/video/music-box-rink", "The Music Box Rink"], ["new-year/video/new-year-clock", "The New Year Clock"], ["party/video/machine-band", "The Machine Band"], ["party/video/two-become-one", "Two Become One"], ["party/video/bow-circle", "The Bow Circle"], ["party/video/six-steps-and-home", "Six Steps and Home"], ["party/video/genre-ride-express", "The Genre Ride Express"], ["new-year/video/midnight-around-the-world", "Midnight Around the World"]];
+const VF=[["new-year/video/know-your-center", "Know Your Center Point"], ["new-year/video/desert-first-light", "Desert First Light"], ["new-year/video/thank-god-for-your-breath", "Thank God for Your Breath"], ["new-year/video/neon-shepherd", "Neon Shepherd"], ["new-year/video/before-the-day-gets-loud", "Before the Day Gets Loud"], ["new-year/video/living-water", "Living Water"], ["new-year/video/frost-window", "Frost Window"], ["new-year/video/realign-every-day", "Realign Every Day"], ["new-year/video/ribbon-skaters", "Ribbon Skaters"], ["new-year/video/organ-town", "Organ Town"], ["new-year/video/live-in-your-light", "Live in Your Light"], ["new-year/video/gold-hall", "Gold Hall"], ["new-year/video/the-sewn-swallow", "The Sewn Swallow"], ["new-year/video/four-bells-for-2027", "Four Bells for 2027"], ["new-year/video/calendar-birds", "Calendar Birds"], ["new-year/video/lantern-river", "Lantern River"], ["new-year/video/midnight-around-the-world", "Midnight Around the World"]];
 const VU=i=>VF[i][0]+".mp4",BR=new Set(),ad=$("ad"),V=ad.querySelector("video"),snow=$("snow");
 for(let n=1,l=-2;n<S.length;n++)if(n-l>=1&&!HN.includes(n)&&(n===1||!HN.includes(n-1))){BR.add(n);l=n}
 let von=ls.get("vid")!=="0",vn=(+ls.get("vidn")||0)%VF.length,vb=null,after=0,ct=0,up=false,vt=-1,vq=0,seen=0,quiet=0,pu=null,ve=0,vf=-1,vr=0,vw=0,vs=0;/* cs: 0 music, 1 a video between songs, 2 all the videos in a row. vn: the video showing, or the next one */
@@ -241,7 +251,7 @@ function prep(i){if(vb&&vb.i===i)return;drop();const o=vb={i,u:null,c:window.Abo
 function adSoon(t){if(!von||cs||hs||!want||document.hidden||!BR.has(cur+1))return;vn=Math.max(0,[...BR].indexOf(cur+1))%VF.length;const s=S[cur],left=s.z-t;if(left<75)prep(vn);if(left<1.3&&left>0&&vb&&vb.u&&vb.i===vn){cs=1;after=cur+1;const k=++ct,go=()=>{if(ct!==k||cs!==1)return;clearInterval(ramp);A.pause();A.volume=1;if(!want){cs=0;return}adOpen(vb.u)};if(canVol){vol(0,650);setTimeout(go,700)}else go()}}
 function place(){const h=document.fullscreenElement||document.body;for(const e of[ad,snow])if(e.parentNode!==h)h.append(e);if(cs&&up&&want&&V.paused&&!V.ended)play2()}
 /* a short diary of what the videos did, kept on this phone only. Tap the version at the foot of the page to read it */
-const VER="1";let notes=[];try{notes=JSON.parse(ls.get("notes")||"[]")}catch(e){}
+const VER="3";let notes=[];try{notes=JSON.parse(ls.get("notes")||"[]")}catch(e){}
 const spot=()=>Math.round(V.currentTime||0)+" of "+(Math.round(V.duration)||"?")+" s";
 function note(x){notes.push(new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+"  "+x);notes=notes.slice(-40);ls.set("notes",JSON.stringify(notes));$("log").textContent=notes.slice().reverse().join("\n")}
 /* shown only when a video moved on without being finished and without a press */
@@ -289,7 +299,7 @@ document.addEventListener("click",()=>{if(!cs)V.load()},{once:true,capture:true}
 function watch(i){clearInterval(fade);hush();if(!A.paused)A.pause();if(A.i<0)for(const a of[A,B,H])a.load&&a.load();stayOn();going=false;drop();cs=2;seen=0;want=true;vn=i||0;adOpen(VU(vn))}
 const lab=()=>{$("vids").textContent="Videos between songs: "+(von?"on":"off");$("vids").setAttribute("aria-pressed",String(von));$("flakes").textContent="Gold sparks: "+(son?"on":"off");$("flakes").setAttribute("aria-pressed",String(son))};
 function vidsOn(x){von=x;ls.set("vid",x?"1":"0");lab();until();paintSave()}
-$("watch").onclick=()=>watch(0);$("vids").onclick=()=>{vidsOn(!von);say(von?"A video plays after most songs. Each one uses about 6 MB.":"Only music now.")};
+$("watch").onclick=()=>watch(0);$("vids").onclick=()=>{vidsOn(!von);say(von?"A video plays after most songs. Each one uses about 7 MB.":"Only music now.")};
 /* a double tap, or a tap that only brings the buttons back, is not a press */
 const press=f=>e=>{e.stopPropagation();const q=ad.classList.contains("quiet");tools();if(q||Date.now()-shown<900)return;f()};
 $("ads").onclick=press(()=>{note("Next pressed at "+spot());adNext()});$("adp").onclick=()=>{tools();toggle()};$("adx").onclick=press(()=>{note("Back to the music pressed at "+spot());if(cs===1)vidsOn(false);adEnd()});
@@ -322,7 +332,7 @@ function paint(){const s=S[cur],fresh=A.i<0,on=onNow();$("big").classList.toggle
  if(ms)try{ms.playbackState=fresh?"none":on?"playing":"paused"}catch(e){}
  if(!fresh&&hourOf(s)!==view){view=hourOf(s);rows()}
  document.querySelectorAll("#list button").forEach(b=>b.setAttribute("aria-current",String(!fresh&&+b.dataset.n===cur)));strand()}
-function rows(){$("hours").innerHTML=NAMES.map((n,i)=>`<button type="button" data-h="${i}" aria-pressed="${i===view}">${n}<span>Part ${i+1}</span></button>`).join("");
+function rows(){$("banner").src="new-year/pic/part-"+(view+1)+".jpg";$("banner").alt=BAN[view];$("hours").innerHTML=NAMES.map((n,i)=>`<button type="button" data-h="${i}" aria-pressed="${i===view}">${n}<span>Part ${i+1}</span></button>`).join("");
  $("list").innerHTML=S.filter(s=>hourOf(s)===view).map(s=>`<li><button type="button" data-n="${s.n}"><time>${fmt(s.at)}</time><div><b></b><span></span></div></button></li>`).join("");
  document.querySelectorAll("#list button").forEach(b=>{const s=S[+b.dataset.n];b.querySelector("b").textContent=s.t;b.querySelector("span").textContent=s.vn+", from "+s.al})}
 function strand(){const v=$("strand"),W=v.clientWidth||340,H=v.clientHeight||128,L=S.filter(s=>hourOf(s)===view),n=L.length,x=i=>10+(W-20)*(i+.5)/n,y=s=>H-22-(H-46)*s.e;
@@ -348,9 +358,14 @@ let lock=null;if(navigator.wakeLock){$("wake").hidden=false;const get=async()=>{
 
 /* one of the six new videos, on its own */
 function one(i){watch(i);seen=VF.length-1;$("ads").textContent="Close video"}
-const SIX=[[0,"Know Your Center Point","Life moves. Your center does not have to."],[1,"Thank God for Your Breath","You did not have to ask for one of them."],[4,"Before the Day Gets Loud","His ears, His eyes, His mouth, His head, His soul."],[7,"Live in Your Light","Enjoy it. Then push it out, for all to see."],[8,"Four Bells for 2027","Peace. Love. Empathy. Integrity. Always."],[5,"Realign Every Day","You drift a little. Look up. Reset. Go on."],[16,"Midnight Around the World","Eight midnights, from Tokyo to home."]];
+const SIX=[[0,"Know Your Center Point","Life moves. Your center does not have to."],[2,"Thank God for Your Breath","You did not have to ask for one of them."],[4,"Before the Day Gets Loud","His ears, His eyes, His mouth, His head, His soul."],[10,"Live in Your Light","Enjoy it. Then push it out, for all to see."],[13,"Four Bells for 2027","Peace. Love. Empathy. Integrity. Always."],[7,"Realign Every Day","You drift a little. Look up. Reset. Go on."],[16,"Midnight Around the World","Eight midnights, from Tokyo to home."]];
 $("tho").innerHTML=SIX.map(([i])=>`<button type="button" data-v="${i}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#f6c453"/><path d="M17 13v18l15-9z" fill="#1b1330"/></svg><div><b></b><span></span></div></button>`).join("");
 document.querySelectorAll("#tho button").forEach((b,k)=>{b.querySelector("b").textContent=SIX[k][1];b.querySelector("span").textContent=SIX[k][2];b.onclick=()=>one(SIX[k][0])});
+/* the ten new films, each on its own. To add one, add its number in VF, its picture and a line about it */
+const FILMS=[[3, "neon-shepherd", "A brass shepherd finds the lost one in the rain."], [8, "ribbon-skaters", "A violin and a cello waltz on the ice and play each other."], [9, "organ-town", "A whole town that breathes and plays."], [1, "desert-first-light", "Copper saguaros wake up with a clockwork sun."], [11, "gold-hall", "A robot conducts. Hundreds of brass hands clap."], [12, "the-sewn-swallow", "Bells drive the needle, and the bird flies off the cloth."], [14, "calendar-birds", "Old calendar pages fold themselves into birds."], [5, "living-water", "Water turns the wheels, and the wheels pluck the harp."], [6, "frost-window", "A machine breathes on the glass until the sun comes in."], [15, "lantern-river", "Hundreds of lights go down a quiet river."]];
+FILMS.forEach(([i,f,d])=>{const b=document.createElement("button");b.type="button";b.dataset.v=i;b.innerHTML='<span class="ph"><img loading="lazy" alt="" width="420" height="747"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#f6c453"/><path d="M17 13v18l15-9z" fill="#1b1330"/></svg></span><b></b><span class="d"></span>';b.querySelector("img").src="new-year/pic/film-"+f+".jpg";b.querySelector("b").textContent=VF[i][1];b.querySelector(".d").textContent=d;b.onclick=()=>one(i);$("films").append(b)});
+const HOMES=[["The house", "A clockwork desert home with organ pipes for chimneys and a rocking chair on the porch"], ["The kitchen, first thing", "A brass coffee machine that looks like a pipe organ, by a round window at sunrise"], ["The street", "A desert street with an accordion roof, a piano garage door and robots with a lemonade cart"], ["The music room", "A piano, a bass and a drum kit playing by themselves beside a brass fireplace"], ["The backyard", "Brass robots with banjos and drums around a fire pit under the stars"]];
+HOMES.forEach(([c,a],i)=>{const f=document.createElement("figure");f.innerHTML='<img loading="lazy" width="720" height="1280"><figcaption></figcaption>';f.querySelector("img").src="new-year/pic/home-"+(i+1)+".jpg";f.querySelector("img").alt=a;f.querySelector("figcaption").textContent=c;$("homes").append(f)});
 /* a different line for the morning, the middle of the day and the evening. "Another line" turns the page */
 const SAY=[["Take a minute this morning. Line back up with your center.","Thank God for this breath. Now take another one.","Hear with His ears before the day gets loud.","Peace first. Then the phone.","You know where your center point is. Start there."],["See with His eyes. Look at them again.","Speak with His mouth. Say the kind thing.","You drifted a little. That is all right. Come back.","Think with His head. Then answer.","Let them see how amazing peace is."],["Enjoy your light. You lived in it today.","Push your light out, for all to see.","Love, empathy and integrity. Always.","Patience is part of the work.","Do everything with His soul. Rest is part of everything."]];
 const now_=new Date(),part=now_.getHours()<11?0:now_.getHours()<17?1:2;let sn=Math.floor((now_-new Date(now_.getFullYear(),0,0))/864e5)%5,sp=part;const line=()=>{$("say").textContent=SAY[sp][sn];$("cl").textContent=["A line to carry this morning","A line to carry this afternoon","A line to carry tonight"][sp]};
