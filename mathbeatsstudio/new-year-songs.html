@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New Year's songs 2027: CeeDaBU</title>
+<meta name="description" content="Three original New Year's songs by CeeDaBU, with videos run by the songs' own notes: a clock that lands on midnight, a 27 stone bridge, and a paper strip that plays words.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#12306b"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="New Year's songs 2027"><meta property="og:description" content="Press play at 11:59 and the big bell lands on midnight."><meta property="og:image" content="https://mathbeatsstudio.com/new-year-songs/share.jpg">
+<style>
+@font-face{font-family:Cinzel;src:url(/new-year-songs/cinzel.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--bg:#f6f1e6;--ink:#1c1a16;--soft:#5b5344;--band:#12306b;--gold:#8a5a10;--line:#d9ccb0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1326;--ink:#f4ead6;--soft:#b9b3a6;--band:#142a5c;--gold:#f0be62;--line:#2a3a63}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#0c1326;--ink:#f4ead6;--soft:#b9b3a6;--band:#142a5c;--gold:#f0be62;--line:#2a3a63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Calibri,Carlito,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Cambria,Georgia,serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+header{background:var(--band);color:#fff6e2;padding:34px 20px 30px}header>div,section,footer{max-width:1060px;margin:auto}
+h1{font-size:clamp(32px,7vw,52px)}header p{margin:12px 0 0;max-width:60ch;color:#dfe6f7}
+section{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:34px 20px;border-bottom:1px solid var(--line)}
+video{display:block;width:100%;max-width:440px;margin:auto;aspect-ratio:9/16;background:#05070f;border-radius:10px}
+h2{font-size:clamp(26px,5.4vw,38px);color:var(--gold)}
+section p{margin:12px 0 0;max-width:56ch}.len{color:var(--soft);font-size:15px}
+label{display:block;margin-top:20px;font-weight:700}audio{display:block;width:100%;max-width:440px;margin-top:6px}
+button{font:700 17px/1.2 inherit;font-family:inherit;min-height:48px;margin-top:18px;padding:12px 20px;border:0;border-radius:8px;background:#c8860f;color:#160f02;cursor:pointer}
+button:focus-visible,video:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.home{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-20px 0 18px}.home a{color:#fff6e2;padding:10px 0}.home button{margin:0;background:transparent;color:#fff6e2;border:1px solid #8d9ad0;padding:8px 14px}
+#say{min-height:1.5em;margin-top:10px;color:var(--soft)}
+footer{padding:26px 20px 48px;color:var(--soft);font-size:15px}
+@media(min-width:800px){section{grid-template-columns:440px minmax(0,1fr);gap:48px;align-items:center;padding:48px 20px}}
+</style></head><body>
+<header><div><div class="home"><a href="/">Math Beats Studio</a><button id="th" type="button">Light / Dark</button></div><h1>New Year's songs 2027</h1><p>Three new songs. In each video, the picture is run by the song's own notes: when you hear a note, something moves, lights up or lands.</p></div></header>
+<main id="m"></main>
+<footer>Music by CeeDaBU. The spoken voice is mine, through an AI copy I made of it.</footer>
+<script>{
+const S=[
+ {id:'one',t:'One Minute to Midnight',n:'1 minute 24 seconds',p:['The song keeps clock time, two beats to a second. Start it at 11:59:00 and the big bell lands on midnight.','Every hour on the dial is a note, and midnight is C. Each chord draws its own shape between its hours. In the countdown, the number is also the note.'],cue:1},
+ {id:'two',t:'Bridge to 2027',n:'1 minute 53 seconds',p:['Two hands start at the far ends of the piano and step toward the middle. Every note sets one stone, 27 in all, and the last one is D.','On the white keys, D is the center: the pattern is the same on both sides. In the quiet part, the two hands play the same tune turned over, and two small friends walk until they meet.']},
+ {id:'three',t:'What 2027 Sounds Like',n:'1 minute 34 seconds',p:['Words are punched into a strip of paper, and the machine plays the holes. You hear 2027, peace, love, empathy and integrity, each spelled in notes.','It only uses five notes in each octave, so any word comes out in tune.']}];
+document.getElementById('m').innerHTML=S.map(s=>`<section id="${s.id}"><video id="v-${s.id}" controls playsinline preload="metadata" poster="/new-year-songs/${s.id}.jpg" src="/new-year-songs/${s.id}.mp4"></video><div><h2>${s.t}</h2><p class="len">${s.n}</p>${s.p.map(x=>`<p>${x}</p>`).join('')}${s.cue?'<button id="cue" type="button">Start it for me at 11:59</button><p id="say" role="status"></p>':''}<label for="a-${s.id}">Music only, no talking</label><audio id="a-${s.id}" controls preload="none" src="/new-year-songs/${s.id}-music.mp3"></audio></div></section>`).join('');
+const all=[...document.querySelectorAll('video,audio')];all.forEach(e=>e.addEventListener('play',()=>all.forEach(o=>o!==e&&o.pause())));
+const v=document.getElementById('v-one'),b=document.getElementById('cue'),say=document.getElementById('say');let tm=0,wl=null;
+const next=()=>{const d=new Date();d.setHours(23,59,0,0);if(d<=new Date())d.setDate(d.getDate()+1);return d};
+const stop=()=>{clearInterval(tm);tm=0;b.textContent='Start it for me at 11:59';wl?.release?.();wl=null};
+b.addEventListener('click',async()=>{
+ if(tm){stop();say.textContent='';return}
+ /* the phone only lets a page play sound after a tap, so this tap wakes the player up now */
+ v.muted=true;try{await v.play();v.pause()}catch(e){}v.muted=false;v.currentTime=0;v.preload='auto';
+ try{wl=await navigator.wakeLock?.request('screen')}catch(e){}
+ const at=next();b.textContent='Cancel';
+ const tick=()=>{const left=at-Date.now();if(left<=0){stop();v.currentTime=Math.min(80,-left/1000);v.play().then(()=>say.textContent='Playing. Happy New Year!').catch(()=>say.textContent='Your phone held it back. Press play on the video.');v.scrollIntoView({block:'center'});return}
+  const s=Math.ceil(left/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);say.textContent=`Starts in ${h?h+' h ':''}${m} min ${s%60} s. Keep this page open and the screen on.`};
+ tick();tm=setInterval(tick,100)});
+const th=document.getElementById('th'),R=document.documentElement;try{const t=localStorage.getItem('nysth');if(t=='dark'||t=='light')R.dataset.theme=t}catch(e){}
+th.addEventListener('click',()=>{const d=R.dataset.theme?R.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=d?'light':'dark';try{localStorage.setItem('nysth',R.dataset.theme)}catch(e){}});
+}</script></body></html>
