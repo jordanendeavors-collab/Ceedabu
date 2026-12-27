@@ -8,6 +8,8 @@
     { "source": "/new-years-album", "destination": "/new-year.html", "permanent": false },
     { "source": "/hymns", "destination": "/hymns.html", "permanent": false },
     { "source": "/it-is-well", "destination": "/hymns.html", "permanent": false },
-    { "source": "/midnights-just-a-door", "destination": "/midnights-just-a-door.html", "permanent": false }
+    { "source": "/midnights-just-a-door", "destination": "/new-year-songs.html", "permanent": false },
+    { "source": "/midnights-just-a-door.html", "destination": "/new-year-songs.html", "permanent": false },
+    { "source": "/midnights-just-a-door/:path*", "destination": "/new-year-songs.html", "permanent": false }
   ]
 }
