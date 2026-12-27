@@ -599,7 +599,7 @@ var S={feel:"straight",rootHz:55,tun:"Just minor pentatonic",shiftI:0,prog:[0,0,
    Each track has its own reverb amount (tr.rv, 0 to 1) sent into one shared room (S.rvRoom) with an overall level
    (S.rvLvl). reverb.js makes the rooms. Beats saved before reverb existed carry no amounts, so they stay dry and
    sound the way they did. RVD: the amount each sound starts with; low for kick, bass and held pads on purpose. */
-var RVD={eq:.18,guitar:.28,trom:.28,bass:.05,hum:.22,dna:.33,chain:.3,chladni:.25,zeta:.25,stars:.35,lyrics:.3,kick:.03,clap:.22,hat:.08,perc:.19,sub:.02,lead:.28,pluck:.31,piano:.28,epiano:.25,harp:.35,marimba:.28,mbox:.35,sticks:.19,bell:.3,brk:.08,strings:.33,brass:.28,timp:.15,choir:.38,ohit:.3,upright:.07,jazzkit:.15,b808:.03,traphat:.06,hkick:.03,pad:.19,bowl:.22,strum:.25,fiddle:.3,organ:.2,scratch:.15,beatbox:.12,humbass:.05,dmach:.12,rockgtr:.16,vinyl:.02,asax:.3,tsax:.3,clar:.3,flute:.33,tpt:.28,mtpt:.3,cello:.3,harm:.25,accord:.2,lgtr:.28,ebass:.05,slap:.07,egtr:.22,jgtr:.22,ngtr:.28,banjo:.19,steel:.28,skank:.25,dubskank:.4,bubble:.15,rgbass:.03,melodica:.35,dubsnare:.4,siren:.38};
+var RVD={eq:.18,guitar:.28,trom:.28,bass:.05,hum:.22,dna:.33,chain:.3,chladni:.25,zeta:.25,stars:.35,lyrics:.3,kick:.03,clap:.22,hat:.08,perc:.19,sub:.02,lead:.28,pluck:.31,piano:.28,epiano:.25,harp:.35,marimba:.28,mbox:.35,sticks:.19,bell:.3,brk:.08,strings:.33,brass:.28,timp:.15,choir:.38,ohit:.3,upright:.07,jazzkit:.15,b808:.03,traphat:.06,hkick:.03,pad:.19,bowl:.22,strum:.25,fiddle:.3,organ:.2,scratch:.15,beatbox:.12,humbass:.05,dmach:.12,rockgtr:.16,vinyl:.02,asax:.3,tsax:.3,clar:.3,flute:.33,tpt:.28,mtpt:.3,cello:.3,harm:.25,accord:.2,lgtr:.28,ebass:.05,slap:.07,egtr:.22,jgtr:.22,ngtr:.28,banjo:.19,steel:.28,skank:.25,dubskank:.4,bubble:.15,rgbass:.03,melodica:.35,dubsnare:.4,siren:.38,cupharp:.28,chug:.2,banjo5:.17,mando:.22,chop:.14,cfiddle:.3,wahgtr:.27,wacka:.12,plunger:.27};
 var RVEQ={heat:.12,wave:.25,burg:.15,flow:.15,schr:.18,gs:.25,kdv:.06};
 function rvFor(v,eq){return v==="eq"?(RVEQ[eq]===undefined?.18:RVEQ[eq]):RVD[v]===undefined?.22:RVD[v]}
 /* the room that suits a setup: faster beats get shorter rooms, orchestra and slow songs get the hall */
@@ -2281,6 +2281,7 @@ MBTour({key:"mbtour-studio",btn:"#tourBtn",auto:true,delay:900,steps:[
 <script src="studio-oldschool.js"></script>
 <script src="studio-instruments.js"></script>
 <script src="studio-reggae.js"></script>
+<script src="studio-porch.js"></script>
 <script src="studio-reverb.js"></script>
 <script src="studio-lessons.js"></script>
 <script src="album-plans.js"></script>

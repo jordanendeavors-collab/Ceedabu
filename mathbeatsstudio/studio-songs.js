@@ -34,7 +34,7 @@ function chName(bar){return NN[((Math.round(rootM(bar))%12)+12)%12]+SUF[kind(bar
 function label(tr,d,bar){if(S.chart)return d===1?"next chord":d>=3?"note "+(d-2):"chord"+(d===2?" +":"");return d===1?"→ "+chName(bar+1):d>=3?"note "+(d-2):chName(bar)+(d===2?" +":"")}
 
 /* ================= how a part plays ================= */
-var SELF={skank:1,dubskank:1,bubble:1};
+var SELF={skank:1,dubskank:1,bubble:1,chug:1,chop:1,wacka:1};
 function is12(){return S.feel==="tri"||S.feel==="three"}
 function play(tr,t,cell,bar,sd,deg,pat){cur=bar;var r=tr.ro;if(r==="drum")return 0;
  var tri=tr.tri&&!is12(),n=tri||is12()?12:16,cd=tri||S.feel==="tri"?sd*4/3:sd,gap=4,K=KP[tr.voice];
@@ -174,6 +174,9 @@ var COMP={
  funk:["egtr",.3,"..0.0...0.0.0...","0.00..0.0.00..0.","....0.......0...",{hold:.9}],
  rock:["rockgtr",.36,"0.......0...0...","0.0.0.0.0.0.0.0.","0...............",{pw:1,hold:3}],
  banjo:["banjo",.36,ARP,"3456765434567654",ARP],
+ pick:["banjo5",.36,"3.4.5.6.5.4.3.4.","3564356435643546","3.4.5.6.5.4.3.4."],
+ porch:["banjo5",.3,"3.4.5.6.5.4.5.4.","3.5.6.5.4.5.3.5.","3...5...6...5..."],
+ beach:["wahgtr",.4,"..........6.....","..........6.5.4.","5.......6.......",{noroot:1,hold:4}],
  steel:["egtr",.3,"..0...0...0...0.","..0.0...0.0...0.",ARP],
  harp:["harp",.42,ARP,ARP,ARP],
  orch:["strings",.34,"0...0...0...0...","0.0.0.0.0.0.0.0.","0.......0.......",{hold:1.2}],
@@ -190,7 +193,7 @@ var GEN={
  jazz:"asax jazz 0",moodtrap:"piano half .25 brass",hardcore:"lead off .5 organ",newage:"flute harp 0 harp",ballad:"asax ballad 0 strings",story:"fiddle strum 0 guitar",
  orchedm:"strings orch .5 brass",orchtrap:"brass orch .25 brass",symph:"strings orch .15 brass",baroque:"strings harp .15 brass",
  oldschool:"tpt boom .15",bbjam:"piano boom .15",raprock:"lgtr rock .15",electro:"lead boom .25 organ",slowjam:"asax soul .1 epiano",newjack:"brass soul .2 brass",rnb90:"epiano soul .15 epiano",scratchschool:"piano boom .15",
- smoothjazz:"asax soul 0",saxhouse:"tsax own .58",funk:"tpt funk 0",blues:"harm jazz 0",bossa:"flute nylon 0 epiano",rock:"lgtr rock 0 organ",bluegrass:"fiddle banjo 0 banjo",calypso:"steel steel 0",swingclar:"clar swing 0 mtpt",cinematic:"cello ballad 0 strings",
+ smoothjazz:"asax soul 0",saxhouse:"tsax own .58",funk:"tpt funk 0",blues:"harm jazz 0",bossa:"flute nylon 0 epiano",rock:"lgtr rock 0 organ",bluegrass:"cfiddle pick 0 mando",porch:"cupharp porch 0 banjo5",train:"cupharp strum 0 cfiddle",beachwah:"cupharp beach 0 wahgtr",wahfunk:"plunger soul 0 plunger",hoedown:"cfiddle pick .5 cupharp",calypso:"steel steel 0",swingclar:"clar swing 0 mtpt",cinematic:"cello ballad 0 strings",
  reggae:"accord skank 0",roots:"melodica skank 0",steppers:"melodica skank 0",dub:"melodica skank 0",rocksteady:"tsax skank 0",ska:"tpt ska 0",lovers:"flute skank 0",dancehall:"pluck skank .15"};
 function spec(g){var a=(GEN[g]||"pluck off .2").split(" ");return{lead:a[0],comp:a[1],duck:+a[2],horn:a[3]||"tpt"}}
 /* sounds that sit better an octave down, */
@@ -198,9 +201,9 @@ var DOWN={hum:1,brass:1,cello:1,guitar:1,ngtr:1,lgtr:1,choir:1,harp:0};
 function off(v){return DOWN[v]?-1:0}
 /* measured level trims in dB, so every sound carries the tune (or the chords, or the horn answers) about as loud as the
    saxophone, piano and horns do in our own versions. Third table: each genre's bass and drums next to them. */
-var TRIM={tune:{pluck:6,lead:8,brass:5.5,strings:8,guitar:9,fiddle:3.5,ngtr:2,harm:1.5,accord:3,hum:-2,clar:1.5,tpt:1,lgtr:.5},
- chord:{pluck:5,harp:12,banjo:8,egtr:6,guitar:7,strings:6,rockgtr:-1.5},horn:{brass:7,harp:6,strings:6,guitar:6,banjo:6,choir:-5}};
-var LOWTRIM={afro:[-2.6,0],ballad:[0,1.8],baroque:[-0.5,0],bigroom:[-2.6,0],bluegrass:[0,6],breaks:[-1.4,0],dancehall:[-0.9,0],deep:[-3.5,0],dubstep:[-2.9,0],electro:[-2.7,0],future:[-1.4,0],garage:[-1.4,0],gnawa:[-3.3,0],happy:[-2.7,0],hardcore:[0,-4.1],hardstyle:[-2.7,0],house:[-2.6,0],jungle:[-1.4,0],liquid:[-1.5,0],lovers:[0,0.3],mbira:[0,5.6],melodub:[-1.4,0],melotech:[-5.4,0],moodtrap:[-3.2,0],moomba:[-4.3,0],newjack:[-3.6,0],oldschool:[-1.4,0],orchedm:[0,-1.6],orchtrap:[-3,-1.3],prog:[-2.6,0],psy:[-5.6,0],raprock:[-0.6,0],riddim:[-2.4,0],rnb90:[-1.7,0],rocksteady:[-1.3,0],slowjam:[-0.7,0],steppers:[-2.1,0],sticks:[0,2.5],swingclar:[0,6],symph:[0,-1.7],synthwave:[-5.4,0],tech:[-3.3,0],techno:[-4.6,0],trance:[-2.6,0],trap:[-1.4,0],tribal:[-1.2,0],worship:[-2.6,0]};
+var TRIM={tune:{pluck:6,lead:8,brass:5.5,strings:8,guitar:9,fiddle:3.5,ngtr:2,harm:1.5,accord:3,hum:-2,clar:1.5,tpt:1,lgtr:.5,cfiddle:-2,cupharp:-1,plunger:-2.5},
+ chord:{pluck:5,harp:12,banjo:8,egtr:6,guitar:7,strings:6,rockgtr:-1.5,banjo5:4,wahgtr:3},horn:{cfiddle:-2,cupharp:-2,plunger:-1.5,wahgtr:-2,mando:-1,banjo5:-1,brass:7,harp:6,strings:6,guitar:6,banjo:6,choir:-5}};
+var LOWTRIM={afro:[-2.6,0],ballad:[0,1.8],baroque:[-0.5,0],bigroom:[-2.6,0],breaks:[-1.4,0],dancehall:[-0.9,0],deep:[-3.5,0],dubstep:[-2.9,0],electro:[-2.7,0],future:[-1.4,0],garage:[-1.4,0],gnawa:[-3.3,0],happy:[-2.7,0],hardcore:[0,-4.1],hardstyle:[-2.7,0],house:[-2.6,0],jungle:[-1.4,0],liquid:[-1.5,0],lovers:[0,0.3],mbira:[0,5.6],melodub:[-1.4,0],melotech:[-5.4,0],moodtrap:[-3.2,0],moomba:[-4.3,0],newjack:[-3.6,0],oldschool:[-1.4,0],orchedm:[0,-1.6],orchtrap:[-3,-1.3],prog:[-2.6,0],psy:[-5.6,0],raprock:[-0.6,0],riddim:[-2.4,0],rnb90:[-1.7,0],rocksteady:[-1.3,0],slowjam:[-0.7,0],steppers:[-2.1,0],sticks:[0,2.5],swingclar:[0,6],symph:[0,-1.7],synthwave:[-5.4,0],tech:[-3.3,0],techno:[-4.6,0],trance:[-2.6,0],trap:[-1.4,0],tribal:[-1.2,0],worship:[-2.6,0]};
 /* the track, seen through a small level trim for the sound it is playing */
 function lift(tr,kindOf){var db=(TRIM[kindOf]||{})[tr.voice];if(!db||!tr.gain)return tr;var b=tr._b;
  if(!b||b.at!==tr.gain){b=tr._b={at:tr.gain,n:X.ac().createGain()};b.n.connect(tr.gain)}b.n.gain.value=Math.pow(10,db/20);return{gain:b.n,oct:tr.oct,eq:tr.eq,voice:tr.voice,ro:tr.ro}}
@@ -217,6 +220,8 @@ function make(g,song){var o=ST.setupFor(g),q=spec(g),out=[];
  if(song){var C=COMP[q.comp];
   if(q.comp==="own"){var home=S.band.g==="own"?S.tracks.map(function(t,i){return grab(i)}):S.band.st.own?S.band.st.own.T:[];home=home.filter(function(t){return t.tid==="keys"})[0];if(home)out.push(copy(home))}
   else if(C){var k={tid:"keys",nm:"Chords",ro:"chord",voice:C[0],eq:"wave",oct:2,vol:C[1],clips:[p(C[2]),p(C[3]),p(C[4]),REST.slice()],win:S.band.win||55,rows:[{c:0,on:true},{c:0,on:true},{c:1,on:true},{c:2,on:true}]};for(var z in C[5]||{})k[z]=C[5][z];out.push(k)}}
+ /* an album song or a beat of your own has no chord track to swap, so the genre's own part (a banjo roll, wah chops) joins as plain notes */
+ else if(G[g].sbColor){var cc=G[g].sbColor;out.push({ro:"part",voice:cc[0],eq:"wave",oct:cc[2],vol:Math.min(1,cc[3]*1.2),clips:[p(cc[1]),REST.slice(),REST.slice(),REST.slice()],rows:[{c:0,on:false},{c:0,on:true},{c:0,on:true},{c:0,on:true}]})}
  out.forEach(function(c,i){c.pos=i});
  var gg=G[g];return{T:out,bpm:o.bpm,feel:o.feel||"straight",duck:q.duck,rv:{room:gg.room||X.rv.roomFor({bpm:o.bpm,tracks:out}),lvl:gg.rvl||S.rvLvl||.6,fx:S.rvFx}}}
 
@@ -238,10 +243,14 @@ var sb=function(){var q=window.__mbSongBeats;return q&&q.state&&q.state.on&&wind
 function now(){var q=sb();return q?q.state.genre:S.band?S.band.g:"own"}
 function grab(i){var t=S.tracks[i],o={eq:t.eq,voice:t.voice,oct:t.oct,vol:t.vol,clips:copy(t.clips),mo:t.mo,rv:t.rv,pos:i,mu:t.mute,so:t.solo,rows:S.scenes.map(function(r){return copy(r[i]||{c:0,on:false})})};MB.tkCopy(t,o);return copy(o)}
 /* tracks that belong to the genre: its drums, its bass and the way it plays the chords */
-function ofGenre(t){if(t.ro==="tune"||t.tid==="horns")return false;return t.ro==="drum"||t.ro==="bass"||t.ro==="chord"||(!t.ro&&!!(DRUMS[t.voice]&&!TUNED[t.voice]&&t.voice!=="scratch"||LOWS[t.voice]))}
+function ofGenre(t){if(t.ro==="tune"||t.tid==="horns")return false;return t.ro==="drum"||t.ro==="bass"||t.ro==="chord"||t.ro==="part"||(!t.ro&&!!(DRUMS[t.voice]&&!TUNED[t.voice]&&t.voice!=="scratch"||LOWS[t.voice]))}
 /* a genre bar stretched over two bars of the song, for a tune that runs twice as fast as the genre's beat */
 function stretch(N){N.T.forEach(function(t){if(t.tri||t.tri0)return;var c=[],n=t.clips.length;t.clips.forEach(function(x){for(var h=0;h<2;h++){var a=REST.slice();for(var i=0;i<8;i++)a[i*2]=x[h*8+i]<0?-1:x[h*8+i];c.push(a)}});t.clips=c;if(t.hold)t.hold*=2;
   t.rows=t.rows.map(function(r){if(!r||!r.on)return r;var q=(r.seq||[r.c]),s=[];q.forEach(function(i){s.push(i<0?-1:i*2,i<0?-1:i*2+1)});return{c:Math.max(0,s[0]),on:true,seq:s}})});N.feel="straight";return N}
+/* genres that bring their own leads (harmonica, fiddle, banjo...) hand them to the tune tracks of an album song or a beat of your own.
+   The sounds those tracks had come back with any other genre, unless you picked another sound by hand since. */
+function dress(B,stay,g){var L=g!=="own"&&G[g].sbLead,W=B.lv||[],nw=[],n=0;stay.forEach(function(t){if(t.held||t.voice==="lyrics"||DRUMS[t.voice]||t.ro)return;var w=W[n],had=w&&t.voice===w.now?w.was:t.voice;
+  if(L)nw.push({was:had,now:t.voice=L[n%L.length]});else if(w)t.voice=had;n++});if(L)B.lv=nw;else delete B.lv}
 /* fit: {bpm, k}: the speed a recording of this style runs at, and how many of its beats one beat of the tune lasts */
 function switchTo(g,quiet,fit){
  if(g!=="own"&&!G[g])return false;var was=MB.playing(),bar=was?Math.floor(MB.step()/16):0,q=sb();
@@ -253,6 +262,7 @@ function switchTo(g,quiet,fit){
  /* a genre you only listened to is not kept: it is built again next time, so saved beats stay small */
  var left={T:gen,bpm:S.bpm,feel:S.feel,duck:S.duck||0,rv:{room:S.rvRoom,lvl:S.rvLvl,fx:S.rvFx}};
  if(B.g==="own"||sig(left)!==B.sig)B.st[B.g]=left;
+ if(!song)dress(B,stay,g);
  var N=copy(B.st[g]||make(g,song&&(LIST[B.id]&&LIST[B.id].low||1))),sp=spec(g),dry=!X.rv.any();if(fit){N.bpm=fit.bpm/(fit.k||1);if(fit.k===.5&&!f12(N.feel))N=stretch(N);else if(fit.k===2||fit.k===.5)N.bpm=fit.bpm}
  stay.forEach(function(t){
   t.w16=!!t.c16;refit(t,feel0,N.feel);delete t.w16;

@@ -66,7 +66,11 @@ var K=MB.keepers||{piano:{n:"Piano",f:MB.voices.piano,roll:.004}};
 if(SB.lead!=="mix"&&!K[SB.lead])SB.lead="mix";
 /* mix: piano opens, carries the last drop and closes; neighbours in between are soft plucked or struck sounds */
 var MIXV=["guitar","epiano","harp","epiano","guitar"],MIXSC={0:"piano",3:"guitar",1:"epiano",2:"piano"};
-function planFor(secs){var n=secs.length,last=-1,k=0,drops=[];secs.forEach(function(q,i){if(q[1]===2){last=i;drops.push(i)}});
+/* a starter can bring its own set of leads for "Mix it up" (harmonica, fiddle, banjo...) and one part of its own that follows the tune's chords */
+function own(g){var q=ST.genres[g];return q&&q.sbLead&&K[q.sbLead[0]]?q.sbLead.filter(function(v){return K[v]}):null}
+function colorOf(g){var q=ST.genres[g];return q&&q.sbColor||null}
+function planFor(secs,g){var L=own(g===undefined?SB.genre:g);if(L)return secs.map(function(q,i){return i===0||i===secs.length-1?L[0]:L[(i-1)%L.length]});
+ var n=secs.length,last=-1,k=0,drops=[];secs.forEach(function(q,i){if(q[1]===2){last=i;drops.push(i)}});
  /* the last drop and every second drop before it go back to the piano, so a long song hears it every few minutes */
  var pd={};drops.forEach(function(i,j){if((drops.length-1-j)%2===0)pd[i]=1});
  var pl=secs.map(function(q,i){return(i===0||i===n-1||pd[i])?"piano":MIXV[(k++)%MIXV.length]});
@@ -78,7 +82,7 @@ function where(scene,gbar){if(!S.songOn)return{k:-1,sc:scene,b:0,len:0};
  var gb=gbar%tot,acc=0;for(var i=0;i<L.length;i++){if(gb<acc+L[i].len)return{k:i,n:L.length,sc:L[i].sc,b:gb-acc,len:L[i].len};acc+=L[i].len}
  return{k:-1,sc:scene,b:0,len:0}}
 function voiceAt(w,ti){if(SB.lead!=="mix"){var v=S.tracks[ti].voice;return K[v]?v:"piano"}
- if(SB.plan&&w.k>=0&&SB.plan.length===w.n)return SB.plan[w.k];var m=MIXSC[w.sc];return K[m]?m:"piano"}
+ if(SB.plan&&w.k>=0&&SB.plan.length===w.n)return SB.plan[w.k];var L=own(SB.genre),m=L?L[w.sc%L.length]:MIXSC[w.sc];return K[m]?m:"piano"}
 /* ease a new lead in: first bar softer, second nearly full; the last bar of a long section dips a little */
 function ease(w,v){if(SB.lead!=="mix"||w.k<0)return 1;var prev=w.k>0&&SB.plan?SB.plan[w.k-1]:null,next=SB.plan&&w.k+1<w.n?SB.plan[w.k+1]:null;
  var f=1;if(prev!==v){if(w.b===0)f=.78;else if(w.b===1)f=.9}if(next&&next!==v&&w.len>=4&&w.b===w.len-1)f=Math.min(f,.9);return f}
@@ -134,6 +138,11 @@ window.__mbSong=function(step,t,scene,gbar,s16){
  if(br&&audible(ix.bass)&&S.tracks[ix.bass].gain){var bm=root;while(bm>40)bm-=12;while(bm<28)bm+=12;
   var hit=false;if(br.c===1)hit=(s16===0);else{var rh=SB.rhythm||[0,-1,-1,-1,-1,-1,-1,-1,0,-1,-1,-1,-1,-1,-1,-1];hit=rh[s16]>=0}
   if(hit){V.sub(S.tracks[ix.bass],t,hz(bm),.4,0,br.c===1?beatSec*.9:beatSec/2);out.push({i:ix.bass,f:hz(bm)})}}
+ /* the starter's own part: a banjo roll, wah chops, a train. Root, fifth and octaves only, so it fits every tune */
+ var cq=colorOf(SB.genre),kr=ix.col!==undefined&&cq&&S.tracks[ix.col]&&S.tracks[ix.col].voice===cq[0]?row(scene,ix.col):null;
+ if(kr&&audible(ix.col)&&S.tracks[ix.col].gain){var cd="0123456789".indexOf(cq[1].charAt(s16));
+  if(cd>=0&&cq[1].charAt(s16)){var kt=S.tracks[ix.col],km=root;while(km>59)km-=12;while(km<48)km+=12;km+={0:0,2:7,4:12,7:19}[cd]||0;
+   if(K[cq[0]])K[cq[0]].f(kt,t,hz(km),s16%sp===0?.62:.5,beatSec*(cq[0]==="wahgtr"?.9:.5));else MB.ext.SMV[cq[0]]({gain:kt.gain,oct:2,eq:kt.eq,voice:kt.voice,rx:[1,1.5,2]},t,hz(km),.6,0,beatSec/sp);out.push({i:ix.col,f:hz(km)})}}
  var cr=row(scene,ix.chord);
  if(cr&&audible(ix.chord)&&S.tracks[ix.chord].gain){var cm=root;while(cm>59)cm-=12;while(cm<48)cm+=12;
   var held=cr.c===1,go=held?(s16===0||(bp===4&&s16===2*sp)):(s16%sp===Math.floor(sp/2));
@@ -145,7 +154,7 @@ var DRUM={kick:1,clap:1,hat:1,perc:1,sticks:1,bell:1,brk:1,jazzkit:1,traphat:1,h
 var LOWS={sub:1,bass:1,ebass:1,slap:1,rgbass:1};
 function autoK(sg,drumBpm){var best=1,bd=1e9;[.5,1,2].forEach(function(k){var d=Math.abs(Math.log(drumBpm/k/sg.bpm));if(d<bd-1e-9){bd=d;best=k}});return best}
 function buildSetup(songId,genre,speed,lead,fit){
- lead=lead==="mix"||K[lead]?lead:"mix";var tv=lead==="mix"?"piano":lead;
+ lead=lead==="mix"||K[lead]?lead:"mix";var ol=own(genre),tv=lead==="mix"?ol?ol[0]:"piano":lead;
  var sg=songById(songId),o=ST.setupFor(genre),keep=[],bassRh=null;
  o.tracks.forEach(function(tr,i){if(DRUM[tr.voice])keep.push(i);else if(!bassRh&&LOWS[tr.voice]){var cl=tr.clips[0];if(cl&&cl.some(function(v){return v>=0}))bassRh=cl.slice()}});
  var tracks=keep.map(function(i){return o.tracks[i]}),scenes=o.scenes.map(function(r){return keep.map(function(i){return r[i]})});
@@ -165,9 +174,10 @@ function buildSetup(songId,genre,speed,lead,fit){
  tracks.push({eq:"wave",voice:tv,oct:2,vol:.72,clips:none()});
  tracks.push({eq:"heat",voice:fit&&fit.chords&&K[fit.chords]?fit.chords:tv,oct:2,vol:.5,clips:none()});
  tracks.push({eq:"kdv",voice:"sub",oct:0,vol:.22,clips:none()});
+ var clr=colorOf(genre);if(clr){ix.col=tracks.length;tracks.push({eq:"wave",voice:clr[0],oct:clr[2],vol:clr[3],clips:none()})}
  /* scene 0 intro/outro: chords held. 1 build: tune + stabs. 2 drop: tune + stabs + bass on the genre rhythm. 3 breakdown: tune + held chords + one bass note a bar */
  var want=[{chord:1},{mel:0,chord:0},{mel:0,chord:0,bass:0},{mel:1,chord:1,bass:1}];
- scenes.forEach(function(r,sc){["mel","chord","bass"].forEach(function(n){var w=want[sc]&&want[sc][n];r.push(w!==undefined?{c:w,on:true}:{c:0,on:false})})});
+ scenes.forEach(function(r,sc){["mel","chord","bass"].forEach(function(n){var w=want[sc]&&want[sc][n];r.push(w!==undefined?{c:w,on:true}:{c:0,on:false})});if(clr)r.push({c:0,on:sc!==0})});
  var feel=o.feel||"straight";if(sg.beat===3&&!q4)feel="three";else if(feel==="three")feel="straight";
  if(fit&&fit.bpm)o.bpm=fit.bpm;var drumBpm=o.bpm,k=fit&&fit.k?fit.k:autoK(sg,drumBpm);if(speed==="slow")k*=2;else if(speed==="fast")k/=2;
  var bp=feel==="three"?3:4,Lb=Math.max(1,Math.ceil((X.len(sg.src)-sg.pick)*(q4?4/3:1)*k/bp-1e-6)),passSec=Lb*bp*60/drumBpm;
@@ -176,7 +186,7 @@ function buildSetup(songId,genre,speed,lead,fit){
  pl.forEach(function(q){secs.push([q[0],q[1],Lb])});secs.push(["Outro",0,4]);
  o.tracks=tracks;o.scenes=scenes;o.feel=feel;delete o.lyrText;
  o.song=secs.map(function(q){return{sc:q[1],len:q[2]}});o.songOn=true;o.scene=0;
- return{o:o,ix:ix,k:k,form:form,rhythm:bassRh,Lb:Lb,sg:sg,secs:secs,lead:lead,plan:lead==="mix"?planFor(secs):null}}
+ return{o:o,ix:ix,k:k,form:form,rhythm:bassRh,Lb:Lb,sg:sg,secs:secs,lead:lead,plan:lead==="mix"?planFor(secs,genre):null}}
 
 /* other loads switch song beats off */
 var rawApply=MB.applySetup;
@@ -195,7 +205,7 @@ function load(songId,genre,speed,noPlay,lead,fit){
 
 /* change the lead while it plays: no reload, the next note uses the new lead */
 function setLead(v){if(v!=="mix"&&!K[v])v="mix";SB.lead=v;var ix=SB.idx;
- if(SB.on&&ix&&S.tracks[ix.mel]&&S.tracks[ix.chord]){var tv=v==="mix"?"piano":v;S.tracks[ix.mel].voice=tv;S.tracks[ix.chord].voice=tv;
+ if(SB.on&&ix&&S.tracks[ix.mel]&&S.tracks[ix.chord]){var ol=own(SB.genre),tv=v==="mix"?ol?ol[0]:"piano":v;S.tracks[ix.mel].voice=tv;S.tracks[ix.chord].voice=tv;
   try{var SM=ST.state;SB.plan=v==="mix"&&SM.secs?planFor(SM.secs.map(function(q){return[q.n,q.sc,q.len]})):null}catch(e){SB.plan=null}
   try{MB.build()}catch(e){}}
  persist();paintInfo()}
