@@ -15,10 +15,10 @@ async function words(s){if(!s.words)return null;if(!wordsOf[s.id]){try{const r=a
 const W=()=>cur&&wordsOf[cur.id]?wordsOf[cur.id][cur.n]:null;
 
 /* playing */
-function play(s,t=0){const v=V(s),same=cur===s&&A.dataset.f===v.file;cur=s;want=true;line=-2;
+function play(s,t=0,quiet){const v=V(s),same=cur===s&&A.dataset.f===v.file;cur=s;want=!quiet;line=-2;
  if(!same){A.dataset.f=v.file;A.src=src(v)}
  if(!same||A.readyState<1){if(t)A.addEventListener('loadedmetadata',()=>{if(cur===s&&V(s)===v&&t)A.currentTime=t},{once:true})}else A.currentTime=t;
- start();paint();words(s).then(()=>{if(cur===s){sheet();tick()}});media()}
+ if(!quiet)start();paint();words(s).then(()=>{if(cur===s){sheet();tick()}});media()}
 function start(){say('');const p=A.play();if(p)p.catch(e=>{if(e.name==='AbortError')return;want=false;paint();if(e.name==='NotAllowedError')say('Tap play once more to start the sound.')})}
 function toggle(){if(!cur)return play(S[0]);if(want){want=false;A.pause()}else{want=true;if(A.error||!A.src){A.dataset.f='';return play(cur,A.currentTime||0)}start()}paint()}
 function step(d){if(!cur)return play(S[0]);if(d<0&&A.currentTime>5){A.currentTime=0;return}
@@ -28,7 +28,7 @@ function step(d){if(!cur)return play(S[0]);if(d<0&&A.currentTime>5){A.currentTim
 function pick(s,n,go){const old=s.n,t=cur===s?A.currentTime:0,wl=wordsOf[s.id],a=wl&&wl[old],b=wl&&wl[n];s.n=n;if(!s.parts){(keep.v=keep.v||{})[s.id]=n;save()}
  let to=0;if(cur===s&&!s.parts){const gap=Math.abs(s.versions[old].seconds-s.versions[n].seconds);
   if(gap<.3)to=t;else if(a&&b&&a.length===b.length){let i=-1;while(i+1<a.length&&a[i+1][0]<=t+.05)i++;to=i<0?Math.min(t,b[0][0]):b[i][0]+Math.min(t-a[i][0],1.5)}else if(gap<1.5)to=t}
- if(cur===s||go)play(s,to);else paint()}
+ if(cur===s||go)play(s,to,!go&&!want);else paint()}
 function say(t){$('msg').textContent=t;if(t&&cur)$('bl').textContent=t}
 A.addEventListener('ended',()=>{step(1)});
 A.addEventListener('playing',()=>{tick()});
@@ -58,7 +58,7 @@ function card(s){const v=s.versions,many=v.length>1,tot=v.reduce((a,x)=>a+x.seco
  const c=el('article',{class:'card',id:s.id},el('div',{class:'top'},el('button',{class:'pic',on:()=>{queue=null;cur===s?toggle():play(s)}},el('img',{src:s.art,alt:'',width:112,height:112,loading:'lazy'}),el('i',{},icon(PL))),
   el('div',{},el('h3',{text:s.title}),el('p',{class:'ln',text:s.line}),el('p',{class:'len',text:s.parts?v.length+' '+s.parts+', '+Math.round(tot/60)+' minutes':mm(V(s).seconds)}))));
  colors(c,s);if(s.status)c.append(el('p',{class:'st',text:'In the works: '+s.status[0].toLowerCase()+s.status.slice(1)}));
- if(many&&!s.parts)c.append(el('div',{class:'vs',role:'group','aria-label':'Versions of '+s.title},...v.map((x,i)=>el('button',{text:x.name,on:()=>{queue=null;pick(s,i,true)}}))));
+ if(many&&!s.parts)c.append(el('div',{class:'vs',role:'group','aria-label':'Versions of '+s.title},...v.map((x,i)=>el('button',{text:x.name,on:()=>choose(s,i)}))));
  const ex=el('div',{class:'ex'});if(s.words)ex.append(el('button',{text:'Follow the words',on:()=>show(s)}));if(s.parts)ex.append(el('button',{text:'Pick from the '+v.length+' '+s.parts,on:()=>show(s)}));if(s.link)ex.append(el('a',{href:s.link.url,text:s.link.name,target:'_blank',rel:'noopener'}));if(ex.childNodes.length)c.append(ex);return c}
 const wide=new Set();
 function room(q=''){const R=$('room');R.replaceChildren();q=q.trim().toLowerCase();let hits=0;
@@ -78,6 +78,17 @@ let ft=0;$('find').oninput=e=>{clearTimeout(ft);ft=setTimeout(()=>room(e.target.
 $('th').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=keep.th=d?'light':'dark';save()};
 if(keep.th&&!document.documentElement.dataset.theme)document.documentElement.dataset.theme=keep.th;
 const ms=navigator.mediaSession;if(ms)for(const[k,f]of[['play',()=>want||toggle()],['pause',()=>want&&toggle()],['nexttrack',()=>step(1)],['previoustrack',()=>step(-1)],['seekto',d=>{A.currentTime=d.seekTime}]])try{ms.setActionHandler(k,f)}catch(e){}
+/* back to the top: shows once you scroll down, and leaves the song alone */
+addEventListener('scroll',()=>{$('up').hidden=scrollY<300},{passive:true});
+$('up').onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+/* a drag, or a tap while the page is still rolling, never presses a button on the cards. Pause always works */
+{let p=null,last=0;const R=$('room');addEventListener('scroll',()=>{last=Date.now()},{passive:true});
+ R.addEventListener('pointerdown',e=>{p={x:e.clientX,y:e.clientY,s:scrollY,bad:Date.now()-last<180}},{capture:true,passive:true});
+ R.addEventListener('pointercancel',()=>{if(p)p.bad=true},true);
+ R.addEventListener('click',e=>{const d=p,t=e.target.closest('button,a');p=null;if(!t||!d||!e.detail||/^Pause /.test(t.getAttribute('aria-label')||''))return;
+  if(d.bad||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10||Math.abs(scrollY-d.s)>6){e.preventDefault();e.stopImmediatePropagation()}},true)}
+/* only Play starts a song: a version button on a card that isn't playing sets the version and says so */
+let told=0;function choose(s,i){queue=null;const go=cur===s&&want;pick(s,i,go);if(go)return;clearTimeout(told);$('told').textContent=s.versions[i].name+' is set. Press Play to hear it.';told=setTimeout(()=>{$('told').textContent=''},2600)}
 addEventListener('hashchange',visit);
 
 (async()=>{try{const r=await fetch('songs.json');if(!r.ok)throw 0;const d=await r.json();G=d.groups;S=d.songs}catch(e){$('msg').textContent='The songs didn’t load. Check the internet and open the page again.';return}

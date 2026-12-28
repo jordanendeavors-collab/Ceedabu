@@ -63,6 +63,12 @@ dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:680px;max-heig
 @media(min-width:1080px){.cards{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:350px){.top{grid-template-columns:92px 1fr}.pic{width:92px;height:92px}.r{grid-template-columns:1fr auto auto}.r img{display:none}}
 @media(max-height:480px){.hero img{height:200px}}
+/* the way back to the top, same look as on the other song pages. main keeps a 76px strip on the right clear, so the thumb has nothing else to touch there */
+#up{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:15;width:56px;height:56px;border-radius:50%;border:2px solid var(--bg);background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;line-height:1.05;padding:0;box-shadow:0 2px 10px #0006}#up span{display:block}
+body.on #up{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+#told{position:fixed;left:16px;right:76px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:14;margin:0 auto;max-width:420px;padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;pointer-events:none}#told:empty{display:none}body.on #told{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+@media(max-width:1400px){main.w{padding-right:76px}}
+@media(max-width:430px){.top{grid-template-columns:92px 1fr;gap:12px}.pic{width:92px;height:92px}.card h3{font-size:25px}}
 </style></head><body>
 <header class="hero"><div class="w"><img src="art/hero.jpg" width="720" height="640" alt="A warm music room where a piano, a bass and a drum kit play by themselves beside a brass fireplace">
 <div class="hd"><h1>The Listening Room</h1>
@@ -71,6 +77,7 @@ dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:680px;max-heig
 <nav aria-label="Groups"><div class="w" id="nav"></div></nav>
 <main class="w"><label class="find">Find a song<input type="search" id="find" autocomplete="off"></label><p id="msg" role="status"></p><div id="room"></div></main>
 <footer class="w"><button id="th" type="button">Light / Dark</button></footer>
+<button id="up" type="button" aria-label="Back to the top" hidden><span aria-hidden="true">↑</span><span>Top</span></button><p id="told" role="status"></p>
 <div id="bar" role="region" aria-label="Player" hidden><div class="w"><input type="range" id="k1" min="0" max="100" step="0.1" value="0" aria-label="Place in the song">
 <div class="r"><img id="bi" alt="" width="52" height="52"><button id="open" aria-label="Show the words and versions"><span id="bt"></span><span id="bl"></span></button><button class="c" id="p1" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button class="c q" id="n1" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4v16l11-8z"/></svg></button></div></div></div>
 <dialog id="sheet" aria-labelledby="st"><div class="sh"><div><p id="st"></p><p id="sl"></p></div><button id="x" aria-label="Close">&times;</button></div>
