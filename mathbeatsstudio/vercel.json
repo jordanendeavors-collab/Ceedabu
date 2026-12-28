@@ -1,4 +1,9 @@
 {
+  "rewrites": [
+    { "source": "/rojos", "destination": "https://rojos.vercel.app/rojos" },
+    { "source": "/rojos/", "destination": "https://rojos.vercel.app/rojos" },
+    { "source": "/rojos/:path+", "destination": "https://rojos.vercel.app/rojos/:path+" }
+  ],
   "redirects": [
     { "source": "/store", "destination": "/store.html", "permanent": false },
     { "source": "/store/", "destination": "/store.html", "permanent": false },
