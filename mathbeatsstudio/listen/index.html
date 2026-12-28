@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The Listening Room</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Songs, hymns and spoken pieces, each with a card to play it."><script>/* the page finds its files beside itself, so the address needs its last slash */if(!/\/$|\.html$/.test(location.pathname))location.replace(location.pathname+"/"+location.search+location.hash)</script>
+<link rel="canonical" href="https://mathbeatsstudio.com/listen/"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:title" content="The Listening Room"><meta property="og:description" content="Songs, hymns and spoken pieces, each with a card to play it."><meta property="og:url" content="https://mathbeatsstudio.com/listen/"><meta property="og:image" content="https://mathbeatsstudio.com/listen/art/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Figtree;font-weight:400 700;font-display:swap;src:url(fonts/figtree.woff2) format("woff2")}
+@font-face{font-family:"Passion One";font-weight:700;font-display:swap;src:url(fonts/passion-one.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#fff;--ink:#23170d;--soft:#6a5847;--line:#ddd2c6;--acc:#8a3f12;--bar:#2a1a10}
+:root[data-theme=dark]{color-scheme:dark;--bg:#120c08;--ink:#f7ede1;--soft:#c5b3a1;--line:#43342a;--acc:#ffb45e;--bar:#2f1f14}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#120c08;--ink:#f7ede1;--soft:#c5b3a1;--line:#43342a;--acc:#ffb45e;--bar:#2f1f14}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:20px}
+body.on{padding-bottom:128px}
+h1,h2,h3,#bt,#st{font-family:"Passion One",Impact,sans-serif;font-weight:700;line-height:1;margin:0;text-wrap:balance}
+p{margin:0}a{color:var(--acc)}img{display:block}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #ffb45e;outline-offset:2px}
+svg{display:block;fill:currentColor}
+.w{max-width:1240px;margin:auto;padding-inline:16px}
+.hero{background:#2a1a10;color:#fff3e0}
+.hero .w{display:grid;padding:0}.hero img{width:100%;height:min(46vh,380px);object-fit:cover;object-position:50% 40%}
+.hd{padding:18px 16px 22px}h1{font-size:clamp(44px,13vw,84px)}.hd p{margin:10px 0 0;max-width:52ch}.hd a{color:#ffb45e}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.big{min-height:54px;padding:0 24px;border-radius:999px;border:2px solid #ffb45e;background:#ffb45e;color:#2a1a10;font-weight:700;flex:1 1 150px;max-width:260px}.big.alt{background:none;color:#fff3e0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav div{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 15px;border-radius:999px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+nav a[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.find{display:block;margin-top:20px;font-weight:600}.find input{display:block;width:100%;max-width:460px;min-height:50px;margin-top:6px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:17px}
+section{padding-top:36px}h2{font-size:clamp(34px,9vw,52px)}section>p{color:var(--soft);margin-top:6px;max-width:56ch}
+.cards{display:grid;gap:14px;margin-top:16px}
+.card{background:var(--g);color:var(--t);border-radius:16px;padding:14px;scroll-margin-top:84px}
+.top{display:grid;grid-template-columns:112px 1fr;gap:14px}.card>*+*{margin-top:12px}
+.card.now{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--a)}
+.pic{position:relative;width:112px;height:112px;padding:0;border:0;border-radius:12px;overflow:hidden;background:none}.pic img{width:100%;height:100%;object-fit:cover}
+.pic i{position:absolute;right:6px;bottom:6px;width:52px;height:52px;border-radius:50%;background:var(--a);color:var(--k);display:grid;place-items:center;box-shadow:0 2px 10px #0008}.pic svg{width:24px;height:24px}
+.card h3{font-size:27px;overflow-wrap:break-word}.card .ln{margin-top:6px;line-height:1.35}.len{margin-top:6px;font-size:15px;font-variant-numeric:tabular-nums}
+.st{font-size:15px;font-weight:600;color:var(--a)}
+.vs,.ex{display:flex;flex-wrap:wrap;gap:8px}
+.vs button,.ex button,.ex a{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--a);background:none;font-weight:600;font-size:15px;line-height:1.2;color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+.vs button{flex:1 1 auto;min-width:max-content;justify-content:center}.vs button[aria-pressed=true]{background:var(--a);color:var(--k)}
+.ex button,.ex a{border-color:transparent;padding-inline:0;margin-right:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--a);text-decoration-thickness:2px}
+.all{width:100%;min-height:52px;margin-top:14px;border-radius:12px;border:2px solid var(--ink);background:none;font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:44px;padding-block:20px}footer button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:none;font-weight:600}
+#bar{position:fixed;inset:auto 0 0;z-index:20;background:var(--bar);color:#fff3e0;padding:0 0 env(safe-area-inset-bottom,0px);box-shadow:0 -6px 24px #0006}
+#bar .w{padding-block:0 10px}
+input[type=range]{display:block;width:100%;height:34px;margin:0;accent-color:#ffb45e;background:none}
+.r{display:grid;grid-template-columns:52px 1fr auto auto;gap:10px;align-items:center}.r img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+#open{border:0;background:none;text-align:left;padding:0;min-height:52px}#bt{display:block;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bl{display:block;font-size:15px;line-height:1.25;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c{width:52px;height:52px;border-radius:50%;border:0;background:#ffb45e;color:#2a1a10;display:grid;place-items:center;flex:none}.c.q{background:none;color:#fff3e0;border:2px solid #ffffff55}.c svg{width:24px;height:24px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:680px;max-height:92vh;border-radius:20px 20px 0 0;background:var(--g);color:var(--t);overflow:hidden}dialog[open]{display:grid;grid-template-rows:auto 1fr auto}dialog::backdrop{background:#000a}
+.sh{display:grid;grid-template-columns:1fr auto;gap:12px;padding:18px 16px 10px;align-items:start}#st{font-size:34px}.sh p{margin-top:6px}
+#x{width:48px;height:48px;border-radius:50%;border:2px solid var(--a);background:none;font-size:26px;line-height:1;font-weight:700}
+#body{overflow-y:auto;padding:0 16px 16px;overscroll-behavior:contain}
+#body .vs{margin:4px 0 14px}
+#lines button{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center;width:100%;min-height:46px;padding:7px 8px;border:0;border-radius:10px;background:none;text-align:left;font-size:19px;line-height:1.3}#lines time{font-size:14px;font-variant-numeric:tabular-nums}
+#lines button[aria-current=true]{background:var(--a);color:var(--k);font-weight:700}
+.sc{padding:4px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid color-mix(in srgb,var(--t) 25%,transparent)}.sc input{accent-color:var(--a)}
+.sc div{display:flex;gap:16px;justify-content:center;align-items:center}.sc .c{background:var(--a);color:var(--k);width:60px;height:60px}.sc .c.q{background:none;color:inherit;border-color:var(--a);width:52px;height:52px}#tm{font-size:15px;font-variant-numeric:tabular-nums;display:block;text-align:center;margin-bottom:6px}
+@media(min-width:700px){.cards{grid-template-columns:1fr 1fr}.hero .w{grid-template-columns:1.05fr 1fr;align-items:center}.hero img{order:2;height:440px}.hd{padding:32px 40px 32px 16px}.w{padding-inline:24px}}
+@media(min-width:1080px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:350px){.top{grid-template-columns:92px 1fr}.pic{width:92px;height:92px}.r{grid-template-columns:1fr auto auto}.r img{display:none}}
+@media(max-height:480px){.hero img{height:200px}}
+</style></head><body>
+<header class="hero"><div class="w"><img src="art/hero.jpg" width="720" height="640" alt="A warm music room where a piano, a bass and a drum kit play by themselves beside a brass fireplace">
+<div class="hd"><h1>The Listening Room</h1>
+<p>Made with <a href="https://mathbeatsstudio.com">Math Beats Studio</a> AI-enhanced programs. Voices by Wayne, and by Cadence, maker and contributor of AI pics and images.</p>
+<div class="go"><button class="big" id="all">Play everything</button><button class="big alt" id="dice">Surprise me</button></div></div></div></header>
+<nav aria-label="Groups"><div class="w" id="nav"></div></nav>
+<main class="w"><label class="find">Find a song<input type="search" id="find" autocomplete="off"></label><p id="msg" role="status"></p><div id="room"></div></main>
+<footer class="w"><button id="th" type="button">Light / Dark</button></footer>
+<div id="bar" role="region" aria-label="Player" hidden><div class="w"><input type="range" id="k1" min="0" max="100" step="0.1" value="0" aria-label="Place in the song">
+<div class="r"><img id="bi" alt="" width="52" height="52"><button id="open" aria-label="Show the words and versions"><span id="bt"></span><span id="bl"></span></button><button class="c" id="p1" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button class="c q" id="n1" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4v16l11-8z"/></svg></button></div></div></div>
+<dialog id="sheet" aria-labelledby="st"><div class="sh"><div><p id="st"></p><p id="sl"></p></div><button id="x" aria-label="Close">&times;</button></div>
+<div id="body"><div class="vs" id="sv" role="group" aria-label="Versions"></div><div id="lines"></div></div>
+<div class="sc"><input type="range" id="k2" min="0" max="100" step="0.1" value="0" aria-label="Place in the song"><span id="tm"></span><div><button class="c q" id="b2" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button><button class="c" id="p2" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button class="c q" id="n2" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4v16l11-8z"/></svg></button></div></div></dialog>
+<audio id="a" preload="none"></audio>
+<script src="app.js"></script></body></html>
