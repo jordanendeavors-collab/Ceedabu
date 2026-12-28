@@ -2,10 +2,11 @@
    It only looks at where the music is; it never touches the player, so the music goes on if anything here stops.
    beat.bin holds how loud the low, middle and high parts are, 12 times a second, worked out ahead of time. */
 window.PartyShow=(()=>{
-const LEN=[10754, 12074, 11506, 11405, 7063],FPS=12,CLIPS=["band","galaxy","drop","watchers","tubes","sun","bandstand","web","climb","telescope","steps","orrery","hammers","globe","flyup","lens","sunset","stiff"];
+const LEN0=[10754, 12074, 11506, 11405, 7063],FPS=12,CLIPS=["band","galaxy","drop","watchers","tubes","sun","bandstand","web","climb","telescope","steps","orrery","hammers","globe","flyup","lens","sunset","stiff"];
 const NAME={all:"Everything",brain:"Brain only",energy:"Spin and chakras",clips:"Short clips only",light:"Lights only"},MODES=["all","brain","energy","clips","light"];
 let drag=null,P,dir="party/show/",root,cv,g,V=[],vi=0,raf=0,open=false,held=false,mode="all",scene=null,until=0,beat=null,lock=null,hide=0,W=0,H=0,last=0,clipN=0,step=0,songN=-1,lowS=0,midS=0,hiS=0,avg=0,hitAt=-9,hits=0,t0=0;
-const off=[0];LEN.forEach((n,i)=>off.push(off[i]+n));
+let LEN=LEN0,off=[0],bf="";
+async function beats(){const m=P.beat?P.beat():["new-year/beat.bin"];LEN=m[1]||LEN0;if(m[2])off=m[2];else{off=[0];LEN.forEach((n,i)=>off.push(off[i]+n))}if(beat&&bf===m[0])return;beat=null;bf=m[0];try{beat=new Uint8Array(await(await fetch(m[0])).arrayBuffer())}catch(e){}}
 /* saved copies, in the same place the party music is saved */
 let dbp;const db=()=>dbp||(dbp=new Promise((y,n)=>{const r=indexedDB.open("ceedabu-party",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)}));
 const tx=async(m,f)=>{const d=await db();return new Promise((y,n)=>{const t=d.transaction("f",m),r=f(t.objectStore("f"));t.oncomplete=()=>y(r&&r.result);t.onerror=t.onabort=()=>n(t.error||Error("storage"))})};
@@ -97,7 +98,7 @@ function build(){const st=document.createElement("style");st.textContent=`#ps{po
 function shut(){open=held=false;step++;cancelAnimationFrame(raf);V.forEach(v=>v.pause());lock&&lock.release().catch(()=>{});lock=null;root.remove();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});P.closed&&P.closed()}
 async function show(p,d){if(open)return;P=p;if(d)dir=d;if(!root)build();open=true;drag=null;FX=[];tw=tl=0;songN=-1;scene="brain";t0=last=performance.now();document.body.append(root);size();cv.classList.add("on");bar();
  try{const f=root.requestFullscreen?root.requestFullscreen({navigationUI:"hide"}):null;f&&f.catch(()=>{})}catch(e){}
- wake();raf=requestAnimationFrame(frame);until=performance.now()+14000;try{beat=beat||new Uint8Array(await(await fetch("new-year/beat.bin")).arrayBuffer())}catch(e){}fill()}
+ wake();raf=requestAnimationFrame(frame);until=performance.now()+14000;await beats();fill()}
 /* while a full screen video covers the pictures, they rest */
 function hold(x){if(!open||held===x)return;held=x;if(x){cancelAnimationFrame(raf);V.forEach(v=>v.pause())}else{last=performance.now();until=last+15000;if(scene==="clip")vis();raf=requestAnimationFrame(frame)}}
 return{show,shut,hold,get state(){return{open,tw,tl,fx:FX.length,CB,T,scene,mode,lowS,midS,hits,saved:Object.keys(have).length,beat:!!beat,L}}}})();
