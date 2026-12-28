@@ -8,6 +8,7 @@
     { "source": "/listen", "destination": "https://listen.mathbeatsstudio.com/", "permanent": false },
     { "source": "/listen/", "destination": "https://listen.mathbeatsstudio.com/", "permanent": false },
     { "source": "/listen/index.html", "destination": "https://listen.mathbeatsstudio.com/", "permanent": false },
+    { "source": "/listen/audio/:f*", "has": [{ "type": "header", "key": "sec-fetch-dest", "value": "(document|iframe|embed|object)" }], "destination": "https://listen.mathbeatsstudio.com/", "permanent": false },
     { "source": "/store", "destination": "/store.html", "permanent": false },
     { "source": "/store/", "destination": "/store.html", "permanent": false },
     { "source": "/ceedabu-christmas-party-mix", "destination": "/party.html", "permanent": false },

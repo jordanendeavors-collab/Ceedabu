@@ -20,11 +20,36 @@
      "value": "geolocation=(), camera=(), microphone=(), payment=()"
     }
    ]
+  },
+  {
+   "source": "/audio/(.*)",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, noarchive"
+    },
+    {
+     "key": "Cross-Origin-Resource-Policy",
+     "value": "same-origin"
+    }
+   ]
   }
  ],
  "redirects": [
   {
    "source": "/listen",
+   "destination": "/",
+   "permanent": false
+  },
+  {
+   "source": "/audio/:f*",
+   "has": [
+    {
+     "type": "header",
+     "key": "sec-fetch-dest",
+     "value": "(document|iframe|embed|object)"
+    }
+   ],
    "destination": "/",
    "permanent": false
   }
