@@ -8,7 +8,8 @@ const icon=d=>{const s=document.createElementNS('http://www.w3.org/2000/svg','sv
 let G=[],S=[],cur=null,want=false,line=-2,queue=null,drag=false;const wordsOf={};
 let keep={};try{keep=JSON.parse(localStorage.getItem('listening-room')||'{}')||{}}catch(e){}
 const save=()=>{try{localStorage.setItem('listening-room',JSON.stringify(keep))}catch(e){}};
-const V=s=>s.versions[s.n],src=v=>v.file+(v.v>1?'?v='+v.v:'');
+/* the hymns have a second file for each singer, without the hums */
+const V=s=>{const v=s.versions[s.n];return s.hush&&v.off?v.o||(v.o={...v,file:v.off,v:0}):v},src=v=>v.file+(v.v>1?'?v='+v.v:'');
 
 /* the words: one list of lines for each version, fetched when first needed */
 async function words(s){if(!s.words)return null;if(!wordsOf[s.id]){try{const r=await fetch(s.words);if(!r.ok)throw 0;wordsOf[s.id]=await r.json()}catch(e){return null}}return wordsOf[s.id][s.n]||null}
@@ -44,12 +45,13 @@ function tick(){if(!cur)return;const v=V(cur),d=isFinite(A.duration)&&A.duration
  $('bl').textContent=cur.parts?v.name:w&&i>=0?w[i][1]:cur.versions.length>1?v.name:cur.line;
  if(i!==line){line=i;const b=[...$('lines').querySelectorAll('button')];if(!cur.parts){b.forEach((e,j)=>e.setAttribute('aria-current',String(j===i)));const e=b[i];if(e&&$('sheet').open&&w){const x=$('body');x.scrollTop=e.offsetTop-x.offsetTop-x.clientHeight/3}}}
  const ms=navigator.mediaSession;if(ms&&ms.setPositionState&&d>0)try{ms.setPositionState({duration:d,position:Math.min(t,d),playbackRate:1})}catch(e){}}
-function paint(){document.querySelectorAll('.card').forEach(c=>{const s=S.find(x=>x.id===c.id),on=s===cur;c.classList.toggle('now',on);c.querySelector('.pic path').setAttribute('d',on&&want?PA:PL);c.querySelector('.pic').setAttribute('aria-label',(on&&want?'Pause ':'Play ')+s.title);c.querySelectorAll('.vs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s.n)))});
+function paint(){document.querySelectorAll('.card').forEach(c=>{const s=S.find(x=>x.id===c.id),on=s===cur;c.classList.toggle('now',on);c.querySelector('.pic path').setAttribute('d',on&&want?PA:PL);c.querySelector('.pic').setAttribute('aria-label',(on&&want?'Pause ':'Play ')+s.title);c.querySelectorAll('.vs:not(.hm) button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s.n)));c.querySelectorAll('.hm button').forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===!!s.hush)))});
  if(!cur)return;$('bar').hidden=false;document.body.classList.add('on');$('bt').textContent=cur.title;$('bi').src=cur.art;for(const b of[$('p1'),$('p2')]){b.querySelector('path').setAttribute('d',want?PA:PL);b.setAttribute('aria-label',want?'Pause':'Play')}
  sheet();tick();const ms=navigator.mediaSession;if(ms)try{ms.playbackState=want?'playing':'paused'}catch(e){}}
 const colors=(e,s)=>['g','t','a','k'].forEach((k,i)=>e.style.setProperty('--'+k,s.colors[i]));
 function sheet(){if(!cur)return;const s=cur;colors($('sheet'),s);$('st').textContent=s.title;$('sl').textContent=s.line;
  $('sv').hidden=!!s.parts||s.versions.length<2;$('sv').replaceChildren(...(s.parts?[]:s.versions.map((v,i)=>el('button',{text:v.name,'aria-pressed':i===s.n,on:()=>pick(s,i)}))));
+ $('sh').hidden=!s.versions[s.n].off;$('sh').replaceChildren(...(s.versions[s.n].off?humb(s):[]));
  const w=W(),L=s.parts?s.versions.map((v,i)=>[v.seconds,v.name,()=>pick(s,i,true),i===s.n]):w?w.map((l,i)=>[l[0],l[1],()=>play(s,Math.max(0,l[0]-.3)),i===line]):[];
  $('lines').replaceChildren(...L.map(([t,x,f,on])=>el('button',{'aria-current':on,on:f},el('time',{text:mm(t)}),el('span',{text:x}))));
  if(!L.length)$('lines').append(el('p',{text:s.link?'There are no words to follow on this one yet.':'The words for this one aren’t here yet.'}))}
@@ -59,6 +61,7 @@ function card(s){const v=s.versions,many=v.length>1,tot=v.reduce((a,x)=>a+x.seco
   el('div',{},el('h3',{text:s.title}),el('p',{class:'ln',text:s.line}),el('p',{class:'len',text:s.parts?v.length+' '+s.parts+', '+Math.round(tot/60)+' minutes':mm(V(s).seconds)}))));
  colors(c,s);if(s.status)c.append(el('p',{class:'st',text:'In the works: '+s.status[0].toLowerCase()+s.status.slice(1)}));
  if(many&&!s.parts)c.append(el('div',{class:'vs',role:'group','aria-label':'Versions of '+s.title},...v.map((x,i)=>el('button',{text:x.name,on:()=>choose(s,i)}))));
+ if(v[0].off)c.append(el('div',{class:'vs hm',role:'group','aria-label':'Hums in '+s.title},...humb(s)));
  const ex=el('div',{class:'ex'});if(s.words)ex.append(el('button',{text:'Follow the words',on:()=>show(s)}));if(s.parts)ex.append(el('button',{text:'Pick from the '+v.length+' '+s.parts,on:()=>show(s)}));if(s.link)ex.append(el('a',{href:s.link.url,text:s.link.name,target:'_blank',rel:'noopener'}));if(ex.childNodes.length)c.append(ex);return c}
 const wide=new Set();
 function room(q=''){const R=$('room');R.replaceChildren();q=q.trim().toLowerCase();let hits=0;
@@ -88,6 +91,8 @@ $('up').onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion
  R.addEventListener('click',e=>{const d=p,t=e.target.closest('button,a');p=null;if(!t||!d||!e.detail||/^Pause /.test(t.getAttribute('aria-label')||''))return;
   if(d.bad||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10||Math.abs(scrollY-d.s)>6){e.preventDefault();e.stopImmediatePropagation()}},true)}
 /* only Play starts a song: a version button on a card that isn't playing sets the version and says so */
+const humb=s=>['Hums on','Hums off'].map((t,i)=>el('button',{text:t,'aria-pressed':!!i===!!s.hush,on:()=>hums(s,!!i)}));
+function hums(s,q){if(!!s.hush===q)return;const t=cur===s?A.currentTime:0,go=cur===s&&want;s.hush=q;if(cur===s)play(s,t,!want);else paint();if(go)return;clearTimeout(told);$('told').textContent='Hums '+(q?'off':'on')+'. Press Play to hear it.';told=setTimeout(()=>{$('told').textContent=''},2600)}
 let told=0;function choose(s,i){queue=null;const go=cur===s&&want;pick(s,i,go);if(go)return;clearTimeout(told);$('told').textContent=s.versions[i].name+' is set. Press Play to hear it.';told=setTimeout(()=>{$('told').textContent=''},2600)}
 addEventListener('hashchange',visit);
 
